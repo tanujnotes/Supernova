@@ -1743,8 +1743,6 @@ class LauncherActivity :
                     }
                 }
 
-                override fun addCard() = cards.add()
-
                 override fun addWidgetCard() = cards.addWidget()
 
                 override fun addShortcutsCard() = cards.edit(null)
@@ -1755,8 +1753,15 @@ class LauncherActivity :
                             .putExtra(SettingsActivity.EXTRA_SECTION_TITLE_RES, R.string.settings_section_feed)
                     )
                 }
+
             }
         )
+        feed.setStatusBarHidden = { hidden ->
+            if (feedHidesStatusBar != hidden) {
+                feedHidesStatusBar = hidden
+                applyStatusBarVisibility(hidden || viewModel.state.value.prefs.hideStatusBar)
+            }
+        }
         // Edge swipes flip pages rather than run system Back, while nothing
         // is over the home screen.
         com.supernova.launcher.ui.HomeEdgeSwipes(
@@ -2033,7 +2038,7 @@ class LauncherActivity :
         if (appliedSystemChrome == key) return
         appliedSystemChrome = key
 
-        applyStatusBarVisibility(prefs.hideStatusBar)
+        applyStatusBarVisibility(prefs.hideStatusBar || feedHidesStatusBar)
 
         WindowInsetsControllerCompat(window, binding.root).apply {
             isAppearanceLightStatusBars = lightBars
@@ -2082,6 +2087,10 @@ class LauncherActivity :
         HomeOrientation.LANDSCAPE -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
     }
 
+    // The feed page asks for the status bar while a full-page card has the
+    // screen; it is ORed with the user's own "Hide status bar".
+    private var feedHidesStatusBar = false
+
     private fun applyStatusBarVisibility(hide: Boolean) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             val controller = window.insetsController ?: return
@@ -2106,7 +2115,7 @@ class LauncherActivity :
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) focusGainedAt = SystemClock.uptimeMillis()
         // A launched app can restore the status bar; re-hide on return.
-        if (hasFocus && viewModel.state.value.prefs.hideStatusBar) {
+        if (hasFocus && (viewModel.state.value.prefs.hideStatusBar || feedHidesStatusBar)) {
             applyStatusBarVisibility(true)
         }
     }

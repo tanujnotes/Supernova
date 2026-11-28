@@ -15,7 +15,6 @@ import android.widget.TextView
 import androidx.core.view.isNotEmpty
 import androidx.recyclerview.widget.RecyclerView
 import com.supernova.launcher.R
-import com.supernova.launcher.databinding.ItemFeedAddBinding
 import com.supernova.launcher.databinding.ItemFeedCalendarBinding
 import com.supernova.launcher.databinding.ItemFeedContactsBinding
 import com.supernova.launcher.databinding.ItemFeedCustomBinding
@@ -46,7 +45,6 @@ class FeedAdapter(
         // The footer's Add card (the add sheet) and Feed settings; the empty
         // page's two kinds of card, and a ready-made card turned on by its
         // order key.
-        val onAddCard: () -> Unit,
         val onFeedSettings: () -> Unit,
         val onAddWidget: () -> Unit,
         val onAddShortcuts: () -> Unit,
@@ -60,7 +58,6 @@ class FeedAdapter(
         class CalendarRow(val state: CalendarCardSource.CalendarState) : Row(FeedOrder.CALENDAR, FeedOrder.Group.REST)
         class Contacts(val state: ContactsCardSource.ContactsState) : Row(FeedOrder.CONTACTS, FeedOrder.Group.REST)
         class Custom(val card: FeedCard, cardGroup: FeedOrder.Group) : Row(card.id, cardGroup)
-        object Footer : Row(null, null)
         // No card at all: the page explains itself. readyMade holds the
         // order keys of the built-in cards that are turned off.
         class Empty(val readyMade: List<String>) : Row(null, null)
@@ -115,7 +112,6 @@ class FeedAdapter(
         is Row.CalendarRow -> TYPE_CALENDAR
         is Row.Contacts -> TYPE_CONTACTS
         is Row.Custom -> TYPE_CUSTOM
-        Row.Footer -> TYPE_ADD
         is Row.Empty -> TYPE_EMPTY
     }
 
@@ -127,8 +123,7 @@ class FeedAdapter(
             TYPE_CALENDAR -> CalendarHolder(ItemFeedCalendarBinding.inflate(inflater, parent, false))
             TYPE_CONTACTS -> ContactsHolder(ItemFeedContactsBinding.inflate(inflater, parent, false))
             TYPE_CUSTOM -> CustomHolder(ItemFeedCustomBinding.inflate(inflater, parent, false))
-            TYPE_EMPTY -> EmptyHolder(ItemFeedEmptyBinding.inflate(inflater, parent, false))
-            else -> AddHolder(ItemFeedAddBinding.inflate(inflater, parent, false))
+            else -> EmptyHolder(ItemFeedEmptyBinding.inflate(inflater, parent, false))
         }
     }
 
@@ -138,7 +133,6 @@ class FeedAdapter(
             is Row.CalendarRow -> (holder as CalendarHolder).bind(row.state)
             is Row.Contacts -> (holder as ContactsHolder).bind(row.state)
             is Row.Custom -> (holder as CustomHolder).bind(row.card)
-            Row.Footer -> (holder as AddHolder).bind()
             is Row.Empty -> (holder as EmptyHolder).bind(row.readyMade)
         }
     }
@@ -306,20 +300,6 @@ class FeedAdapter(
         }
     }
 
-    private inner class AddHolder(private val binding: ItemFeedAddBinding) :
-        RecyclerView.ViewHolder(binding.root) {
-
-        fun bind() {
-            // Same fill as the action pills, so the button reads as one of them.
-            (binding.feedAddCard.background?.mutate() as? GradientDrawable)
-                ?.setColor((0x29 shl 24) or (paneTextColor and 0xFFFFFF))
-            binding.feedAddCard.setTextColor(paneTextColor)
-            binding.feedAddCard.setOnClickListener { callbacks.onAddCard() }
-            binding.feedSettings.setTextColor(paneTextColor)
-            binding.feedSettings.setOnClickListener { callbacks.onFeedSettings() }
-        }
-    }
-
     private inner class EmptyHolder(private val binding: ItemFeedEmptyBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
@@ -371,7 +351,6 @@ class FeedAdapter(
         private const val TYPE_CALENDAR = 1
         private const val TYPE_CONTACTS = 2
         private const val TYPE_CUSTOM = 3
-        private const val TYPE_ADD = 4
         private const val TYPE_EMPTY = 5
 
         // The ready-made cards as the empty page names them.

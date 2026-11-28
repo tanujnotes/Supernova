@@ -14,6 +14,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import com.supernova.launcher.R
 import com.supernova.launcher.databinding.ItemFeedCustomBinding
+import com.supernova.launcher.widget.SupernovaWidgetHostView
 import com.supernova.launcher.feed.FeaturedType
 import com.supernova.launcher.feed.FeedCard
 
@@ -46,11 +47,12 @@ class CardViewBinder(
         val caption: (FeedCard) -> CharSequence? = { null }
     )
 
-    // The room one card has on this surface (the list's content box), for a
-    // "Fill the page" widget card. Only the feed sets it; everywhere else
-    // such a card keeps its stepper height. Null or empty (not laid out yet)
-    // also means the stepper height; the feed binds again once it has a size.
-    var fillSpace: (() -> android.util.Size?)? = null
+    // The room one card has on this surface (the list's whole box and its
+    // padding), for a "Fullscreen" widget card. Only the feed sets it;
+    // everywhere else such a card keeps its stepper height. Null or empty
+    // (not laid out yet) also means the stepper height; the feed binds again
+    // once it has a size.
+    var fillSpace: (() -> com.supernova.launcher.feed.CardFill.Box?)? = null
 
     private var cardColor: Int = 0xF0202124.toInt()
     private var textColor: Int = Color.WHITE
@@ -84,28 +86,51 @@ class CardViewBinder(
         applyFill(binding, card)
     }
 
-    // "Fill the page": with everything else bound, the card is measured with
-    // its widget at zero height; what that leaves of the list's height, less
-    // the card's margins, is the widget's.
+    // "Fullscreen": the widget is the whole screen. The row drops its
+    // plate, its header and its gaps, reaches back over the list's
+    // horizontal padding and takes the list's whole height, and the
+    // featured box takes whatever is left of the row - so the widget is
+    // the screen, the list's padding and the system bars under it
+    // included. A row reused by a normal card gets its own size back.
     private fun applyFill(binding: ItemFeedCustomBinding, card: FeedCard) {
-        val hosted = binding.customFeatured.getChildAt(0) as? android.appwidget.AppWidgetHostView
-        val space = fillSpace?.takeIf { card.fillPage }?.invoke()?.takeIf { it.width > 0 && it.height > 0 }
-        if (hosted == null || space == null) return
         val root = binding.root
         val margins = root.layoutParams as? ViewGroup.MarginLayoutParams
-        val width = space.width - (margins?.leftMargin ?: 0) - (margins?.rightMargin ?: 0)
-        val params = hosted.layoutParams
-        params.height = 0
-        hosted.layoutParams = params
-        root.measure(
-            View.MeasureSpec.makeMeasureSpec(width.coerceAtLeast(0), View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        val featured = binding.customFeatured
+        val hosted = featured.getChildAt(0) as? android.appwidget.AppWidgetHostView
+        val box = fillSpace?.takeIf { card.fillPage }?.invoke()?.takeIf { it.width > 0 && it.height > 0 }
+        (hosted as? SupernovaWidgetHostView)?.squareCorners = box != null
+        if (hosted == null || box == null) {
+            val gap = root.context.dp(CARD_GAP_DP)
+            margins?.setMargins(0, gap, 0, gap)
+            margins?.height = ViewGroup.LayoutParams.WRAP_CONTENT
+            root.layoutParams = margins ?: root.layoutParams
+            (featured.layoutParams as? LinearLayout.LayoutParams)?.let {
+                it.height = ViewGroup.LayoutParams.WRAP_CONTENT
+                it.weight = 0f
+                featured.layoutParams = it
+            }
+            return
+        }
+        (root.background?.mutate() as? GradientDrawable)?.setColor(Color.TRANSPARENT)
+        root.setPadding(0, 0, 0, 0)
+        binding.cardHeader.visibility = View.GONE
+        margins?.let {
+            it.setMargins(-box.left, 0, -box.right, 0)
+            // The list's own height. MATCH_PARENT would not do: a row's
+            // match is the list less its decorations, and the first row's
+            // decoration is the room it leaves for the search pill.
+            // FeedFillPages keeps this true through every later layout.
+            it.height = box.height
+            root.layoutParams = it
+        }
+        (featured.layoutParams as? LinearLayout.LayoutParams)?.let {
+            it.height = 0
+            it.weight = 1f
+            featured.layoutParams = it
+        }
+        hosted.layoutParams = FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
         )
-        val chrome = root.measuredHeight + (margins?.topMargin ?: 0) + (margins?.bottomMargin ?: 0)
-        params.height = com.supernova.launcher.feed.CardFill.widgetHeightPx(
-            space.height, chrome, root.context.dp(FeedCard.WIDGET_HEIGHT_MIN_DP)
-        )
-        hosted.layoutParams = params
     }
 
     // The card's menu, against the card. False when this surface has none.
@@ -262,6 +287,10 @@ class CardViewBinder(
     }
 
     companion object {
+        // The gap above and below a card, as item_feed_custom sets it; a
+        // full-page card has none.
+        private const val CARD_GAP_DP = 6
+
         // An icon + label pill; also the feed's suggested-shortcut chip, so
         // both read as one family. The fill is a tint of the text color and
         // the icon is a per-view copy (cached drawables share bounds).

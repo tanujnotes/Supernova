@@ -34,8 +34,11 @@ object FeedOrder {
     }
 
     // The feed: pinned cards, then the rest with the built-ins among them,
-    // each group in `order`. Disabled cards drop out, and so does a built-in
-    // not in `shownBuiltIns` (switched off, or with nothing to show).
+    // each group in `order`, and last of all a "Fullscreen" card
+    // wherever it stands in that order - it takes the whole screen, so the
+    // feed opens on it and everything else is a scroll up away. Disabled
+    // cards drop out, and so does a built-in not in `shownBuiltIns`
+    // (switched off, or with nothing to show).
     fun layout(order: List<String>, cards: List<FeedCard>, shownBuiltIns: Set<String>): List<Entry> {
         val byId = cards.associateBy { it.id }
         val keys = resolve(order, cards.map { it.id })
@@ -50,7 +53,8 @@ object FeedOrder {
                 else -> rest.add(Entry(key, Group.REST, card))
             }
         }
-        return pinned + rest
+        val (fullPage, others) = (pinned + rest).partition { it.card?.fillPage == true }
+        return others + fullPage
     }
 
     // `order` with `key` taken out and put back right before `target`, or

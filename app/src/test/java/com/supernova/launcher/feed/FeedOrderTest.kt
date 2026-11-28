@@ -62,6 +62,21 @@ class FeedOrderTest {
         assertNull(entries.first { it.key == MEDIA }.card)
     }
 
+    // A fullscreen card is the feed's last page, wherever it stands in the
+    // stored order and even when it is pinned.
+    @Test
+    fun layoutPutsAFullscreenCardLast() {
+        val full = FeedCard(id = "full", fillPage = true, pinned = true)
+        val plain = FeedCard(id = "plain")
+        val pinned = FeedCard(id = "pinned", pinned = true)
+        val entries = FeedOrder.layout(
+            listOf("full", "plain", MEDIA, "pinned"),
+            listOf(full, plain, pinned),
+            shownBuiltIns = setOf(MEDIA)
+        )
+        assertEquals(listOf("pinned", "plain", MEDIA, "full"), entries.map { it.key })
+    }
+
     @Test
     fun frameDefaultsOnForOldCards() {
         assertEquals(true, FeedCard(id = "old").showFrame)

@@ -102,9 +102,18 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
             applyCornerClip()
         }
 
+    // A "Fullscreen" card's widget is the whole screen, which has no
+    // corners to round: the launcher pins a square outline and keeps the
+    // framework's own rounding out, the way a chosen radius does.
+    var squareCorners: Boolean = false
+        set(value) {
+            field = value
+            applyCornerClip()
+        }
+
     private val outline = object : ViewOutlineProvider() {
         override fun getOutline(view: View, outline: Outline) {
-            outline.setRoundRect(0, 0, view.width, view.height, cornerRadiusPx)
+            outline.setRoundRect(0, 0, view.width, view.height, if (squareCorners) 0f else cornerRadiusPx)
         }
     }
 
@@ -113,12 +122,12 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
     // public setters - long after any synchronous re-assertion. While the
     // launcher owns a radius, competing writes are ignored.
     override fun setOutlineProvider(provider: ViewOutlineProvider?) {
-        if (cornerRadiusPx > 0f && provider !== outline) return
+        if (pinned && provider !== outline) return
         super.setOutlineProvider(provider)
     }
 
     override fun setClipToOutline(clip: Boolean) {
-        if (cornerRadiusPx > 0f && !clip) return
+        if (pinned && !clip) return
         super.setClipToOutline(clip)
     }
 
@@ -129,8 +138,12 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
         applyCornerClip()
     }
 
+    // The launcher owns the shape: a radius it was given, or the square
+    // of a full-page widget. Otherwise the framework keeps its own.
+    private val pinned: Boolean get() = cornerRadiusPx > 0f || squareCorners
+
     private fun applyCornerClip() {
-        if (cornerRadiusPx > 0f) {
+        if (pinned) {
             super.setOutlineProvider(outline)
             super.setClipToOutline(true)
             invalidateOutline()

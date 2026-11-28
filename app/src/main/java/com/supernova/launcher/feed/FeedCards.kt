@@ -35,7 +35,7 @@ data class FeedCard(
     // header row, so a featured widget sits on the page as on the home
     // screen. Its menu is then a long-press away.
     val showFrame: Boolean = true,
-    // "Fill the page": a featured widget grows so the whole card fills the
+    // "Fullscreen": a featured widget grows so the whole card fills the
     // feed page's visible height (CardFill). Elsewhere (search, previews)
     // it keeps widgetHeight. Absent in older stores, so off.
     val fillPage: Boolean = false

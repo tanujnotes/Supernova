@@ -5,9 +5,11 @@ import android.content.Context
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.ViewGroup
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import kotlin.math.abs
 
 // The feed's card list. A press on a widget's own scrolling content (a
 // bookmarks or notes list) is the widget's: the list scrolls under the
@@ -23,16 +25,58 @@ class FeedRecyclerView @JvmOverloads constructor(
     var widgetHolds = false
         private set
 
+    // Whether a row is a "Fullscreen" card (FeedFillPages sets it).
+    var fullPageRow: ((View) -> Boolean)? = null
+
+    private var downY = 0f
+    private var directionKnown = false
+
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
-        // A press that stops a fling stays the list's, as it always was.
-        if (ev.actionMasked == MotionEvent.ACTION_DOWN) {
-            widgetHolds = scrollState != SCROLL_STATE_SETTLING && scrollingWidgetAt(this, ev.rawX, ev.rawY, false)
+        when (ev.actionMasked) {
+            // A press that stops a fling stays the list's, as it always was.
+            MotionEvent.ACTION_DOWN -> {
+                downY = ev.rawY
+                directionKnown = false
+                widgetHolds = scrollState != SCROLL_STATE_SETTLING &&
+                    scrollingWidgetAt(this, ev.rawX, ev.rawY, false, EITHER_WAY)
+            }
+            // A full-page widget covers the screen, so the page would have
+            // nowhere left to be dragged by: once such a widget's own
+            // content can go no further the drag is the page's, which is
+            // what brings the search pill back. Smaller widgets keep every
+            // drag, end of their list or not, as in the reference (#354).
+            MotionEvent.ACTION_MOVE -> onDragStarts(ev)
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> Unit
         }
         val handled = super.dispatchTouchEvent(ev)
         if (ev.actionMasked == MotionEvent.ACTION_UP || ev.actionMasked == MotionEvent.ACTION_CANCEL) {
             widgetHolds = false
         }
         return handled
+    }
+
+    // The drag's direction is known. A full-page card's widget covers the
+    // screen, so the page would have nowhere left to be dragged by: it
+    // hands the drag back to the page when its own content can go no
+    // further that way (which brings the search pill in), and whenever the
+    // page is still part way down, so an upward drag closes that gap
+    // first and the card snaps back to the whole screen.
+    private fun onDragStarts(ev: MotionEvent) {
+        if (!widgetHolds || directionKnown) return
+        val travel = ev.rawY - downY
+        if (abs(travel) <= ViewConfiguration.get(context).scaledTouchSlop) return
+        directionKnown = true
+        val row = findChildViewUnder(ev.x, ev.y)?.takeIf { fullPageRow?.invoke(it) == true }
+        if (row != null) {
+            val up = travel < 0
+            widgetHolds = !(up && row.top > 0) &&
+                scrollingWidgetAt(this, ev.rawX, ev.rawY, false, if (up) 1 else -1)
+        }
+    }
+
+    private companion object {
+        // Any direction the widget's content can still move in.
+        const val EITHER_WAY = 0
     }
 }
 
@@ -43,12 +87,18 @@ class FeedLayoutManager(context: Context, private val held: () -> Boolean) : Lin
 }
 
 // Whether a view under the screen point (x, y), inside a hosted widget,
-// can scroll up or down.
-private fun scrollingWidgetAt(view: View, x: Float, y: Float, inWidget: Boolean): Boolean {
+// can scroll - either way (direction 0), or the one way asked for.
+private fun scrollingWidgetAt(view: View, x: Float, y: Float, inWidget: Boolean, direction: Int): Boolean {
     if (view.visibility != View.VISIBLE || !contains(view, x, y)) return false
     val widget = inWidget || view is AppWidgetHostView
-    return (widget && (view.canScrollVertically(1) || view.canScrollVertically(-1))) ||
-        view is ViewGroup && (0 until view.childCount).any { scrollingWidgetAt(view.getChildAt(it), x, y, widget) }
+    val scrolls = if (direction == 0) {
+        view.canScrollVertically(1) || view.canScrollVertically(-1)
+    } else {
+        view.canScrollVertically(direction)
+    }
+    return (widget && scrolls) ||
+        view is ViewGroup &&
+        (0 until view.childCount).any { scrollingWidgetAt(view.getChildAt(it), x, y, widget, direction) }
 }
 
 private val location = IntArray(2)

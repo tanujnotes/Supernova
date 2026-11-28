@@ -32,6 +32,9 @@ import java.util.UUID
 // Undo.
 object CustomCardEditorSheet {
 
+    // A row that is off for now, as the folder editor greys its own.
+    private const val DISABLED_ALPHA = 0.5f
+
     // The host's widget flow for a widget card: the picker, then the bind
     // into a card id already saved. Null where no widget can be bound
     // (Settings): Change then hides.
@@ -175,11 +178,18 @@ object CustomCardEditorSheet {
         dialog.show()
     }
 
-    // A widget card's height: Fill the page, or a set height on the stepper.
+    // A widget card's height: Fullscreen, or a set height on the stepper.
     private fun bindHeight(activity: AppCompatActivity, binding: SheetCardEditorBinding, draft: Draft) {
         fun refresh() {
             binding.cardHeightHint.visibility = if (draft.fillPage) View.VISIBLE else View.GONE
             binding.cardWidgetHeightStepper.visibility = if (draft.fillPage) View.GONE else View.VISIBLE
+            // A fullscreen card is the feed's last page whatever else it
+            // is, so there is no top to pin it to: the row greys out and
+            // the switch goes off.
+            if (draft.fillPage) binding.cardPin.isChecked = false
+            binding.cardPin.isEnabled = !draft.fillPage
+            binding.cardPinRow.isEnabled = !draft.fillPage
+            binding.cardPinRow.alpha = if (draft.fillPage) DISABLED_ALPHA else 1f
             binding.cardWidgetHeightValue.text =
                 activity.getString(R.string.card_widget_height_value, draft.widgetHeightDp)
             binding.cardWidgetHeightSeek.progress =

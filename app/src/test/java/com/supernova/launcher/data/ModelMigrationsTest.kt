@@ -114,4 +114,22 @@ class ModelMigrationsTest {
         )
         assertEquals(model, ModelMigrations.migrate(model))
     }
+
+    // Only one card is fullscreen, and it is never pinned: a store written
+    // before those rules is put right on decode.
+    @Test
+    fun decodeKeepsOneUnpinnedFullscreenCard() {
+        val raw = """
+            {"version":6,"items":[],"feedCards":[
+              {"id":"a","fillPage":true,"pinned":true},
+              {"id":"b","fillPage":true},
+              {"id":"c"}
+            ]}
+        """.trimIndent()
+
+        val cards = ModelMigrations.migrate(json.decodeFromString<LauncherModel>(raw)).feedCards
+
+        assertEquals(listOf(true, false, false), cards.map { it.fillPage })
+        assertEquals(listOf(false, false, false), cards.map { it.pinned })
+    }
 }

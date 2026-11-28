@@ -14,7 +14,25 @@ object ModelMigrations {
                 else -> current.copy(version = CURRENT_MODEL_VERSION)
             }
         }
-        return current
+        return fullscreenCardRules(current)
+    }
+
+    // One card at most is fullscreen, and it is never pinned: it is the
+    // feed's last page whatever else it is. A store written before those
+    // rules, a backup from one, or hand-edited JSON can break both - the
+    // first fullscreen card keeps it, the others go back to their own
+    // height, and the pin goes.
+    private fun fullscreenCardRules(model: LauncherModel): LauncherModel {
+        val cards = model.feedCards
+        val keeps = cards.firstOrNull { it.fillPage }?.id
+        val fixed = cards.map { card ->
+            when {
+                !card.fillPage -> card
+                card.id != keeps -> card.copy(fillPage = false)
+                else -> card.copy(pinned = false)
+            }
+        }
+        return if (fixed == cards) model else model.copy(feedCards = fixed)
     }
 
     // v2 added LauncherItem.userSerial; the serialization default already stamps

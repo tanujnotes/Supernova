@@ -965,7 +965,6 @@
     <string name="feed_media_needs_access">Needs notification access</string>
     <string name="feed_media_needs_access_summary">Tap to grant it, so the card can show what’s playing</string>
     <string name="feed_disabled_hint">Enable the feed page in Settings first</string>
-    <string name="feed_add_card">Add card</string>
     <string name="feed_calendar_title">Calendar</string>
     <string name="feed_calendar_permission">Allow calendar access to see upcoming events</string>
     <string name="feed_contacts_title">Starred contacts</string>
@@ -977,7 +976,7 @@
     <string name="media_next">Next track</string>
     <string name="media_previous">Previous track</string>
     <string name="card_widget_height_value">%1$d dp</string>
-    <string name="card_widget_fill">Fill the page</string>
+    <string name="card_widget_fill">Fullscreen</string>
     <string name="feed_settings">Feed settings</string>
     <string name="feed_empty_title">Your feed</string>
     <string name="feed_empty_text">Keep the widgets, apps and shortcuts you reach for most one swipe from home.</string>
@@ -1006,12 +1005,12 @@
     <string name="card_item_remove">Remove %1$s</string>
     <string name="card_large_tile">Show the first as a large tile</string>
     <string name="card_summary_widget">Widget</string>
-    <string name="card_summary_fills">Widget · Fills the page</string>
+    <string name="card_summary_fills">Widget · Fullscreen</string>
     <plurals name="card_items_summary">
         <item quantity="one">%d app or shortcut</item>
         <item quantity="other">%d apps and shortcuts</item>
     </plurals>
-    <string name="card_widget_fill_desc">The card takes the whole page, and the feed stops on it as you scroll.</string>
+    <string name="card_widget_fill_desc">The widget takes the whole screen, with no card around it. It sits last in the feed, and the feed stops on it as you scroll.</string>
     <string name="card_frame">Card background</string>
     <string name="card_frame_desc">Off shows the widget on its own</string>
     <string name="card_reorder">Drag to reorder</string>

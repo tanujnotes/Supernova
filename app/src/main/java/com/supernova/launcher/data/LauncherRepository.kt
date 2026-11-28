@@ -778,11 +778,18 @@ class LauncherRepository(private val context: Context) {
     suspend fun upsertFeedCard(card: com.supernova.launcher.feed.FeedCard) {
         mutate { current ->
             val cards = current.feedCards
+            val saved = if (cards.any { it.id == card.id }) {
+                cards.map { if (it.id == card.id) card else it }
+            } else {
+                cards + card
+            }
+            // One card at a time fills the page: the one just saved takes
+            // it from whichever card had it.
             current.copy(
-                feedCards = if (cards.any { it.id == card.id }) {
-                    cards.map { if (it.id == card.id) card else it }
+                feedCards = if (card.fillPage) {
+                    saved.map { if (it.id == card.id) it else it.copy(fillPage = false) }
                 } else {
-                    cards + card
+                    saved
                 }
             )
         }
