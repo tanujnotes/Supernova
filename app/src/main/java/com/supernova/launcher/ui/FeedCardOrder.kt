@@ -158,12 +158,23 @@ class FeedCardDrag(
         // The menu is up as soon as the card is held, with no wait for the
         // finger: move it and the menu goes, and the drag has the card.
         heldKey?.let { order.openMenu(viewHolder, it, press) }
-        view.animate().scaleX(LIFT_SCALE).scaleY(LIFT_SCALE)
-            .setDuration(Animations.duration(viewModel.state.value.prefs, LIFT_MS)).start()
+        // The same small growth whatever the card's size: a fraction of a
+        // tall card is a lot of pixels. A fullscreen card is left alone
+        // altogether - it is the screen, and there is nothing around it
+        // for a lift or a fade to read against.
+        if (!heldIsFullscreen(viewHolder)) {
+            val lift = 1f + view.dp(LIFT_DP).toFloat() / maxOf(view.width, view.height).coerceAtLeast(1)
+            view.animate().scaleX(lift).scaleY(lift).alpha(HELD_ALPHA)
+                .setDuration(Animations.duration(viewModel.state.value.prefs, LIFT_MS)).start()
+        }
         // Neighbours slide aside rather than jump while a card is held; the
         // feed has no item animations otherwise.
         (view.parent as? RecyclerView)?.itemAnimator = DefaultItemAnimator()
     }
+
+    private fun heldIsFullscreen(viewHolder: RecyclerView.ViewHolder): Boolean =
+        (adapter.rowsShown.getOrNull(viewHolder.bindingAdapterPosition) as? FeedAdapter.Row.Custom)
+            ?.card?.fillPage == true
 
     override fun onChildDraw(
         c: Canvas,
@@ -195,6 +206,7 @@ class FeedCardDrag(
         view.animate().cancel()
         view.scaleX = 1f
         view.scaleY = 1f
+        view.alpha = 1f
         val key = heldKey
         holding = false
         heldKey = null
@@ -206,8 +218,10 @@ class FeedCardDrag(
     }
 
     private companion object {
-        // A picked-up card grows this much, over this long.
-        const val LIFT_SCALE = 1.03f
+        // A picked-up card grows by this much across its longest side and
+        // fades to this, over this long.
+        const val LIFT_DP = 6
+        const val HELD_ALPHA = 0.8f
         const val LIFT_MS = 120L
     }
 }

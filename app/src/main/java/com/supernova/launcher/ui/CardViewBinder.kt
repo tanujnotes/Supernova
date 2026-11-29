@@ -98,7 +98,12 @@ class CardViewBinder(
         val featured = binding.customFeatured
         val hosted = featured.getChildAt(0) as? android.appwidget.AppWidgetHostView
         val box = fillSpace?.takeIf { card.fillPage }?.invoke()?.takeIf { it.width > 0 && it.height > 0 }
-        (hosted as? SupernovaWidgetHostView)?.squareCorners = box != null
+        (hosted as? SupernovaWidgetHostView)?.let {
+            it.squareCorners = box != null
+            // Whatever the pull left on it: the feed sets it again on the
+            // next layout if this card is still the fullscreen one.
+            it.cardInset = SupernovaWidgetHostView.CardInset()
+        }
         if (hosted == null || box == null) {
             val gap = root.context.dp(CARD_GAP_DP)
             margins?.setMargins(0, gap, 0, gap)

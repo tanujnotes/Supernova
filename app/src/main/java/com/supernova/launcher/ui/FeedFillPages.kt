@@ -4,10 +4,12 @@ import android.graphics.Rect
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.LinearSmoothScroller
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.SnapHelper
 import com.supernova.launcher.feed.CardFill
 import com.supernova.launcher.feed.FillSnap
+import com.supernova.launcher.widget.SupernovaWidgetHostView
 
 // "Fullscreen" cards in the feed list: their widget is sized to the
 // list's whole box, padding included (CardViewBinder.fillSpace), so the
@@ -26,7 +28,10 @@ class FeedFillPages(
     private val adapter: FeedAdapter,
     private val binder: CardViewBinder,
     // A card is being dragged to a new place: no snapping under it.
-    private val cardHeld: () -> Boolean
+    private val cardHeld: () -> Boolean,
+    // The corner radius a widget has on this launcher, which a card
+    // pulled off the screen rounds up to.
+    private val cornerRadiusPx: () -> Float = { 0f }
 ) {
     private var applied: CardFill.Box? = null
     // The way the list last moved: towards later items or back.
@@ -106,14 +111,27 @@ class FeedFillPages(
     // The page opened: the full-page card, which the feed keeps last,
     // takes the whole screen at once, with the cards above it and the
     // search pill a scroll up away.
-    fun showFillPage() {
+    // To the fullscreen page: on opening, at once, with the page already
+    // there in the first frame; after a card is made fullscreen, by
+    // travelling, which carries the look with it - the gaps close and
+    // the corners square off on the way in (syncHeader).
+    fun showFillPage(smooth: Boolean = false) {
         val position = adapter.rowsShown.indices.firstOrNull(::isFill) ?: return
         val list = attached ?: return
         (list.layoutManager as? LinearLayoutManager)?.let { lm ->
-            lm.scrollToPositionWithOffset(position, 0)
-            list.post {
-                lm.findViewByPosition(position)?.let { card -> if (card.top != 0) list.scrollBy(0, card.top) }
-                syncHeader()
+            if (smooth) {
+                val scroller = object : LinearSmoothScroller(list.context) {
+                    override fun getVerticalSnapPreference(): Int = SNAP_TO_START
+                }
+                scroller.targetPosition = position
+                lm.startSmoothScroll(scroller)
+            } else {
+                lm.scrollToPositionWithOffset(position, 0)
+                list.post {
+                    lm.findViewByPosition(position)
+                        ?.let { card -> if (card.top != 0) list.scrollBy(0, card.top) }
+                    syncHeader()
+                }
             }
         }
     }
@@ -137,6 +155,24 @@ class FeedFillPages(
             val offset = onScreen.minOfOrNull { it.top - headerSpace }?.coerceIn(-headerSpace, 0) ?: 0
             view.translationY = offset.toFloat()
         }
+        // A full-page card is the bare screen while it has it, and a card
+        // like any other once it is pulled off it: as it comes down its
+        // widget takes the feed's gaps and its corners round off, and
+        // going back it gives them up again. Driven by where the card
+        // stands, so the drag and the snap that follows animate it.
+        if (list != null) {
+            val gap = list.context.dp(CardViewBinder.CARD_GAP_DP).toFloat()
+            onScreen.forEach { row ->
+                val widget = widgetIn(row) as? SupernovaWidgetHostView ?: return@forEach
+                val pulled =
+                    if (headerSpace > 0) (row.top.toFloat() / headerSpace).coerceIn(0f, 1f) else 0f
+                widget.cardInset = SupernovaWidgetHostView.CardInset(
+                    x = list.paddingLeft * pulled,
+                    y = gap * pulled,
+                    radius = cornerRadiusPx() * pulled
+                )
+            }
+        }
         setCovered(list != null && onScreen.any { it.top <= 0 && it.bottom >= list.height })
     }
 
@@ -148,13 +184,20 @@ class FeedFillPages(
         onCovered?.invoke(value)
     }
 
-    // The first card, when it is a full-page one standing down from the
-    // screen's top with the pill showing over it - part way, or all the
-    // way with the pill fully in.
+    // A full-page card standing down from the screen's top, near enough
+    // that a release should put it back: the first card all the way down
+    // to the pill fully in (the pill is its other rest), any other only
+    // while the pull is small - past that the feed is being scrolled to
+    // the cards above, and that is left alone.
     private fun revealOf(list: RecyclerView): View? {
-        val lm = list.layoutManager as? LinearLayoutManager
-        val first = lm?.takeIf { headerSpace > 0 && isFill(0) }?.findViewByPosition(0)
-        return first?.takeIf { it.top in 1..headerSpace }
+        val lm = (list.layoutManager as? LinearLayoutManager)?.takeIf { headerSpace > 0 } ?: return null
+        return (0 until lm.childCount)
+            .mapNotNull { lm.getChildAt(it) }
+            .filter { isFill(lm.getPosition(it)) }
+            .firstOrNull { child ->
+                val reach = if (lm.getPosition(child) == 0) headerSpace else headerSpace / 2
+                child.top in 1..reach
+            }
     }
 
     // Every laid-out full-page row is the list's height, now and after
@@ -296,4 +339,11 @@ class FeedFillPages(
     private companion object {
         const val TOLERANCE_DP = 2
     }
+}
+
+// The hosted widget inside a card's row, if it has one.
+fun widgetIn(view: View): View? = when {
+    view is android.appwidget.AppWidgetHostView -> view
+    view is ViewGroup -> (0 until view.childCount).firstNotNullOfOrNull { widgetIn(view.getChildAt(it)) }
+    else -> null
 }

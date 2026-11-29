@@ -448,6 +448,9 @@ class FeedController(
                     .distinctUntilChanged().drop(1).collect { rebuild() }
             }
         }
+        // Opening is not a change of fullscreen card: the page goes
+        // straight to it below rather than travelling there.
+        fullscreenCard = viewModel.feedCards().firstOrNull { it.fillPage }?.id
         rebuild()
         // The page opens on the full-page card, so it has the screen from
         // the first frame; the list says so again once it is laid out.
@@ -533,6 +536,13 @@ class FeedController(
         // The last full-page card may have gone with this rebuild.
         if (!hasFullPageCard()) pageCovered = false
         applyStatusBar()
+        // A card made fullscreen while the page is open: the feed goes to
+        // it, so the choice shows itself rather than waiting to be found.
+        val fullscreen = viewModel.feedCards().firstOrNull { it.fillPage }?.id
+        if (fullscreen != null && fullscreen != fullscreenCard) {
+            ui?.feedRecycler?.post { fillPages?.showFillPage(smooth = true) }
+        }
+        fullscreenCard = fullscreen
     }
 
     private fun readyMadeOff(prefs: LauncherPrefs): List<String> = listOfNotNull(
@@ -587,7 +597,12 @@ class FeedController(
 
         pane.feedRecycler.adapter = adapter
         pane.feedRecycler.itemAnimator = null
-        fillPages = FeedFillPages(adapter, cardBinder) { cardDrag.holding }
+        fillPages = FeedFillPages(
+            adapter,
+            cardBinder,
+            cardHeld = { cardDrag.holding },
+            cornerRadiusPx = { context.dp(viewModel.state.value.prefs.widgetCornerRadius).toFloat() }
+        )
             .also {
                 it.attach(pane.feedRecycler, pane.feedHeaderRow)
                 it.onCovered = { covered ->
@@ -761,17 +776,13 @@ class FeedController(
         resizing = null
     }
 
-    // The hosted widget inside a card's row.
-    private fun widgetIn(row: View): View? = when {
-        row is android.appwidget.AppWidgetHostView -> row
-        row is ViewGroup -> (0 until row.childCount).firstNotNullOfOrNull { widgetIn(row.getChildAt(it)) }
-        else -> null
-    }
-
     // The status bar goes while a full-page card has the screen: its
     // widget is the whole screen, status bar included. Scroll the page
     // off that card and the bar comes back; snap onto it and it goes.
     private var pageCovered = false
+
+    // The card that was fullscreen when the feed last rebuilt.
+    private var fullscreenCard: String? = null
 
     private fun applyStatusBar() {
         setStatusBarHidden(shown && pageCovered)
