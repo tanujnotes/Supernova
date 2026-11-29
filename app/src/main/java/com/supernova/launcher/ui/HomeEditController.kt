@@ -180,10 +180,14 @@ class HomeEditController(
         isOpen = true
         val ov = overlay ?: ViewEditModeBinding.bind(binding.editModeStub.inflate()).also { inflated ->
             overlay = inflated
-            inflated.editHomeMarker.setOnClickListener {
+            listOf(
+                inflated.editHomeMarker, inflated.editRemovePage, inflated.editChipWallpapers, inflated.editChipSettings
+            ).forEach(PressScale::attach)
+            inflated.root.alpha = 0f
+            inflated.editHomeMarker.onTapWhen(::isOpen) {
                 // The slot isn't a page to make home.
-                if (host.onAddPage()) return@setOnClickListener
-                if (DesktopLock.refused(activity, viewModel)) return@setOnClickListener
+                if (host.onAddPage()) return@onTapWhen
+                if (DesktopLock.refused(activity, viewModel)) return@onTapWhen
                 host.setDefaultPage(host.currentPage())
                 it.announceForAccessibility(activity.getString(R.string.edit_home_page_set))
                 // Saved in the background, so the stored home page is still
@@ -191,20 +195,21 @@ class HomeEditController(
                 // where before it stayed dim until a swipe away and back.
                 showMarker(isDefault = true)
             }
-            inflated.editRemovePage.setOnClickListener {
-                if (DesktopLock.refused(activity, viewModel)) return@setOnClickListener
+            inflated.editRemovePage.onTapWhen(::isOpen) {
+                if (DesktopLock.refused(activity, viewModel)) return@onTapWhen
                 if (!host.onAddPage() && host.canRemoveCurrentPage()) host.removeCurrentPage()
             }
-            inflated.editChipWallpapers.setOnClickListener {
+            inflated.editChipWallpapers.onTapWhen(::isOpen) {
                 exit()
                 host.openWallpapers()
             }
-            inflated.editChipSettings.setOnClickListener {
+            inflated.editChipSettings.onTapWhen(::isOpen) {
                 exit()
                 host.openSettings()
             }
         }
         applyOverlayInsets(ov)
+        // It fades in from where it is: clear, or part way through fading out.
         ov.root.visibility = View.VISIBLE
         host.setAddPageSlot(true)
 
@@ -241,10 +246,9 @@ class HomeEditController(
         pager.pivotX = pager.width / 2f
         pager.pivotY = 0f
         pager.animate().scaleX(scale).scaleY(scale).translationY(shift.toFloat()).setDuration(duration).start()
-        binding.dockBar.animate().alpha(0f).setDuration(duration).start()
-        binding.dockSwipeIndicator.animate().alpha(0f).setDuration(duration).start()
-        binding.desktopSearchBar.animate().alpha(0f).setDuration(duration).start()
-        binding.pageIndicator.animate().alpha(0f).setDuration(duration).start()
+        val fadeMs = Animations.duration(prefs, FADE_MS)
+        fadeHomeChrome(0f, fadeMs)
+        ov.root.fade(1f, fadeMs)
 
         // The sheet wears the drawer surface color, and the nav bar takes the
         // same color so the sheet reads as running under it; the window's
@@ -290,7 +294,13 @@ class HomeEditController(
         }
     }
 
-    fun exit() {
+    // The home screen's own chrome, which makes way for edit mode's.
+    private fun fadeHomeChrome(alpha: Float, durationMs: Long) =
+        listOf(binding.dockBar, binding.dockSwipeIndicator, binding.desktopSearchBar, binding.pageIndicator)
+            .forEach { it.fade(alpha, durationMs) }
+
+    // animate = false: its buttons are gone at once, for a reset nobody sees.
+    fun exit(animate: Boolean = true) {
         if (!isOpen) return
         isOpen = false
         host.cancelPageDrag()
@@ -301,15 +311,15 @@ class HomeEditController(
                 ?.hideSoftInputFromWindow(binding.editWidgetSearch.windowToken, 0)
             binding.editWidgetSearch.clearFocus()
         }
-        overlay?.root?.visibility = View.GONE
-        host.setAddPageSlot(false)
         val prefs = viewModel.state.value.prefs
+        val fadeMs = Animations.duration(prefs, FADE_MS)
+        overlay?.root?.let { root ->
+            root.fade(0f, if (animate) fadeMs else 0L) { if (!isOpen) root.visibility = View.GONE }
+        }
+        host.setAddPageSlot(false)
         val duration = Animations.duration(prefs, ZOOM_MS)
         binding.workspacePager.animate().scaleX(1f).scaleY(1f).translationY(0f).setDuration(duration).start()
-        binding.dockBar.animate().alpha(1f).setDuration(duration).start()
-        binding.dockSwipeIndicator.animate().alpha(1f).setDuration(duration).start()
-        binding.desktopSearchBar.animate().alpha(1f).setDuration(duration).start()
-        binding.pageIndicator.animate().alpha(1f).setDuration(duration).start()
+        fadeHomeChrome(1f, fadeMs)
         // Mirror applySystemChrome's resting nav-bar state.
         activity.window.navigationBarColor =
             if (prefs.transparentNav) android.graphics.Color.TRANSPARENT else android.graphics.Color.BLACK
@@ -365,7 +375,26 @@ class HomeEditController(
         const val MAX_SCALE = 0.84f
         const val PEEK_FRACTION = 0.22f
         const val ZOOM_MS = 220L
+        const val FADE_MS = 150L
         const val OPAQUE = 0xFF
         const val LIGHT_SURFACE = 0.5
     }
+}
+
+// What comes and goes eases out, quicker than the page's zoom, which moves
+// what is already there and keeps its own curve.
+private fun View.fade(alpha: Float, durationMs: Long, end: () -> Unit = {}) {
+    animate().cancel()
+    if (durationMs <= 0L) {
+        this.alpha = alpha
+        end()
+    } else {
+        animate().alpha(alpha).setDuration(durationMs).setInterpolator(Motion.OUT).withEndAction(end).start()
+    }
+}
+
+// Edit mode's buttons are still there to tap as they fade out with it
+// closed, and do nothing then.
+private fun View.onTapWhen(open: () -> Boolean, action: (View) -> Unit) = setOnClickListener {
+    if (open()) action(it)
 }

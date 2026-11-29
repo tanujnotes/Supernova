@@ -67,6 +67,7 @@ class SearchBarView @JvmOverloads constructor(
         isFocusable = true
         contentDescription = context.getString(R.string.search_hint)
         setOnClickListener { onTap?.invoke() }
+        PressScale.attach(this)
         setOnLongClickListener { onLongPress?.invoke(it); onLongPress != null }
 
         searchIcon.setImageResource(R.drawable.ic_search)
@@ -114,6 +115,7 @@ class SearchBarView @JvmOverloads constructor(
 
             val radius = dp(config.radius.coerceIn(0, DesktopSearchBarConfig.MAX_RADIUS)).toFloat()
             val alpha = (config.alpha.coerceIn(0f, 1f) * 255).toInt()
+            foreground = PressScale.ripple(resolved.text, radius)
             val glass = IconGlass.fromName(config.glass)
             if (glass != IconGlass.OFF) {
                 // A see-through bar would show its own shadow through it, and

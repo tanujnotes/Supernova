@@ -35,6 +35,10 @@ class FastScrollerView @JvmOverloads constructor(
     // so its owner hears of it here.
     internal var onDragStart: () -> Unit = {}
 
+    // A duration under the launcher's animation settings
+    // (Animations.duration); 0 and nothing animates.
+    internal var animationMs: (Long) -> Long = { it }
+
     private val density = resources.displayMetrics.density
     // The track's resting and dragging widths, the thumb's padding and its
     // height.
@@ -220,7 +224,8 @@ class FastScrollerView @JvmOverloads constructor(
             return
         }
         settleAnimator = ValueAnimator.ofFloat(from, to).apply {
-            duration = SETTLE_MS
+            duration = animationMs(SETTLE_MS)
+            interpolator = Motion.OUT
             addUpdateListener {
                 heldOffset = it.animatedValue as Float
                 invalidate()
@@ -253,7 +258,7 @@ class FastScrollerView @JvmOverloads constructor(
                 view.alpha = 0f
                 view.visibility = VISIBLE
             }
-            view.animate().alpha(1f).setDuration(FADE_MS).start()
+            view.animate().alpha(1f).setDuration(animationMs(FADE_MS)).setInterpolator(Motion.OUT).start()
         }
     }
 
@@ -261,7 +266,7 @@ class FastScrollerView @JvmOverloads constructor(
         val view = bubble ?: return
         if (!bubbleShown) return
         bubbleShown = false
-        view.animate().alpha(0f).setDuration(FADE_MS).withEndAction {
+        view.animate().alpha(0f).setDuration(animationMs(FADE_MS)).setInterpolator(Motion.OUT).withEndAction {
             if (!bubbleShown) view.visibility = INVISIBLE
         }.start()
     }
@@ -269,7 +274,8 @@ class FastScrollerView @JvmOverloads constructor(
     private fun animateWidth(target: Float) {
         widthAnimator?.cancel()
         widthAnimator = ValueAnimator.ofFloat(trackWidth, target).apply {
-            duration = FADE_MS
+            duration = animationMs(FADE_MS)
+            interpolator = Motion.OUT
             addUpdateListener {
                 trackWidth = it.animatedValue as Float
                 invalidate()

@@ -69,7 +69,7 @@ object AppEditSheet {
         val rawLabel = shortcut?.label ?: app?.let(viewModel::rawLabelOf).orEmpty()
         val current = shortcut?.edit ?: openingEdit(viewModel, app, placed, rawLabel)
 
-        dressForPreview(context, dialog, binding)
+        dressForPreview(context, viewModel, dialog, binding)
         if (viewModel.state.value.prefs.labsShowComponent && app != null && shortcut == null) {
             binding.editComponent.text = "${app.packageName}/${app.className}"
             binding.editComponent.visibility = android.view.View.VISIBLE
@@ -151,7 +151,12 @@ object AppEditSheet {
     // while the sheet is up, leaving that window showing only the wallpaper,
     // and the sheet doesn't dim it. The sheet covers nearly the whole
     // screen, so nothing is lost; the content comes back as it closes.
-    private fun dressForPreview(context: Context, dialog: android.app.Dialog, binding: SheetAppEditBinding) {
+    private fun dressForPreview(
+        context: Context,
+        viewModel: LauncherViewModel,
+        dialog: android.app.Dialog,
+        binding: SheetAppEditBinding
+    ) {
         binding.editTitle.visibility = android.view.View.GONE
         binding.cancelButton.setOnClickListener { dialog.dismiss() }
         dialog.window?.let { window ->
@@ -159,8 +164,12 @@ object AppEditSheet {
             window.setDimAmount(0f)
         }
         val home = context.findActivity()?.findViewById<android.view.View>(android.R.id.content) ?: return
-        home.animate().alpha(0f).setDuration(HOME_FADE_MS)
-        dialog.setOnDismissListener { home.animate().alpha(1f).setDuration(HOME_FADE_MS) }
+        fun fade(alpha: Float) {
+            home.animate().alpha(alpha).setInterpolator(Motion.OUT)
+                .setDuration(Animations.duration(viewModel.state.value.prefs, HOME_FADE_MS))
+        }
+        fade(0f)
+        dialog.setOnDismissListener { fade(1f) }
     }
 
     private fun Context.findActivity(): android.app.Activity? {

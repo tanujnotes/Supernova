@@ -9,8 +9,9 @@ import androidx.viewpager2.widget.ViewPager2
 import com.supernova.launcher.R
 
 // A view's on-screen rect, its own scale included (edit mode zooms the
-// workspace pager out). An icon image carries no scale of its own: each
-// surface sizes the icon's box to its icon size instead.
+// workspace pager out). An icon image carries no scale of its own but a
+// press's (PressScale), which a drag drops before it measures: each surface
+// sizes the icon's box to its icon size instead.
 internal fun View.screenRect(): Rect {
     val location = IntArray(2)
     getLocationOnScreen(location)

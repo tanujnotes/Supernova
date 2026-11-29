@@ -1,5 +1,6 @@
 <resources>
     <style name="Theme.Supernova" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="viewInflaterClass">com.supernova.launcher.ui.PressViewInflater</item>
         <item name="colorPrimary">@color/accent</item>
         <item name="colorControlHighlight">@color/rippleHighlight</item>
         <item name="android:colorControlHighlight">@color/rippleHighlight</item>
@@ -36,6 +37,7 @@
     </style>
 
     <style name="Theme.Supernova.Transparent" parent="Theme.MaterialComponents.DayNight.Dialog.Alert">
+        <item name="viewInflaterClass">com.supernova.launcher.ui.PressViewInflater</item>
         <item name="colorPrimary">@color/accent</item>
         <item name="colorControlHighlight">@color/rippleHighlight</item>
         <item name="android:colorControlHighlight">@color/rippleHighlight</item>
@@ -61,11 +63,25 @@
         <item name="elevationOverlayEnabled">false</item>
     </style>
 
-    <!-- Enter is driven in-view (the card expands out of the tapped folder
-         icon); this style only covers dismiss paths that bypass the animated
-         collapse, e.g. the back key or launching an app from the folder. -->
-    <style name="FolderPopupAnimation">
-        <item name="android:windowExitAnimation">@anim/folder_out</item>
+    <!-- A menu's close, by the corner it goes into (MenuMotion). Its open is
+         animated in its own views. -->
+    <style name="Animation.Supernova.Menu.TopLeft" parent="">
+        <item name="android:windowExitAnimation">@anim/menu_out_top_left</item>
+    </style>
+    <style name="Animation.Supernova.Menu.TopRight" parent="">
+        <item name="android:windowExitAnimation">@anim/menu_out_top_right</item>
+    </style>
+    <style name="Animation.Supernova.Menu.BottomLeft" parent="">
+        <item name="android:windowExitAnimation">@anim/menu_out_bottom_left</item>
+    </style>
+    <style name="Animation.Supernova.Menu.BottomRight" parent="">
+        <item name="android:windowExitAnimation">@anim/menu_out_bottom_right</item>
+    </style>
+
+    <!-- The bottom sheets' own open and close. -->
+    <style name="Animation.Supernova.BottomSheet" parent="Animation.MaterialComponents.BottomSheetDialog">
+        <item name="android:windowEnterAnimation">@anim/sheet_in</item>
+        <item name="android:windowExitAnimation">@anim/sheet_out</item>
     </style>
 
     <!-- Drawer group tabs: title case at label weight, not Material's
@@ -248,6 +264,7 @@
          a black strip. -->
     <style name="ThemeOverlay.Supernova.BottomSheet" parent="ThemeOverlay.MaterialComponents.BottomSheetDialog">
         <item name="bottomSheetStyle">@style/Widget.Supernova.BottomSheet</item>
+        <item name="android:windowAnimationStyle">@style/Animation.Supernova.BottomSheet</item>
         <item name="colorSurface">@color/raised</item>
         <item name="colorOnSurface">@color/textPrimary</item>
         <item name="colorPrimary">?attr/colorAccent</item>

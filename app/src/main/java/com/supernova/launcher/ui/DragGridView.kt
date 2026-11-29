@@ -126,7 +126,7 @@ class DragGridView @JvmOverloads constructor(
                 alpha = 0f
                 visibility = VISIBLE
             }
-            if (fadeMs > 0L) animate().alpha(1f).setDuration(fadeMs).start() else alpha = 1f
+            if (fadeMs > 0L) animate().alpha(1f).setDuration(fadeMs).setInterpolator(Motion.OUT).start() else alpha = 1f
         }
         invalidate()
     }
@@ -137,7 +137,8 @@ class DragGridView @JvmOverloads constructor(
         showing = false
         animate().cancel()
         if (fadeMs > 0L && isShown) {
-            animate().alpha(0f).setDuration(fadeMs).withEndAction { if (!showing) clear() }.start()
+            animate().alpha(0f).setDuration(fadeMs).setInterpolator(Motion.OUT)
+                .withEndAction { if (!showing) clear() }.start()
         } else {
             clear()
         }

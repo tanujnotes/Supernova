@@ -401,7 +401,11 @@ class SearchResultsAdapter(
             val count = folders.size + apps.size
             if (grid.childCount > count) grid.removeViews(count, grid.childCount - count)
             val inflater = LayoutInflater.from(grid.context)
-            while (grid.childCount < count) grid.addView(ItemDrawerAppBinding.inflate(inflater, grid, false).root)
+            while (grid.childCount < count) {
+                val tile = ItemDrawerAppBinding.inflate(inflater, grid, false)
+                PressScale.attach(tile.appIcon)
+                grid.addView(tile.root)
+            }
             folders.forEachIndexed { index, folder ->
                 val tile = ItemDrawerAppBinding.bind(grid.getChildAt(index))
                 tile.root.alpha = 1f
@@ -595,7 +599,8 @@ class SearchResultsAdapter(
             val button = android.widget.ImageButton(context).apply {
                 tag = ACTION_TAG
                 setImageResource(iconRes)
-                background = null
+                background = PressScale.borderlessRipple(context)
+                PressScale.attach(this)
                 contentDescription = context.getString(labelRes)
                 imageTintList = ColorStateList.valueOf(accentColor)
                 setOnClickListener { onClick() }

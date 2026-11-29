@@ -1,5 +1,9 @@
 package com.supernova.launcher.ui
 
+import android.animation.Animator
+import android.animation.AnimatorSet
+import android.animation.ObjectAnimator
+import android.animation.PropertyValuesHolder
 import android.content.Context
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
@@ -9,7 +13,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
-import android.view.animation.PathInterpolator
+import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.PopupWindow
 import androidx.core.view.ViewCompat
@@ -25,7 +29,8 @@ import kotlin.math.min
 // WINDOW mode is the classic anchored card; IMMERSIVE fills the screen over a
 // dimmed scrim. Content lives in a RecyclerView grid that scrolls vertically
 // or pages horizontally per FolderScroll. Reveal: the card expands
-// out of the folder icon that was tapped and collapses back into it.
+// out of the folder icon that was tapped and collapses back into it,
+// whatever closes it.
 class FolderPopup(private val context: Context) {
 
     fun show(
@@ -206,12 +211,10 @@ class FolderPopup(private val context: Context) {
             setBackgroundDrawable(ColorDrawable(0))
             elevation = 16f
             isOutsideTouchable = true
-            // The expand-from-icon enter animation is driven in-view below.
-            // The window style keeps a generic shrink+fade for the dismiss
-            // paths that bypass the animated close (back key, launching an
-            // app from the folder); 0 restores the old instant pop when
-            // animations are disabled.
-            animationStyle = if (animate) com.supernova.launcher.R.style.FolderPopupAnimation else 0
+            // Both ways are animated in-view below, the close as the
+            // window's exit transition. 0, not the -1 default, keeps the
+            // system's own popup animation out of it.
+            animationStyle = 0
             // Below Android 11 a resizing window is what reports the keyboard
             // at all; the card is lifted clear of it below either way. From
             // 11 the keyboard arrives as an inset, so the window keeps its
@@ -239,28 +242,32 @@ class FolderPopup(private val context: Context) {
         // centred in IMMERSIVE.
         var restingY = 0f
 
-        // Collapse back into the folder icon, then dismiss for real. The
-        // pivot/scale captured at open time make close the exact reverse.
+        // Collapse back into the folder icon. The pivot/scale captured at
+        // open time make close the exact reverse.
         var openScale = 0.3f
         var closing = false
-        fun animateClose() {
-            if (closing) return
-            if (!animate) {
-                popup.dismiss()
-                return
-            }
-            closing = true
-            binding.root.animate().alpha(0f).setDuration((CLOSE_MS * speed).toLong()).start()
-            binding.folderCard.animate()
-                .scaleX(openScale).scaleY(openScale)
+        fun collapse(): Animator {
+            binding.root.animate().cancel()
+            binding.folderCard.animate().cancel()
+            val card = ObjectAnimator.ofPropertyValuesHolder(
+                binding.folderCard,
+                PropertyValuesHolder.ofFloat(View.SCALE_X, openScale),
+                PropertyValuesHolder.ofFloat(View.SCALE_Y, openScale),
                 // Down from above the keyboard too, if the title had it up.
-                .translationY(restingY)
-                .setDuration((CLOSE_MS * speed).toLong())
-                .setInterpolator(COLLAPSE)
-                .withEndAction { popup.dismiss() }
-                .start()
+                PropertyValuesHolder.ofFloat(View.TRANSLATION_Y, restingY)
+            ).apply { interpolator = Motion.OUT }
+            // A gentler curve than the card's, whose collapse would be over
+            // behind a fade as quick as it is.
+            val fade = ObjectAnimator.ofFloat(binding.root, View.ALPHA, 0f).apply {
+                interpolator = DecelerateInterpolator()
+            }
+            return AnimatorSet().apply {
+                playTogether(card, fade)
+                duration = (CLOSE_MS * speed).toLong()
+            }
         }
-        binding.folderScrim.setOnClickListener { animateClose() }
+        if (animate) popup.exitTransition = PopupExit(anchor, ::collapse)
+        binding.folderScrim.setOnClickListener { popup.dismiss() }
 
         // Renaming in the title brings up the keyboard, which covered a card
         // opened low on the screen, title and all. While it is up the card
@@ -276,7 +283,7 @@ class FolderPopup(private val context: Context) {
             if (card.translationY == target) return
             if (animate) {
                 card.animate().translationY(target)
-                    .setDuration((LIFT_MS * speed).toLong()).setInterpolator(EXPAND).start()
+                    .setDuration((LIFT_MS * speed).toLong()).setInterpolator(Motion.MOVE).start()
             } else {
                 card.translationY = target
             }
@@ -301,6 +308,10 @@ class FolderPopup(private val context: Context) {
         }
 
         popup.setOnDismissListener {
+            closing = true
+            // Touches elsewhere still reach the window while it collapses,
+            // as outside ones; they are no business of a closed card's.
+            popup.setTouchInterceptor(null)
             val newName = binding.folderTitle.text?.toString().orEmpty()
             if (newName.isNotBlank() && newName != title) onRename(newName)
             onDismiss?.invoke()
@@ -316,7 +327,8 @@ class FolderPopup(private val context: Context) {
         }
 
         fun startExpand(card: View) {
-            binding.root.animate().alpha(1f).setDuration((SCRIM_MS * speed).toLong()).start()
+            binding.root.animate().alpha(1f).setInterpolator(Motion.OUT)
+                .setDuration((SCRIM_MS * speed).toLong()).start()
             if (!animate) return
             val anchorAt = IntArray(2).also(anchor::getLocationOnScreen)
             // The card is mid-transform, so derive its untransformed screen
@@ -325,10 +337,10 @@ class FolderPopup(private val context: Context) {
             val rootAt = IntArray(2).also(binding.root::getLocationOnScreen)
             val anchorCenterX = anchorAt[0] + anchor.width / 2f
             val anchorCenterY = anchorAt[1] + anchor.height / 2f
-            card.pivotX = (anchorCenterX - (rootAt[0] + card.left + card.translationX))
-                .coerceIn(0f, card.width.toFloat())
-            card.pivotY = (anchorCenterY - (rootAt[1] + card.top + card.translationY))
-                .coerceIn(0f, card.height.toFloat())
+            // Not kept to the card: one that stays clear of its icon (above
+            // the dock, or off the screen's edge) still comes out of it.
+            card.pivotX = anchorCenterX - (rootAt[0] + card.left + card.translationX)
+            card.pivotY = anchorCenterY - (rootAt[1] + card.top + card.translationY)
             openScale = (anchor.width.toFloat() / card.width.coerceAtLeast(1))
                 .coerceIn(0.15f, 0.45f)
             card.scaleX = openScale
@@ -336,7 +348,7 @@ class FolderPopup(private val context: Context) {
             card.animate()
                 .scaleX(1f).scaleY(1f)
                 .setDuration((OPEN_MS * speed).toLong())
-                .setInterpolator(EXPAND)
+                .setInterpolator(Motion.OUT)
                 .start()
         }
 
@@ -534,10 +546,5 @@ class FolderPopup(private val context: Context) {
         private const val CARD_CHROME_DP = 88
         private const val CARD_PADDING_DP = 32
         private const val MIN_GRID_DP = 96
-
-        // Material fast-out-slow-in out, and its accelerating counterpart
-        // for collapsing back into the icon.
-        private val EXPAND = PathInterpolator(0.4f, 0f, 0.2f, 1f)
-        private val COLLAPSE = PathInterpolator(0.4f, 0f, 1f, 1f)
     }
 }

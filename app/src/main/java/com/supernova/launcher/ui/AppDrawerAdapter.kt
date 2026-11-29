@@ -473,7 +473,7 @@ class AppDrawerAdapter(
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val inflater = LayoutInflater.from(parent.context)
         return when (viewType) {
-            TYPE_ROW -> RowHolder(ItemDrawerAppRowBinding.inflate(inflater, parent, false))
+            TYPE_ROW -> RowHolder(rowBinding(inflater, parent))
             TYPE_MARKS_HEADER -> HeaderHolder(
                 android.widget.TextView(parent.context).apply {
                     setText(R.string.search_with)
@@ -501,11 +501,17 @@ class AppDrawerAdapter(
                 }
             )
             TYPE_EMPTY -> EmptyHolder(parent.context)
-            TYPE_FOLDER_TILE -> FolderTileHolder(ItemDrawerAppBinding.inflate(inflater, parent, false))
-            TYPE_FOLDER_ROW -> FolderRowHolder(ItemDrawerAppRowBinding.inflate(inflater, parent, false))
-            else -> TileHolder(ItemDrawerAppBinding.inflate(inflater, parent, false))
+            TYPE_FOLDER_TILE -> FolderTileHolder(tileBinding(inflater, parent))
+            TYPE_FOLDER_ROW -> FolderRowHolder(rowBinding(inflater, parent))
+            else -> TileHolder(tileBinding(inflater, parent))
         }
     }
+
+    private fun tileBinding(inflater: LayoutInflater, parent: ViewGroup) =
+        ItemDrawerAppBinding.inflate(inflater, parent, false).also { PressScale.attach(it.appIcon) }
+
+    private fun rowBinding(inflater: LayoutInflater, parent: ViewGroup) =
+        ItemDrawerAppRowBinding.inflate(inflater, parent, false).also { PressScale.attach(it.appIcon) }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         when (holder) {

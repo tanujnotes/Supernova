@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The "+" on edit mode's add-page slot: the home marker's white disc with a
-     press ripple. -->
+<!-- Edit mode's round buttons, a white disc with a press ripple: the home
+     marker, Remove page and the add-page slot's "+". -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
     android:color="#33000000">
     <item>

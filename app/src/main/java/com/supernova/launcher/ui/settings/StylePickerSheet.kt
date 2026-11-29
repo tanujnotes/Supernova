@@ -15,6 +15,7 @@ import com.supernova.launcher.R
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.databinding.SheetStylePickerBinding
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.PressScale
 import com.supernova.launcher.ui.Steppers
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.textSizeOf
@@ -388,7 +389,7 @@ object StylePickerSheet {
         onPick: (ColorSpec) -> Unit
     ) {
         binding.swatchRows.removeAllViews()
-        val swatchParams = LinearLayout.LayoutParams(context.dp(40), context.dp(40)).apply {
+        val swatchParams = LinearLayout.LayoutParams(context.dp(SWATCH_DP), context.dp(SWATCH_DP)).apply {
             marginEnd = context.dp(8)
         }
         val labelParams = LinearLayout.LayoutParams(
@@ -468,6 +469,8 @@ object StylePickerSheet {
             view.scaleType = ImageView.ScaleType.CENTER_INSIDE
             view.setPadding(context.dp(10), context.dp(10), context.dp(10), context.dp(10))
         }
+        view.foreground = PressScale.ripple(PressScale.contrast(color), context.dp(SWATCH_DP) / 2f)
+        PressScale.attach(view)
         view.setOnClickListener { onClick() }
         return view
     }
@@ -480,6 +483,7 @@ object StylePickerSheet {
 
     private const val OPAQUE = 0xFF000000.toInt()
     private const val CUSTOM_SAVE_DELAY_MS = 300L
+    private const val SWATCH_DP = 40
     private const val CONTRAST_STEP = 5
     private const val FULL_OPACITY = 100
     private const val ALPHA_SHIFT = 24

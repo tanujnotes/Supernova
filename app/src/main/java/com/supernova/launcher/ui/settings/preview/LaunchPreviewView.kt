@@ -11,6 +11,7 @@ import android.view.animation.Transformation
 import android.widget.FrameLayout
 import com.supernova.launcher.R
 import com.supernova.launcher.ui.LaunchAnimation
+import com.supernova.launcher.ui.PressScale
 import kotlin.math.sin
 
 // The App animation picker's preview (#260): a mini home page whose icon
@@ -156,6 +157,7 @@ class LaunchPreviewView(
         const val CLOSE_AT = OPEN_AT + OPEN_MS + HOLD_MS
         const val CLOSE_MS = 240L
         const val LOOP_MS = CLOSE_AT + CLOSE_MS + 300L
-        const val PRESS_DEPTH = 0.1f
+        // As far as a pressed icon really dips.
+        const val PRESS_DEPTH = 1f - PressScale.PRESSED
     }
 }

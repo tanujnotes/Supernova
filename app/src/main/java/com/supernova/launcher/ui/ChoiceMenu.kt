@@ -83,7 +83,8 @@ object ChoiceMenu {
         // Index of the option currently in force, or -1 when the menu is a
         // plain list of things to do rather than a choice with a value.
         selected: Int,
-        animate: Boolean = true,
+        // Animations.factor; 0 and the menu neither grows in nor shrinks away.
+        speed: Float = 1f,
         // A settings row opens its menu against its card's end instead of at
         // the touch, so the tick lands in the column of the chevron that
         // opened it: the row spans its card, so its end is the card's.
@@ -94,6 +95,8 @@ object ChoiceMenu {
         touchY: Float? = null,
         // A colour per option, drawn as a dot before its label; null for none.
         swatches: List<Int?>? = null,
+        // An icon per option, for a menu of actions; null for none.
+        icons: List<MenuIcon>? = null,
         onPick: (Int) -> Unit
     ) {
         val context = anchor.context
@@ -170,14 +173,14 @@ object ChoiceMenu {
             // it the system pushes an oversized window back inside and drags
             // the card off its mark by the gutter's width.
             isClippingEnabled = false
-            animationStyle = if (animate) R.style.FolderPopupAnimation else 0
             setOnDismissListener { if (current === this) current = null }
         }
         current = popup
 
         labels.forEachIndexed { index, label ->
             val swatch = swatches?.let { Swatch(it.getOrNull(index)) }
-            content.addView(row(context, surface, Option(label, index == selected, swatch), density) {
+            val option = Option(label, index == selected, swatch, icons?.get(index))
+            content.addView(row(context, surface, option, density) {
                 popup.dismiss()
                 onPick(index)
             })
@@ -225,7 +228,17 @@ object ChoiceMenu {
         val cardLeft = if (alignToAnchorEnd) location[0] + anchor.width - cardWidth else touchX.toInt()
         val clampedLeft = cardLeft.coerceIn(edge, maxOf(edge, window.width - cardWidth - edge))
         val cardTop = slot.top(cardHeight)
-        popup.showAtLocation(anchor, Gravity.NO_GRAVITY, clampedLeft - pad, cardTop - pad)
+        // Out of what opened it: the touch, or the row's end, where its
+        // chevron is.
+        val originX = if (alignToAnchorEnd) (location[0] + anchor.width).toFloat() else touchX
+        MenuMotion.show(
+            popup,
+            pivotX = pad + (originX - clampedLeft).coerceIn(0f, cardWidth.toFloat()),
+            pivotY = pad + pivotY(span, cardTop, cardHeight),
+            speed = speed
+        ) {
+            popup.showAtLocation(anchor, Gravity.NO_GRAVITY, clampedLeft - pad, cardTop - pad)
+        }
 
         // Open on the current value rather than at the top: on a long list it
         // is the one thing the user came to look at.
@@ -235,6 +248,13 @@ object ChoiceMenu {
                 card.scrollTo(0, maxOf(0, target.top - cardHeight / 2 + target.height / 2))
             }
         }
+    }
+
+    // Where up and down its card a menu grows from: the edge of the row it
+    // faces, which over a screen-filling anchor is the menu's top.
+    private fun pivotY(span: IntRange, cardTop: Int, cardHeight: Int): Float {
+        val origin = if (cardTop >= span.last) span.last else span.first
+        return (origin - cardTop).coerceIn(0, cardHeight).toFloat()
     }
 
     // Where a menu goes up and down, and how tall it may be. measure takes
@@ -286,7 +306,8 @@ object ChoiceMenu {
 
     // An option: its label, then the tick in a 48dp slot 4dp in from the
     // menu's end - the settings rows' control column. The current one is
-    // tinted with the accent and its label set in it.
+    // tinted with the accent and its label set in it. An action has its icon
+    // first instead, placed as in the item menus, and no tick to leave room for.
     private fun row(
         context: Context,
         surface: ResolvedSurface,
@@ -302,7 +323,13 @@ object ChoiceMenu {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             minimumHeight = dp(ROW_HEIGHT_DP)
-            setPadding(dp(16), dp(4), dp(4), dp(4))
+            val icon = option.icon?.let { MenuIcon.view(context, it, surface.text) }
+            if (icon == null) {
+                setPadding(dp(16), dp(4), dp(4), dp(4))
+            } else {
+                setPaddingRelative(MenuIcon.rowStart(icon), dp(4), dp(MenuIcon.ROW_END_DP), dp(4))
+                addView(icon)
+            }
             isClickable = true
             if (checked) {
                 setBackgroundColor(androidx.core.graphics.ColorUtils.setAlphaComponent(
@@ -333,20 +360,26 @@ object ChoiceMenu {
                 LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             )
             // The slot stays on every row so the labels wrap alike.
-            addView(
-                ImageView(context).apply {
-                    if (checked) {
-                        setImageResource(R.drawable.ic_check)
-                        imageTintList = android.content.res.ColorStateList.valueOf(surface.accent)
-                    }
-                    scaleType = ImageView.ScaleType.CENTER_INSIDE
-                    setPadding(dp(14), 0, dp(14), 0)
-                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-                },
-                LinearLayout.LayoutParams(dp(TICK_SLOT_DP), dp(20)).apply { marginStart = dp(8) }
-            )
+            if (icon == null) {
+                addView(
+                    tick(context, surface, checked, density),
+                    LinearLayout.LayoutParams(dp(TICK_SLOT_DP), dp(20)).apply { marginStart = dp(8) }
+                )
+            }
         }
     }
+
+    private fun tick(context: Context, surface: ResolvedSurface, checked: Boolean, density: Float): View =
+        ImageView(context).apply {
+            if (checked) {
+                setImageResource(R.drawable.ic_check)
+                imageTintList = android.content.res.ColorStateList.valueOf(surface.accent)
+            }
+            scaleType = ImageView.ScaleType.CENTER_INSIDE
+            val pad = (14 * density).toInt()
+            setPadding(pad, 0, pad, 0)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
 
     // A plain list of things to do off a button (a card's ⋮) or off a
     // press: this menu, styled by the POPUP surface as item menus are.
@@ -355,23 +388,25 @@ object ChoiceMenu {
     fun showActions(
         anchor: View,
         prefs: com.supernova.launcher.data.LauncherPrefs,
-        labels: List<CharSequence>,
-        at: android.graphics.PointF? = null,
-        onPick: (Int) -> Unit
+        actions: List<Action>,
+        at: android.graphics.PointF? = null
     ) {
         val location = IntArray(2).also(anchor::getLocationInWindow)
         show(
             anchor, at?.x ?: location[0].toFloat(),
             com.supernova.launcher.ui.theme.Styles.resolve(anchor.context, prefs)
                 .of(com.supernova.launcher.ui.theme.SurfaceId.POPUP),
-            labels, selected = -1, animate = Animations.enabled(prefs),
-            alignToAnchorEnd = at == null, touchY = at?.y, onPick = onPick
-        )
+            actions.map { it.label }, selected = -1, speed = Animations.factor(prefs),
+            alignToAnchorEnd = at == null, touchY = at?.y, icons = actions.map { it.icon }
+        ) { actions[it].run() }
     }
 
     private class Swatch(val color: Int?)
 
-    private class Option(val label: CharSequence, val checked: Boolean, val swatch: Swatch?)
+    // One thing an actions menu does. Every one has an icon.
+    class Action(val label: CharSequence, val icon: MenuIcon, val run: () -> Unit)
+
+    private class Option(val label: CharSequence, val checked: Boolean, val swatch: Swatch?, val icon: MenuIcon?)
 
     // An option's colour; with none of its own (Default), a ring.
     private fun swatchDot(context: Context, surface: ResolvedSurface, swatch: Swatch, density: Float): View =

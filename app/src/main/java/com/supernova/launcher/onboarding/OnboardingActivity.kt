@@ -49,6 +49,7 @@ import com.supernova.launcher.runLogged
 import com.supernova.launcher.ui.AnimationScale
 import com.supernova.launcher.ui.LabelFont
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.PressScale
 import com.supernova.launcher.ui.WideScreen
 import com.supernova.launcher.ui.settings.AboutLinks
 import com.supernova.launcher.ui.settings.EnumLabels
@@ -144,6 +145,7 @@ class OnboardingActivity : AppCompatActivity() {
         setUpWindow()
         setUpPreview()
 
+        listOf(binding.onboardingWelcome.welcomeGetStarted, binding.onboardingNext).forEach(PressScale::attach)
         binding.onboardingWelcome.welcomeGetStarted.setOnClickListener { goTo(STEP_LOOK) }
         binding.onboardingWelcome.welcomeImport.setOnClickListener { backup.pickImportFile() }
         binding.onboardingWelcome.welcomePrivacy.setOnClickListener {

@@ -69,7 +69,7 @@ class DrawerSortBars(
         val orders = DrawerSort.entries
         ChoiceMenu.show(
             anchor, 0f, popupSurface(prefs), orders.map { context.getString(EnumLabels.of(it)) },
-            selected = orders.indexOf(prefs.drawerSort), animate = Animations.enabled(prefs), alignToAnchorEnd = true
+            selected = orders.indexOf(prefs.drawerSort), speed = Animations.factor(prefs), alignToAnchorEnd = true
         ) { index -> viewModel.set(Pref.drawerSort, orders[index]) }
     }
 

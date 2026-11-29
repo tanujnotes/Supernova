@@ -5,7 +5,6 @@ import android.view.VelocityTracker
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
-import android.view.animation.DecelerateInterpolator
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
@@ -154,9 +153,9 @@ class FeedController(
                 pane.animate()
                     .translationX(0f)
                     .setDuration(duration)
-                    .setInterpolator(DecelerateInterpolator())
+                    .setInterpolator(Motion.OUT)
                     .start()
-                animateHomeFade(1f, duration, DecelerateInterpolator())
+                animateHomeFade(1f, duration, Motion.OUT)
             } else {
                 pane.translationX = 0f
                 applyHomeFade(1f)
@@ -186,12 +185,12 @@ class FeedController(
             pane.animate()
                 .translationX(-width)
                 .setDuration(duration)
-                .setInterpolator(DecelerateInterpolator())
+                .setInterpolator(Motion.OUT)
                 .withEndAction {
                     if (!isOpen && !dragging) pane.visibility = View.GONE
                 }
                 .start()
-            animateHomeFade(0f, duration, null)
+            animateHomeFade(0f, duration, Motion.OUT)
         } else {
             pane.translationX = -width
             pane.visibility = View.GONE
@@ -219,7 +218,7 @@ class FeedController(
         for (view in homeViews) view.alpha = alpha
     }
 
-    private fun animateHomeFade(shown: Float, duration: Long, interpolator: android.view.animation.Interpolator?) {
+    private fun animateHomeFade(shown: Float, duration: Long, interpolator: android.view.animation.Interpolator) {
         homeAnimator?.cancel()
         if (duration == 0L) {
             applyHomeFade(shown)
@@ -228,7 +227,7 @@ class FeedController(
         val from = 1f - binding.workspacePager.alpha
         homeAnimator = android.animation.ValueAnimator.ofFloat(from, shown).apply {
             this.duration = duration
-            if (interpolator != null) this.interpolator = interpolator
+            this.interpolator = interpolator
             addUpdateListener { animator ->
                 val alpha = 1f - (animator.animatedValue as Float)
                 for (view in homeViews) view.alpha = alpha

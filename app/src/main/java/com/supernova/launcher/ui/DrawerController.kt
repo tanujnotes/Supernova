@@ -83,7 +83,11 @@ class DrawerController(
     // A group tab held and moved along the bar: the group tabs in a new order.
     // The selected tab's indicator colour, which a tab drag hides meanwhile.
     private var tabIndicatorColor = 0
-    private val tabReorder = TabReorder(binding.drawerTabs, indicatorColor = { tabIndicatorColor }) { names ->
+    private val tabReorder = TabReorder(
+        binding.drawerTabs,
+        indicatorColor = { tabIndicatorColor },
+        animationMs = { Animations.duration(viewModel.state.value.prefs, it) }
+    ) { names ->
         viewModel.setGroupOrder(com.supernova.launcher.data.DrawerGroupType.TAB, names)
     }
 
@@ -111,8 +115,9 @@ class DrawerController(
             peekHeight = 0
         }
 
-    // Fires on the settled sheet states, covering drag-dismiss as well as
-    // programmatic open/hide; the activity drives the wallpaper zoom from it.
+    // Fires as the sheet starts to open or close, a swipe's close included
+    // (and again as a swipe's settles); the activity drives the wallpaper
+    // zoom from it, so the two move together.
     var onOpenStateChanged: ((Boolean) -> Unit)? = null
 
     private var populated = false
@@ -459,7 +464,7 @@ class DrawerController(
         list.translationX = direction * list.width * TAB_SLIDE_FRACTION
         list.alpha = 0f
         list.animate().setDuration(Animations.duration(prefs, TAB_SLIDE_MS))
-            .setInterpolator(android.view.animation.DecelerateInterpolator())
+            .setInterpolator(Motion.OUT)
             .translationX(0f).alpha(1f)
             .withEndAction {
                 list.setLayerType(View.LAYER_TYPE_NONE, null)
@@ -475,7 +480,9 @@ class DrawerController(
         val scroller = binding.drawerFastScroller
         scroller.animate().cancel()
         if (show) {
-            scroller.animate().alpha(1f).setDuration(FAST_SCROLLER_FADE_MS).start()
+            scroller.animate().alpha(1f).setInterpolator(Motion.OUT)
+                .setDuration(Animations.duration(viewModel.state.value.prefs, FAST_SCROLLER_FADE_MS))
+                .start()
         } else {
             scroller.alpha = 0f
         }
@@ -1013,6 +1020,9 @@ class DrawerController(
                     state != BottomSheetBehavior.STATE_SETTLING
                 ) return
                 val open = slideOffset.coerceIn(0f, 1f)
+                // Let go and on its way down. One that comes back up says
+                // so as it settles open (STATE_EXPANDED).
+                if (state == BottomSheetBehavior.STATE_SETTLING && open < progress) onOpenStateChanged?.invoke(false)
                 if (transition == DrawerTransition.SLIDE_UP) {
                     setProgress(open, translate = false)
                 } else {
@@ -1082,6 +1092,7 @@ class DrawerController(
         binding.drawerWorkTurnOn.setOnClickListener { viewModel.setWorkPaused(false) }
         binding.drawerFastScroller.attach(binding.drawerRecycler, binding.drawerFastScrollBubble)
         binding.drawerFastScroller.sections = { adapter.fastScrollSections() }
+        binding.drawerFastScroller.animationMs = { Animations.duration(viewModel.state.value.prefs, it) }
         // The thumb drags the list as a finger would, and drops the keyboard too.
         binding.drawerFastScroller.onDragStart = { if (binding.drawerSearch.hasFocus()) hideKeyboard() }
     }
@@ -1439,6 +1450,7 @@ class DrawerController(
         }
         searchHoldAnimator = android.animation.ValueAnimator.ofFloat(searchHold, target).apply {
             duration = Animations.duration(prefs, SEARCH_HOLD_MS)
+            interpolator = Motion.OUT
             addUpdateListener { animator ->
                 searchHold = animator.animatedValue as Float
                 drawHome()
@@ -1489,7 +1501,7 @@ class DrawerController(
         sheet.visibility = View.VISIBLE
         animateProgress(
             1f, Animations.duration(prefs, SLIDE_MS),
-            android.view.animation.DecelerateInterpolator(),
+            Motion.OUT,
             end = onSettled
         )
         // The sheet never changes state here, so the callback that normally
@@ -1501,19 +1513,19 @@ class DrawerController(
     private fun slideOut(prefs: LauncherPrefs, instant: Boolean = false, settle: SwipeSettle? = null) {
         binding.drawerSheet.animate().cancel()
         isClosing = !instant
+        onOpenStateChanged?.invoke(false)
         animateProgress(
             0f,
             when {
                 instant -> 0L
                 settle != null -> settle.durationMs
-                else -> Animations.duration(prefs, SLIDE_MS)
+                else -> Animations.duration(prefs, DrawerOpenCurve.SLIDE_CLOSE_MS)
             },
-            settle ?: android.view.animation.AccelerateInterpolator()
+            settle ?: Motion.OUT
         ) {
             isClosing = false
             parkSheet()
             resetSearch()
-            onOpenStateChanged?.invoke(false)
         }
     }
 
@@ -1617,12 +1629,12 @@ class DrawerController(
         } else {
             sheet.animate().alpha(1f).scaleX(1f).scaleY(1f)
                 .setDuration(duration)
-                .setInterpolator(android.view.animation.DecelerateInterpolator())
+                .setInterpolator(Motion.OUT)
                 .start()
         }
         // The sheet fades in whole, so only the desktop and scrim follow.
         animateProgress(
-            1f, duration, android.view.animation.DecelerateInterpolator(),
+            1f, duration, Motion.OUT,
             translate = false, content = false, end = onSettled
         )
         // The sheet never changes state here, so the callback that normally
@@ -1636,11 +1648,11 @@ class DrawerController(
         val finish = Runnable {
             parkSheet()
             resetSearch()
-            onOpenStateChanged?.invoke(false)
         }
+        onOpenStateChanged?.invoke(false)
         val duration = if (instant) 0L else Animations.duration(prefs, TRANSITION_MS)
         animateProgress(
-            0f, duration, android.view.animation.AccelerateInterpolator(),
+            0f, duration, Motion.OUT,
             translate = false, content = false
         )
         if (duration == 0L) {
@@ -1651,7 +1663,7 @@ class DrawerController(
                 .scaleX(if (zoom) ZOOM_FROM else 1f)
                 .scaleY(if (zoom) ZOOM_FROM else 1f)
                 .setDuration(duration)
-                .setInterpolator(android.view.animation.AccelerateInterpolator())
+                .setInterpolator(Motion.OUT)
                 .withEndAction(finish)
                 .start()
         }
@@ -3128,7 +3140,7 @@ class DrawerController(
         // A switched-to tab's list starts a quarter of its width aside and
         // settles in this long (before the animation speed pref).
         const val TAB_SLIDE_FRACTION = 0.25f
-        const val TAB_SLIDE_MS = 220L
+        const val TAB_SLIDE_MS = 160L
         // A swiped-to tab's list fades up from here as it settles.
         const val FAST_SCROLLER_FADE_MS = 150L
         // The Bubble tab type's pill: fully round, 6dp inside the bar's

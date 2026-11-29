@@ -20,6 +20,7 @@ import androidx.core.view.isVisible
 import com.supernova.launcher.R
 import com.supernova.launcher.databinding.ViewCustomColorBinding
 import com.supernova.launcher.ui.DialogField
+import com.supernova.launcher.ui.PressScale
 import com.supernova.launcher.ui.dp
 import java.util.Locale
 
@@ -175,6 +176,8 @@ class CustomColorRows(
                     setStroke(context.dp(1), context.getColor(R.color.settingsDivider))
                 }
                 contentDescription = String.format(Locale.ROOT, "#%06X", rgb and RGB_MASK)
+                foreground = PressScale.ripple(PressScale.contrast(rgb), size / 2f)
+                PressScale.attach(this)
                 setOnClickListener {
                     ColorUtils.colorToHSL(rgb, hsl)
                     hex.clearFocus()

@@ -65,6 +65,8 @@ class FolderReorderDrag(
 
     override fun begin(anchor: View, grabRawX: Float, grabRawY: Float, rawX: Float, rawY: Float): Boolean {
         val item = grid.findContainingViewHolder(anchor)?.bindingAdapterPosition?.let(adapter.members::getOrNull)
+        // The picture is measured off the icon, which is still pressed in.
+        PressScale.release(anchor)
         val picture = iconPicture(anchor.findViewById(R.id.icon))
         if (item == null || picture == null) return false
         layer.begin(

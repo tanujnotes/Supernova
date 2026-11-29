@@ -139,23 +139,25 @@ class FeedCardRoutes(
         onResize: ((FeedCard, View) -> Unit)?
     ) {
         val widget = com.supernova.launcher.feed.CardItems.isWidget(card)
-        val entries = ArrayList<Pair<Int, () -> Unit>>()
+        val actions = ArrayList<ChoiceMenu.Action>()
+        fun add(label: Int, icon: Int, run: () -> Unit) {
+            actions.add(ChoiceMenu.Action(activity.getString(label), MenuIcon.Glyph(icon), run))
+        }
         // Adding another card is the feed's own doing rather than this
         // card's, but the long-press is where a hand already is - and it
         // leads the menu, where nothing can be hit by mistake.
-        entries.add(R.string.card_menu_add to { add() })
-        entries.add(R.string.card_menu_edit to { edit(card) })
+        add(R.string.card_menu_add, R.drawable.ic_menu_add) { add() }
+        add(R.string.card_menu_edit, R.drawable.ic_menu_edit) { edit(card) }
         if (widget && onResize != null && !card.fillPage) {
-            entries.add(R.string.card_menu_resize to { onResize(card, anchor) })
+            add(R.string.card_menu_resize, R.drawable.ic_menu_resize) { onResize(card, anchor) }
         }
         if (widget) {
             val label = if (card.fillPage) R.string.card_menu_fullscreen_off else R.string.card_menu_fullscreen
-            entries.add(label to { viewModel.upsertFeedCard(card.copy(fillPage = !card.fillPage)) })
+            val icon = if (card.fillPage) R.drawable.glyph_fullscreen_exit else R.drawable.glyph_fullscreen
+            add(label, icon) { viewModel.upsertFeedCard(card.copy(fillPage = !card.fillPage)) }
         }
-        entries.add(R.string.card_menu_remove to { remove(card, anchor) })
-        ChoiceMenu.showActions(
-            anchor, viewModel.state.value.prefs, entries.map { activity.getString(it.first) }, at
-        ) { which -> entries[which].second() }
+        add(R.string.card_menu_remove, R.drawable.ic_menu_remove_item) { remove(card, anchor) }
+        ChoiceMenu.showActions(anchor, viewModel.state.value.prefs, actions, at)
     }
 
     // Undo puts the card back in the slot it had, not at the end.

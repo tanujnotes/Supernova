@@ -228,6 +228,7 @@ class CardViewBinder(
                         contentDescription = featuredLabel ?: card.name
                     }
                     val icon = ImageView(context).apply {
+                        PressScale.attach(this)
                         setImageDrawable(copied(callbacks.iconForTarget(target)))
                     }
                     val size = context.dp(56)

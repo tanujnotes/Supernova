@@ -74,6 +74,7 @@ class FolderMemberAdapter(
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MemberViewHolder {
         val binding = ItemIconBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        PressScale.attach(binding.icon)
         // Fill the grid cell so the tile centres in it; the shared item_icon
         // layout wraps its content for the workspace and dock.
         binding.root.layoutParams = binding.root.layoutParams.apply {

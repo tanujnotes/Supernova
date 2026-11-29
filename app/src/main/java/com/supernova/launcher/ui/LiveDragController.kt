@@ -755,6 +755,8 @@ class LiveDragController(
         // this drag's starts there, held at the finger as it is now.
         lifted: RectF? = null
     ): Boolean {
+        // The picture is measured off the icon, which is still pressed in.
+        PressScale.release(anchor)
         val picture = dragPicture(anchor, payload) ?: return false
         // The last drop may still be settling: it finishes first, on its own
         // state, before this drag's takes over (its end, run later, ended
@@ -1733,7 +1735,8 @@ class LiveDragController(
             if (app != null && isUninstallable(app.packageName)) View.VISIBLE else View.GONE
         binding.dropTargetBar.animate().cancel()
         if (Animations.enabled(prefs)) {
-            binding.dropTargetBar.animate().alpha(1f).setDuration(150).start()
+            binding.dropTargetBar.animate().alpha(1f).setInterpolator(Motion.OUT)
+                .setDuration(Animations.duration(prefs, DROP_BAR_FADE_MS)).start()
         } else {
             binding.dropTargetBar.alpha = 1f
         }
@@ -1742,8 +1745,10 @@ class LiveDragController(
     private fun hideDropTargetBar() {
         if (binding.dropTargetBar.alpha == 0f) return
         binding.dropTargetBar.animate().cancel()
-        if (Animations.enabled(viewModel.state.value.prefs)) {
-            binding.dropTargetBar.animate().alpha(0f).setDuration(150).start()
+        val prefs = viewModel.state.value.prefs
+        if (Animations.enabled(prefs)) {
+            binding.dropTargetBar.animate().alpha(0f).setInterpolator(Motion.OUT)
+                .setDuration(Animations.duration(prefs, DROP_BAR_FADE_MS)).start()
         } else {
             binding.dropTargetBar.alpha = 0f
         }
@@ -1772,6 +1777,7 @@ class LiveDragController(
         // How far a finger on a locked layout moves before it hears why the item stays.
         private const val LOCKED_DRAG_DP = 24
         private const val DRAG_SETTLE_MS = 220L
+        private const val DROP_BAR_FADE_MS = 150L
         // Half-width of a dock icon's merge zone, as a share of its slot.
         private const val DOCK_MERGE_ZONE = 0.3f
         private const val DOCK_MERGE_SCALE = 1.15f

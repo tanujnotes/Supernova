@@ -735,6 +735,8 @@ class WidgetController(
                 item.label
             }
             info?.let { provider ->
+                // No press scale: a widget keeps the size of its cells.
+                foreground = PressScale.ripple(Color.WHITE, activity.dp(FALLBACK_CORNER_DP).toFloat())
                 setOnClickListener { bind(provider, Target.Restored(item.id)) }
             }
             setOnLongClickListener { v ->
@@ -1060,6 +1062,8 @@ class WidgetController(
         // The dim behind the padding dialog, which previews on the home screen.
         private const val PREVIEW_DIALOG_DIM = 0.15f
         private const val FALLBACK_PADDING_DP = 8
+        // bg_widget_fallback's.
+        private const val FALLBACK_CORNER_DP = 12
 
         // One thread for every host view's inflation, shared by the activity
         // instances a recreate makes.

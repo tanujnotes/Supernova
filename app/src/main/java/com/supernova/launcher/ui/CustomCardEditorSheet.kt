@@ -214,15 +214,16 @@ object CustomCardEditorSheet {
             }
         }
         fun move(at: Int, anchor: View) {
-            val entries = buildList<Pair<Int, () -> Unit>> {
-                if (at > 0) add(R.string.card_item_earlier to { items.add(at - 1, items.removeAt(at)) })
-                if (at < items.lastIndex) add(R.string.card_item_later to { items.add(at + 1, items.removeAt(at)) })
+            fun moveTo(to: Int, label: Int, icon: Int) =
+                ChoiceMenu.Action(activity.getString(label), MenuIcon.Glyph(icon)) {
+                    items.add(to, items.removeAt(at))
+                    refresh()
+                }
+            val actions = buildList {
+                if (at > 0) add(moveTo(at - 1, R.string.card_item_earlier, R.drawable.glyph_move_earlier))
+                if (at < items.lastIndex) add(moveTo(at + 1, R.string.card_item_later, R.drawable.glyph_move_later))
             }
-            if (entries.isEmpty()) return
-            ChoiceMenu.showActions(anchor, viewModel.state.value.prefs, entries.map { activity.getString(it.first) }) {
-                entries[it].second()
-                refresh()
-            }
+            if (actions.isNotEmpty()) ChoiceMenu.showActions(anchor, viewModel.state.value.prefs, actions)
         }
         refresh = {
             val flow = binding.cardItems

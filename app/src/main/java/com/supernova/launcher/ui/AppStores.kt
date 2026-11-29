@@ -42,9 +42,12 @@ object AppStores {
         when {
             direct != null -> runLogged("open app store") { context.startActivity(direct.launch) }
             prefs != null && stores.isNotEmpty() ->
-                ChoiceMenu.showActions(anchor, prefs, stores.map { it.label }) { index ->
-                    runLogged("open app store") { context.startActivity(stores[index].launch) }
-                }
+                ChoiceMenu.showActions(anchor, prefs, stores.map { store ->
+                    val icon = context.packageManager.getActivityIcon(store.launch)
+                    ChoiceMenu.Action(store.label, MenuIcon.Art(icon)) {
+                        runLogged("open app store") { context.startActivity(store.launch) }
+                    }
+                })
         }
     }
 }

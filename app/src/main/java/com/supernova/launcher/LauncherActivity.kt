@@ -61,6 +61,7 @@ import com.supernova.launcher.ui.LiveDragController
 import com.supernova.launcher.ui.WidgetController
 import com.supernova.launcher.ui.clampAnchor
 import com.supernova.launcher.ui.currentWorkspaceCanvas
+import com.supernova.launcher.ui.dismiss
 import com.supernova.launcher.ui.screenRect
 import com.supernova.launcher.ui.toLaunchableApp
 import com.supernova.launcher.ui.WorkspaceCanvas
@@ -610,7 +611,8 @@ class LauncherActivity :
     // Desktop previews overlay (DESKTOP_PREVIEWS action). Lazy: costs nothing
     // until the action first runs; views exist only while shown.
     private val desktopPreviews by lazy {
-        DesktopPreviewsOverlay(this, binding.root, object : DesktopPreviewsOverlay.Host {
+        val animationMs = { baseMs: Long -> Animations.duration(viewModel.state.value.prefs, baseMs) }
+        DesktopPreviewsOverlay(this, binding.root, animationMs, object : DesktopPreviewsOverlay.Host {
             override fun pageCount(): Int = workspaceAdapter.realPageCount
             override fun currentPage(): Int = viewModel.state.value.currentPage
             override fun defaultPage(): Int = viewModel.state.value.model.defaultPage
@@ -766,10 +768,10 @@ class LauncherActivity :
         homeMenuDialog = null
         drag.activeItemPopup?.dismiss()
         drag.activeItemPopup = null
-        activeFolderPopup?.dismiss()
+        activeFolderPopup?.dismiss(animate = false)
         activeFolderPopup = null
         widgets.dismissResizeFrame()
-        if (desktopPreviews.isShowing) desktopPreviews.dismiss()
+        if (desktopPreviews.isShowing) desktopPreviews.dismiss(instant = true)
         // Edit mode's page zoom, sheet height and chip row were all worked
         // out for the old window; left open, the page sat off-centre under
         // a sheet covering half a landscape screen.
@@ -2743,8 +2745,15 @@ class LauncherActivity :
     // keepDrawer spares the drawer alone (the drawerAutoClose pref), keepPage
     // the page (a press that only closed the private space's unlock prompt),
     // and animate = false makes the whole reset instant, for a screen nobody
-    // is looking at.
-    private fun resetToHome(animate: Boolean, keepDrawer: Boolean, keepPage: Boolean = false): Boolean {
+    // is looking at. animateFolder is the folder card's own say: an open one
+    // takes the launcher's focus, so a home press over it doesn't count as
+    // made on the home screen, though that is on show.
+    private fun resetToHome(
+        animate: Boolean,
+        keepDrawer: Boolean,
+        keepPage: Boolean = false,
+        animateFolder: Boolean = animate
+    ): Boolean {
         var closed = false
         homeMenuDialog?.let {
             it.dismiss()
@@ -2757,16 +2766,16 @@ class LauncherActivity :
         }
         drag.activeItemPopup = null
         activeFolderPopup?.let {
-            it.dismiss()
+            it.dismiss(animateFolder)
             closed = true
         }
         activeFolderPopup = null
         if (::editMode.isInitialized && editMode.isOpen) {
-            editMode.exit()
+            editMode.exit(animate)
             closed = true
         }
         if (desktopPreviews.isShowing) {
-            desktopPreviews.dismiss()
+            desktopPreviews.dismiss(instant = !animate)
             closed = true
         }
         if (widgets.dismissResizeFrame()) closed = true
@@ -2843,7 +2852,7 @@ class LauncherActivity :
         // A folder card the same swipe closed on its first touch (#110), read
         // after the reset, whose own closes don't count twice.
         val closed = com.supernova.launcher.ui.OpenDialogs.dismissAll(this) or
-            resetToHome(animate = scroll, keepDrawer = keepDrawerOpen, keepPage = keepPage) or
+            resetToHome(scroll, keepDrawerOpen, keepPage, animateFolder = !cameFromBackground) or
             cardSwipeClose.takeFor(SystemClock.uptimeMillis()) or promptClosed
         // A press on the home screen itself also slides the dock back to its
         // main page. One made in another app leaves it, unless onStop already
@@ -3203,7 +3212,7 @@ class LauncherActivity :
     // a row of icons (popupActionIcons); the smaller menus keep their labels.
     private fun newItemPopup(forItem: Boolean = false): SupernovaPopupMenu {
         val menu = SupernovaPopupMenu(
-            this, popupSurface(), Animations.enabled(viewModel.state.value.prefs),
+            this, popupSurface(), Animations.factor(viewModel.state.value.prefs),
             cardBackground = viewModel.state.value.prefs.popupCardBg,
             style = viewModel.state.value.prefs.popupStyle,
             groupShortcuts = viewModel.state.value.prefs.popupGroupShortcuts
@@ -3261,6 +3270,15 @@ class LauncherActivity :
             getSystemService(LauncherApps::class.java)
                 ?.getShortcutBadgedIconDrawable(shortcut, resources.displayMetrics.densityDpi)
         }.getOrNull()
+
+    // Its icon in a menu: one published without any shows its app's, the
+    // picture a drag of it lifts.
+    private fun menuShortcutIcon(shortcut: ShortcutInfo): android.graphics.drawable.Drawable? {
+        val serial = getSystemService(android.os.UserManager::class.java)
+            ?.getSerialNumberForUser(shortcut.userHandle) ?: 0L
+        return shortcutIcon(shortcut)
+            ?: installedApp(shortcut.`package`, serial)?.let { viewModel.appCatalog().iconFor(it) }
+    }
 
     // What a new item's menu closes as it sends the item home, and what its
     // drag leaves for the home screen: the drawer, the search window, and the
@@ -3411,7 +3429,7 @@ class LauncherActivity :
         viewModel.appCatalog().appShortcuts(app.packageName, app.userSerial).take(4).forEach { shortcut ->
             menu.addShortcut(
                 shortcut.shortLabel ?: shortcut.longLabel ?: shortcut.id,
-                shortcutIcon(shortcut),
+                menuShortcutIcon(shortcut),
                 onLongPress = shortcutDrag(menu, app.packageName, shortcut, app.userSerial).takeUnless { homeClosed }
             ) {
                 if (homeClosed) {
@@ -3676,7 +3694,7 @@ class LauncherActivity :
                     viewModel.appCatalog().appShortcuts(pkg, item.userSerial).take(4).forEach { shortcut ->
                         menu.addShortcut(
                             shortcut.shortLabel ?: shortcut.longLabel ?: shortcut.id,
-                            shortcutIcon(shortcut),
+                            menuShortcutIcon(shortcut),
                             onLongPress = shortcutDrag(menu, pkg, shortcut, item.userSerial).takeUnless { locked }
                         ) { launchShortcut(pkg, shortcut.id, item.userSerial) }
                     }
@@ -4192,7 +4210,7 @@ class LauncherActivity :
                 // from a home icon's menu; the card closes as the drag starts.
                 menu.addShortcut(
                     shortcut.shortLabel ?: shortcut.longLabel ?: shortcut.id,
-                    shortcutIcon(shortcut),
+                    menuShortcutIcon(shortcut),
                     onLongPress = shortcutDrag(menu, pkg, shortcut, member.userSerial).takeUnless { locked }
                 ) {
                     closeFolder()
@@ -4360,7 +4378,7 @@ class LauncherActivity :
                     // the IME target even under the dialog, so the checklist's
                     // rename field could never summon the keyboard while it
                     // was up.
-                    popup?.dismiss()
+                    popup?.dismiss(animate = false)
                     showFolderChecklist(folder)
                 }
                 menu.addRow(getString(R.string.sort), R.drawable.ic_menu_sort) {
@@ -4368,7 +4386,7 @@ class LauncherActivity :
                     // Undo bar shows in the folder's own window.
                     sortFolderWithUndo(folder.id, popup?.contentView, ::applied)
                 }
-                addMoveToDrawerRow(menu, folder) { popup?.dismiss() }
+                addMoveToDrawerRow(menu, folder) { popup?.dismiss(animate = false) }
                 drag.activeItemPopup = menu
                 menu.show(button)
                 menu.makeModal()
@@ -4574,7 +4592,7 @@ class LauncherActivity :
             onMenu = {
                 // The group editor rewrites the members pref; the drawer
                 // rebuilds from the emission, so close the stale popup.
-                popup?.dismiss()
+                popup?.dismiss(animate = false)
                 // Titled with the name it has now: a rename in the title may
                 // not be stored yet.
                 showDrawerGroupChecklist(group, groupName)
@@ -4894,6 +4912,7 @@ class LauncherActivity :
         }
 
         val iconBinding = ItemIconBinding.inflate(LayoutInflater.from(this))
+        com.supernova.launcher.ui.PressScale.attach(iconBinding.icon)
         // Icons not rendered yet draw in once they are, off the main thread.
         iconBinding.icon.setImageDrawable(itemIcon(item) { redrawItemIcon(iconBinding, item) })
 

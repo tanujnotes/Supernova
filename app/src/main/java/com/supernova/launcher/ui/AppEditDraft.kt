@@ -202,6 +202,10 @@ internal class AppEditDraft(
                 tooltipText = shapeLabel(option)
                 isClickable = true
                 isFocusable = true
+                foreground = PressScale.ripple(
+                    context.getColor(R.color.textPrimary), SWATCH_CORNER_DP * resources.displayMetrics.density
+                )
+                PressScale.attach(this)
                 setOnClickListener {
                     this@AppEditDraft.shape = option?.name
                     refresh()
@@ -230,6 +234,8 @@ internal class AppEditDraft(
         val VARIANT_NAMES = mapOf(THEMED to R.string.variant_themed, ORIGINAL to R.string.variant_original)
         const val SWATCH_DP = 52
         const val SWATCH_GAP_DP = 4
+        // ShapeSwatchView's ring.
+        const val SWATCH_CORNER_DP = 14
         const val CHIP_HEIGHT_DP = 28f
         const val CHIP_TEXT_SP = 12f
     }

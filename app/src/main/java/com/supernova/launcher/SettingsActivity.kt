@@ -2307,7 +2307,7 @@ class SettingsActivity : AppCompatActivity() {
             surface = surface,
             labels = labels,
             selected = selected,
-            animate = Animations.enabled(viewModel.state.value.prefs),
+            speed = Animations.factor(viewModel.state.value.prefs),
             alignToAnchorEnd = true,
             swatches = extras.swatches,
             onPick = onPick

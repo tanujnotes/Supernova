@@ -206,6 +206,7 @@ class FeedAdapter(
                             textSize = 14f
                             maxLines = 1
                             setPadding(0, dp(6), 0, dp(6))
+                            foreground = PressScale.ripple(textColor, dp(EVENT_CORNER_DP).toFloat())
                             setOnClickListener { callbacks.onOpenEvent(event.eventId) }
                         }
                         binding.calendarEvents.addView(row)
@@ -269,6 +270,8 @@ class FeedAdapter(
                             }
                         }
                         tile.contentDescription = contact.displayName
+                        tile.foreground = PressScale.ripple(textColor, size / 2f)
+                        PressScale.attach(tile)
                         tile.setOnClickListener { callbacks.onOpenContact(contact, it) }
                         binding.contactsRow.addView(
                             tile,
@@ -352,6 +355,7 @@ class FeedAdapter(
         private const val TYPE_CONTACTS = 2
         private const val TYPE_CUSTOM = 3
         private const val TYPE_EMPTY = 5
+        private const val EVENT_CORNER_DP = 8
 
         // The ready-made cards as the empty page names them.
         val BUILT_IN_LABELS = mapOf(

@@ -5,13 +5,12 @@ import android.graphics.Color
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.view.View
-import android.view.animation.AccelerateInterpolator
-import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.DrawerOpenCurve
 import com.supernova.launcher.ui.DrawerTransition
+import com.supernova.launcher.ui.Motion
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
 
@@ -44,8 +43,6 @@ class DrawerPreviewView(
     private val speed = prefs.animationSpeed.factor
     private var transition = DrawerTransition.SLIDE_UP
     private val clock = PreviewClock(this, ::onFrame)
-    private val decelerate = DecelerateInterpolator()
-    private val accelerate = AccelerateInterpolator()
 
     init {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
@@ -101,21 +98,23 @@ class DrawerPreviewView(
     }
 
     private fun onFrame(elapsed: Long) {
-        val base =
-            if (transition == DrawerTransition.SLIDE_UP) DrawerOpenCurve.SLIDE_MS else DrawerOpenCurve.IN_PLACE_MS
-        val move = (base * speed).toLong().coerceAtLeast(1L)
-        val closeAt = IDLE_MS + move + HOLD_MS
-        val t = elapsed % (closeAt + move + PAUSE_MS)
+        val slides = transition == DrawerTransition.SLIDE_UP
+        val opening = scaled(if (slides) DrawerOpenCurve.SLIDE_MS else DrawerOpenCurve.IN_PLACE_MS)
+        val closing = scaled(if (slides) DrawerOpenCurve.SLIDE_CLOSE_MS else DrawerOpenCurve.IN_PLACE_MS)
+        val closeAt = IDLE_MS + opening + HOLD_MS
+        val t = elapsed % (closeAt + closing + PAUSE_MS)
         draw(
             when {
                 t < IDLE_MS -> 0f
-                t < IDLE_MS + move -> decelerate.getInterpolation((t - IDLE_MS) / move.toFloat())
+                t < IDLE_MS + opening -> Motion.OUT.getInterpolation((t - IDLE_MS) / opening.toFloat())
                 t < closeAt -> 1f
-                t < closeAt + move -> 1f - accelerate.getInterpolation((t - closeAt) / move.toFloat())
+                t < closeAt + closing -> 1f - Motion.OUT.getInterpolation((t - closeAt) / closing.toFloat())
                 else -> 0f
             }
         )
     }
+
+    private fun scaled(baseMs: Long): Long = (baseMs * speed).toLong().coerceAtLeast(1L)
 
     // The whole picture at open progress p, as the drawer draws it.
     private fun draw(p: Float) {

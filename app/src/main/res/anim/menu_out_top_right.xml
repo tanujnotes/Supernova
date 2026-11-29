@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A menu closing into its top right corner (MenuMotion). -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="100"
+    android:interpolator="@interpolator/ease_out">
+    <scale
+        android:fromXScale="1"
+        android:fromYScale="1"
+        android:pivotX="100%"
+        android:pivotY="0%"
+        android:toXScale="0.95"
+        android:toYScale="0.95" />
+    <alpha
+        android:fromAlpha="1"
+        android:toAlpha="0" />
+</set>

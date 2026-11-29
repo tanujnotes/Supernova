@@ -6,7 +6,6 @@ import android.content.Intent
 import android.content.res.ColorStateList
 import android.provider.ContactsContract
 import android.view.View
-import android.view.animation.DecelerateInterpolator
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
@@ -243,10 +242,10 @@ class SearchController(
             ui.root.animate()
                 .alpha(1f).translationY(0f)
                 .setDuration(duration)
-                .setInterpolator(DecelerateInterpolator())
+                .setInterpolator(Motion.OUT)
                 .start()
             backdrop.alpha = 0f
-            backdrop.animate().alpha(1f).setDuration(duration).start()
+            backdrop.animate().alpha(1f).setDuration(duration).setInterpolator(Motion.OUT).start()
         } else {
             ui.root.alpha = 1f
             ui.root.translationY = 0f
@@ -282,10 +281,11 @@ class SearchController(
             ui.root.animate()
                 .alpha(0f).translationY(binding.root.dp(16f))
                 .setDuration(duration)
+                .setInterpolator(Motion.OUT)
                 .withEndAction { if (!isOpen) ui.root.visibility = View.GONE }
                 .start()
             if (backdrop.visibility == View.VISIBLE) {
-                backdrop.animate().alpha(0f).setDuration(duration)
+                backdrop.animate().alpha(0f).setDuration(duration).setInterpolator(Motion.OUT)
                     .withEndAction { if (!isOpen) backdrop.visibility = View.GONE }
                     .start()
             }

@@ -51,6 +51,7 @@ class FrequentAppsRowView @JvmOverloads constructor(
         val cellPadding = dp(8)
         entries.take(MAX_ITEMS).forEach { entry ->
             val cell = ImageView(context).apply {
+                PressScale.attach(this)
                 setPadding(cellPadding, cellPadding, cellPadding, cellPadding)
                 contentDescription = entry.label
                 foreground = context.getDrawable(R.drawable.ripple_icon)
@@ -116,6 +117,7 @@ class FrequentAppsRowView @JvmOverloads constructor(
                 // The drawer tile's id: a drag lifts its picture from it, and
                 // a launch opens out of the icon rather than the whole cell.
                 id = R.id.appIcon
+                PressScale.attach(this)
                 val drawable = entry.icon
                 setImageDrawable(drawable?.constantState?.newDrawable(resources)?.mutate() ?: drawable)
             }

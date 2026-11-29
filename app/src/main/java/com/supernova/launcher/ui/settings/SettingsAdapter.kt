@@ -313,18 +313,26 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         view.clipToOutline = true
     }
 
-    // Search-landing cue: a translucent accent wash that fades out. Rows keep
+    // Search-landing cue: a translucent accent wash that fades out, or with
+    // animations off stays as long and then goes. Rows keep
     // no background of their own (the ripple is a foreground), nested rows
     // included: they sit on the card like the rows around them.
     private fun flashHighlight(view: View) {
         val accent = com.supernova.launcher.ui.theme.CustomAccent.of(view) and 0xFFFFFF
+        fun wash(strength: Float) {
+            val alpha = (strength * 0x44).toInt()
+            view.setBackgroundColor((alpha shl 24) or accent)
+        }
+        val fadeMs = com.supernova.launcher.ui.Animations.duration(prefs, FLASH_FADE_MS)
+        if (fadeMs <= 0L) {
+            wash(1f)
+            view.postDelayed({ view.background = null }, FLASH_HOLD_MS + FLASH_FADE_MS)
+            return
+        }
         android.animation.ValueAnimator.ofFloat(1f, 0f).apply {
-            startDelay = 250
-            duration = 750
-            addUpdateListener { animator ->
-                val alpha = ((animator.animatedValue as Float) * 0x44).toInt()
-                view.setBackgroundColor((alpha shl 24) or accent)
-            }
+            startDelay = FLASH_HOLD_MS
+            duration = fadeMs
+            addUpdateListener { animator -> wash(animator.animatedValue as Float) }
             addListener(object : android.animation.AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: android.animation.Animator) {
                     view.background = null
@@ -854,6 +862,8 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         const val GROUP_SIDE_DP = 16
         const val GROUP_TEXT_START_DP = 72
         const val ROW_CORNER_DP = 16f
+        const val FLASH_HOLD_MS = 250L
+        const val FLASH_FADE_MS = 750L
         // Values longer than this, or too wide for their view, go under the
         // title, not on the right.
         const val TRAILING_VALUE_MAX = 24
