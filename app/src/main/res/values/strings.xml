@@ -1011,6 +1011,7 @@
     <string name="card_add_action">Add action</string>
     <string name="card_menu_edit">Edit</string>
     <string name="card_fullscreen_note">Takes up the whole screen. The card\'s name, shortcuts and background are not shown.</string>
+    <string name="card_menu_add">Add card</string>
     <string name="card_menu_resize">Resize</string>
     <string name="card_menu_fullscreen">Fullscreen</string>
     <string name="card_menu_fullscreen_off">Exit fullscreen</string>

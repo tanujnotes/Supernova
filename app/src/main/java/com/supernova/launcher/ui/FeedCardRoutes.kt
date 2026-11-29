@@ -129,9 +129,9 @@ class FeedCardRoutes(
 
     // The card menu: Edit, Pin to top (or Unpin), Remove with an Undo. Cards
     // move by dragging.
-    // Edit and Remove for every card; a widget card also resizes in the
-    // feed and goes fullscreen from here, which is where its height used
-    // to live in the editor.
+    // Edit, Add card and Remove for every card; a widget card also
+    // resizes in the feed and goes fullscreen from here, which is where
+    // its height used to live in the editor.
     private fun showCardMenu(
         card: FeedCard,
         anchor: View,
@@ -148,6 +148,9 @@ class FeedCardRoutes(
             val label = if (card.fillPage) R.string.card_menu_fullscreen_off else R.string.card_menu_fullscreen
             entries.add(label to { viewModel.upsertFeedCard(card.copy(fillPage = !card.fillPage)) })
         }
+        // Adding another card is the feed's own doing rather than this
+        // card's, but the long-press is where a hand already is.
+        entries.add(R.string.card_menu_add to { add() })
         entries.add(R.string.card_menu_remove to { remove(card, anchor) })
         ChoiceMenu.showActions(
             anchor, viewModel.state.value.prefs, entries.map { activity.getString(it.first) }, at
