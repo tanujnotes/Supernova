@@ -5,11 +5,15 @@ import android.appwidget.AppWidgetHostView
 import android.appwidget.AppWidgetProviderInfo
 import android.content.Context
 import android.graphics.Outline
+import android.text.TextUtils
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
+import android.widget.TextView
+import java.util.Collections
+import java.util.WeakHashMap
 import kotlin.math.abs
 
 // Host returning our own host-view subclass so every created widget gets the
@@ -55,34 +59,92 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
         //    window has one focus: a page change, the drawer search or a
         //    re-attach took it away and the text stopped at "..." (#325).
         //    Selected also runs a marquee, and every widget's can at once,
-        //    so each marquee TextView is selected whenever content lands
-        //    (applies may finish later, on the inflation executor), and
-        //    selected again after a re-attach, which stops a running one.
+        //    so each marquee TextView that took focus (see requestChildFocus)
+        //    is selected whenever content lands (applies may finish later,
+        //    on the inflation executor), and selected again after a
+        //    re-attach, which stops a running one. Marquee text that never
+        //    asked for focus stays at "...", as in any other host (#370).
         setOnHierarchyChangeListener(object : OnHierarchyChangeListener {
             override fun onChildViewAdded(parent: View?, child: View?) {
-                post { WidgetMarquees.select(this@SupernovaWidgetHostView, restart = false) }
+                post {
+                    WidgetMarquees.select(this@SupernovaWidgetHostView, marqueeHolders, restart = false)
+                }
             }
 
             override fun onChildViewRemoved(parent: View?, child: View?) = Unit
         })
         addOnAttachStateChangeListener(object : OnAttachStateChangeListener {
             override fun onViewAttachedToWindow(v: View) {
-                post { WidgetMarquees.select(v, restart = true) }
+                post { WidgetMarquees.select(v, marqueeHolders, restart = true) }
             }
 
             override fun onViewDetachedFromWindow(v: View) = Unit
         })
     }
 
+    // Marquee TextViews that took focus in this widget: the ones a widget
+    // marks with <requestFocus/>, which hold focus (and scroll) in a stock
+    // host. A request made during inflation reaches here when the focused
+    // view is added, before onChildViewAdded; list rows bubble up the same
+    // way. Weak, so replaced content drops out.
+    private val marqueeHolders: MutableSet<TextView> = Collections.newSetFromMap(WeakHashMap())
+
+    override fun requestChildFocus(child: View?, focused: View?) {
+        if (focused is TextView && focused.ellipsize == TextUtils.TruncateAt.MARQUEE) {
+            marqueeHolders.add(focused)
+        }
+        super.requestChildFocus(child, focused)
+    }
+
     var cornerRadiusPx: Float = 0f
+        set(value) {
+            if (field == value) return
+            field = value
+            applyCornerClip()
+        }
+
+    // A "Fullscreen" card's widget is the whole screen, which has no
+    // corners to round: the launcher pins a square outline and keeps the
+    // framework's own rounding out, the way a chosen radius does.
+    var squareCorners: Boolean = false
         set(value) {
             field = value
             applyCornerClip()
         }
 
+    // How far inside its own bounds a fullscreen widget is drawn, and how
+    // round, while the page it fills is pulled down: it takes the gaps a
+    // card has as it comes down and gives them back as it snaps to the
+    // screen again. A clip, not a layout, so every frame of the pull is
+    // cheap.
+    data class CardInset(val x: Float = 0f, val y: Float = 0f, val radius: Float = 0f) {
+        val inUse: Boolean get() = x > 0f || y > 0f || radius > 0f
+    }
+
+    var cardInset: CardInset = CardInset()
+        set(value) {
+            if (field == value) return
+            val was = field
+            field = value
+            // The inset carries its own radius while it lasts; the card's
+            // own (WidgetController's, from the user's setting) is left
+            // alone, so a card that stops being fullscreen keeps it.
+            if (was.inUse != value.inUse) applyCornerClip() else invalidateOutline()
+        }
+
     private val outline = object : ViewOutlineProvider() {
         override fun getOutline(view: View, outline: Outline) {
-            outline.setRoundRect(0, 0, view.width, view.height, cornerRadiusPx)
+            val inset = cardInset
+            val radius = when {
+                inset.inUse -> inset.radius
+                squareCorners -> 0f
+                else -> cornerRadiusPx
+            }
+            outline.setRoundRect(
+                inset.x.toInt(), inset.y.toInt(),
+                (view.width - inset.x).toInt(), (view.height - inset.y).toInt(),
+                radius
+            )
         }
     }
 
@@ -91,12 +153,12 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
     // public setters - long after any synchronous re-assertion. While the
     // launcher owns a radius, competing writes are ignored.
     override fun setOutlineProvider(provider: ViewOutlineProvider?) {
-        if (cornerRadiusPx > 0f && provider !== outline) return
+        if (pinned && provider !== outline) return
         super.setOutlineProvider(provider)
     }
 
     override fun setClipToOutline(clip: Boolean) {
-        if (cornerRadiusPx > 0f && !clip) return
+        if (pinned && !clip) return
         super.setClipToOutline(clip)
     }
 
@@ -107,8 +169,12 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
         applyCornerClip()
     }
 
+    // The launcher owns the shape: a radius it was given, or the square
+    // of a full-page widget. Otherwise the framework keeps its own.
+    private val pinned: Boolean get() = cornerRadiusPx > 0f || squareCorners || cardInset.inUse
+
     private fun applyCornerClip() {
-        if (cornerRadiusPx > 0f) {
+        if (pinned) {
             super.setOutlineProvider(outline)
             super.setClipToOutline(true)
             invalidateOutline()
@@ -185,16 +251,6 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
     // moved far enough for anything to claim the stream.
     fun hasScrollableContent(): Boolean = scrollsVertically(this)
 
-    private fun scrollsVertically(view: View): Boolean {
-        if (view.canScrollVertically(1) || view.canScrollVertically(-1)) return true
-        if (view !is ViewGroup) return false
-        for (i in 0 until view.childCount) {
-            val child = view.getChildAt(i)
-            if (child.visibility == VISIBLE && scrollsVertically(child)) return true
-        }
-        return false
-    }
-
     // The workspace pager calls this on children when it takes over the
     // gesture for a page swipe.
     override fun cancelLongPress() {
@@ -204,17 +260,25 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
     }
 }
 
-// Starts every marquee in a widget's views by selecting its TextView.
+private fun scrollsVertically(view: View): Boolean =
+    view.canScrollVertically(1) || view.canScrollVertically(-1) ||
+        view is ViewGroup && (0 until view.childCount).any { i ->
+            val child = view.getChildAt(i)
+            child.visibility == View.VISIBLE && scrollsVertically(child)
+        }
+
+// Keeps the marquees of a widget's focus-taking TextViews running by
+// selecting them.
 private object WidgetMarquees {
-    fun select(view: View, restart: Boolean) {
-        if (view is android.widget.TextView) {
-            if (view.ellipsize == android.text.TextUtils.TruncateAt.MARQUEE) {
+    fun select(view: View, holders: Set<TextView>, restart: Boolean) {
+        if (view is TextView) {
+            if (view in holders && view.ellipsize == TextUtils.TruncateAt.MARQUEE) {
                 if (restart && view.isSelected) view.isSelected = false
                 view.isSelected = true
             }
             return
         }
         if (view !is ViewGroup) return
-        for (i in 0 until view.childCount) select(view.getChildAt(i), restart)
+        for (i in 0 until view.childCount) select(view.getChildAt(i), holders, restart)
     }
 }

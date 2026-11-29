@@ -11,7 +11,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:paddingBottom="@dimen/space_md">
+    android:paddingBottom="@dimen/space_ml">
 
     <include layout="@layout/sheet_handle" />
 
@@ -32,7 +32,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="@dimen/space_ml"
-                android:layout_marginTop="@dimen/space_xs"
+                android:layout_marginVertical="@dimen/space_sm"
                 android:background="@drawable/bg_card_preview_well"
                 android:padding="@dimen/space_ms">
 
@@ -89,7 +89,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="@dimen/space_ml"
-                android:layout_marginTop="@dimen/space_ms"
+                android:layout_marginVertical="@dimen/space_ms"
                 android:hint="@string/card_name_optional">
 
                 <com.google.android.material.textfield.TextInputEditText
@@ -101,104 +101,14 @@
                     android:maxLines="1" />
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- A widget card's height: the whole page, or a set height. -->
-            <LinearLayout
-                android:id="@+id/cardHeightSection"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingHorizontal="@dimen/space_ml"
-                android:paddingTop="@dimen/space_md">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/card_height"
-                    android:textColor="@color/textPrimary"
-                    android:textSize="@dimen/text_body" />
-
-                <com.google.android.material.button.MaterialButtonToggleGroup
-                    android:id="@+id/cardHeightGroup"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_sm"
-                    app:selectionRequired="true"
-                    app:singleSelection="true">
-
-                    <Button
-                        android:id="@+id/cardHeightFill"
-                        style="@style/Widget.Supernova.Button.Segment"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/card_widget_fill" />
-
-                    <Button
-                        android:id="@+id/cardHeightSet"
-                        style="@style/Widget.Supernova.Button.Segment"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/card_height_set" />
-                </com.google.android.material.button.MaterialButtonToggleGroup>
-
-                <TextView
-                    android:id="@+id/cardHeightHint"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_sm"
-                    android:text="@string/card_widget_fill_desc"
-                    android:textColor="@color/textSecondary"
-                    android:textSize="@dimen/text_secondary" />
-
-                <LinearLayout
-                    android:id="@+id/cardWidgetHeightStepper"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_xs"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <ImageButton
-                        android:id="@+id/cardWidgetHeightMinus"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="@string/decrease"
-                        android:src="@drawable/ic_step_minus" />
-
-                    <SeekBar
-                        android:id="@+id/cardWidgetHeightSeek"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1" />
-
-                    <ImageButton
-                        android:id="@+id/cardWidgetHeightPlus"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="@string/increase"
-                        android:src="@drawable/ic_step_plus" />
-
-                    <TextView
-                        android:id="@+id/cardWidgetHeightValue"
-                        android:layout_width="64dp"
-                        android:layout_height="wrap_content"
-                        android:gravity="end"
-                        android:textColor="@color/textPrimary"
-                        android:textSize="@dimen/text_body" />
-                </LinearLayout>
-            </LinearLayout>
-
             <!-- The list: apps and shortcuts, or a widget's shortcuts. -->
             <LinearLayout
+                android:id="@+id/cardItemsRow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:paddingHorizontal="@dimen/space_ml"
-                android:paddingTop="@dimen/space_lg"
-                android:paddingBottom="@dimen/space_sm">
+                android:paddingVertical="@dimen/space_md">
 
                 <TextView
                     android:id="@+id/cardItemsLabel"
@@ -221,7 +131,9 @@
                 android:id="@+id/cardItems"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingHorizontal="@dimen/space_ml" />
+                android:paddingHorizontal="@dimen/space_ml"
+                android:paddingBottom="@dimen/space_md" />
+
 
             <LinearLayout
                 android:id="@+id/cardLargeTileRow"
@@ -262,19 +174,33 @@
                     android:contentDescription="@string/card_frame" />
             </LinearLayout>
 
-            <LinearLayout
-                android:id="@+id/cardPinRow"
-                style="@style/SheetRow">
 
-                <TextView
-                    style="@style/SheetRowTitle"
-                    android:text="@string/card_menu_pin" />
+            <!-- Fullscreen, last: the biggest change to the card, and
+                 what it costs (the shortcuts above, the plate) is said
+                 under it, whether it is on or off. -->
+            <LinearLayout
+                android:id="@+id/cardFullscreenRow"
+                style="@style/SheetRow"
+                android:layout_marginTop="@dimen/space_sm">
+
+                <LinearLayout style="@style/SheetRowText">
+
+                    <TextView
+                        style="@style/SheetRowTitle"
+                        android:layout_width="match_parent"
+                        android:text="@string/card_menu_fullscreen" />
+
+                    <TextView
+                        android:id="@+id/cardFullscreenNote"
+                        style="@style/SheetRowSubtitle"
+                        android:text="@string/card_fullscreen_note" />
+                </LinearLayout>
 
                 <androidx.appcompat.widget.SwitchCompat
-                    android:id="@+id/cardPin"
+                    android:id="@+id/cardFullscreen"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:contentDescription="@string/card_menu_pin" />
+                    android:contentDescription="@string/card_menu_fullscreen" />
             </LinearLayout>
 
         </LinearLayout>

@@ -4,15 +4,20 @@ import android.view.MotionEvent
 import android.view.VelocityTracker
 import android.view.View
 import android.view.ViewConfiguration
+import android.view.ViewGroup
 import android.view.animation.DecelerateInterpolator
+import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
+import androidx.core.view.isVisible
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnLayout
+import androidx.core.view.updateLayoutParams
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.databinding.ActivityLauncherBinding
 import com.supernova.launcher.databinding.ViewFeedPaneBinding
 import com.supernova.launcher.feed.CalendarCardSource
 import com.supernova.launcher.feed.ContactsCardSource
+import com.supernova.launcher.feed.FeedCard
 import com.supernova.launcher.feed.FeedOrder
 import com.supernova.launcher.feed.MediaCardSource
 import com.supernova.launcher.ui.theme.Styles
@@ -33,9 +38,8 @@ import kotlin.math.abs
 // and the pager's left overscroll. Card sources are strictly dormant while
 // the pane is hidden.
 //
-// Cards: every enabled card is in the feed, pinned ones first, then the rest
-// with the built-in cards among them, each group in the user's order
-// (FeedOrder).
+// Cards: every enabled card is in the feed, the built-in ones among them,
+// in the user's order, with a fullscreen card last (FeedOrder).
 //
 // A long-press picks a card up and a drag moves it within its group; let go
 // where it was, it opens the card's menu instead (FeedCardDrag).
@@ -52,6 +56,11 @@ class FeedController(
     // that drag's, wherever it started.
     private val itemDragArmed: () -> Boolean = { false }
 ) {
+
+    // The page hides the status bar while a full-page card is in it, so
+    // the widget has the whole screen; the activity owns the window's
+    // chrome and puts it back. Set by the activity.
+    var setStatusBarHidden: (Boolean) -> Unit = {}
 
     interface Host {
         fun onOpenSearch()
@@ -70,10 +79,7 @@ class FeedController(
 
         fun openContact(contact: ContactsCardSource.Starred, anchor: View)
 
-        // Add card: the add sheet (a widget, apps and shortcuts, the
-        // ready-made cards). The empty page goes straight to either kind.
-        fun addCard()
-
+        // The empty page goes straight to either kind of card.
         fun addWidgetCard()
 
         fun addShortcutsCard()
@@ -95,7 +101,6 @@ class FeedController(
             onGrantContacts = { host.requestContactsPermission() },
             onOpenEvent = { id -> host.openCalendarEvent(id) },
             onOpenContact = { contact, view -> host.openContact(contact, view) },
-            onAddCard = { host.addCard() },
             onFeedSettings = { host.openFeedSettings() },
             onAddWidget = { host.addWidgetCard() },
             onAddShortcuts = { host.addShortcutsCard() },
@@ -443,7 +448,15 @@ class FeedController(
                     .distinctUntilChanged().drop(1).collect { rebuild() }
             }
         }
+        // Opening is not a change of fullscreen card: the page goes
+        // straight to it below rather than travelling there.
+        fullscreenCard = viewModel.feedCards().firstOrNull { it.fillPage }?.id
         rebuild()
+        // The page opens on the full-page card, so it has the screen from
+        // the first frame; the list says so again once it is laid out.
+        pageCovered = hasFullPageCard()
+        applyStatusBar()
+        ui?.feedRecycler?.post { fillPages?.showFillPage() }
     }
 
     // The activity is being destroyed with the pane open: let go of every
@@ -453,6 +466,8 @@ class FeedController(
     private fun endShown() {
         if (!shown) return
         shown = false
+        endResize()
+        applyStatusBar()
         collectJob?.cancel()
         collectJob = null
         mediaSource.onHidden()
@@ -510,13 +525,24 @@ class FeedController(
         val rows = ArrayList<FeedAdapter.Row>()
         FeedOrder.layout(viewModel.feedOrder(), viewModel.feedCards(), builtIns.keys).forEach { entry ->
             val card = entry.card
-            rows.add(if (card != null) FeedAdapter.Row.Custom(card, entry.group) else builtIns.getValue(entry.key))
+            rows.add(if (card != null) FeedAdapter.Row.Custom(card) else builtIns.getValue(entry.key))
         }
         // Nothing to show: the page says what it is for, with the
-        // ready-made cards that are off. Otherwise Add card and Feed
-        // settings close the list.
-        rows.add(if (rows.isEmpty()) FeedAdapter.Row.Empty(readyMadeOff(prefs)) else FeedAdapter.Row.Footer)
+        // ready-made cards that are off. With cards, the list is the cards
+        // alone - Add card and Feed settings live on the Feed page, which
+        // the search pill's own button opens.
+        if (rows.isEmpty()) rows.add(FeedAdapter.Row.Empty(readyMadeOff(prefs)))
         adapter.submit(rows)
+        // The last full-page card may have gone with this rebuild.
+        if (!hasFullPageCard()) pageCovered = false
+        applyStatusBar()
+        // A card made fullscreen while the page is open: the feed goes to
+        // it, so the choice shows itself rather than waiting to be found.
+        val fullscreen = viewModel.feedCards().firstOrNull { it.fillPage }?.id
+        if (fullscreen != null && fullscreen != fullscreenCard) {
+            ui?.feedRecycler?.post { fillPages?.showFillPage(smooth = true) }
+        }
+        fullscreenCard = fullscreen
     }
 
     private fun readyMadeOff(prefs: LauncherPrefs): List<String> = listOfNotNull(
@@ -560,27 +586,34 @@ class FeedController(
 
         // System bar padding, like the search overlay; the pane accepts IME
         // overlap (it hosts no input of its own).
-        ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
-            val bars = insets.getInsets(
+        ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
+            paneBars = insets.getInsetsIgnoringVisibility(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
-            view.setPadding(bars.left, bars.top, bars.right, 0)
-            val density = view.resources.displayMetrics.density
-            pane.feedRecycler.setPadding(
-                (12 * density).toInt(),
-                (8 * density).toInt(),
-                (12 * density).toInt(),
-                (24 * density).toInt() + bars.bottom
-            )
+            applyPaneInsets()
             insets
         }
         root.requestApplyInsets()
 
         pane.feedRecycler.adapter = adapter
         pane.feedRecycler.itemAnimator = null
-        FeedFillPages(adapter, cardBinder) { cardDrag.holding }.attach(pane.feedRecycler)
-        pane.feedRecycler.layoutManager =
-            androidx.recyclerview.widget.LinearLayoutManager(context)
+        fillPages = FeedFillPages(
+            adapter,
+            cardBinder,
+            cardHeld = { cardDrag.holding },
+            cornerRadiusPx = { context.dp(viewModel.state.value.prefs.widgetCornerRadius).toFloat() }
+        )
+            .also {
+                it.attach(pane.feedRecycler, pane.feedHeaderRow)
+                it.onCovered = { covered ->
+                    pageCovered = covered
+                    applyStatusBar()
+                }
+            }
+        pane.feedHeaderRow.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> applyPaneInsets() }
+        applyPaneInsets()
+        val list = pane.feedRecycler
+        list.layoutManager = FeedLayoutManager(context) { list.widgetHolds && !cardDrag.holding }
         cardDrag.attach(pane.feedRecycler)
         pane.feedSearchBar.onTap = { host.onOpenSearch() }
         pane.feedSearchBar.prefs = { viewModel.state.value.prefs }
@@ -676,12 +709,95 @@ class FeedController(
     private fun configureHeader() {
         val pane = ui ?: return
         pane.feedHeaderRow.visibility = if (viewModel.state.value.prefs.feedShowSearch) View.VISIBLE else View.GONE
+        applyPaneInsets()
     }
+
+    // The system bars the pane last saw, as they are when shown: hiding
+    // the status bar for a full-page card must not move the pill.
+    private var paneBars: Insets = Insets.NONE
+    private var fillPages: FeedFillPages? = null
+
+    // The bars sit on the chrome, not on the pane itself, so a full-page
+    // widget card can reach the screen's edges: the header row carries the
+    // top inset, and the list carries the rest. Only the side gaps are the
+    // list's padding - the top and bottom ones ride on the first and last
+    // rows, which a full-page card does without, so it rests against the
+    // screen's edges (FeedFillPages.setEdgeGaps).
+    private fun applyPaneInsets() {
+        val pane = ui ?: return
+        val density = pane.root.resources.displayMetrics.density
+        fun dp(value: Int) = (value * density).toInt()
+        pane.root.setPadding(0, 0, 0, 0)
+        pane.feedHeaderRow.setPadding(paneBars.left, paneBars.top, paneBars.right, 0)
+        pane.feedRecycler.setPadding(paneBars.left + dp(LIST_SIDE_DP), 0, paneBars.right + dp(LIST_SIDE_DP), 0)
+        // What the pill covers, with a card's usual gap under it: a
+        // full-page card pulled down meets the pill no closer than any
+        // other card does.
+        val pill = if (pane.feedHeaderRow.isVisible) {
+            maxOf(pane.feedHeaderRow.bottom, paneBars.top)
+        } else {
+            paneBars.top
+        }
+        fillPages?.setEdgeGaps(dp(LIST_BOTTOM_DP) + paneBars.bottom, pill + dp(LIST_TOP_DP))
+    }
+
+    // ---- Resize ----------------------------------------------------------
+    //
+    // A widget card's menu offers Resize: the card is framed and a handle
+    // on its bottom edge changes the widget's height, as the home screen
+    // resizes a widget but in height alone (FeedWidgetResize). The height
+    // is stored when the finger lifts, which rebinds the card.
+    private var resizing: FeedWidgetResize? = null
+
+    fun startResize(card: FeedCard, row: View) {
+        val pane = ui ?: return
+        endResize()
+        val hosted = widgetIn(row) ?: return
+        val range = FeedWidgetResize.heightRange(context)
+        val frame = FeedWidgetResize(
+            context,
+            list = pane.feedRecycler,
+            widget = hosted,
+            heights = range,
+            card = FeedWidgetResize.Card(
+                onHeight = { px -> hosted.updateLayoutParams { height = px } },
+                onCommit = { px ->
+                    viewModel.upsertFeedCard(card.copy(widgetHeightDp = FeedWidgetResize.heightDp(context, px)))
+                },
+                onDismiss = { resizing = null }
+            )
+        )
+        resizing = frame
+        frame.show(pane.root)
+    }
+
+    private fun endResize() {
+        resizing?.hide()
+        resizing = null
+    }
+
+    // The status bar goes while a full-page card has the screen: its
+    // widget is the whole screen, status bar included. Scroll the page
+    // off that card and the bar comes back; snap onto it and it goes.
+    private var pageCovered = false
+
+    // The card that was fullscreen when the feed last rebuilt.
+    private var fullscreenCard: String? = null
+
+    private fun applyStatusBar() {
+        setStatusBarHidden(shown && pageCovered)
+    }
+
+    private fun hasFullPageCard(): Boolean = viewModel.feedCards().any { it.fillPage }
 
     private companion object {
         // Horizontal must beat vertical by this much before a drag is ours.
         const val DIRECTION_BIAS = 2f
         const val EDGE_GUTTER_DP = 24
+        // The card list's own padding, inside the system bars.
+        const val LIST_SIDE_DP = 12
+        const val LIST_TOP_DP = 8
+        const val LIST_BOTTOM_DP = 24
         const val OPEN_MS = 220L
         const val CLOSE_MS = 180L
         // The feed page dims the wallpaper by about half.

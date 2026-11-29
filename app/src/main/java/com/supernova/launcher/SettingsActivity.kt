@@ -48,16 +48,17 @@ import com.supernova.launcher.databinding.ItemIconPackChoiceBinding
 import com.supernova.launcher.databinding.ItemIconShapeBinding
 import com.supernova.launcher.databinding.SheetIconPackBinding
 import com.supernova.launcher.databinding.SheetIconShapeBinding
-import com.supernova.launcher.gesture.Gesture
 import com.supernova.launcher.gesture.GestureAction
 import com.supernova.launcher.gesture.GestureBinding
 import com.supernova.launcher.gesture.GestureDefaults
+import com.supernova.launcher.gesture.HomeButtonAction
 import com.supernova.launcher.notification.SupernovaNotificationListener
 import com.supernova.launcher.ui.Animations
 import com.supernova.launcher.ui.ChoiceMenu
 import com.supernova.launcher.ui.FolderPreviewStyle
 import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.Steppers
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.followLauncherAnimations
 import com.supernova.launcher.ui.settings.ColorSheet
@@ -256,14 +257,14 @@ class SettingsActivity : AppCompatActivity() {
 
     // Contacts search is useless without the permission: a denied request
     // flips the pref back off so the toggle reflects reality.
-    // A gesture waiting on an app's shortcut screen (the action picker's
-    // Shortcuts tab).
-    private var pendingGestureShortcut: Gesture? = null
+    // What saves the pick waiting on an app's shortcut screen (the action
+    // picker's Shortcuts tab): a gesture's, or the Home button's.
+    private var pendingShortcutPick: ((GestureBinding) -> Unit)? = null
 
     private val createGestureShortcut =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            val gesture = pendingGestureShortcut ?: return@registerForActivityResult
-            pendingGestureShortcut = null
+            val save = pendingShortcutPick ?: return@registerForActivityResult
+            pendingShortcutPick = null
             if (result.resultCode != RESULT_OK) return@registerForActivityResult
             val created = result.data?.let { com.supernova.launcher.ui.CreatedShortcuts.read(this, it) }
             val binding = when (created) {
@@ -276,7 +277,7 @@ class SettingsActivity : AppCompatActivity() {
                     return@registerForActivityResult
                 }
             }
-            viewModel.setGestureBinding(gesture, binding)
+            save(binding)
         }
 
     // The test badge's notification, on Android 13+ where posting one is a
@@ -564,7 +565,14 @@ class SettingsActivity : AppCompatActivity() {
                 }
             },
             showAutoBackups = ::showAutoBackups,
-            editGesture = ::showActionPicker,
+            editGesture = { gesture ->
+                showActionPicker(getString(EnumLabels.of(gesture)), GestureDefaults.pickerActions) {
+                    viewModel.setGestureBinding(gesture, it)
+                }
+            },
+            editHomeButton = {
+                showActionPicker(getString(R.string.home_button_action), HomeButtonAction.choices, ::saveHomeButton)
+            },
             pickLockMethod = ::showLockMethodPicker,
             editHiddenApps = ::showHiddenAppsPicker,
             exportBackup = backup::pickExportFile,
@@ -771,11 +779,12 @@ class SettingsActivity : AppCompatActivity() {
     // over the theme background, else the styled surface lifted toward white
     // (a lot on a light one, a touch on a dark one).
     private fun applySettingsSurface(prefs: LauncherPrefs) {
-        val surface = Styles.resolve(this, prefs).of(SurfaceId.SETTINGS).surface
+        val resolved = Styles.resolve(this, prefs).of(SurfaceId.SETTINGS)
+        val surface = resolved.surface
+        pageSurface = surface
         binding.root.setBackgroundColor(surface)
         // The clock sits on this background: dark icons on a light one, like
-        // a yellow Background in dark mode (#281). The navigation bar sits on
-        // the unstyled tab bar and keeps the theme's.
+        // a yellow Background in dark mode (#281).
         WindowCompat.getInsetsController(window, binding.root).isAppearanceLightStatusBars =
             androidx.core.graphics.ColorUtils.calculateLuminance(surface or OPAQUE) > HALF
         groupCards.cardColor = when {
@@ -793,6 +802,44 @@ class SettingsActivity : AppCompatActivity() {
         )
         binding.settingsRecycler.invalidateItemDecorations()
         groupsPane?.cardColor = groupCards.cardColor
+        styleTabBar(surface, resolved.text)
+    }
+
+    // The page colour the navigation bar sits on where the tab bar is hidden.
+    private var pageSurface = 0
+
+    // The theme's tab colours, kept for the selected tab's accent.
+    private val themeTabColors by lazy { binding.tabSettings.textColors }
+
+    // The Settings/Style bar takes the settings colours too (#364): a
+    // styled background gives it the cards' shade, and the tab that isn't
+    // current the settings text. Unstyled, it keeps the theme's own shade.
+    private fun styleTabBar(surface: Int, text: Int) {
+        val plate = if (surface == getColor(R.color.background)) getColor(R.color.settingsNav) else groupCards.cardColor
+        ((binding.settingsTabs.background?.mutate() as? android.graphics.drawable.LayerDrawable)
+            ?.getDrawable(0) as? android.graphics.drawable.GradientDrawable)?.setColor(plate)
+        val selected = themeTabColors.getColorForState(intArrayOf(android.R.attr.state_selected), 0)
+        val idle = androidx.core.graphics.ColorUtils.setAlphaComponent(text, TAB_TEXT_ALPHA)
+        val colors = android.content.res.ColorStateList(
+            arrayOf(intArrayOf(android.R.attr.state_selected), intArrayOf()),
+            intArrayOf(selected, idle)
+        )
+        for (tab in listOf(binding.tabSettings, binding.tabStyle)) {
+            tab.setTextColor(colors)
+            androidx.core.widget.TextViewCompat.setCompoundDrawableTintList(tab, colors)
+        }
+        tabPlate = plate
+        applyNavButtons()
+    }
+
+    private var tabPlate = 0
+
+    // The navigation buttons read against what they sit on: the tab bar on
+    // the two root lists, the page on a section (#364).
+    private fun applyNavButtons() {
+        val under = if (binding.settingsTabs.isVisible) tabPlate else pageSurface
+        WindowCompat.getInsetsController(window, binding.root).isAppearanceLightNavigationBars =
+            androidx.core.graphics.ColorUtils.calculateLuminance(under or OPAQUE) > HALF
     }
 
     override fun onResume() {
@@ -968,7 +1015,7 @@ class SettingsActivity : AppCompatActivity() {
         adapter.submit(items, viewModel.state.value.prefs, page = section?.title ?: 0, tiled = section == null)
     }
 
-    // The root list, grouped: Set as default launcher on a card of its own,
+    // The root list, grouped: Default launcher on a card of its own,
     // then the sections in three labelled cards. A section no group names
     // (a new one) joins the last card, so it is never lost from the list.
     private fun rootItems(): List<SettingItem> {
@@ -992,7 +1039,7 @@ class SettingsActivity : AppCompatActivity() {
         return buildList {
             add(
                 SettingItem.SectionLink(
-                    R.string.set_default_launcher,
+                    R.string.default_launcher,
                     icon = R.drawable.ic_settings_default,
                     subtitle = { defaultLauncherLabel() },
                     onClick = {
@@ -1031,7 +1078,7 @@ class SettingsActivity : AppCompatActivity() {
     // restart from outside, so the root list offers it directly.
     private fun restartLink(): SettingItem.SectionLink =
         SettingItem.SectionLink(
-            R.string.restart_supernova,
+            R.string.restart_link,
             icon = R.drawable.ic_settings_restart,
             subtitle = { getString(R.string.restart_supernova_subtitle) },
             onClick = ::confirmRestart
@@ -1066,6 +1113,7 @@ class SettingsActivity : AppCompatActivity() {
         if (binding.settingsTabs.isVisible != root) {
             binding.settingsTabs.isVisible = root
             ViewCompat.requestApplyInsets(binding.root)
+            applyNavButtons()
         }
         // A page opened from the main list takes the keyboard down, whether
         // or not the pill still holds focus (a tap on a row can take it
@@ -1407,10 +1455,8 @@ class SettingsActivity : AppCompatActivity() {
 
     // The action picker: the launcher's actions, any app (hidden ones
     // too) or one of its shortcuts, or an app's shortcut screen.
-    private fun showActionPicker(gesture: Gesture) {
-        com.supernova.launcher.ui.ActionPickerSheet.show(
-            this, viewModel, getString(EnumLabels.of(gesture)), GestureDefaults.pickerActions
-        ) { pick ->
+    private fun showActionPicker(title: String, actions: List<GestureAction>, save: (GestureBinding) -> Unit) {
+        com.supernova.launcher.ui.ActionPickerSheet.show(this, viewModel, title, actions) { pick ->
             val binding = when (pick) {
                 com.supernova.launcher.ui.ActionPick.None -> GestureBinding(GestureAction.NONE)
                 is com.supernova.launcher.ui.ActionPick.Action -> GestureBinding(pick.action)
@@ -1427,18 +1473,25 @@ class SettingsActivity : AppCompatActivity() {
                     label = pick.label
                 )
                 is com.supernova.launcher.ui.ActionPick.Legacy -> {
-                    pendingGestureShortcut = gesture
+                    pendingShortcutPick = save
                     runLogged("open shortcut creator") {
                         createGestureShortcut.launch(Intent(Intent.ACTION_CREATE_SHORTCUT).setComponent(pick.component))
                     }.onFailure {
-                        pendingGestureShortcut = null
+                        pendingShortcutPick = null
                         Toast.makeText(this, R.string.launch_failed, Toast.LENGTH_SHORT).show()
                     }
                     return@show
                 }
             }
-            viewModel.setGestureBinding(gesture, binding)
+            save(binding)
         }
+    }
+
+    private fun saveHomeButton(binding: GestureBinding) {
+        viewModel.set(Pref.homeButtonAction, GestureDefaults.encodeBinding(binding))
+        // Mirror the legacy pref so old builds and backups derive the same
+        // behavior, like badgeStyle keeps badgeCounts in sync.
+        viewModel.set(Pref.homeSearch, binding.action == GestureAction.OPEN_SEARCH)
     }
 
     // Icon shape: a sheet of every shape drawn as itself, so the choice is
@@ -1523,14 +1576,16 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         fun wireCorner(index: Int, minus: android.view.View, plus: android.view.View) {
-            minus.setOnClickListener {
-                radii[index] = (radii[index] - RADIUS_STEP).coerceAtLeast(0)
+            // Held, a stepper keeps going until the corner is round or square.
+            fun nudge(delta: Int): Boolean {
+                val target = (radii[index] + delta).coerceIn(0, 100)
+                if (target == radii[index]) return false
+                radii[index] = target
                 refresh()
+                return true
             }
-            plus.setOnClickListener {
-                radii[index] = (radii[index] + RADIUS_STEP).coerceAtMost(100)
-                refresh()
-            }
+            Steppers.hold(minus, { nudge(-RADIUS_STEP) })
+            Steppers.hold(plus, { nudge(RADIUS_STEP) })
             cutToggles[index].setOnClickListener {
                 cuts[index] = CornerCut.entries[(cuts[index].ordinal + 1) % CornerCut.entries.size]
                 refresh()
@@ -1592,10 +1647,17 @@ class SettingsActivity : AppCompatActivity() {
         val most = com.supernova.launcher.data.GridLimits.desktop(prefs)
         val mostRows = maxOf(most, prefs.gridRows)
         val mostCols = maxOf(most, prefs.gridCols)
-        dialogBinding.rowsUp.setOnClickListener { rows = (rows + 1).coerceAtMost(mostRows); refresh() }
-        dialogBinding.rowsDown.setOnClickListener { rows = (rows - 1).coerceAtLeast(2); refresh() }
-        dialogBinding.colsUp.setOnClickListener { cols = (cols + 1).coerceAtMost(mostCols); refresh() }
-        dialogBinding.colsDown.setOnClickListener { cols = (cols - 1).coerceAtLeast(2); refresh() }
+        fun nudge(current: Int, delta: Int, least: Int, most: Int, set: (Int) -> Unit): Boolean {
+            val target = (current + delta).coerceIn(least, most)
+            if (target == current) return false
+            set(target)
+            refresh()
+            return true
+        }
+        Steppers.hold(dialogBinding.rowsUp, { nudge(rows, 1, 2, mostRows) { rows = it } })
+        Steppers.hold(dialogBinding.rowsDown, { nudge(rows, -1, 2, mostRows) { rows = it } })
+        Steppers.hold(dialogBinding.colsUp, { nudge(cols, 1, 2, mostCols) { cols = it } })
+        Steppers.hold(dialogBinding.colsDown, { nudge(cols, -1, 2, mostCols) { cols = it } })
         dialogBinding.subgridCheck.isChecked = prefs.subgrid
         dialogBinding.subgridToggle.setOnClickListener { dialogBinding.subgridCheck.toggle() }
         refresh()
@@ -1635,10 +1697,17 @@ class SettingsActivity : AppCompatActivity() {
         }
         val mostRows = maxOf(com.supernova.launcher.data.GridLimits.drawerRows(prefs), prefs.drawerRows)
         val mostCols = maxOf(com.supernova.launcher.data.GridLimits.drawerColumns(prefs), prefs.drawerColumns)
-        dialogBinding.rowsUp.setOnClickListener { rows = (rows + 1).coerceAtMost(mostRows); refresh() }
-        dialogBinding.rowsDown.setOnClickListener { rows = (rows - 1).coerceAtLeast(0); refresh() }
-        dialogBinding.colsUp.setOnClickListener { cols = (cols + 1).coerceAtMost(mostCols); refresh() }
-        dialogBinding.colsDown.setOnClickListener { cols = (cols - 1).coerceAtLeast(0); refresh() }
+        fun nudge(current: Int, delta: Int, most: Int, set: (Int) -> Unit): Boolean {
+            val target = (current + delta).coerceIn(0, most)
+            if (target == current) return false
+            set(target)
+            refresh()
+            return true
+        }
+        Steppers.hold(dialogBinding.rowsUp, { nudge(rows, 1, mostRows) { rows = it } })
+        Steppers.hold(dialogBinding.rowsDown, { nudge(rows, -1, mostRows) { rows = it } })
+        Steppers.hold(dialogBinding.colsUp, { nudge(cols, 1, mostCols) { cols = it } })
+        Steppers.hold(dialogBinding.colsDown, { nudge(cols, -1, mostCols) { cols = it } })
         refresh()
 
         MaterialAlertDialogBuilder(this)
@@ -2501,6 +2570,7 @@ class SettingsActivity : AppCompatActivity() {
         // white they are lifted from it, light or dark.
         private const val OPAQUE = 0xFF000000.toInt()
         private const val HALF = 0.5
+        private const val TAB_TEXT_ALPHA = 0xB3
         private const val CARD_LIFT_LIGHT = 0.7f
         private const val CARD_LIFT_DARK = 0.06f
         // The icon pack sheet: its rows' text inset, the preview icons, and

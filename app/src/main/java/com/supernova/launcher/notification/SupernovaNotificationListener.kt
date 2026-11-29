@@ -1,6 +1,7 @@
 package com.supernova.launcher.notification
 
 import android.app.Notification
+import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.ComponentName
@@ -46,11 +47,28 @@ data class BadgeFace(
 }
 
 // Every app's badge count, and what its Dynamic badge shows, keyed
-// "$userHash/$packageName".
+// "$userHash/$packageName"; and the same for each shortcut a notification
+// names.
 data class BadgeState(
     val counts: Map<String, Int> = emptyMap(),
-    val faces: Map<String, BadgeFace> = emptyMap()
-)
+    val faces: Map<String, BadgeFace> = emptyMap(),
+    val shortcutCounts: Map<BadgeTarget, Int> = emptyMap(),
+    val shortcutFaces: Map<BadgeTarget, BadgeFace> = emptyMap()
+) {
+    fun count(target: BadgeTarget): Int =
+        (if (target.shortcutId == null) counts[target.appKey] else shortcutCounts[target]) ?: 0
+
+    fun face(target: BadgeTarget): BadgeFace? =
+        if (target.shortcutId == null) faces[target.appKey] else shortcutFaces[target]
+
+    // A folder's count. Each shortcut counts once, and not at all beside its
+    // own app, whose count already has its notifications (#388).
+    fun sum(targets: List<BadgeTarget>): Int {
+        val (apps, shortcuts) = targets.partition { it.shortcutId == null }
+        val appKeys = apps.mapTo(HashSet()) { it.appKey }
+        return apps.sumOf(::count) + shortcuts.distinct().filter { it.appKey !in appKeys }.sumOf(::count)
+    }
+}
 
 // Notification dots are entirely the launcher's job on Android: the platform
 // exposes nothing unless we host a listener ourselves.
@@ -120,6 +138,11 @@ class SupernovaNotificationListener : NotificationListenerService() {
             counts = BadgeCounting.counts(candidates),
             faces = badged
                 .groupBy(::appKey)
+                .mapValues { (_, group) -> faceOf(group.maxBy { it.postTime }) },
+            shortcutCounts = BadgeCounting.shortcutCounts(candidates),
+            shortcutFaces = badged
+                .filter { it.notification.shortcutId != null }
+                .groupBy { BadgeTarget(appKey(it), it.notification.shortcutId) }
                 .mapValues { (_, group) -> faceOf(group.maxBy { it.postTime }) }
         )
         // Latest title/text per app for the popup menu's preview lines; kept
@@ -151,11 +174,12 @@ class SupernovaNotificationListener : NotificationListenerService() {
             number = notification.number,
             isGroupSummary = (notification.flags and Notification.FLAG_GROUP_SUMMARY) != 0,
             canShowBadge = canShowBadge,
-            clearable = sbn.isClearable,
             ongoing = sbn.isOngoing,
+            defaultChannel = notification.channelId == NotificationChannel.DEFAULT_CHANNEL_ID,
             hasContent = !extras.getCharSequence(Notification.EXTRA_TITLE).isNullOrBlank() ||
                 !extras.getCharSequence(Notification.EXTRA_TEXT).isNullOrBlank(),
-            groupKey = sbn.groupKey.orEmpty()
+            groupKey = sbn.groupKey.orEmpty(),
+            shortcutId = notification.shortcutId
         )
     }
 
@@ -257,9 +281,6 @@ class SupernovaNotificationListener : NotificationListenerService() {
 
         fun countFor(packageName: String, userHash: Int): Int =
             state.value.counts["$userHash/$packageName"] ?: 0
-
-        fun faceFor(packageName: String, userHash: Int): BadgeFace? =
-            state.value.faces["$userHash/$packageName"]
 
         fun previewsFor(packageName: String, userHash: Int): List<NotificationPreview> =
             previews["$userHash/$packageName"].orEmpty()

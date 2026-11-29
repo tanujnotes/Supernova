@@ -13,21 +13,20 @@ import com.supernova.launcher.feed.FeedOrder
 import kotlin.math.abs
 
 // The feed's cards put in the user's own order (#150): a long-press picks a
-// card up and a drag moves it (FeedCardDrag). A card only moves within its
-// group (pinned, the rest; see FeedOrder).
+// card up and a drag moves it (FeedCardDrag).
 class FeedCardOrder(
     private val adapter: FeedAdapter,
     private val viewModel: LauncherViewModel
 ) {
 
-    // A dragged card came to rest: after the card above it in its group,
-    // or else before the one below.
+    // A dragged card came to rest: after the card above it, or else
+    // before the one below.
     fun dropped(key: String) {
         val rows = adapter.rowsShown
         val at = rows.indexOfFirst { it.key == key }
-        val group = rows.getOrNull(at)?.group ?: return
-        val above = rows.getOrNull(at - 1)?.takeIf { it.group == group }?.key
-        val below = rows.getOrNull(at + 1)?.takeIf { it.group == group }?.key
+        if (at < 0) return
+        val above = rows.getOrNull(at - 1)?.key
+        val below = rows.getOrNull(at + 1)?.key
         when {
             above != null -> placeNextTo(key, above, after = true)
             below != null -> placeNextTo(key, below, after = false)
@@ -42,11 +41,11 @@ class FeedCardOrder(
         if (moved != order) viewModel.setFeedOrder(moved)
     }
 
-    // A card let go where it was picked up: its menu. A custom card's is
-    // the binder's (Edit, Pin to top, Remove); a ready-made card's has only
-    // Remove, which turns it off, with an Undo.
-    fun openMenu(holder: RecyclerView.ViewHolder, key: String) {
-        if (adapter.openCardMenu(holder)) return
+    // The held card's menu, at the point it was held. A custom card's is
+    // the binder's (Edit, Resize, Fullscreen, Remove); a ready-made card's
+    // has only Remove, which turns it off, with an Undo.
+    fun openMenu(holder: RecyclerView.ViewHolder, key: String, at: android.graphics.PointF?) {
+        if (adapter.openCardMenu(holder, at)) return
         val pref = when (key) {
             FeedOrder.MEDIA -> Pref.feedShowMedia
             FeedOrder.CALENDAR -> Pref.feedShowCalendar
@@ -55,7 +54,8 @@ class FeedCardOrder(
         }
         val anchor = holder.itemView
         ChoiceMenu.showActions(
-            anchor, viewModel.state.value.prefs, listOf(anchor.context.getString(R.string.card_menu_remove))
+            anchor, viewModel.state.value.prefs,
+            listOf(anchor.context.getString(R.string.card_menu_remove)), at
         ) {
             viewModel.set(pref, false)
             com.google.android.material.snackbar.Snackbar
@@ -66,10 +66,9 @@ class FeedCardOrder(
     }
 }
 
-// Long-press to pick a card up, drag to move it among its own group, let go
-// to put it down; the order is stored then. A card put down without having
-// moved opens its menu, which is what a long-press did before cards could
-// move.
+// Long-press to pick a card up: its menu opens at once, under the finger,
+// and a drag from there takes the menu away and moves the card instead.
+// Letting go puts the card down; the order is stored then.
 class FeedCardDrag(
     private val adapter: FeedAdapter,
     private val viewModel: LauncherViewModel,
@@ -89,6 +88,8 @@ class FeedCardDrag(
     private var touchSlop = 0
     // A card was picked up during the current touch.
     private var liftedThisTouch = false
+    // Where that touch went down.
+    private val press = android.graphics.PointF()
 
     // ItemTouchHelper only takes the touch over on a move once a card is up,
     // so a finger lifted dead still left the release with whatever was
@@ -98,7 +99,13 @@ class FeedCardDrag(
     // after the helper's own listener, so the helper still sees it first.
     private val keepRelease = object : RecyclerView.SimpleOnItemTouchListener() {
         override fun onInterceptTouchEvent(rv: RecyclerView, e: MotionEvent): Boolean {
-            if (e.actionMasked == MotionEvent.ACTION_DOWN) liftedThisTouch = false
+            if (e.actionMasked == MotionEvent.ACTION_DOWN) {
+                liftedThisTouch = false
+                // Where the card's menu will open: the finger, in window
+                // coordinates, not the card's edge.
+                val location = IntArray(2).also(rv::getLocationInWindow)
+                press.set(location[0] + e.x, location[1] + e.y)
+            }
             return liftedThisTouch && e.actionMasked == MotionEvent.ACTION_UP
         }
     }
@@ -123,7 +130,7 @@ class FeedCardDrag(
         val rows = adapter.rowsShown
         val held = rows.getOrNull(current.bindingAdapterPosition)
         val over = rows.getOrNull(target.bindingAdapterPosition)
-        return held?.key != null && over?.key != null && held.group == over.group
+        return held?.key != null && over?.key != null
     }
 
     override fun onMove(
@@ -148,12 +155,26 @@ class FeedCardDrag(
         travelled = false
         val view = viewHolder.itemView
         view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-        view.animate().scaleX(LIFT_SCALE).scaleY(LIFT_SCALE)
-            .setDuration(Animations.duration(viewModel.state.value.prefs, LIFT_MS)).start()
+        // The menu is up as soon as the card is held, with no wait for the
+        // finger: move it and the menu goes, and the drag has the card.
+        heldKey?.let { order.openMenu(viewHolder, it, press) }
+        // The same small growth whatever the card's size: a fraction of a
+        // tall card is a lot of pixels. A fullscreen card is left alone
+        // altogether - it is the screen, and there is nothing around it
+        // for a lift or a fade to read against.
+        if (!heldIsFullscreen(viewHolder)) {
+            val lift = 1f + view.dp(LIFT_DP).toFloat() / maxOf(view.width, view.height).coerceAtLeast(1)
+            view.animate().scaleX(lift).scaleY(lift).alpha(HELD_ALPHA)
+                .setDuration(Animations.duration(viewModel.state.value.prefs, LIFT_MS)).start()
+        }
         // Neighbours slide aside rather than jump while a card is held; the
         // feed has no item animations otherwise.
         (view.parent as? RecyclerView)?.itemAnimator = DefaultItemAnimator()
     }
+
+    private fun heldIsFullscreen(viewHolder: RecyclerView.ViewHolder): Boolean =
+        (adapter.rowsShown.getOrNull(viewHolder.bindingAdapterPosition) as? FeedAdapter.Row.Custom)
+            ?.card?.fillPage == true
 
     override fun onChildDraw(
         c: Canvas,
@@ -165,7 +186,10 @@ class FeedCardDrag(
         isCurrentlyActive: Boolean
     ) {
         super.onChildDraw(c, recyclerView, viewHolder, dX, dY, actionState, isCurrentlyActive)
-        if (isCurrentlyActive && abs(dY) > touchSlop) travelled = true
+        if (isCurrentlyActive && abs(dY) > touchSlop && !travelled) {
+            travelled = true
+            ChoiceMenu.dismissCurrent()
+        }
     }
 
     // A card put down unmoved settles at once, so its menu isn't late.
@@ -182,23 +206,22 @@ class FeedCardDrag(
         view.animate().cancel()
         view.scaleX = 1f
         view.scaleY = 1f
+        view.alpha = 1f
         val key = heldKey
         holding = false
         heldKey = null
         recyclerView.itemAnimator = null
-        when {
-            key == null -> Unit
-            reordered -> order.dropped(key)
-            // Not over a feed that has gone meanwhile (Home pressed with a
-            // card still up).
-            !travelled && view.isShown -> order.openMenu(viewHolder, key)
-        }
+        // The menu opened when the card was picked up; a card that then
+        // travelled has had it dismissed, and its new place is stored.
+        if (key != null && reordered) order.dropped(key)
         onSettled()
     }
 
     private companion object {
-        // A picked-up card grows this much, over this long.
-        const val LIFT_SCALE = 1.03f
+        // A picked-up card grows by this much across its longest side and
+        // fades to this, over this long.
+        const val LIFT_DP = 6
+        const val HELD_ALPHA = 0.8f
         const val LIFT_MS = 120L
     }
 }

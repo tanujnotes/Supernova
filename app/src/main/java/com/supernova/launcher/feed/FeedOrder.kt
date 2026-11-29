@@ -4,9 +4,8 @@ package com.supernova.launcher.feed
 // as the user arranges it (a long-press and a drag).
 //
 // Stored as one list of keys (LauncherModel.feedOrder): a custom card's id,
-// or one of the built-in keys below. The feed shows it in two groups -
-// pinned cards, then the rest - and each group keeps the stored order, so a
-// card only ever moves among its own group.
+// or one of the built-in keys below. The feed shows them in that order, with
+// a fullscreen card last whatever the order says.
 object FeedOrder {
 
     const val MEDIA = "builtin:media"
@@ -16,10 +15,8 @@ object FeedOrder {
     // Where they stood before the order could be changed: first.
     val BUILT_INS = listOf(MEDIA, CALENDAR, CONTACTS)
 
-    enum class Group { PINNED, REST }
-
     // One card as the feed shows it; card is null for a built-in.
-    data class Entry(val key: String, val group: Group, val card: FeedCard?)
+    data class Entry(val key: String, val card: FeedCard?)
 
     // Every key in feed order: the stored order wherever it names something
     // that still exists, then any card it doesn't name (a new one) at the
@@ -33,24 +30,24 @@ object FeedOrder {
         return missingBuiltIns + kept + missingCards
     }
 
-    // The feed: pinned cards, then the rest with the built-ins among them,
-    // each group in `order`. Disabled cards drop out, and so does a built-in
-    // not in `shownBuiltIns` (switched off, or with nothing to show).
+    // The feed: the cards in `order`, with the built-ins among them, and
+    // last of all a "Fullscreen" card wherever it stands in that order -
+    // it takes the whole screen, so the feed opens on it and everything
+    // else is a scroll up away. Disabled cards drop out, and so does a
+    // built-in not in `shownBuiltIns` (switched off, or nothing to show).
     fun layout(order: List<String>, cards: List<FeedCard>, shownBuiltIns: Set<String>): List<Entry> {
         val byId = cards.associateBy { it.id }
-        val keys = resolve(order, cards.map { it.id })
-        val pinned = ArrayList<Entry>()
-        val rest = ArrayList<Entry>()
-        for (key in keys) {
+        val shown = ArrayList<Entry>()
+        for (key in resolve(order, cards.map { it.id })) {
             val card = byId[key]
             when {
-                card == null -> if (key in shownBuiltIns) rest.add(Entry(key, Group.REST, null))
-                !card.enabled -> Unit
-                card.pinned -> pinned.add(Entry(key, Group.PINNED, card))
-                else -> rest.add(Entry(key, Group.REST, card))
+                card == null -> if (key in shownBuiltIns) shown.add(Entry(key, null))
+                card.enabled -> shown.add(Entry(key, card))
+                else -> Unit
             }
         }
-        return pinned + rest
+        val (fullPage, others) = shown.partition { it.card?.fillPage == true }
+        return others + fullPage
     }
 
     // `order` with `key` taken out and put back right before `target`, or

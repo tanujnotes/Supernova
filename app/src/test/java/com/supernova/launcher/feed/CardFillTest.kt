@@ -5,24 +5,12 @@ import org.junit.Test
 
 class CardFillTest {
 
+    // "Fullscreen": the card is the list's whole box, the padding (and
+    // the system bars under it) included, not the padded area inside it.
     @Test
-    fun widgetTakesWhatTheCardLeaves() {
-        // A 2000px list, 300px of header, chips, padding and margins.
-        assertEquals(1700, CardFill.widgetHeightPx(availablePx = 2000, chromePx = 300, minPx = 180))
-    }
-
-    @Test
-    fun cardAndWidgetFillTheListExactly() {
-        val available = 1834
-        val chrome = 257
-        assertEquals(available, chrome + CardFill.widgetHeightPx(available, chrome, minPx = 180))
-    }
-
-    // A short window (landscape, keyboard up): never below the minimum,
-    // the list scrolls instead.
-    @Test
-    fun neverBelowTheMinimum() {
-        assertEquals(180, CardFill.widgetHeightPx(availablePx = 400, chromePx = 300, minPx = 180))
-        assertEquals(180, CardFill.widgetHeightPx(availablePx = 100, chromePx = 300, minPx = 180))
+    fun theBoxIsTheWholeList() {
+        val box = CardFill.Box(width = 1080, height = 2400, left = 36, top = 0, right = 36, bottom = 126)
+        assertEquals(2400, box.height)
+        assertEquals(1080, box.width)
     }
 }

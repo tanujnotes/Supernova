@@ -40,10 +40,11 @@ object CustomCardEditorSheet {
         val bind: (info: android.appwidget.AppWidgetProviderInfo, cardId: String) -> Unit
     )
 
-    // The editor's working copy, committed only on Save.
+    // The editor's working copy, committed only on Save. A widget card's
+    // height is not here: the feed resizes it in place (Resize in the
+    // card's menu).
     private class Draft(base: FeedCard) {
         val items = CardItems.of(base).toMutableList()
-        var widgetHeightDp = base.widgetHeight
         var fillPage = base.fillPage
     }
 
@@ -69,16 +70,14 @@ object CustomCardEditorSheet {
         val widget = CardItems.isWidget(base)
         val draft = Draft(base)
         binding.cardName.setText(base.name)
-        binding.cardPin.isChecked = base.pinned
         binding.cardFrame.isChecked = base.showFrame
+        binding.cardFullscreen.isChecked = draft.fillPage
         binding.cardLargeTile.isChecked = CardItems.largeTile(base)
 
         fun buildCard(): FeedCard = CardItems.apply(
             base.copy(
                 name = binding.cardName.text?.toString()?.trim().orEmpty(),
-                pinned = binding.cardPin.isChecked,
                 showFrame = if (widget) binding.cardFrame.isChecked else base.showFrame,
-                widgetHeightDp = draft.widgetHeightDp,
                 fillPage = widget && draft.fillPage
             ),
             draft.items,
@@ -91,9 +90,16 @@ object CustomCardEditorSheet {
         binding.cardPreviewWell.visibility = shortcutsOnly
         binding.cardLargeTileRow.visibility = shortcutsOnly
         binding.cardWidgetRow.visibility = widgetOnly
-        binding.cardHeightSection.visibility = widgetOnly
         binding.cardFrameRow.visibility = widgetOnly
+        binding.cardFullscreenRow.visibility = widgetOnly
+        // What fullscreen costs is said under the switch whether it is on
+        // or off, so the choice is made knowing it; the shortcuts and the
+        // card background above stay editable either way.
+        binding.cardFullscreenNote.visibility = widgetOnly
         binding.cardItemsLabel.setText(if (widget) R.string.card_widget_items else R.string.card_items_label)
+
+        binding.cardFullscreen.setOnCheckedChangeListener { _, checked -> draft.fillPage = checked }
+        binding.cardFullscreenRow.setOnClickListener { binding.cardFullscreen.toggle() }
 
         // ---- Preview (apps and shortcuts) ----
         val previewBinder = CardViewBinder(
@@ -117,7 +123,6 @@ object CustomCardEditorSheet {
         binding.cardName.doAfterTextChanged { refreshPreview() }
         binding.cardLargeTile.setOnCheckedChangeListener { _, _ -> refreshPreview() }
         binding.cardLargeTileRow.setOnClickListener { binding.cardLargeTile.toggle() }
-        binding.cardPinRow.setOnClickListener { binding.cardPin.toggle() }
         binding.cardFrameRow.setOnClickListener { binding.cardFrame.toggle() }
 
         // ---- The widget, and Change ----
@@ -140,7 +145,6 @@ object CustomCardEditorSheet {
             }
         }
 
-        bindHeight(activity, binding, draft)
         // An apps-and-shortcuts card saves once it holds one: empty, it was
         // a blank plate in the feed.
         bindItems(activity, viewModel, binding, draft) {
@@ -175,47 +179,6 @@ object CustomCardEditorSheet {
         dialog.show()
     }
 
-    // A widget card's height: Fill the page, or a set height on the stepper.
-    private fun bindHeight(activity: AppCompatActivity, binding: SheetCardEditorBinding, draft: Draft) {
-        fun refresh() {
-            binding.cardHeightHint.visibility = if (draft.fillPage) View.VISIBLE else View.GONE
-            binding.cardWidgetHeightStepper.visibility = if (draft.fillPage) View.GONE else View.VISIBLE
-            binding.cardWidgetHeightValue.text =
-                activity.getString(R.string.card_widget_height_value, draft.widgetHeightDp)
-            binding.cardWidgetHeightSeek.progress =
-                (draft.widgetHeightDp - WIDGET_HEIGHT_MIN_DP) / WIDGET_HEIGHT_STEP_DP
-        }
-        binding.cardHeightGroup.check(if (draft.fillPage) R.id.cardHeightFill else R.id.cardHeightSet)
-        binding.cardHeightGroup.addOnButtonCheckedListener { _, id, checked ->
-            if (!checked) return@addOnButtonCheckedListener
-            draft.fillPage = id == R.id.cardHeightFill
-            refresh()
-        }
-        binding.cardWidgetHeightSeek.max = (WIDGET_HEIGHT_MAX_DP - WIDGET_HEIGHT_MIN_DP) / WIDGET_HEIGHT_STEP_DP
-        binding.cardWidgetHeightSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
-                if (!fromUser) return
-                draft.widgetHeightDp = WIDGET_HEIGHT_MIN_DP + progress * WIDGET_HEIGHT_STEP_DP
-                refresh()
-            }
-
-            override fun onStartTrackingTouch(seekBar: SeekBar) = Unit
-
-            override fun onStopTrackingTouch(seekBar: SeekBar) = Unit
-        })
-        binding.cardWidgetHeightMinus.setOnClickListener {
-            draft.widgetHeightDp = (draft.widgetHeightDp - WIDGET_HEIGHT_STEP_DP).coerceAtLeast(WIDGET_HEIGHT_MIN_DP)
-            refresh()
-        }
-        binding.cardWidgetHeightPlus.setOnClickListener {
-            draft.widgetHeightDp = (draft.widgetHeightDp + WIDGET_HEIGHT_STEP_DP).coerceAtMost(WIDGET_HEIGHT_MAX_DP)
-            refresh()
-        }
-        refresh()
-    }
-
-    // The list as chips: a tap moves one earlier or later (the first can be
-    // the large tile), its × takes it out, and Add picks an app or shortcut.
     private fun bindItems(
         activity: AppCompatActivity,
         viewModel: LauncherViewModel,

@@ -27,6 +27,16 @@ import com.supernova.launcher.ui.theme.SurfaceShapes
 // kept in step by resolving the same POPUP surface.
 object ChoiceMenu {
 
+    // The menu on screen, if any. A feed card opens its menu the moment it
+    // is held, before the finger lifts, so a drag that follows has to take
+    // the menu away again (FeedCardDrag).
+    private var current: android.widget.PopupWindow? = null
+
+    fun dismissCurrent() {
+        current?.dismiss()
+        current = null
+    }
+
     // How much of the screen a long list may cover before it scrolls inside
     // the menu instead of growing past the anchor.
     private const val MAX_HEIGHT_FRACTION = 0.6f
@@ -58,6 +68,7 @@ object ChoiceMenu {
     // gutter is transparent, and the window is free to hang off the screen.
     private const val ELEVATION_DP = 8
     private const val SHADOW_PAD_DP = 22
+    private const val MIN_HEIGHT_DP = 96
 
     fun show(
         anchor: View,
@@ -77,6 +88,10 @@ object ChoiceMenu {
         // the touch, so the tick lands in the column of the chevron that
         // opened it: the row spans its card, so its end is the card's.
         alignToAnchorEnd: Boolean = false,
+        // Where the finger went down vertically, in window coordinates:
+        // the menu opens from there, not from the row's edge. Null leaves
+        // the placement to the anchor, as a settings row wants it.
+        touchY: Float? = null,
         // A colour per option, drawn as a dot before its label; null for none.
         swatches: List<Int?>? = null,
         onPick: (Int) -> Unit
@@ -139,6 +154,7 @@ object ChoiceMenu {
             )
         }
 
+        current?.dismiss()
         val popup = PopupWindow(
             shadowRoom,
             LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -155,7 +171,9 @@ object ChoiceMenu {
             // the card off its mark by the gutter's width.
             isClippingEnabled = false
             animationStyle = if (animate) R.style.FolderPopupAnimation else 0
+            setOnDismissListener { if (current === this) current = null }
         }
+        current = popup
 
         labels.forEachIndexed { index, label ->
             val swatch = swatches?.let { Swatch(it.getOrNull(index)) }
@@ -174,29 +192,21 @@ object ChoiceMenu {
         val location = IntArray(2)
         anchor.getLocationInWindow(location)
 
-        // A menu belongs against its row, so it is never taller than the room
-        // on the side it opens towards - it takes the roomier side and scrolls
-        // inside whatever that side has. Sizing it first and placing it after
-        // is what stranded a long list: too tall for either side, it overflowed
-        // the screen, got clamped to the top, and ended up floating nowhere
-        // near the row it came from.
-        // The system bars are off limits too: edge to edge, the window runs
-        // under them, and a long list ended under the navigation bar.
+        // Beside the row, or over a screen-filling anchor (verticalSlot).
         val bars = androidx.core.view.ViewCompat.getRootWindowInsets(anchor)
             ?.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
-        val roomBelow = window.height - (location[1] + anchor.height) - pad - (bars?.bottom ?: 0)
-        val roomAbove = location[1] - pad - (bars?.top ?: 0)
-        val below = roomBelow >= roomAbove
-        // The fraction still applies on top of that: even with the room for
-        // it, a menu that covers the screen stops reading as a menu.
-        val maxCardHeight = minOf(
-            maxOf(roomBelow, roomAbove),
-            (window.height * MAX_HEIGHT_FRACTION).toInt()
-        ).coerceAtLeast(context.dp(96))
-        shadowRoom.measure(
-            View.MeasureSpec.makeMeasureSpec(window.width, View.MeasureSpec.AT_MOST),
-            View.MeasureSpec.makeMeasureSpec(maxCardHeight + pad * 2, View.MeasureSpec.AT_MOST)
-        )
+        // A press point is a line, not a row: the menu opens below it, or
+        // above it when the room is there instead.
+        val anchorTop = touchY?.toInt() ?: location[1]
+        val span = anchorTop..(anchorTop + if (touchY == null) anchor.height else 0)
+        val slot = verticalSlot(anchor, span, bars, pad) { cap ->
+            shadowRoom.measure(
+                View.MeasureSpec.makeMeasureSpec(window.width, View.MeasureSpec.AT_MOST),
+                View.MeasureSpec.makeMeasureSpec(cap + pad * 2, View.MeasureSpec.AT_MOST)
+            )
+            shadowRoom.measuredHeight - pad * 2
+        }
+        val maxCardHeight = slot.maxHeight
         val cardWidth = shadowRoom.measuredWidth - pad * 2
         val cardHeight = minOf(shadowRoom.measuredHeight - pad * 2, maxCardHeight)
 
@@ -214,8 +224,7 @@ object ChoiceMenu {
         // clipped - so a tap on the value at the far end still opens beside it.
         val cardLeft = if (alignToAnchorEnd) location[0] + anchor.width - cardWidth else touchX.toInt()
         val clampedLeft = cardLeft.coerceIn(edge, maxOf(edge, window.width - cardWidth - edge))
-        val cardTop =
-            if (below) location[1] + anchor.height else location[1] - cardHeight
+        val cardTop = slot.top(cardHeight)
         popup.showAtLocation(anchor, Gravity.NO_GRAVITY, clampedLeft - pad, cardTop - pad)
 
         // Open on the current value rather than at the top: on a long list it
@@ -225,6 +234,53 @@ object ChoiceMenu {
                 val target = content.getChildAt(selected) ?: return@post
                 card.scrollTo(0, maxOf(0, target.top - cardHeight / 2 + target.height / 2))
             }
+        }
+    }
+
+    // Where a menu goes up and down, and how tall it may be. measure takes
+    // a height cap and gives the menu's height under it.
+    private class Slot(val maxHeight: Int, val top: (cardHeight: Int) -> Int)
+
+    // A menu belongs against its row, so it is never taller than the room
+    // on the side it opens towards - it takes the roomier side and scrolls
+    // inside whatever that side has. Sizing it first and placing it after
+    // is what stranded a long list: too tall for either side, it overflowed
+    // the screen, got clamped to the top, and ended up floating nowhere
+    // near the row it came from.
+    // The system bars are off limits too: edge to edge, the window runs
+    // under them, and a long list ended under the navigation bar.
+    // An anchor that fills the screen (a feed card set to fill the page)
+    // leaves no room on either side, and the menu was squeezed into the
+    // sliver above it with its last rows cut off. When the whole menu fits
+    // over the anchor's visible part, it opens there, at its top.
+    // `span` is what the menu opens beside: a row's top and bottom, or a
+    // press point, where both are the finger.
+    private fun verticalSlot(
+        anchor: View,
+        span: IntRange,
+        bars: androidx.core.graphics.Insets?,
+        pad: Int,
+        measure: (cap: Int) -> Int
+    ): Slot {
+        val context = anchor.context
+        val windowHeight = anchor.rootView.height
+        val anchorTop = span.first
+        val anchorBottom = span.last
+        val roomBelow = windowHeight - anchorBottom - pad - (bars?.bottom ?: 0)
+        val roomAbove = anchorTop - pad - (bars?.top ?: 0)
+        // The fraction still applies on top of that: even with the room for
+        // it, a menu that covers the screen stops reading as a menu.
+        val heightCap = (windowHeight * MAX_HEIGHT_FRACTION).toInt()
+        val edge = context.dp(8)
+        val overTop = maxOf(anchorTop, (bars?.top ?: 0) + edge)
+        val overBottom = minOf(anchorBottom, windowHeight - (bars?.bottom ?: 0) - edge)
+        val natural = measure(heightCap)
+        val side = maxOf(roomBelow, roomAbove)
+        return when {
+            natural > side && natural <= overBottom - overTop -> Slot(natural) { overTop }
+            roomBelow >= roomAbove ->
+                Slot(minOf(side, heightCap).coerceAtLeast(context.dp(MIN_HEIGHT_DP))) { anchorBottom }
+            else -> Slot(minOf(side, heightCap).coerceAtLeast(context.dp(MIN_HEIGHT_DP))) { anchorTop - it }
         }
     }
 
@@ -292,20 +348,24 @@ object ChoiceMenu {
         }
     }
 
-    // A plain list of things to do off a button (a card's ⋮): this menu,
-    // styled by the POPUP surface as item menus are, against the button.
+    // A plain list of things to do off a button (a card's ⋮) or off a
+    // press: this menu, styled by the POPUP surface as item menus are.
+    // With a press point it opens there, under the finger that asked for
+    // it; without one, against the anchor's end.
     fun showActions(
         anchor: View,
         prefs: com.supernova.launcher.data.LauncherPrefs,
         labels: List<CharSequence>,
+        at: android.graphics.PointF? = null,
         onPick: (Int) -> Unit
     ) {
         val location = IntArray(2).also(anchor::getLocationInWindow)
         show(
-            anchor, location[0].toFloat(),
+            anchor, at?.x ?: location[0].toFloat(),
             com.supernova.launcher.ui.theme.Styles.resolve(anchor.context, prefs)
                 .of(com.supernova.launcher.ui.theme.SurfaceId.POPUP),
-            labels, selected = -1, animate = Animations.enabled(prefs), alignToAnchorEnd = true, onPick = onPick
+            labels, selected = -1, animate = Animations.enabled(prefs),
+            alignToAnchorEnd = at == null, touchY = at?.y, onPick = onPick
         )
     }
 

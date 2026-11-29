@@ -341,7 +341,8 @@ class LauncherRepository(private val context: Context) {
             // land beside the target instead - the caller already ruled the
             // hover outside the folder centre zone.
             val next = when {
-                mergeFolders && target != null && target.itemType == ItemType.FOLDER && isFolderEligible(moving) ->
+                mergeFolders && target != null && target.itemType == ItemType.FOLDER &&
+                    NestedFolders.canHold(current.items, target.id, moving) ->
                     moveIntoFolderModel(current, moving, target.id)
                 mergeFolders && target != null && isFolderEligible(moving) && isFolderEligible(target) ->
                     createNewFolderModel(current, moving, target)
@@ -385,7 +386,7 @@ class LauncherRepository(private val context: Context) {
     suspend fun moveItemIntoFolder(itemId: String, folderId: String) {
         mutate { current ->
             val moving = current.items.firstOrNull { it.id == itemId } ?: return@mutate current
-            if (!isFolderEligible(moving)) return@mutate current
+            if (!NestedFolders.canHold(current.items, folderId, moving)) return@mutate current
             moveIntoFolderModel(current, moving, folderId)
         }
     }
@@ -600,6 +601,25 @@ class LauncherRepository(private val context: Context) {
         }
     }
 
+    // A new empty page before the first (#376): every page and the home page
+    // move one along. Nothing at the page limit.
+    suspend fun addPageFirst() {
+        mutate { current ->
+            val shown = maxOf(
+                current.pageCount,
+                (current.items.filter { it.container == ContainerType.WORKSPACE }.maxOfOrNull { it.page } ?: -1) + 1
+            )
+            if (shown >= MAX_PAGES) return@mutate current
+            current.copy(
+                pageCount = shown + 1,
+                defaultPage = current.defaultPage + 1,
+                items = current.items.map {
+                    if (it.container == ContainerType.WORKSPACE) it.copy(page = it.page + 1) else it
+                }
+            )
+        }
+    }
+
     // False when the page wasn't removed: it holds something, or is the last.
     suspend fun removePage(page: Int): Boolean {
         var removed = false
@@ -758,11 +778,18 @@ class LauncherRepository(private val context: Context) {
     suspend fun upsertFeedCard(card: com.supernova.launcher.feed.FeedCard) {
         mutate { current ->
             val cards = current.feedCards
+            val saved = if (cards.any { it.id == card.id }) {
+                cards.map { if (it.id == card.id) card else it }
+            } else {
+                cards + card
+            }
+            // One card at a time fills the page: the one just saved takes
+            // it from whichever card had it.
             current.copy(
-                feedCards = if (cards.any { it.id == card.id }) {
-                    cards.map { if (it.id == card.id) card else it }
+                feedCards = if (card.fillPage) {
+                    saved.map { if (it.id == card.id) it else it.copy(fillPage = false) }
                 } else {
-                    cards + card
+                    saved
                 }
             )
         }
@@ -796,6 +823,19 @@ class LauncherRepository(private val context: Context) {
                 feedCards = current.feedCards.sortedBy { rank[it.id] ?: Int.MAX_VALUE }
             )
         }
+    }
+
+    // The layout follows the ids Android's own restore re-bound (see
+    // WidgetHostRestore): the widgets it describes are already live and still
+    // hold their settings. False while the layout can't be read, so the map
+    // is kept for a later start rather than dropped.
+    suspend fun adoptRestoredWidgetIds(
+        oldToNew: Map<Int, Int>,
+        widgetBound: (appWidgetId: Int, provider: String?) -> Boolean
+    ): Boolean {
+        if (!modelReadable()) return false
+        mutate { current -> RestoredWidgets.withRemappedIds(current, oldToNew, widgetBound) }
+        return true
     }
 
     // Sets a bound widget as a card's featured content. The old host id (if
@@ -960,12 +1000,9 @@ class LauncherRepository(private val context: Context) {
         }.map { it.id }.toSet()
 
         val kept = migrated.items.filterNot { it.id in missing }
-        val emptyFolders = kept.filter { folder ->
-            folder.itemType == ItemType.FOLDER && kept.none { it.folderId == folder.id }
-        }.map { it.id }.toSet()
-
+        // A folder left empty goes, and one that held only that folder too.
         val validated = RestoredWidgets.withStaleCleared(
-            migrated.copy(items = kept.filterNot { it.id in emptyFolders }),
+            migrated.copy(items = NestedFolders.withEmptyFoldersRemoved(kept)),
             widgetBound
         )
         val restoredPrefs = if (widgetBound(payload.prefs.searchBarWidgetId, payload.prefs.searchBarWidgetProvider)) {
@@ -987,6 +1024,8 @@ class LauncherRepository(private val context: Context) {
                 prefs.remove(StoreKeys.retiredFolderSortAz)
             }
         }
+        // A backup from another install comes without its shortcut pins.
+        ShortcutPins.repin(context, validated.items)
 
         return ImportResult(
             restored = validated.items.size,
@@ -1459,8 +1498,11 @@ class LauncherRepository(private val context: Context) {
             // now), or a folder, whose place it takes. Only the page cell is
             // the dragged item's page and cell; a dock or folder item's are
             // left over from long ago and may overlap or no longer exist.
-            if (swapTarget != null && moving.container == ContainerType.FOLDER && !isFolderEligible(swapTarget)) {
-                // A folder can't go into a folder: leave both where they are.
+            if (swapTarget != null && moving.container == ContainerType.FOLDER &&
+                !(moving.folderId?.let { NestedFolders.canHold(current.items, it, swapTarget) } ?: false)
+            ) {
+                // The slot's folder can't go where the item came from (into
+                // itself): leave both where they are.
                 return current
             }
             val moved = current.copy(
@@ -1527,11 +1569,12 @@ class LauncherRepository(private val context: Context) {
                 spanX = folder.spanX,
                 spanY = folder.spanY,
                 rank = folder.rank,
-                folderId = null
+                // Into the folder that held this one, if one did (#369).
+                folderId = folder.folderId
             )
             // In the folder's place in the list too, which is its place in
             // the page's stacking.
-            return current.copy(
+            val next = current.copy(
                 items = current.items.mapNotNull {
                     when (it.id) {
                         folder.id -> last
@@ -1540,6 +1583,13 @@ class LauncherRepository(private val context: Context) {
                     }
                 }
             )
+            // An empty folder gone from inside another leaves that one an
+            // item short, which may be too few for it as well.
+            return if (last == null && folder.container == ContainerType.FOLDER) {
+                withSparseFolderDissolved(next, folder.folderId)
+            } else {
+                next
+            }
         }
 
         private const val AUTO_BACKUP_KEEP = 5

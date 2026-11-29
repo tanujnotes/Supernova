@@ -82,7 +82,7 @@ class FeedCardsTest {
         assertNull(FeaturedType.fromName(decoded.featuredType))
     }
 
-    // A backup carries "Fill the page" and a height past the old 400dp cap.
+    // A backup carries "Fullscreen" and a height past the old 400dp cap.
     @Test
     fun backupKeepsFillPageAndTallHeight() {
         val payload = com.supernova.launcher.data.BackupPayload(

@@ -241,10 +241,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         // inset from the screen's edges), hold the icons too, or neighbours
         // touch.
         val slot = (strip - 2 * inset).takeIf { it > 0 }?.let { cellSize(it, homeColumns(prefs)) } ?: cell.first
-        val line = labelViews.firstOrNull()?.takeIf { prefs.showLabels }?.lineHeight ?: 0
-        val fit = IconFitRoom.desktopFitScale(
-            minOf(cell.first, slot), cell.second, box, dp(HOME_ITEM_PADDING_DP), line
-        )
+        val fit = IconFitRoom.desktopFitScale(minOf(cell.first, slot), cell.second, box, dp(HOME_ITEM_PADDING_DP))
         sizeIcons(prefs.iconScale * fit)
         if (fit >= 1f) return
         for (label in labelViews) {
@@ -322,10 +319,23 @@ class SettingsPreviewView @JvmOverloads constructor(
         slotViews.forEachIndexed { index, slot ->
             slot.visibility = if (index < prefs.dockCount) VISIBLE else GONE
         }
-        sizeIcons(if (prefs.dockMatchDesktop) prefs.iconScale else prefs.dockIconScale)
+        sizeIcons(
+            if (prefs.dockMatchDesktop) prefs.iconScale * desktopDrawnFit(prefs) else prefs.dockIconScale
+        )
         // The dock's own switch alone, as on the real dock, and its colour:
         // the background's text, else the wallpaper's light default.
         styleLabels(prefs, visible = prefs.dockLabels, onWallpaper = true, context = LabelContext.DOCK)
+    }
+
+    // Every surface that follows the desktop size draws the desktop's DRAWN
+    // icon, which a cell too small for the icon size has shrunk
+    // (LauncherActivity.desktopDrawnIconBoxPx, #383), so those previews
+    // shrink by the same scale. 1 before the home screen has been laid out.
+    private fun desktopDrawnFit(prefs: LauncherPrefs): Float {
+        val cell = IconFitRoom.desktopCell(prefs.gridCols, prefs.gridRows) ?: return 1f
+        return IconFitRoom.desktopFitScale(
+            cell.first, cell.second, (dp(ICON_BASE_DP) * prefs.iconScale).toInt(), dp(HOME_ITEM_PADDING_DP)
+        )
     }
 
     private fun roundDock(radius: Float) {
@@ -378,7 +388,11 @@ class SettingsPreviewView @JvmOverloads constructor(
         com.supernova.launcher.ui.theme.SurfaceShapes.setColor(
             surfaceBg, withAlpha(storedAlpha(prefs, SurfaceId.DRAWER) ?: prefs.drawerBgOpacity)
         )
-        val scale = if (prefs.drawerMatchDesktop) prefs.iconScale else prefs.drawerIconScale
+        val scale = if (prefs.drawerMatchDesktop) {
+            prefs.iconScale * desktopDrawnFit(prefs)
+        } else {
+            prefs.drawerIconScale
+        }
         sizeIcons(scale)
         val listBox = (dp(DRAWER_LIST_ICON_DP) * scale).toInt()
         for (icon in listIconViews) icon.box = listBox
@@ -608,10 +622,20 @@ class SettingsPreviewView @JvmOverloads constructor(
                 LayoutParams(LayoutParams.MATCH_PARENT, dp(HOME_SCRIM_DP), Gravity.BOTTOM))
         }
         homeRow = row
-        addView(row, LayoutParams(LayoutParams.MATCH_PARENT, dp(HOME_HEIGHT_DP)))
+        // The row sits in the middle of the strip, above the page indicator
+        // when there is one (#365); its icons keep a common top, as on the
+        // home screen, whatever their labels' lines.
+        val indicated = prefs.pageIndicatorStyle != com.supernova.launcher.ui.IndicatorStyle.NONE
+        val middle = FrameLayout(context).apply {
+            clipChildren = false
+            clipToPadding = false
+            setPadding(0, 0, 0, if (indicated) dp(HOME_INDICATOR_DP) else 0)
+            addView(row, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL))
+        }
+        addView(middle, LayoutParams(LayoutParams.MATCH_PARENT, dp(HOME_HEIGHT_DP)))
         // The page indicator under the icons, always shown here (auto-hide
         // would leave nothing to look at), on the first of a few pages.
-        if (prefs.pageIndicatorStyle != com.supernova.launcher.ui.IndicatorStyle.NONE) {
+        if (indicated) {
             val indicator = com.supernova.launcher.ui.PageIndicatorView(context)
             indicator.configure(
                 prefs.pageIndicatorStyle, HOME_PREVIEW_PAGES, false,
@@ -768,7 +792,6 @@ class SettingsPreviewView @JvmOverloads constructor(
         val content = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             clipChildren = false
-            minimumWidth = resources.displayMetrics.widthPixels
         }
         content.addView(bar, matchWidth().apply {
             topMargin = dp(DOCK_WALLPAPER_ABOVE_DP)
@@ -777,7 +800,8 @@ class SettingsPreviewView @JvmOverloads constructor(
             bottomMargin = bottom
         })
         addView(
-            FitWidthFrame(context, keepsHeight = false).apply { addView(content) },
+            FitWidthFrame(context, keepsHeight = false, childWidth = resources.displayMetrics.widthPixels)
+                .apply { addView(content) },
             LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.BOTTOM)
         )
     }
@@ -1239,7 +1263,6 @@ class SettingsPreviewView @JvmOverloads constructor(
         val content = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             clipChildren = false
-            minimumWidth = screen
         }
         val list = prefs.drawerStyle == com.supernova.launcher.ui.DrawerStyle.VERTICAL_LIST
         val scale = if (prefs.drawerMatchDesktop) prefs.iconScale else prefs.drawerIconScale
@@ -1291,7 +1314,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         parts.forEach { content.addView(it, matchWidth()) }
         applyDrawerPadding(prefs)
         addView(
-            FitWidthFrame(context, keepsHeight = false).apply { addView(content) },
+            FitWidthFrame(context, keepsHeight = false, childWidth = screen).apply { addView(content) },
             LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL)
         )
     }
@@ -1619,7 +1642,15 @@ class SettingsPreviewView @JvmOverloads constructor(
     // The frame keeps the child's unscaled height, so a change that only
     // widens it (more folder columns) never moves the list under the
     // finger tapping the columns bar.
-    private class FitWidthFrame(context: Context, private val keepsHeight: Boolean = true) : FrameLayout(context) {
+    // childWidth lays the child out at exactly that width instead (the dock
+    // and the drawer, at the screen's). Left to ask for its own, a row of
+    // equal slots asks for its labels' full width, so a bigger label size
+    // widened the row and shrank its icons (#390).
+    private class FitWidthFrame(
+        context: Context,
+        private val keepsHeight: Boolean = true,
+        private val childWidth: Int = 0
+    ) : FrameLayout(context) {
         init {
             clipChildren = false
             clipToPadding = false
@@ -1628,7 +1659,9 @@ class SettingsPreviewView @JvmOverloads constructor(
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
             val child = getChildAt(0) ?: return super.onMeasure(widthMeasureSpec, heightMeasureSpec)
             val unspecified = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
-            child.measure(unspecified, unspecified)
+            val width =
+                if (childWidth > 0) MeasureSpec.makeMeasureSpec(childWidth, MeasureSpec.EXACTLY) else unspecified
+            child.measure(width, unspecified)
             val room = MeasureSpec.getSize(widthMeasureSpec)
             val fits = MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.UNSPECIFIED || child.measuredWidth <= room
             val scale = if (fits) 1f else room / child.measuredWidth.toFloat()

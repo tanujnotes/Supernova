@@ -126,10 +126,9 @@ class LiveDragController(
         // Geometry the settle needs: cell size, icon boxes, the dock icon's
         // top inset, the desktop icon base and the pixel padding of an item.
         fun currentCellSizePx(): Pair<Int, Int>
+        // The box an icon is asked to draw at, before a cell too small for
+        // it shrinks it (fittedIconPx).
         fun desktopIconBoxPx(prefs: LauncherPrefs): Int
-        // The room a desktop icon needs at its own size, which a smaller
-        // cell shrinks it to fit (WorkspaceCanvas.IconFit).
-        fun desktopIconNeedPx(prefs: LauncherPrefs): android.util.Size
         fun dockIconBoxPx(prefs: LauncherPrefs): Int
         fun dockIconTopInsetPx(): Int
         fun desktopIconBasePx(): Int
@@ -206,6 +205,7 @@ class LiveDragController(
     // A drag hovering past the last page asked for a new one; once the model
     // carries it (the host's state observer), the drag is carried over to it.
     fun carryOverToNewPage() {
+        carryOverToFrontPage()
         if (pendingDragPageFlip in 0 until host.workspaceAdapter.realPageCount) {
             val page = pendingDragPageFlip
             pendingDragPageFlip = -1
@@ -221,6 +221,20 @@ class LiveDragController(
                 pager.setCurrentItem(adapter.centerPosition(page), true)
             }
         }
+    }
+
+    // The same before the first page (#376). The pages moved one along, so
+    // the pager's position shows the page that followed: back onto the old
+    // first page, now the second, then slide on to the new one.
+    private fun carryOverToFrontPage() {
+        val adapter = host.workspaceAdapter
+        if (pendingFrontPageCount < 0 || adapter.realPageCount < pendingFrontPageCount) return
+        pendingFrontPageCount = -1
+        if (!dragLayer.isDragging) return
+        val pager = binding.workspacePager
+        pager.setCurrentItem(adapter.centerPosition(1), false)
+        pager.setCurrentItem(adapter.centerPosition(0), Animations.scrollPages(viewModel.state.value.prefs))
+        pager.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
     }
 
     // Where that press landed on screen: a drag's picture is held at the
@@ -285,11 +299,9 @@ class LiveDragController(
     private var dragTarget: DragTarget = DragTarget.None
     var settlingItemId: String? = null
         private set
-    // The page showing its drag grid (cell-corner sparkles and target
-    // outline), if any; the grid's two halves are views in that page.
-    private var dragGridPage: ViewGroup? = null
-    private val dragGridLayers by lazy { intArrayOf(R.id.dragSparkles, R.id.dragOutline) }
-    private val dragGridRect = RectF()
+    // The drag grid on the hovered page: sparkles on the cell corners around
+    // the finger, and an outline on the cells the drop would take.
+    private val dragGrid = DragGridOverlay { viewModel.state.value.prefs }
     // The finger's last position, and where the hovered page sat on screen
     // when it was last hovered (see dragPageWatch).
     private var lastDragRawX = 0f
@@ -302,6 +314,9 @@ class LiveDragController(
     // A page addPage just opened for a drag past the last page; the pager
     // moves there once the adapter has it.
     private var pendingDragPageFlip = -1
+
+    // The page count that shows a page asked for before the first, or -1.
+    private var pendingFrontPageCount = -1
     private val dropZoneActions = linkedMapOf<View, (DragPayload) -> Unit>()
     private val hitLocation = IntArray(2)
 
@@ -1009,19 +1024,67 @@ class LiveDragController(
         // it counts as a release over nothing, and a placed widget flies back.
         // Nor does a shortcut row from the add sheet.
         val dockable = activeDragPayload?.let(::dockable) != false
-        if (binding.dockBar.isVisible && dockable) {
-            for (i in 0 until binding.dockBar.childCount) {
-                val slot = binding.dockBar.getChildAt(i)
-                val rank = slot.getTag(R.id.tag_dock_rank) as? Int ?: continue
-                if (slot.screenRect().contains(x, y)) return DragTarget.Dock(slot, rank)
-            }
-        }
+        if (dockable) dockHit(x, y)?.let { return it }
         binding.workspacePager.currentWorkspaceCanvas()?.let { canvas ->
             val page = canvas.getTag(R.id.tag_page) as? Int ?: return@let
             val rect = canvas.screenRect().apply { offset(-pageSlideX(canvas), 0) }
             if (rect.contains(x, y)) return DragTarget.Workspace(canvas, page)
         }
         return DragTarget.None
+    }
+
+    // Whether a drop here is aimed at the dock. Two things count: the picture
+    // the finger is carrying - the icon as the user sees it, which is what
+    // every other drop is measured by - and the finger itself, which used to
+    // be the only one. The picture is lifted around wherever it was pressed,
+    // so an icon let go squarely inside the dock can have its finger a few
+    // pixels under the bar, on the navigation bar, and the drop was refused
+    // with nothing said (#382).
+    private fun aimedAtDock(fingerX: Int, fingerY: Int): Boolean {
+        if (!binding.dockBar.isVisible) return false
+        val bar = binding.dockBar.screenRect()
+        val visual = dragLayer.visualRect()
+        return bar.contains(fingerX, fingerY) ||
+            (visual != null && bar.contains(visual.centerX().toInt(), visual.centerY().toInt()))
+    }
+
+    // The dock slot a drop lands in. The bar itself is the drop area, not the
+    // slot boxes inside it: the bar's vertical padding is a setting, and at
+    // its widest it leaves those boxes a few pixels tall in the middle of a
+    // dock that still looks its full size, so drops aimed straight at it were
+    // refused with nothing said (#382). Which slot is then a question of x
+    // alone - the nearest one when the aim falls in the bar's side padding.
+    private fun dockHit(fingerX: Int, fingerY: Int): DragTarget.Dock? {
+        if (!aimedAtDock(fingerX, fingerY)) return null
+        val bar = binding.dockBar
+        // The finger picks the slot while it is on the bar, as it always
+        // has; it is only when the drop was aimed by the picture that the
+        // picture picks the column too.
+        val visual = dragLayer.visualRect()
+        val aimX = if (visual != null && !bar.screenRect().contains(fingerX, fingerY)) {
+            visual.centerX().toInt()
+        } else {
+            fingerX
+        }
+        var nearest: DragTarget.Dock? = null
+        var nearestGap = Int.MAX_VALUE
+        for (i in 0 until bar.childCount) {
+            val slot = bar.getChildAt(i)
+            val rank = slot.getTag(R.id.tag_dock_rank) as? Int ?: continue
+            val box = slot.screenRect()
+            // Zero for the column the aim is in, so it wins outright; the
+            // rest compete on how far outside it they are.
+            val gap = if (aimX >= box.left && aimX < box.right) {
+                0
+            } else {
+                minOf(abs(aimX - box.left), abs(aimX - box.right))
+            }
+            if (gap < nearestGap) {
+                nearestGap = gap
+                nearest = DragTarget.Dock(slot, rank)
+            }
+        }
+        return nearest
     }
 
     // How far the page holding this canvas is from where it will come to
@@ -1050,7 +1113,7 @@ class LiveDragController(
             is DragTarget.Zone -> target.view.setBackgroundColor(0)
             is DragTarget.Workspace -> {
                 drops.cancelReorderPreview(animate = true)
-                hideDragGrid(animate = true)
+                dragGrid.hide(animate = true)
             }
             else -> Unit
         }
@@ -1088,7 +1151,7 @@ class LiveDragController(
         target.canvas.getLocationOnScreen(hoveredPageLocation)
         val prefs = viewModel.state.value.prefs
         val p = workspacePlacement(target.canvas, prefs, point.x, point.y)
-        showDragGrid(
+        dragGrid.show(
             target.canvas, drops.hoverTargetRect(payload, p[0].toInt(), p[1].toInt(), p[4], p[5])?.first, rawX, rawY
         )
         drops.onDragOverWorkspace(
@@ -1097,39 +1160,6 @@ class LiveDragController(
             max(1, target.canvas.height / max(1, prefs.gridRows)),
             p[0].toInt(), p[1].toInt(), p[4], p[5]
         )
-    }
-
-    // The drag grid on the hovered page: sparkles on the cell corners
-    // around the finger, and an outline on the cells the drop would take
-    // (`target`, in cells). The grid lives in the page, around the canvas, so
-    // it slides away with the page on a flip.
-    private fun showDragGrid(canvas: ViewGroup, target: WorkspaceGeometry.CellRect?, rawX: Float, rawY: Float) {
-        val page = canvas.parent as? ViewGroup ?: return hideDragGrid(animate = true)
-        if (page !== dragGridPage) hideDragGrid(animate = true)
-        dragGridPage = page
-        val prefs = viewModel.state.value.prefs
-        // The grid views fill the page, so page coordinates are theirs.
-        page.getLocationOnScreen(hitLocation)
-        dragGridRect.set(
-            canvas.left.toFloat(), canvas.top.toFloat(), canvas.right.toFloat(), canvas.bottom.toFloat()
-        )
-        val slideMs = Animations.duration(prefs, DRAG_GRID_SLIDE_MS)
-        val fadeMs = Animations.duration(prefs, DRAG_GRID_FADE_MS)
-        for (id in dragGridLayers) {
-            page.findViewById<com.supernova.launcher.ui.DragGridView>(id)?.update(
-                prefs.gridCols, prefs.gridRows, dragGridRect,
-                rawX - hitLocation[0], rawY - hitLocation[1], target, slideMs, fadeMs
-            )
-        }
-    }
-
-    private fun hideDragGrid(animate: Boolean) {
-        val page = dragGridPage ?: return
-        dragGridPage = null
-        val fadeMs = if (animate) Animations.duration(viewModel.state.value.prefs, DRAG_GRID_FADE_MS) else 0L
-        for (id in dragGridLayers) {
-            page.findViewById<com.supernova.launcher.ui.DragGridView>(id)?.dismiss(fadeMs)
-        }
     }
 
     // Edge hover: a finger held in the band along either side of the
@@ -1192,13 +1222,14 @@ class LiveDragController(
         val adapter = host.workspaceAdapter
         val next = pager.currentItem + direction
         // A drag never wraps round, infinite scroll or not: past the last
-        // page is where a new page opens (#120), and before the first is the
-        // end. Edit mode's add-page slot is not a page to flip onto either.
+        // page is where a new page opens (#120), and with infinite scroll so
+        // is before the first (#376); without it, that is the end. Edit
+        // mode's add-page slot is not a page to flip onto either.
         val page = adapter.realPage(pager.currentItem)
         val wraps = page + direction !in 0 until adapter.realPageCount
         if (!wraps && next in 0 until adapter.itemCount && !adapter.isAddPage(next)) {
             drops.cancelReorderPreview(animate = false)
-            hideDragGrid(animate = true)
+            dragGrid.hide(animate = true)
             pager.setCurrentItem(next, Animations.scrollPages(viewModel.state.value.prefs))
             pager.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
             return true
@@ -1207,11 +1238,14 @@ class LiveDragController(
         // carries the drag over (observeState) and the hover then stops.
         // At the page limit addPage adds nothing, and the request, never
         // answered, used to block every later one until a restart.
-        if (direction > 0 && pendingDragPageFlip < 0 && activeDragPayload != null &&
-            host.workspaceAdapter.realPageCount < LauncherRepository.MAX_PAGES
-        ) {
-            pendingDragPageFlip = host.workspaceAdapter.realPageCount
+        val canAdd = pendingDragPageFlip < 0 && pendingFrontPageCount < 0 && activeDragPayload != null &&
+            adapter.realPageCount < LauncherRepository.MAX_PAGES
+        if (canAdd && direction > 0) {
+            pendingDragPageFlip = adapter.realPageCount
             viewModel.addPage()
+        } else if (canAdd && page == 0 && viewModel.state.value.prefs.infiniteScroll) {
+            pendingFrontPageCount = adapter.realPageCount + 1
+            viewModel.addPageFirst()
         }
         return false
     }
@@ -1223,7 +1257,7 @@ class LiveDragController(
         cancelEdgeFlip()
         watchDragPage(false)
         hideDropTargetBar()
-        hideDragGrid(animate = true)
+        dragGrid.hide(animate = true)
         stopIconWiggle()
         val payload = activeDragPayload ?: return cancel()
         val prefs = viewModel.state.value.prefs
@@ -1280,7 +1314,7 @@ class LiveDragController(
         dropHaptic(landed = false)
         // A widget let go over the dock: findDragTarget keeps it off the dock,
         // and the fly-back alone didn't say why.
-        val overDock = binding.dockBar.isShown && binding.dockBar.screenRect().contains(rawX.toInt(), rawY.toInt())
+        val overDock = aimedAtDock(rawX.toInt(), rawY.toInt())
         if (overDock && !dockable(payload)) {
             val why = if (isWidgetPayload(payload)) R.string.widget_not_in_dock else R.string.shortcut_not_in_dock
             android.widget.Toast.makeText(context, why, android.widget.Toast.LENGTH_SHORT).show()
@@ -1291,9 +1325,16 @@ class LiveDragController(
         // was lifted from having gone at the pickup, and fades if that icon
         // isn't in view.
         dragSourceView = currentDragSource(payload)
-        val folderId = (payload as? DragPayload.ExistingItem)?.let { itemById(it.itemId) }
-            ?.takeIf { it.container == ContainerType.FOLDER }?.folderId
-        val source = if (folderId != null) viewsOfItem(folderId).firstOrNull(::isOnScreen) else dragSourceView
+        // From a folder inside a folder (#369), the nearest of them whose
+        // icon is in view.
+        val holders = (payload as? DragPayload.ExistingItem)
+            ?.let { com.supernova.launcher.data.NestedFolders.holders(viewModel.state.value.model.items, it.itemId) }
+            .orEmpty()
+        val source = if (holders.isNotEmpty()) {
+            holders.firstNotNullOfOrNull { holder -> viewsOfItem(holder.id).firstOrNull(::isOnScreen) }
+        } else {
+            dragSourceView
+        }
         val home = source?.takeIf {
             it.isShown && !dragFromDrawer && payload !is DragPayload.NewWidget && payload !is DragPayload.NewShortcut
         }
@@ -1417,15 +1458,12 @@ class LiveDragController(
         // A large icon lands on the 2x2 cells the hover outlined, at its
         // own size: it brings its own view.
         val (span, cells) = largeIconCells(payload, p)
-        val need = host.desktopIconNeedPx(prefs)
         val iconCellW = cellSize(canvas.width, prefs.gridCols)
         val iconCellH = cellSize(canvas.height, prefs.gridRows)
-        val fit = iconFitScale(iconCellW, iconCellH, need.width, need.height)
-        val box = largeIconBoxPx(
-            span, iconCellW, iconCellH, (host.desktopIconBoxPx(prefs) * fit).roundToInt(),
-            (context.dp(ICON_ITEM_PADDING_DP) * fit).roundToInt()
-        )
-        val item = desktopItemFrame(prefs, box, fit)
+        val padPx = context.dp(ICON_ITEM_PADDING_DP)
+        val fitted = fittedIconPx(iconCellW, iconCellH, host.desktopIconBoxPx(prefs), padPx)
+        val box = largeIconBoxPx(span, iconCellW, iconCellH, fitted, padPx)
+        val item = desktopItemFrame(prefs, box)
         val centerX = cells?.let { (it.left + it.right) / 2f / prefs.gridCols } ?: p[2]
         val centerY = cells?.let { (it.top + it.bottom) / 2f / prefs.gridRows } ?: p[3]
         val left = iconOrigin(centerX, canvas.width, item.width) + item.iconLeft
@@ -1458,7 +1496,7 @@ class LiveDragController(
     // box over one line of label (twice labelLift, about 16dp at the default
     // size), padded all round, so the icon sits labelLift above the item's
     // centre.
-    private fun desktopItemFrame(prefs: LauncherPrefs, box: Int, fit: Float): ItemFrame {
+    private fun desktopItemFrame(prefs: LauncherPrefs, box: Int): ItemFrame {
         val source = dragSourceView?.takeIf { it.parent is WorkspaceCanvas && it.height > 0 }
         val icon = source?.findViewById<View>(R.id.icon)
         if (source != null && icon != null) {
@@ -1466,9 +1504,9 @@ class LiveDragController(
                 source.width, source.height, icon.left, icon.top, iconAnchorHeight(source, source.height)
             )
         }
-        val pad = (context.dp(ICON_ITEM_PADDING_DP) * fit).roundToInt()
-        val labelLift = if (prefs.showLabels) (context.dp(8) * fit).roundToInt() else 0
-        val content = max(box, (host.desktopIconBasePx() * fit).roundToInt())
+        val pad = context.dp(ICON_ITEM_PADDING_DP)
+        val labelLift = if (prefs.showLabels) context.dp(8) else 0
+        val content = max(box, host.desktopIconBasePx())
         return ItemFrame(content + pad * 2, box + labelLift * 2 + pad * 2, pad + (content - box) / 2, pad)
     }
 
@@ -1491,7 +1529,7 @@ class LiveDragController(
         cancelEdgeFlip()
         watchDragPage(false)
         hideDropTargetBar()
-        hideDragGrid(animate = false)
+        dragGrid.hide(animate = false)
         stopIconWiggle()
         leaveDragTarget(dragTarget)
         dragTarget = DragTarget.None
@@ -1595,6 +1633,7 @@ class LiveDragController(
         flipPointerId = -1
         // A page asked for during the drag no longer has a drag to carry.
         pendingDragPageFlip = -1
+        pendingFrontPageCount = -1
         val prefs = viewModel.state.value.prefs
         dragSourceView = null
         dragFromDrawer = false
@@ -1739,8 +1778,6 @@ class LiveDragController(
         private const val DOCK_MERGE_MS = 120L
         // How far a second finger travels sideways to turn the page.
         private const val FLIP_SWIPE_DP = 48
-        private const val DRAG_GRID_FADE_MS = 150L
-        private const val DRAG_GRID_SLIDE_MS = 120L
         private const val EDGE_FLIP_DP = 22
         private const val EDGE_FLIP_DELAY_MS = 450L
         private const val EDGE_FLIP_REPEAT_MS = 750L

@@ -2,7 +2,7 @@ package com.supernova.launcher.feed
 
 import kotlin.math.abs
 
-// Snap scrolling for "Fill the page" cards, kept free of views so it can be
+// Snap scrolling for "Fullscreen" cards, kept free of views so it can be
 // tested. Tops and bottoms include a card's margins; contentTop is the top
 // of the list's visible area. Only full-page cards are ever snap targets:
 // with none near the settle point, or none in the feed, the list scrolls

@@ -396,15 +396,7 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
     }
 
     private fun folderSignature(state: LauncherUiState, folderId: String): String =
-        state.model.items
-            .filter { it.container == ContainerType.FOLDER && it.folderId == folderId }
-            .sortedBy { it.rank }
-            .joinToString(",", prefix = "[", postfix = "]") {
-                // A shortcut member's Edit changes its tile in the preview.
-                "${it.id}:${it.packageName}/${it.className}/${it.shortcutEdit?.hashCode()}" +
-                    "/${it.appEdit?.hashCode()}" +
-                    PausedIcon.mark(state, it.userSerial)
-            }
+        FolderPreviewKey.of(state, folderId)
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val inflater = LayoutInflater.from(parent.context)
@@ -600,6 +592,11 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
                         if (hypot(event.x - lastTouchX, event.y - lastTouchY) > touchSlop) {
                             view.cancelLongPress()
                         }
+                    // The lift of a stream the page took itself, before the
+                    // click below runs: the wallpaper may want this tap
+                    // (#379), and the page decides (onPageTap).
+                    android.view.MotionEvent.ACTION_UP,
+                    android.view.MotionEvent.ACTION_POINTER_UP -> canvas.onPageTap(event)
                 }
                 false
             }

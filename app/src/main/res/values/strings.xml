@@ -4,7 +4,7 @@
          accessibility and notification-access lists); debug builds rename it. -->
     <string name="app_label">Supernova</string>
     <string name="settings">Settings</string>
-    <string name="set_default_launcher">Set as default launcher</string>
+    <string name="default_launcher">Default launcher</string>
     <string name="add_page">Add page</string>
     <string name="remove_page">Remove this page</string>
     <string name="page_removed">Page removed</string>
@@ -87,6 +87,7 @@
     <string name="backup_export_failed">Export failed: %1$s</string>
     <string name="backup_import_failed">Import failed: %1$s</string>
     <string name="shortcut_failed">Unable to launch shortcut</string>
+    <string name="shortcut_gone">This shortcut no longer exists. Add it again from %1$s.</string>
     <string name="unable_to_launch">Unable to launch %1$s</string>
     <string name="grid_rows">Rows</string>
     <string name="grid_cols">Columns</string>
@@ -697,13 +698,13 @@
     <string name="label_font">Label font</string>
     <string name="label_single_line">Single-line labels</string>
     <string name="label_even_rows">Even row spacing</string>
-    <string name="label_even_rows_summary">App drawer and folder rows keep room for two-line labels</string>
+    <string name="label_even_rows_summary">Rows keep room for two-line labels</string>
     <!-- The Home screen's Icon size bar and Label card. The card
          names its controls briefly because they sit under its "Label"
          header; search lists them by the longer names above. -->
     <string name="icon_size">Icon size</string>
     <!-- Under an Icon size bar when icons are drawn smaller to fit the grid. -->
-    <string name="icon_size_fitted">Icons are at the largest this grid fits. Use fewer rows or columns, or turn labels off, for larger icons.</string>
+    <string name="icon_size_fitted">Icons are at the largest this grid fits. Use fewer rows or columns for larger icons.</string>
     <string name="label_group">Icon labels</string>
     <string name="label_card_size">Size</string>
     <string name="label_card_font">Font</string>
@@ -742,7 +743,7 @@
     <string name="style_slot_text">Text</string>
     <string name="style_slot_accent">Accent</string>
     <string name="style_fixed_colors">Fixed colors</string>
-    <string name="style_role_primary">Primary</string>
+    <string name="style_role_primary">Primary variant</string>
     <string name="style_role_neutral">Neutral</string>
     <string name="style_role_neutral_variant">Neutral variant</string>
     <string name="style_opacity">Opacity</string>
@@ -841,6 +842,7 @@
     <string name="copied_to_clipboard">Copied to clipboard</string>
     <string name="contacts_permission_needed">Grant contacts permission to search contacts</string>
     <string name="chip_play_store">Play Store</string>
+    <string name="search_bar_chip_store">App store</string>
     <string name="chip_maps">Maps</string>
     <string name="chip_youtube">YouTube</string>
     <string name="chip_wikipedia">Wikipedia</string>
@@ -856,6 +858,7 @@
     <string name="needs_swipe_up_drawer">Needs Swipe up set to open the app drawer, in Gestures</string>
     <string name="needs_dock">Needs the dock, in Dock</string>
     <string name="needs_badges">Needs notification badges, in Icons &amp; labels</string>
+    <string name="needs_two_line_labels">Single-line labels are on, in Home screen</string>
     <string name="needs_animations">Animations are off, in Home screen</string>
     <string name="infinite_scroll_summary">Swipe past the last page to reach the first; turns off left/right swipe gestures</string>
     <string name="settings_search_no_matches">No settings match “%1$s”</string>
@@ -937,7 +940,7 @@
     <string name="hide_status_bar">Hide status bar</string>
     <string name="status_bar_icons">Status bar icon color</string>
     <string name="status_icons_auto">Follow theme</string>
-    <string name="status_icons_wallpaper">Based on wallpaper</string>
+    <string name="status_icons_wallpaper">Automatic</string>
     <string name="status_icons_dark">Dark icons</string>
     <string name="status_icons_light">Light icons</string>
     <string name="transparent_nav">Transparent navigation bar</string>
@@ -962,7 +965,6 @@
     <string name="feed_media_needs_access">Needs notification access</string>
     <string name="feed_media_needs_access_summary">Tap to grant it, so the card can show what’s playing</string>
     <string name="feed_disabled_hint">Enable the feed page in Settings first</string>
-    <string name="feed_add_card">Add card</string>
     <string name="feed_calendar_title">Calendar</string>
     <string name="feed_calendar_permission">Allow calendar access to see upcoming events</string>
     <string name="feed_contacts_title">Starred contacts</string>
@@ -973,8 +975,6 @@
     <string name="media_play_pause">Play or pause</string>
     <string name="media_next">Next track</string>
     <string name="media_previous">Previous track</string>
-    <string name="card_widget_height_value">%1$d dp</string>
-    <string name="card_widget_fill">Fill the page</string>
     <string name="feed_settings">Feed settings</string>
     <string name="feed_empty_title">Your feed</string>
     <string name="feed_empty_text">Keep the widgets, apps and shortcuts you reach for most one swipe from home.</string>
@@ -988,12 +988,9 @@
     <string name="feed_ready_made">Ready-made cards</string>
     <string name="card_menu_remove">Remove</string>
     <string name="card_removed">Card removed</string>
-    <string name="card_caption_pinned">Pinned</string>
     <string name="card_name_optional">Name (optional)</string>
     <string name="card_widget_kind">Widget</string>
     <string name="card_widget_change">Change</string>
-    <string name="card_height">Height</string>
-    <string name="card_height_set">Set height</string>
     <string name="card_items_label">Apps and shortcuts</string>
     <string name="card_widget_items">Shortcuts under the widget</string>
     <string name="card_items_count">%1$d of %2$d</string>
@@ -1003,21 +1000,21 @@
     <string name="card_item_remove">Remove %1$s</string>
     <string name="card_large_tile">Show the first as a large tile</string>
     <string name="card_summary_widget">Widget</string>
-    <string name="card_summary_fills">Widget · Fills the page</string>
+    <string name="card_summary_fills">Widget · Fullscreen</string>
     <plurals name="card_items_summary">
         <item quantity="one">%d app or shortcut</item>
         <item quantity="other">%d apps and shortcuts</item>
     </plurals>
-    <string name="card_widget_fill_desc">The card takes the whole page, and the feed stops on it as you scroll.</string>
     <string name="card_frame">Card background</string>
     <string name="card_frame_desc">Off shows the widget on its own</string>
     <string name="card_reorder">Drag to reorder</string>
-    <string name="decrease">Decrease</string>
-    <string name="increase">Increase</string>
     <string name="card_add_action">Add action</string>
     <string name="card_menu_edit">Edit</string>
-    <string name="card_menu_pin">Pin to top</string>
-    <string name="card_menu_unpin">Unpin</string>
+    <string name="card_fullscreen_note">Takes up the whole screen. The card\'s name, shortcuts and background are not shown.</string>
+    <string name="card_menu_add">Add card</string>
+    <string name="card_menu_resize">Resize</string>
+    <string name="card_menu_fullscreen">Fullscreen</string>
+    <string name="card_menu_fullscreen_off">Exit fullscreen</string>
     <string name="card_untitled">Card</string>
     <string name="card_widget_unavailable">Widget not available</string>
     <string name="search_cards">Search your cards</string>
@@ -1089,6 +1086,8 @@
     <string name="quick_start">Quick start</string>
     <string name="quick_start_subtitle">Run the first-run setup again</string>
     <string name="restart_supernova">Restart Supernova</string>
+    <!-- The root list sits under the Supernova header (#360); Backup keeps the long form. -->
+    <string name="restart_link">Restart</string>
     <string name="restart_supernova_subtitle">Close and reopen the launcher</string>
     <string name="restart_launcher_q">Restart Supernova?</string>
     <string name="restart_launcher_message">Settings and the home screen close and open again. Nothing is lost.</string>

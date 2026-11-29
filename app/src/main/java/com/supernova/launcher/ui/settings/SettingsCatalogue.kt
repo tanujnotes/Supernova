@@ -18,6 +18,7 @@ import com.supernova.launcher.ui.FolderPreviewStyle
 import androidx.annotation.StringRes
 import com.supernova.launcher.gesture.Gesture
 import com.supernova.launcher.gesture.GestureAction
+import com.supernova.launcher.gesture.GestureBinding
 import com.supernova.launcher.gesture.GestureDefaults
 import com.supernova.launcher.gesture.HomeButtonAction
 import com.supernova.launcher.search.WebProvider
@@ -79,6 +80,7 @@ object SettingsCatalogue {
         val showLicense: () -> Unit = {},
         val showWhatsNew: () -> Unit = {},
         val editGesture: (Gesture) -> Unit = {},
+        val editHomeButton: () -> Unit = {},
         val pickLockMethod: () -> Unit = {},
         val editHiddenApps: () -> Unit = {},
         val editSearchChips: () -> Unit = {},
@@ -212,8 +214,8 @@ object SettingsCatalogue {
             EnumLabels.of(gesture),
             subtitle = { prefs ->
                 val binding = GestureDefaults.decode(prefs.gestureBindings)[gesture]
-                    ?: com.supernova.launcher.gesture.GestureBinding(GestureAction.NONE)
-                binding.label ?: context.getString(EnumLabels.of(binding.action))
+                    ?: GestureBinding(GestureAction.NONE)
+                bindingLabel(context, binding)
             },
             onClick = { actions.editGesture(gesture) }
         )
@@ -245,7 +247,7 @@ object SettingsCatalogue {
                     bar.copy(chips = if (on) without + chip.name else without)
                 }
             }
-        )
+        ).foundByOldName(chip)
 
         fun fontPick(current: LabelFont, onPick: (LabelFont) -> Unit) = pick(
             R.string.label_font, LabelFont.entries, LabelFont.entries.indexOf(current),
@@ -431,18 +433,6 @@ object SettingsCatalogue {
                         R.string.label_shadow, R.string.label_single_line
                     )
                 ),
-                // Only does something where labels may take two lines: the
-                // drawer and folders, whose rows otherwise follow their
-                // longest label (#347).
-                SettingItem.Toggle(
-                    R.string.label_even_rows,
-                    get = { it.labelEvenRows },
-                    set = { viewModel.set(Pref.labelEvenRows, it) },
-                    subtitle = R.string.label_even_rows_summary
-                ).waitsOn(R.string.label_group) {
-                    LabelStyler.singleLineFor(LabelContext.DRAWER, it) &&
-                        LabelStyler.singleLineFor(LabelContext.FOLDER, it)
-                },
                 SettingItem.Row(
                     R.string.desktop_grid,
                     subtitle = { context.getString(R.string.grid_value, it.gridRows, it.gridCols) },
@@ -882,7 +872,7 @@ object SettingsCatalogue {
                 ),
                 SettingItem.Slider(
                     R.string.drawer_bg_opacity,
-                    min = 20, max = 100,
+                    min = 0, max = 100,
                     step = 5,
                     get = { SurfaceOpacity.effective(it, SurfaceId.DRAWER) },
                     set = { SurfaceOpacity.set(viewModel, SurfaceId.DRAWER, it) },
@@ -897,6 +887,7 @@ object SettingsCatalogue {
                 *labelOverrideItems(context, viewModel, actions, LabelContext.DRAWER) {
                     needsOn(R.string.drawer_labels, !it.drawerLabels)
                 }.toTypedArray(),
+                evenRowsItem(viewModel, LabelContext.DRAWER) { needsOn(R.string.drawer_labels, !it.drawerLabels) },
                 SettingItem.Toggle(
                     R.string.drawer_fast_scroller,
                     get = { it.drawerFastScroller },
@@ -1410,6 +1401,7 @@ object SettingsCatalogue {
                 *labelOverrideItems(context, viewModel, actions, LabelContext.FOLDER) {
                     needsOn(R.string.folder_labels, !it.folderLabels)
                 }.toTypedArray(),
+                evenRowsItem(viewModel, LabelContext.FOLDER) { needsOn(R.string.folder_labels, !it.folderLabels) },
                 SettingItem.Toggle(
                     R.string.folder_close_on_launch,
                     get = { it.folderCloseOnLaunch },
@@ -1790,21 +1782,19 @@ object SettingsCatalogue {
                 SettingItem.Header(R.string.group_home_button),
                 // Supersedes the legacy homeSearch toggle; the pref remains
                 // underneath as the "" fallback.
-                rows.choice(
-                    R.string.home_button_action, HomeButtonAction.choices,
-                    { HomeButtonAction.effective(it.homeButtonAction, it.homeSearch) }, { EnumLabels.of(it) }
-                ) { action ->
-                    viewModel.set(Pref.homeButtonAction, action.name)
-                    // Mirror the legacy pref so old builds and backups derive the
-                    // same behavior, like badgeStyle keeps badgeCounts in sync.
-                    viewModel.set(Pref.homeSearch, action == GestureAction.OPEN_SEARCH)
-                },
+                SettingItem.Row(
+                    R.string.home_button_action,
+                    subtitle = {
+                        bindingLabel(context, HomeButtonAction.effective(it.homeButtonAction, it.homeSearch))
+                    },
+                    onClick = { actions.editHomeButton() }
+                ),
                 SettingItem.Toggle(
                     R.string.home_button_main_page_only,
                     get = { it.homeButtonOnMainPage },
                     set = { viewModel.set(Pref.homeButtonOnMainPage, it) }
                 ).hiddenWhen {
-                    val action = HomeButtonAction.effective(it.homeButtonAction, it.homeSearch)
+                    val action = HomeButtonAction.effective(it.homeButtonAction, it.homeSearch).action
                     dependsOn(R.string.home_button_action, action == GestureAction.NONE)
                 },
                 SettingItem.Toggle(
@@ -2152,7 +2142,6 @@ object SettingsCatalogue {
                 }
             }
         )
-        if (card.pinned) parts.add(context.getString(R.string.card_caption_pinned))
         return parts.joinToString(" \u00b7 ")
     }
 
@@ -2190,6 +2179,32 @@ private val desktopBarOff: (LauncherPrefs) -> Boolean = {
     SearchBarPlacement.fromName(SearchBarPrefs.desktopBar(it).placement) == SearchBarPlacement.NONE
 }
 
+// The page's even row spacing (#347), under its labels: it only does
+// something where labels may take two lines, so it greys while they are
+// single-line - led to this page's own switch when its labels are
+// customized, else told it's the Home screen's.
+private fun evenRowsItem(
+    viewModel: LauncherViewModel,
+    labelContext: LabelContext,
+    sectionHidden: (LauncherPrefs) -> SettingItem.HiddenBy?
+): SettingItem {
+    fun customized(prefs: LauncherPrefs) = LabelConfig.decode(prefs.labelConfig).stored(labelContext).active()
+    return SettingItem.Toggle(
+        R.string.label_even_rows,
+        get = { LabelStyler.evenRows(labelContext, it) },
+        set = { on ->
+            viewModel.setAll(LabelStyler.evenRowsWrites(labelContext, on, viewModel.state.value.prefs))
+        },
+        subtitle = R.string.label_even_rows_summary
+    ).hiddenWhen(sectionHidden).nested().waitsOn(R.string.label_single_line) {
+        customized(it) && LabelStyler.singleLineFor(labelContext, it)
+    }.blockedWhen {
+        R.string.needs_two_line_labels.takeIf { _ ->
+            !customized(it) && LabelStyler.singleLineFor(labelContext, it)
+        }
+    }
+}
+
 private fun SettingItem.waitsOnDrawerField() = waitsOn(R.string.search_bar_placement, drawerFieldOff)
 
 private fun SettingItem.waitsOnDesktopBar() = waitsOn(R.string.search_bar_placement, desktopBarOff)
@@ -2206,6 +2221,7 @@ private fun feedBarButton(viewModel: LauncherViewModel, button: SearchBarChip) =
     // Gone with the feed's bar; greyed with the feed.
 ).hiddenWhen { needsOn(R.string.feed_show_search, !it.feedShowSearch) }
     .waitsOn(R.string.feed_enabled) { !it.feedEnabled }
+    .foundByOldName(button)
 
 private fun drawerButton(viewModel: LauncherViewModel, button: SearchBarChip) = SettingItem.Toggle(
     SearchBarButtons.label(button),
@@ -2214,7 +2230,11 @@ private fun drawerButton(viewModel: LauncherViewModel, button: SearchBarChip) = 
         val now = SearchBarButtons.decode(viewModel.state.value.prefs.drawerActionButtons)
         viewModel.set(Pref.drawerActionButtons, SearchBarButtons.encode(SearchBarButtons.toggled(now, button, on)))
     }
-).waitsOnDrawerField()
+).waitsOnDrawerField().foundByOldName(button)
+
+// The store button was "Play Store" until #357; search still finds it so.
+internal fun SettingItem.foundByOldName(button: SearchBarChip): SettingItem =
+    if (button == SearchBarChip.PLAY_STORE) searchableBy(R.string.chip_play_store) else this
 
 // The two bars' slices of the searchBarConfig JSON, for their pages' rows
 // and previews: read one, or a prefs snapshot with one changed.
@@ -2245,3 +2265,7 @@ internal object SearchBarPrefs {
         return prefs.copy(searchBarConfig = full.copy(drawer = change(full.drawer)).encode())
     }
 }
+
+// The app, shortcut or page a binding opens, else its action.
+private fun bindingLabel(context: Context, binding: GestureBinding): CharSequence =
+    binding.label ?: context.getString(EnumLabels.of(binding.action))

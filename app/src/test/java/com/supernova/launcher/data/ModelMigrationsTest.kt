@@ -114,4 +114,21 @@ class ModelMigrationsTest {
         )
         assertEquals(model, ModelMigrations.migrate(model))
     }
+
+    // Only one card is fullscreen: a store written before that rule is
+    // put right on decode.
+    @Test
+    fun decodeKeepsOneFullscreenCard() {
+        val raw = """
+            {"version":6,"items":[],"feedCards":[
+              {"id":"a","fillPage":true},
+              {"id":"b","fillPage":true},
+              {"id":"c"}
+            ]}
+        """.trimIndent()
+
+        val cards = ModelMigrations.migrate(json.decodeFromString<LauncherModel>(raw)).feedCards
+
+        assertEquals(listOf(true, false, false), cards.map { it.fillPage })
+    }
 }

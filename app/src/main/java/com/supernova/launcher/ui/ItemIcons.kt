@@ -14,7 +14,9 @@ import com.supernova.launcher.data.GroupPick
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherItem
+import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.gesture.ActionShortcut
+import com.supernova.launcher.notification.BadgeTarget
 import com.supernova.launcher.notification.SupernovaNotificationListener
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
@@ -30,32 +32,34 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
     // Dynamic badges' pictures, rendered once per notification.
     private val badgeFaces by lazy { BadgeFaces(context.applicationContext) }
 
+    // A home, dock or folder item's: an app shortcut's counts only the
+    // notifications about it (#388).
+    fun withBadge(icon: Drawable?, item: LauncherItem): Drawable? =
+        withBadge(icon, item.packageName, item.className, item.userSerial, item.shortcutId)
+
     // The badge, over the icon greyed first when its work profile is paused
     // (PausedIcon): every caller (home, dock, drawer, folders) gets both.
     fun withBadge(
         icon: Drawable?,
         packageName: String?,
         className: String?,
-        userSerial: Long
+        userSerial: Long,
+        shortcutId: String? = null
     ): Drawable? {
         val shown = PausedIcon.of(icon, viewModel.state.value, userSerial)
         val prefs = viewModel.state.value.prefs
-        if (!prefs.badges || shown == null || packageName == null) return shown
-        // Per-app badge filter: an empty set badges everything.
-        if (prefs.badgeApps.isNotEmpty() &&
-            "$userSerial/$packageName/${className.orEmpty()}" !in prefs.badgeApps
-        ) {
-            return shown
-        }
-        val user = viewModel.appCatalog().userForSerial(userSerial) ?: Process.myUserHandle()
-        val count = SupernovaNotificationListener.countFor(packageName, user.hashCode())
-        if (count <= 0) return shown
+        val badges = SupernovaNotificationListener.badgeState.value
+        val target = packageName
+            ?.takeIf { prefs.badges && badgeAllowed(prefs, it, className, userSerial) }
+            ?.let { badgeTarget(it, userSerial, shortcutId) }
+        val count = target?.let(badges::count) ?: 0
+        if (shown == null || packageName == null || count <= 0) return shown
         // The icon's dominant color, computed and cached at render time: what
         // Dots are colored with and what a picture-less Dynamic badge falls
         // back to. Before the first render the badge color stands in.
         val iconColor = viewModel.appCatalog().dominantColorFor(userSerial, packageName, className)
         val face = if (BadgeStyle.effective(prefs) == BadgeStyle.DYNAMIC) {
-            SupernovaNotificationListener.faceFor(packageName, user.hashCode())?.let {
+            target?.let(badges::face)?.let {
                 badgeFaces.bitmapFor(it, iconColor ?: BadgeDrawable.DEFAULT_BADGE_COLOR)
             }
         } else {
@@ -64,21 +68,30 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         return BadgeLook(prefs, context.resources.displayMetrics.density).wrap(shown, count, iconColor, face)
     }
 
+    // Per-app badge filter: an empty set badges everything.
+    private fun badgeAllowed(
+        prefs: LauncherPrefs,
+        packageName: String,
+        className: String?,
+        userSerial: Long
+    ): Boolean = prefs.badgeApps.isEmpty() || "$userSerial/$packageName/${className.orEmpty()}" in prefs.badgeApps
+
+    private fun badgeTarget(packageName: String, userSerial: Long, shortcutId: String?): BadgeTarget {
+        val user = viewModel.appCatalog().userForSerial(userSerial) ?: Process.myUserHandle()
+        return BadgeTarget("${user.hashCode()}/$packageName", shortcutId)
+    }
+
     // Summed unread count over a folder's members, honoring the badge
     // allowlist; 0 unless folder badges are on.
     fun folderBadgeCount(folder: LauncherItem): Int {
         val prefs = viewModel.state.value.prefs
         if (!prefs.badges || !prefs.folderBadges) return 0
-        return viewModel.folderMembers(folder.id).sumOf { member ->
-            val pkg = member.packageName ?: return@sumOf 0
-            if (prefs.badgeApps.isNotEmpty() &&
-                "${member.userSerial}/$pkg/${member.className.orEmpty()}" !in prefs.badgeApps
-            ) {
-                return@sumOf 0
-            }
-            val user = viewModel.appCatalog().userForSerial(member.userSerial) ?: Process.myUserHandle()
-            SupernovaNotificationListener.countFor(pkg, user.hashCode())
+        val targets = viewModel.folderLeaves(folder.id).mapNotNull { member ->
+            member.packageName
+                ?.takeIf { badgeAllowed(prefs, it, member.className, member.userSerial) }
+                ?.let { badgeTarget(it, member.userSerial, member.shortcutId) }
         }
+        return SupernovaNotificationListener.badgeState.value.sum(targets)
     }
 
     // Wraps an icon in a badge with a known count. Folders have no single
@@ -149,11 +162,30 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
             ?.let { return it }
         val late = onLate?.let { LateIcons() }
         val memberIcons = previewMembers(viewModel.folderMembers(folder.id)).mapNotNull { member ->
+            if (member.itemType == ItemType.FOLDER) {
+                return@mapNotNull innerFolderIcon(member, onLate, late)
+            }
             PausedIcon.of(previewMemberIcon(member, onLate, late), viewModel.state.value, member.userSerial)
         }
         val pending = onLate != null && late?.start(viewModel.appCatalog(), onLate) == true
         return if (pending && pendingAsNull) null else composedFolderIcon(memberIcons)
     }
+
+    // A folder inside the previewed one (#369) takes its place as its own
+    // icon, drawn from its apps alone: its own folders leave empty places,
+    // so a preview never goes more than a level deeper.
+    private fun innerFolderIcon(folder: LauncherItem, onLate: (() -> Unit)?, late: LateIcons?): Drawable =
+        customFolderIcon(
+            folder.iconBase64, folder.customIconPack, folder.customIconName, folder.iconRaw, isFolder = true
+        ) ?: composedFolderIcon(
+            previewMembers(viewModel.folderMembers(folder.id)).mapNotNull { member ->
+                if (member.itemType == ItemType.FOLDER) {
+                    emptySlot()
+                } else {
+                    PausedIcon.of(previewMemberIcon(member, onLate, late), viewModel.state.value, member.userSerial)
+                }
+            }
+        )
 
     // One member's place in a folder preview: rendered now without `late`,
     // else from the cache or an empty place while it renders.

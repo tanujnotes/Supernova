@@ -417,8 +417,12 @@ data class LauncherPrefs(
     val labelSingleLine: Boolean = true,
     // With two-line labels, drawer and folder rows keep room for a second
     // line even when none of their labels wraps, so every row of icons is
-    // spaced the same (#347). Off by default.
+    // spaced the same (#347). Off by default. labelEvenRows is v0.2.9's one
+    // switch for both, read as both until either page's switch is used
+    // (LabelStyler.evenRowsWrites).
     val labelEvenRows: Boolean = false,
+    val drawerEvenRows: Boolean = false,
+    val folderEvenRows: Boolean = false,
     val dockInfiniteScroll: Boolean = false,
     // When on, the dock follows iconScale and the dock scale slider hides.
     // On by default.
@@ -474,7 +478,7 @@ data class LauncherPrefs(
     // Pressing home while already on the default page opens search. Kept for
     // compat: homeButtonAction supersedes it ("" derives from this flag).
     val homeSearch: Boolean = false,
-    // Home re-press action as a GestureAction name; "" = derive from homeSearch.
+    // Home re-press action (HomeButtonAction); "" = derive from homeSearch.
     // The app drawer by default.
     val homeButtonAction: String = "OPEN_DRAWER",
     // On: the first home press returns to the main page and only a second one

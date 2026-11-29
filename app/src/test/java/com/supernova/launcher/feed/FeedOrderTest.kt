@@ -2,7 +2,6 @@ package com.supernova.launcher.feed
 
 import com.supernova.launcher.feed.FeedOrder.CALENDAR
 import com.supernova.launcher.feed.FeedOrder.CONTACTS
-import com.supernova.launcher.feed.FeedOrder.Group
 import com.supernova.launcher.feed.FeedOrder.MEDIA
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -45,21 +44,31 @@ class FeedOrderTest {
     }
 
     @Test
-    fun layoutGroupsPinnedThenRestWithBuiltIns() {
+    fun layoutKeepsTheStoredOrderWithBuiltInsAmongIt() {
         val plain = FeedCard(id = "plain")
         val other = FeedCard(id = "other")
-        val pinned = FeedCard(id = "pinned", pinned = true)
         val off = FeedCard(id = "off", enabled = false)
-        val order = listOf("plain", CALENDAR, "other", MEDIA, "pinned", "off", CONTACTS)
+        val order = listOf("plain", CALENDAR, "other", MEDIA, "off", CONTACTS)
         val entries = FeedOrder.layout(
-            order, listOf(plain, other, pinned, off), shownBuiltIns = setOf(MEDIA, CONTACTS)
+            order, listOf(plain, other, off), shownBuiltIns = setOf(MEDIA, CONTACTS)
         )
-        assertEquals(listOf("pinned", "plain", "other", MEDIA, CONTACTS), entries.map { it.key })
-        assertEquals(
-            listOf(Group.PINNED, Group.REST, Group.REST, Group.REST, Group.REST),
-            entries.map { it.group }
-        )
+        assertEquals(listOf("plain", "other", MEDIA, CONTACTS), entries.map { it.key })
         assertNull(entries.first { it.key == MEDIA }.card)
+    }
+
+    // A fullscreen card is the feed's last page, wherever it stands in
+    // the stored order.
+    @Test
+    fun layoutPutsAFullscreenCardLast() {
+        val full = FeedCard(id = "full", fillPage = true)
+        val plain = FeedCard(id = "plain")
+        val other = FeedCard(id = "other")
+        val entries = FeedOrder.layout(
+            listOf("full", "plain", MEDIA, "other"),
+            listOf(full, plain, other),
+            shownBuiltIns = setOf(MEDIA)
+        )
+        assertEquals(listOf("plain", MEDIA, "other", "full"), entries.map { it.key })
     }
 
     @Test

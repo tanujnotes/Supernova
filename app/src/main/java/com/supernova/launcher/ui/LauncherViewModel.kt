@@ -176,6 +176,7 @@ class LauncherViewModel(
     private var appliedThemedSig: String? = null
     private var appliedNight: Boolean? = null
     private var autoBackupWritten = false
+    private var shortcutsRepinned = false
 
     // Whether each of the two icon-configuration collectors has applied its
     // first emission. The startup scan waits for both: a warm that runs
@@ -406,10 +407,10 @@ class LauncherViewModel(
             it.container == ContainerType.DOCK ||
                 (it.container == ContainerType.WORKSPACE && it.page == model.defaultPage)
         }
-        val folderIds = front.filter { it.itemType == ItemType.FOLDER }.map { it.id }.toSet()
-        val members = model.items.filter {
-            it.container == ContainerType.FOLDER && it.folderId in folderIds
-        }
+        // Those inside folders inside them too: a nested folder's preview
+        // draws its own members (#369).
+        val members = front.filter { it.itemType == ItemType.FOLDER }
+            .flatMap { com.supernova.launcher.data.NestedFolders.contents(model.items, it.id) }
         return (front + members).mapNotNull { item ->
             val pkg = item.packageName ?: return@mapNotNull null
             val cls = item.className ?: return@mapNotNull null
@@ -699,6 +700,14 @@ class LauncherViewModel(
         return state.value.model.items.filter { it.container == ContainerType.FOLDER && it.folderId == folderId }.sortedBy { it.rank }
     }
 
+    // Everything inside a folder, the folders inside it and theirs (#369).
+    fun folderContents(folderId: String): List<LauncherItem> =
+        com.supernova.launcher.data.NestedFolders.contents(state.value.model.items, folderId)
+
+    // The apps and shortcuts inside a folder at any depth: what its badge sums.
+    fun folderLeaves(folderId: String): List<LauncherItem> =
+        com.supernova.launcher.data.NestedFolders.leaves(state.value.model.items, folderId)
+
     // The app a swipe-to-open folder's tap launches: the first one its window
     // shows.
     fun folderFirstMember(folderId: String): LauncherItem? = folderMembers(folderId).firstOrNull()
@@ -926,6 +935,21 @@ class LauncherViewModel(
             listOfNotNull(searchBarWidget.takeIf { it != 0 })).toSet()
     }
 
+    // The widgets Android's own restore re-bound under fresh ids: the layout
+    // and the search bar's replaced widget follow the map, and come up live
+    // with the settings their apps kept. False while the layout can't be
+    // read - the map then waits for a later start instead of being dropped.
+    suspend fun adoptRestoredWidgetIds(oldToNew: Map<Int, Int>): Boolean {
+        val bound = widgetBoundCheck()
+        if (!repository.adoptRestoredWidgetIds(oldToNew, bound)) return false
+        val prefs = preferences.snapshot()
+        val moved = oldToNew[prefs.searchBarWidgetId]
+        if (moved != null && bound(moved, prefs.searchBarWidgetProvider)) {
+            preferences.setSearchBarWidget(moved, prefs.searchBarWidgetProvider)
+        }
+        return true
+    }
+
     fun setWidgetId(itemId: String, appWidgetId: Int) = persist { repository.setWidgetId(itemId, appWidgetId) }
 
     fun resizeWidget(
@@ -988,13 +1012,6 @@ class LauncherViewModel(
     fun feedOrder(): List<String> = state.value.model.feedOrder
 
     fun setFeedOrder(keys: List<String>) = persist { repository.setFeedOrder(keys) }
-
-    // "Pin": flips the stored flag; the feed re-sorts on the emission.
-    fun setFeedCardPinned(cardId: String, pinned: Boolean) {
-        val card = feedCards().firstOrNull { it.id == cardId } ?: return
-        if (card.pinned == pinned) return
-        viewModelScope.launch { repository.upsertFeedCard(card.copy(pinned = pinned)) }
-    }
 
     fun setCardWidget(cardId: String, appWidgetId: Int, provider: String) = persist { repository.setCardWidget(cardId, appWidgetId, provider) }
 
@@ -1572,6 +1589,8 @@ class LauncherViewModel(
 
     fun addPage() = persist { repository.addPage() }
 
+    fun addPageFirst() = persist { repository.addPageFirst() }
+
     fun removePage(page: Int, onRemoved: (() -> Unit)? = null) {
         viewModelScope.launch { if (repository.removePage(page)) onRemoved?.invoke() }
     }
@@ -1668,6 +1687,18 @@ class LauncherViewModel(
         viewModelScope.launch {
             val prefs = state.value.prefs
             withContext(Dispatchers.Default) { repository.writeAutoBackup(prefs) }
+        }
+    }
+
+    // Once per session, with the real layout loaded: the home screen's app
+    // shortcuts pinned again where a pin went missing - a layout restored
+    // before this launcher held the home role couldn't pin them then.
+    fun repinShortcutsOnce() {
+        if (shortcutsRepinned) return
+        shortcutsRepinned = true
+        val items = state.value.model.items
+        viewModelScope.launch(Dispatchers.IO) {
+            com.supernova.launcher.data.ShortcutPins.repin(getApplication(), items)
         }
     }
 
