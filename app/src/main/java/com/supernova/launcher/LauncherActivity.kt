@@ -1622,7 +1622,7 @@ class LauncherActivity :
                 longPressNewShortcut(
                     view,
                     DragPayload.DrawerShortcut(
-                        shortcut.packageName, shortcut.shortcutId, shortcut.userSerial, shortcut.label, shortcut.icon
+                        shortcut.packageName, shortcut.shortcutId, shortcut.userSerial, shortcut.label
                     )
                 )
             },
@@ -3265,19 +3265,16 @@ class LauncherActivity :
         }
     }
 
-    private fun shortcutIcon(shortcut: ShortcutInfo): android.graphics.drawable.Drawable? =
-        runCatching {
-            getSystemService(LauncherApps::class.java)
-                ?.getShortcutBadgedIconDrawable(shortcut, resources.displayMetrics.densityDpi)
-        }.getOrNull()
-
-    // Its icon in a menu: one published without any shows its app's, the
-    // picture a drag of it lifts.
-    private fun menuShortcutIcon(shortcut: ShortcutInfo): android.graphics.drawable.Drawable? {
+    // A shortcut's icon in a menu: one published without any shows its
+    // app's, the picture a drag of it lifts. `appEdit`: a placed icon's own.
+    private fun menuShortcutIcon(
+        shortcut: ShortcutInfo,
+        appEdit: com.supernova.launcher.data.AppOverride? = null
+    ): android.graphics.drawable.Drawable? {
         val serial = getSystemService(android.os.UserManager::class.java)
             ?.getSerialNumberForUser(shortcut.userHandle) ?: 0L
-        return shortcutIcon(shortcut)
-            ?: installedApp(shortcut.`package`, serial)?.let { viewModel.appCatalog().iconFor(it) }
+        return viewModel.appCatalog().shortcutIcon(shortcut, appEdit)
+            ?: installedApp(shortcut.`package`, serial)?.let { viewModel.appCatalog().iconFor(it, appEdit) }
     }
 
     // What a new item's menu closes as it sends the item home, and what its
@@ -3309,7 +3306,8 @@ class LauncherActivity :
         val info = shortcutInfo(shortcut.packageName, shortcut.shortcutId, shortcut.userSerial)
         val className = info?.activity?.className
             ?: installedApp(shortcut.packageName, shortcut.userSerial)?.className.orEmpty()
-        val icon = info?.let(::shortcutOwnIcon) ?: shortcut.icon
+        // As the app published it: its shape goes on as it is drawn.
+        val icon = info?.let(::shortcutOwnIcon)
         pinShortcut(shortcut.packageName, shortcut.shortcutId, shortcut.userSerial)
         return ShortcutItem(
             LaunchableApp(shortcut.packageName, className, shortcut.label, shortcut.userSerial),
@@ -3532,7 +3530,7 @@ class LauncherActivity :
         return { row ->
             val label = (shortcut.shortLabel ?: shortcut.longLabel ?: shortcut.id).toString()
             val payload = DragPayload.DrawerShortcut(
-                packageName, shortcut.id, userSerial, label, shortcutIcon(shortcut)
+                packageName, shortcut.id, userSerial, label
             )
             drag.arm(row, payload, window = window, menu = null)
             drag.activeItemPopup = menu
@@ -3694,7 +3692,7 @@ class LauncherActivity :
                     viewModel.appCatalog().appShortcuts(pkg, item.userSerial).take(4).forEach { shortcut ->
                         menu.addShortcut(
                             shortcut.shortLabel ?: shortcut.longLabel ?: shortcut.id,
-                            menuShortcutIcon(shortcut),
+                            menuShortcutIcon(shortcut, item.appEdit),
                             onLongPress = shortcutDrag(menu, pkg, shortcut, item.userSerial).takeUnless { locked }
                         ) { launchShortcut(pkg, shortcut.id, item.userSerial) }
                     }
@@ -4210,7 +4208,7 @@ class LauncherActivity :
                 // from a home icon's menu; the card closes as the drag starts.
                 menu.addShortcut(
                     shortcut.shortLabel ?: shortcut.longLabel ?: shortcut.id,
-                    menuShortcutIcon(shortcut),
+                    menuShortcutIcon(shortcut, member.appEdit),
                     onLongPress = shortcutDrag(menu, pkg, shortcut, member.userSerial).takeUnless { locked }
                 ) {
                     closeFolder()

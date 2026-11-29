@@ -222,7 +222,7 @@ object WidgetPickerGroups {
                         ?: return@mapNotNull null
                     val appLabel = pm.getUserBadgedLabel(app.loadLabel(pm), user).toString()
                     val icon = icons.app(packageName, serial)
-                        ?: runCatching { pm.getUserBadgedIcon(app.loadIcon(pm), user) }.getOrNull()
+                        ?: runCatching { pm.getUserBadgedIcon(app.loadUnbadgedIcon(pm), user) }.getOrNull()
                     WidgetPickerGroup("$serial/$packageName", appLabel, icon, infos.size, 0) {
                         WidgetPickerContents(widgetEntries(context, infos, appLabel, icon, grid), emptyList())
                     }

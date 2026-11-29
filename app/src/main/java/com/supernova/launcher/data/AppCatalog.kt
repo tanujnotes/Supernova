@@ -35,6 +35,10 @@ class AppCatalog(
     private val userManager = context.getSystemService(UserManager::class.java)
     private val pm = context.packageManager
     private val iconRenderer = IconRenderer(context)
+    private val profileBadge = ProfileBadge(context)
+    private val listedShortcuts = ListedShortcuts(context, iconRenderer, profileBadge) { draw ->
+        waiters.ahead { synchronized(renderLock) { draw() } }
+    }
     private val dynamicIcons = DynamicAppIcons(
         pm,
         context.getSystemService(android.app.ActivityManager::class.java).launcherLargeIconDensity
@@ -251,8 +255,7 @@ class AppCatalog(
             if (job.own == null && LARGE_KEY !in job.cacheKey) {
                 dominantColorOf(IconRenderer.bitmapOf(rendered))?.let { dominantColors[job.appKey] = it }
             }
-            runLogged("badge icon for its profile") { pm.getUserBadgedIcon(rendered, job.user) }
-                .getOrNull()?.also { iconCache.put(job.cacheKey, it) }
+            profileBadge.on(rendered, job.user).also { iconCache.put(job.cacheKey, it) }
         }
     }
 
@@ -265,8 +268,7 @@ class AppCatalog(
             if (job.own == null && LARGE_KEY !in job.cacheKey) {
                 dominantColorOf(IconRenderer.bitmapOf(stored))?.let { dominantColors[job.appKey] = it }
             }
-            (runLogged("badge icon for its profile") { pm.getUserBadgedIcon(stored, job.user) }.getOrNull() ?: stored)
-                .also { iconCache.put(job.cacheKey, it) }
+            profileBadge.on(stored, job.user).also { iconCache.put(job.cacheKey, it) }
         }
     }
 
@@ -317,8 +319,7 @@ class AppCatalog(
                 }.getOrNull()
             }
             ?.let { rendered ->
-                (runLogged("badge icon for its profile") { pm.getUserBadgedIcon(rendered, job.user) }.getOrNull()
-                    ?: rendered).also { iconCache.put(calKey, it) }
+                profileBadge.on(rendered, job.user).also { iconCache.put(calKey, it) }
             }
     }
 
@@ -461,6 +462,7 @@ class AppCatalog(
         iconPacks.reload()
         diskIcons.clear()
         iconCache.evictAll()
+        listedShortcuts.clear()
         dominantColors.clear()
     }
 
@@ -550,7 +552,7 @@ class AppCatalog(
     // one that has them (Google Calendar), else its launcher icon.
     private fun appOwnIcon(packageName: String, className: String, user: UserHandle): Drawable? {
         val info = resolveActivity(packageName, className, user) ?: return null
-        return dynamicIcons.forDay(info, today()) ?: info.getIcon(0)
+        return dynamicIcons.forDay(info, today()) ?: info.unbadgedIcon(context)
     }
 
     private fun today(): Int = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_MONTH)
@@ -612,9 +614,15 @@ class AppCatalog(
 
     private var renderedDensityDpi = 0
 
-    fun shortcutIcon(shortcut: android.content.pm.ShortcutInfo): Drawable? = runCatching {
-        launcherApps.getShortcutIconDrawable(shortcut, context.resources.displayMetrics.densityDpi)
-    }.getOrNull()
+    // An app shortcut's icon as menus, search and cards list it, in its app's
+    // icon shape (ListedShortcuts). `appEdit`: the edit of the placed
+    // icon it is listed for, which may have a shape of its own.
+    fun shortcutIcon(shortcut: android.content.pm.ShortcutInfo, appEdit: AppOverride? = null): Drawable? {
+        val edit = ownIcon(appEdit) ?: shortcut.activity?.let {
+            overrideFor(serialFor(shortcut.userHandle), it.packageName, it.className)
+        }
+        return listedShortcuts.icon(shortcut, shapeFor(edit), customShapeSpec)
+    }
 
     // Packages that can be the home app: Supernova, One UI Home and
     // the rest. Settings' FallbackHome (the direct-boot placeholder) also
@@ -632,14 +640,7 @@ class AppCatalog(
     // the app's shortcuts. shortcutsFor still finds a pinned one by id.
     fun appShortcuts(packageName: String, userSerial: Long): List<android.content.pm.ShortcutInfo> {
         val user = userForSerial(userSerial) ?: return emptyList()
-        val query = LauncherApps.ShortcutQuery()
-            .setPackage(packageName)
-            .setQueryFlags(
-                LauncherApps.ShortcutQuery.FLAG_MATCH_DYNAMIC or
-                    LauncherApps.ShortcutQuery.FLAG_MATCH_MANIFEST
-            )
-        return runCatching { launcherApps.getShortcuts(query, user) ?: emptyList() }
-            .getOrElse { emptyList() }
+        return listedShortcuts.of(packageName, user)
             // Only the shortcuts of an activity in the app list: apps that
             // change their icon through activity-aliases declare the same set
             // on every alias (YouTube listed four "Search"), and launchers ask
@@ -651,15 +652,7 @@ class AppCatalog(
 
     fun shortcutsFor(packageName: String, userSerial: Long): List<android.content.pm.ShortcutInfo> {
         val user = userForSerial(userSerial) ?: return emptyList()
-        val query = LauncherApps.ShortcutQuery()
-            .setPackage(packageName)
-            .setQueryFlags(
-                LauncherApps.ShortcutQuery.FLAG_MATCH_DYNAMIC or
-                    LauncherApps.ShortcutQuery.FLAG_MATCH_MANIFEST or
-                    LauncherApps.ShortcutQuery.FLAG_MATCH_PINNED
-            )
-        return runCatching { launcherApps.getShortcuts(query, user) ?: emptyList() }
-            .getOrElse { emptyList() }
+        return listedShortcuts.of(packageName, user, LauncherApps.ShortcutQuery.FLAG_MATCH_PINNED)
     }
 
     // The package's first launchable activity, for auto-adding new installs,
@@ -726,11 +719,10 @@ class AppCatalog(
 
     private fun unlaunchableAppIcon(packageName: String, userSerial: Long): Drawable? {
         val user = userForSerial(userSerial) ?: return null
-        return runCatching { launcherApps.getApplicationInfo(packageName, 0, user).loadIcon(pm) }
+        return runCatching { launcherApps.getApplicationInfo(packageName, 0, user).loadUnbadgedIcon(pm) }
             .getOrNull()
             ?.let { raw ->
-                val rendered = renderThemedDrawable(raw) ?: raw
-                runCatching { pm.getUserBadgedIcon(rendered, user) }.getOrDefault(rendered)
+                profileBadge.on(renderThemedDrawable(raw) ?: raw, user)
             }
     }
 
@@ -774,11 +766,19 @@ class AppCatalog(
             picture.toDrawable(context.resources), null, shape, customShapeSpec, IconGlass.OFF
         )
 
-    // An app shortcut's own picture (a contact's photo) across the icon
-    // shape; null when it isn't one that fills its frame.
-    fun renderShortcutPicture(picture: android.graphics.Bitmap): Drawable? = synchronized(renderLock) {
-        runLogged("render picture") { iconRenderer.renderPicture(picture, iconShape, customShapeSpec) }.getOrNull()
+    // A home item's app shortcut from its stored picture, in its app's icon
+    // shape.
+    fun renderShortcutItem(item: LauncherItem, picture: android.graphics.Bitmap): Drawable? = synchronized(renderLock) {
+        runLogged("render shortcut item") {
+            iconRenderer.renderShortcutItem(picture, shortcutShape(item), customShapeSpec)
+        }.getOrNull()
     }
+
+    // The shape a shortcut's icon takes unless its own Edit picks one: its
+    // app's. One that isn't an app's has the launcher's.
+    private fun shortcutShape(item: LauncherItem): IconShape =
+        if (item.shortcutId == null) iconShape
+        else shapeFor(overrideFor(item.userSerial, item.packageName, item.className))
 
     // A shortcut's icon as its Edit left it (see ShortcutIcons), from its
     // stored picture `own`; null when the edit changes no icon, or there is
@@ -789,7 +789,7 @@ class AppCatalog(
         val live = if (edit.iconVariant == "THEMED" && !ShortcutIcons.hasPickedIcon(edit)) liveIcon(item) else null
         return synchronized(renderLock) {
             runLogged("render shortcut icon") {
-                ShortcutIcons(iconRenderer, customShapeSpec, iconShape, ::packDrawable, ::pickedPicture) {
+                ShortcutIcons(iconRenderer, customShapeSpec, shortcutShape(item), ::packDrawable, ::pickedPicture) {
                     ThemedIconPainter(context.resources, themedIconBg, themedIconFg)
                         .themedLayer(it, ThemedGlyph::forShortcut) ?: it
                 }.draw(edit, live ?: own?.toDrawable(context.resources), own.takeIf { item.shortcutId != null })
@@ -800,7 +800,7 @@ class AppCatalog(
     private fun liveIcon(item: LauncherItem): Drawable? =
         item.packageName?.takeIf { item.shortcutId != null }
             ?.let { pkg -> shortcutsFor(pkg, item.userSerial).firstOrNull { it.id == item.shortcutId } }
-            ?.let(::shortcutIcon)
+            ?.let(listedShortcuts::published)
 
     fun launch(
         app: LaunchableApp,
@@ -939,7 +939,7 @@ class AppCatalog(
     companion object {
         // Bumped when a render changes how an icon looks for the same
         // settings, so the disk cache starts over.
-        const val DISK_FORMAT = 2
+        const val DISK_FORMAT = 4
 
         // Marks a Large icon's copy in a cache key.
         const val LARGE_KEY = "^large"

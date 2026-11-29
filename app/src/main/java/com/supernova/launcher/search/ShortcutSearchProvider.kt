@@ -3,6 +3,7 @@ package com.supernova.launcher.search
 import android.content.Context
 import android.content.pm.LauncherApps
 import android.content.pm.ShortcutInfo
+import android.graphics.drawable.Drawable
 import android.os.SystemClock
 import android.os.UserHandle
 import com.supernova.launcher.data.LaunchableApp
@@ -20,6 +21,7 @@ class ShortcutSearchProvider(
     context: Context,
     private val matchedApps: (String) -> List<LaunchableApp>,
     private val userForSerial: (Long) -> UserHandle?,
+    private val iconOf: (ShortcutInfo) -> Drawable?,
     // The apps search may show: a shortcut found by its own name must belong
     // to one of them, never to a hidden app.
     private val searchableApps: () -> List<LaunchableApp> = { emptyList() },
@@ -29,7 +31,6 @@ class ShortcutSearchProvider(
 ) : SearchProvider {
 
     private val launcherApps = context.getSystemService(LauncherApps::class.java)
-    private val densityDpi = context.resources.displayMetrics.densityDpi
 
     override val id: String = ID
 
@@ -127,7 +128,7 @@ class ShortcutSearchProvider(
             shortcutId = shortcut.id,
             label = label,
             userSerial = serial,
-            icon = runCatching { launcherApps?.getShortcutBadgedIconDrawable(shortcut, densityDpi) }.getOrNull(),
+            icon = iconOf(shortcut),
             appName = appName
         )
 

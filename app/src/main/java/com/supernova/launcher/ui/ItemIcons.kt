@@ -391,11 +391,11 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         }
         val stored = item.iconBase64?.takeIf { it.isNotEmpty() }
             ?.let { GalleryIconCodec.decode(it) } ?: return null
-        // An app shortcut's picture (a Fossify contact's photo) is drawn
-        // across the shape the same way every time; through glass it came
-        // out whole, small or half cleared, depending on the photo.
-        val picture = if (item.shortcutId != null) catalog.renderShortcutPicture(stored) else null
-        return picture ?: catalog.renderThemedDrawable(stored.toDrawable(context.resources))
+        return if (item.shortcutId != null) {
+            catalog.renderShortcutItem(item, stored)
+        } else {
+            catalog.renderThemedDrawable(stored.toDrawable(context.resources))
+        }
     }
 
     private companion object {

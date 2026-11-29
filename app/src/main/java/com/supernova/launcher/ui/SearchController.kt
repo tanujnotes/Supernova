@@ -430,6 +430,7 @@ class SearchController(
                     appProvider.search(query).mapNotNull { (it as? SearchResult.App)?.app }
                 },
                 userForSerial = { viewModel.appCatalog().userForSerial(it) },
+                iconOf = { viewModel.appCatalog().shortcutIcon(it) },
                 searchableApps = { viewModel.searchableApps() },
                 otherSmsApps = { com.supernova.launcher.search.SmsApps.others(context.applicationContext) }
             ),

@@ -262,6 +262,30 @@ class IconRenderer(context: Context) {
         }
     }
 
+    // An app shortcut's picture as a home icon. One that fills its frame (a
+    // Fossify contact's photo) is drawn across the shape the same way every
+    // time; through glass it came out whole, small or half cleared,
+    // depending on the photo.
+    fun renderShortcutItem(picture: Bitmap, shape: IconShape, customShape: CustomShapeSpec?): Drawable =
+        renderPicture(picture, shape, customShape)
+            ?: render(picture.toDrawable(resources), null, shape, customShape)
+
+    // An app shortcut's icon in its app's shape, for the places that list
+    // shortcuts beside text: without the shadow, which their rows have no
+    // room for, and without glass. A contact's photo fills the shape; the
+    // rest is drawn as an app's own icon is.
+    fun renderShortcut(source: Drawable, shape: IconShape, customShape: CustomShapeSpec?): Drawable {
+        val shadows = shadow
+        shadow = false
+        try {
+            val picture = (source as? BitmapDrawable)?.bitmap
+            return picture?.let { renderPicture(it, shape, customShape) }
+                ?: renderOwnIcon(source, shape, customShape, IconGlass.OFF)
+        } finally {
+            shadow = shadows
+        }
+    }
+
     // Whether the drawable, drawn at the icon's size, is one solid body.
     private fun solid(source: Drawable): Boolean {
         val size = iconSizePx

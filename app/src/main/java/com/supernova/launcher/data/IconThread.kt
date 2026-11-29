@@ -32,9 +32,12 @@ object IconThread {
     }
 
     // iconFor goes ahead of a running warm, as a bind's render did.
-    fun render(catalog: AppCatalog, app: LaunchableApp, onReady: (Drawable?) -> Unit) {
+    fun render(catalog: AppCatalog, app: LaunchableApp, onReady: (Drawable?) -> Unit) =
+        render({ catalog.iconFor(app) }, onReady)
+
+    fun render(draw: () -> Drawable?, onReady: (Drawable?) -> Unit) {
         executor.execute {
-            val icon = runLogged("render icon") { catalog.iconFor(app) }.getOrNull()
+            val icon = runLogged("render icon") { draw() }.getOrNull()
             mainHandler.post { onReady(icon) }
         }
     }
