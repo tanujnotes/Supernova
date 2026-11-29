@@ -1,0 +1,10 @@
+Fullscreen feed widgets, folders inside home folders, and one icon size everywhere.
+
+- Feed: a widget can fill the screen; resize cards from their menu (Pin to top is gone)
+- Folders go inside folders on home and in the dock
+- Same icon size on home, dock and drawer
+- Home button can open an app or shortcut
+- Badges for each pinned shortcut
+- Drawer tab swipes show the next tab; fully clear drawer background
+- Taps on empty home space reach live wallpapers
+- Fixed invisible pages
