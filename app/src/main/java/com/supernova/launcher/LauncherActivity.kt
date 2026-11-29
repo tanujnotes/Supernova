@@ -247,7 +247,7 @@ class LauncherActivity :
                 }
 
                 override fun decorate(icon: android.graphics.drawable.Drawable?, item: LauncherItem) =
-                    itemIcons.withBadge(icon, item.packageName, item.className, item.userSerial)
+                    itemIcons.withBadge(icon, item)
 
                 override fun showMenu(anchor: View, rows: (SupernovaPopupMenu) -> Unit) {
                     drag.activeItemPopup?.dismiss()
@@ -820,10 +820,16 @@ class LauncherActivity :
                     val prefs = viewModel.state.value.prefs
                     if (!prefs.badges) return@collect
                     val changed = BadgeDiff.changedKeys(previous?.counts.orEmpty(), badges.counts).toMutableSet()
+                    // One chat read as another gets a message: the app's
+                    // count is the same, its shortcuts' aren't (#388).
+                    BadgeDiff.changedKeys(previous?.shortcutCounts.orEmpty(), badges.shortcutCounts)
+                        .mapTo(changed) { it.appKey }
                     // A new notification can change a Dynamic badge's
                     // picture without changing its count.
                     if (BadgeStyle.effective(prefs) == BadgeStyle.DYNAMIC) {
                         changed += BadgeDiff.changedValues(previous?.faces.orEmpty(), badges.faces)
+                        BadgeDiff.changedValues(previous?.shortcutFaces.orEmpty(), badges.shortcutFaces)
+                            .mapTo(changed) { it.appKey }
                     }
                     if (changed.isEmpty()) return@collect
                     applyBadgeChanges(changed)
@@ -4234,7 +4240,7 @@ class LauncherActivity :
                 val count = if (icon != null) itemIcons.folderBadgeCount(member) else 0
                 if (icon != null && count > 0) itemIcons.badgeDrawable(icon, count) else icon
             } else {
-                itemIcons.withBadge(icon, member.packageName, member.className, member.userSerial)
+                itemIcons.withBadge(icon, member)
             }
         }
         adapter.shortcutIcon = { member ->
@@ -4522,7 +4528,7 @@ class LauncherActivity :
             }
         )
         adapter.decorateIcon = { icon, member ->
-            itemIcons.withBadge(icon, member.packageName, member.className, member.userSerial)
+            itemIcons.withBadge(icon, member)
         }
         val heldIcons = HashMap<String, android.graphics.drawable.Drawable>()
         adapter.shortcutIcon = { member ->
@@ -4817,7 +4823,7 @@ class LauncherActivity :
             val count = itemIcons.folderBadgeCount(item)
             if (count > 0 && icon != null) itemIcons.badgeDrawable(icon, count) else icon
         } else {
-            itemIcons.withBadge(icon, item.packageName, item.className, item.userSerial)
+            itemIcons.withBadge(icon, item)
         }
 
     // Each home and dock item's last icon (before its badge), by item id.

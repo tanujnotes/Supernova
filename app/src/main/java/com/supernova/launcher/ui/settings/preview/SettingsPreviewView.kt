@@ -792,7 +792,6 @@ class SettingsPreviewView @JvmOverloads constructor(
         val content = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             clipChildren = false
-            minimumWidth = resources.displayMetrics.widthPixels
         }
         content.addView(bar, matchWidth().apply {
             topMargin = dp(DOCK_WALLPAPER_ABOVE_DP)
@@ -801,7 +800,8 @@ class SettingsPreviewView @JvmOverloads constructor(
             bottomMargin = bottom
         })
         addView(
-            FitWidthFrame(context, keepsHeight = false).apply { addView(content) },
+            FitWidthFrame(context, keepsHeight = false, childWidth = resources.displayMetrics.widthPixels)
+                .apply { addView(content) },
             LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.BOTTOM)
         )
     }
@@ -1263,7 +1263,6 @@ class SettingsPreviewView @JvmOverloads constructor(
         val content = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             clipChildren = false
-            minimumWidth = screen
         }
         val list = prefs.drawerStyle == com.supernova.launcher.ui.DrawerStyle.VERTICAL_LIST
         val scale = if (prefs.drawerMatchDesktop) prefs.iconScale else prefs.drawerIconScale
@@ -1315,7 +1314,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         parts.forEach { content.addView(it, matchWidth()) }
         applyDrawerPadding(prefs)
         addView(
-            FitWidthFrame(context, keepsHeight = false).apply { addView(content) },
+            FitWidthFrame(context, keepsHeight = false, childWidth = screen).apply { addView(content) },
             LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL)
         )
     }
@@ -1643,7 +1642,15 @@ class SettingsPreviewView @JvmOverloads constructor(
     // The frame keeps the child's unscaled height, so a change that only
     // widens it (more folder columns) never moves the list under the
     // finger tapping the columns bar.
-    private class FitWidthFrame(context: Context, private val keepsHeight: Boolean = true) : FrameLayout(context) {
+    // childWidth lays the child out at exactly that width instead (the dock
+    // and the drawer, at the screen's). Left to ask for its own, a row of
+    // equal slots asks for its labels' full width, so a bigger label size
+    // widened the row and shrank its icons (#390).
+    private class FitWidthFrame(
+        context: Context,
+        private val keepsHeight: Boolean = true,
+        private val childWidth: Int = 0
+    ) : FrameLayout(context) {
         init {
             clipChildren = false
             clipToPadding = false
@@ -1652,7 +1659,9 @@ class SettingsPreviewView @JvmOverloads constructor(
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
             val child = getChildAt(0) ?: return super.onMeasure(widthMeasureSpec, heightMeasureSpec)
             val unspecified = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
-            child.measure(unspecified, unspecified)
+            val width =
+                if (childWidth > 0) MeasureSpec.makeMeasureSpec(childWidth, MeasureSpec.EXACTLY) else unspecified
+            child.measure(width, unspecified)
             val room = MeasureSpec.getSize(widthMeasureSpec)
             val fits = MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.UNSPECIFIED || child.measuredWidth <= room
             val scale = if (fits) 1f else room / child.measuredWidth.toFloat()

@@ -9,21 +9,22 @@ package com.supernova.launcher.ui
 // delivers one too. Diffing here is what turns "a notification happened
 // somewhere" into "these icons need redrawing".
 //
-// Keys are the listener's own "$userHash/$packageName".
+// Keys are the listener's own: "$userHash/$packageName" for an app, a
+// BadgeTarget for a shortcut.
 object BadgeDiff {
 
     // Absent and zero are the same thing - no badge - so an app dropping out
     // of the map is a change only if it had a count before.
-    fun changedKeys(old: Map<String, Int>, new: Map<String, Int>): Set<String> {
-        val keys = HashSet<String>(old.size + new.size)
+    fun <K> changedKeys(old: Map<K, Int>, new: Map<K, Int>): Set<K> {
+        val keys = HashSet<K>(old.size + new.size)
         keys.addAll(old.keys)
         keys.addAll(new.keys)
         return keys.filterTo(mutableSetOf()) { (old[it] ?: 0) != (new[it] ?: 0) }
     }
 
     // Keys whose value was added, removed or replaced by an unequal one.
-    fun <T> changedValues(old: Map<String, T>, new: Map<String, T>): Set<String> {
-        val keys = HashSet<String>(old.size + new.size)
+    fun <K, T> changedValues(old: Map<K, T>, new: Map<K, T>): Set<K> {
+        val keys = HashSet<K>(old.size + new.size)
         keys.addAll(old.keys)
         keys.addAll(new.keys)
         return keys.filterTo(mutableSetOf()) { old[it] != new[it] }

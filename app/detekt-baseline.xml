@@ -783,7 +783,6 @@
     <ID>ReturnCount:IconRenderer.kt$IconRenderer$private fun normalized(bitmap: Bitmap): Bitmap</ID>
     <ID>ReturnCount:IconShape.kt$IconShape$fun pathFor(size: Float, custom: CustomShapeSpec? = null): Path?</ID>
     <ID>ReturnCount:ItemIcons.kt$ItemIcons$fun intentItemIcon(item: LauncherItem): Drawable?</ID>
-    <ID>ReturnCount:ItemIcons.kt$ItemIcons$fun withBadge( icon: Drawable?, packageName: String?, className: String?, userSerial: Long ): Drawable?</ID>
     <ID>ReturnCount:LabelConfig.kt$LabelConfig.Companion$fun decode(raw: String): LabelConfig</ID>
     <ID>ReturnCount:LauncherActivity.kt$LauncherActivity$@SuppressLint("WrongConstant", "PrivateApi") private fun expandNotificationShade()</ID>
     <ID>ReturnCount:LauncherActivity.kt$LauncherActivity$fun carries(item: LauncherItem): Boolean</ID>

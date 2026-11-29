@@ -81,4 +81,43 @@ class BadgeCountingTest {
         )
         assertEquals(mapOf("0/com.a" to 1, "10/com.a" to 1, "0/com.b" to 3), BadgeCounting.counts(apps))
     }
+
+    private val ann = BadgeTarget("0/com.chat", "ann")
+    private val bob = BadgeTarget("0/com.chat", "bob")
+    private val app = BadgeTarget("0/com.chat")
+
+    private fun state(candidates: List<BadgeCounting.Candidate>) = BadgeState(
+        counts = BadgeCounting.counts(candidates),
+        shortcutCounts = BadgeCounting.shortcutCounts(candidates)
+    )
+
+    // Each chat's shortcut shows its own messages, not the app's (#388).
+    @Test
+    fun aShortcutCountsOnlyTheNotificationsThatNameIt() {
+        val badges = state(
+            listOf(
+                chat.copy(isGroupSummary = true),
+                chat.copy(shortcutId = "ann", number = 4),
+                chat.copy(shortcutId = "bob"),
+                chat.copy(shortcutId = "bob", canShowBadge = false),
+                chat,
+                chat.copy(appKey = "10/com.chat", shortcutId = "ann")
+            )
+        )
+        assertEquals(4, badges.count(ann))
+        assertEquals(1, badges.count(bob))
+        assertEquals(0, badges.count(BadgeTarget("0/com.chat", "cat")))
+        assertEquals(6, badges.count(app))
+        assertEquals(1, badges.count(BadgeTarget("10/com.chat", "ann")))
+    }
+
+    @Test
+    fun aFolderCountsEachNotificationOnce() {
+        val badges = state(listOf(chat.copy(shortcutId = "ann"), chat.copy(shortcutId = "bob"), chat))
+        assertEquals(2, badges.sum(listOf(ann, bob)))
+        assertEquals(1, badges.sum(listOf(ann, ann)))
+        // Beside its app, whose count has the shortcut's already.
+        assertEquals(3, badges.sum(listOf(ann, app, bob)))
+        assertEquals(0, badges.sum(emptyList()))
+    }
 }

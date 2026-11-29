@@ -1150,7 +1150,7 @@ class DrawerController(
         // The tab too: without remember the drawer opens on the default tab.
         if (!prefs.drawerRememberPosition) {
             showDefaultTab(prefs)
-            binding.drawerRecycler.scrollToPosition(0)
+            scrollToStart()
         }
     }
 
@@ -1161,7 +1161,16 @@ class DrawerController(
         val prefs = viewModel.state.value.prefs
         if (prefs.drawerRememberPosition) return
         showDefaultTab(prefs)
+        scrollToStart()
+    }
+
+    // The list's top, and the paged style's first page: its pages are a
+    // pager of their own, which kept the page it was left on (#395).
+    private fun scrollToStart() {
         binding.drawerRecycler.scrollToPosition(0)
+        if (currentStyle != DrawerStyle.PAGED_GRID) return
+        val first = pagerAdapter.firstPosition()
+        if (binding.drawerPager.currentItem != first) binding.drawerPager.setCurrentItem(first, false)
     }
 
     // Selects the default tab (else the first) with no slide; a no-op when
@@ -2813,6 +2822,10 @@ class DrawerController(
             else -> pages.size
         }
 
+        // Where the first page is. Wrapping works by starting deep inside a
+        // repeated list, so the first page has somewhere to scroll back to.
+        fun firstPosition(): Int = if (infinite && pages.size > 1) pages.size * (INFINITE_LOOPS / 2) else 0
+
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PageHolder {
             val recycler = RecyclerView(parent.context).apply {
                 layoutParams = ViewGroup.LayoutParams(
@@ -2981,10 +2994,8 @@ class DrawerController(
         } else {
             pagerAdapter.notifyDataSetChanged()
         }
-        // Wrapping works by starting deep inside a repeated list, so the first
-        // page has somewhere to scroll back to.
         if (pagerAdapter.infinite && pages.size > 1 && (wasEmpty || pager.currentItem == 0)) {
-            pager.setCurrentItem(pages.size * (INFINITE_LOOPS / 2), false)
+            pager.setCurrentItem(pagerAdapter.firstPosition(), false)
         }
         if (pages.size > 1) stockSparePages(perPage)
     }

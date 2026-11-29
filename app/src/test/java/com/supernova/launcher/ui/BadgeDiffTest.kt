@@ -55,7 +55,7 @@ class BadgeDiffTest {
 
     @Test
     fun bothEmptyIsEmpty() {
-        assertEquals(emptySet<String>(), BadgeDiff.changedKeys(emptyMap(), emptyMap()))
+        assertEquals(emptySet<String>(), BadgeDiff.changedKeys(emptyMap<String, Int>(), emptyMap()))
     }
 
     // A Dynamic badge's picture: a newer notification is a change even when
