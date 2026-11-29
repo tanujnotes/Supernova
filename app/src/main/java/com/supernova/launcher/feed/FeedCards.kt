@@ -26,7 +26,8 @@ data class FeedCard(
     val widgetProvider: String? = null,
     val actions: List<CardAction> = emptyList(),
     val enabled: Boolean = true,
-    // "Pin to top": the card stays at the top of the feed.
+    // Retired "Pin to top": kept so old stores and backups still decode,
+    // read by nothing - the feed's order is the stored one (FeedOrder).
     val pinned: Boolean = false,
     // Height of a featured widget's tile ("Widget height"). Read through
     // widgetHeight, which keeps an old or hand-edited value in range.

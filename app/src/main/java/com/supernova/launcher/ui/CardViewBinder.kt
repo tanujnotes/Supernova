@@ -18,8 +18,8 @@ import com.supernova.launcher.widget.SupernovaWidgetHostView
 import com.supernova.launcher.feed.FeaturedType
 import com.supernova.launcher.feed.FeedCard
 
-// Renders a custom card into item_feed_custom: its name and caption (none
-// for an unnamed card), a large featured tile (or hosted widget), then
+// Renders a custom card into item_feed_custom: its name (none for an
+// unnamed card), a large featured tile (or hosted widget), then
 // wrapping icon+label action pills. The menu is a long-press. One binder per
 // surface (feed, drawer, search, editor preview) so each can route launches
 // and the menu its own way; the look is identical everywhere.
@@ -42,9 +42,9 @@ class CardViewBinder(
         // as the header fallback for an unnamed card.
         val labelForTarget: (String) -> String?,
         // The long-press menu; null for none (the previews).
-        val onMenu: ((FeedCard, View) -> Unit)?,
-        // The header's caption ("Pinned"), or null.
-        val caption: (FeedCard) -> CharSequence? = { null }
+        // The card's menu, at the point it was asked for (window
+        // coordinates), or null for a surface that has none.
+        val onMenu: ((FeedCard, View, android.graphics.PointF) -> Unit)?
     )
 
     // The room one card has on this surface (the list's whole box and its
@@ -137,10 +137,31 @@ class CardViewBinder(
     }
 
     // The card's menu, against the card. False when this surface has none.
-    fun openMenu(binding: ItemFeedCustomBinding, card: FeedCard): Boolean {
+    // `at` is where the press that asked for the menu landed, in window
+    // coordinates; without one the last press on this card is used, which
+    // is what a long-press on another surface leaves behind.
+    fun openMenu(
+        binding: ItemFeedCustomBinding,
+        card: FeedCard,
+        at: android.graphics.PointF? = null
+    ): Boolean {
         val menu = callbacks.onMenu ?: return false
-        menu(card, binding.root)
+        menu(card, binding.root, at ?: press)
         return true
+    }
+
+    // Where the card was last pressed, in window coordinates.
+    private val press = android.graphics.PointF()
+
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
+    private fun trackPress(view: View) {
+        view.setOnTouchListener { pressed, event ->
+            if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
+                val location = IntArray(2).also(pressed::getLocationInWindow)
+                press.set(location[0] + event.x, location[1] + event.y)
+            }
+            false
+        }
     }
 
     // A long-press opens the menu where this surface wants it to. A hosted
@@ -157,11 +178,11 @@ class CardViewBinder(
         for (view in listOfNotNull(binding.root, hosted)) {
             view.setOnLongClickListener(longPress)
             if (longPress == null) view.isLongClickable = false
+            trackPress(view)
         }
     }
 
-    // The plate, and a header only for a named card (its name, and the
-    // caption in the accent when there is one; a caption alone shows too).
+    // The plate, and a header only for a named card (its name).
     // A card with its background off is its content alone, edge to edge,
     // like a widget on the home screen. Set both ways on every bind, since
     // rows are reused.
@@ -171,14 +192,10 @@ class CardViewBinder(
             ?.setColor(if (framed) cardColor else Color.TRANSPARENT)
         val pad = if (framed) binding.root.resources.getDimensionPixelSize(R.dimen.space_md) else 0
         binding.root.setPadding(pad, pad, pad, pad)
-        val caption = callbacks.caption(card)?.takeIf { framed }
         val name = card.name.trim().takeIf { framed && it.isNotEmpty() }
-        binding.cardHeader.visibility = if (name != null || caption != null) View.VISIBLE else View.GONE
+        binding.cardHeader.visibility = if (name != null) View.VISIBLE else View.GONE
         binding.customName.setTextColor(textColor)
         binding.customName.text = name
-        binding.cardCaption.setTextColor(accentColor)
-        binding.cardCaption.text = caption
-        binding.cardCaption.visibility = if (caption == null) View.GONE else View.VISIBLE
     }
 
     private fun bindFeatured(

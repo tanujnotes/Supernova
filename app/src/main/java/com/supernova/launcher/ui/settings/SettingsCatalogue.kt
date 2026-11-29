@@ -2142,7 +2142,6 @@ object SettingsCatalogue {
                 }
             }
         )
-        if (card.pinned) parts.add(context.getString(R.string.card_caption_pinned))
         return parts.joinToString(" \u00b7 ")
     }
 

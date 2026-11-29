@@ -1013,13 +1013,6 @@ class LauncherViewModel(
 
     fun setFeedOrder(keys: List<String>) = persist { repository.setFeedOrder(keys) }
 
-    // "Pin": flips the stored flag; the feed re-sorts on the emission.
-    fun setFeedCardPinned(cardId: String, pinned: Boolean) {
-        val card = feedCards().firstOrNull { it.id == cardId } ?: return
-        if (card.pinned == pinned) return
-        viewModelScope.launch { repository.upsertFeedCard(card.copy(pinned = pinned)) }
-    }
-
     fun setCardWidget(cardId: String, appWidgetId: Int, provider: String) = persist { repository.setCardWidget(cardId, appWidgetId, provider) }
 
     // Undo-remove: puts the captured item (plus folder members) back.

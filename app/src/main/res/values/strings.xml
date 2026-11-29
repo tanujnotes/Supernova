@@ -975,8 +975,6 @@
     <string name="media_play_pause">Play or pause</string>
     <string name="media_next">Next track</string>
     <string name="media_previous">Previous track</string>
-    <string name="card_widget_height_value">%1$d dp</string>
-    <string name="card_widget_fill">Fullscreen</string>
     <string name="feed_settings">Feed settings</string>
     <string name="feed_empty_title">Your feed</string>
     <string name="feed_empty_text">Keep the widgets, apps and shortcuts you reach for most one swipe from home.</string>
@@ -990,12 +988,9 @@
     <string name="feed_ready_made">Ready-made cards</string>
     <string name="card_menu_remove">Remove</string>
     <string name="card_removed">Card removed</string>
-    <string name="card_caption_pinned">Pinned</string>
     <string name="card_name_optional">Name (optional)</string>
     <string name="card_widget_kind">Widget</string>
     <string name="card_widget_change">Change</string>
-    <string name="card_height">Height</string>
-    <string name="card_height_set">Set height</string>
     <string name="card_items_label">Apps and shortcuts</string>
     <string name="card_widget_items">Shortcuts under the widget</string>
     <string name="card_items_count">%1$d of %2$d</string>
@@ -1010,16 +1005,15 @@
         <item quantity="one">%d app or shortcut</item>
         <item quantity="other">%d apps and shortcuts</item>
     </plurals>
-    <string name="card_widget_fill_desc">The widget takes the whole screen, with no card around it. It sits last in the feed, and the feed stops on it as you scroll.</string>
     <string name="card_frame">Card background</string>
     <string name="card_frame_desc">Off shows the widget on its own</string>
     <string name="card_reorder">Drag to reorder</string>
-    <string name="decrease">Decrease</string>
-    <string name="increase">Increase</string>
     <string name="card_add_action">Add action</string>
     <string name="card_menu_edit">Edit</string>
-    <string name="card_menu_pin">Pin to top</string>
-    <string name="card_menu_unpin">Unpin</string>
+    <string name="card_fullscreen_note">Takes up the whole screen. The card\'s name, shortcuts and background are not shown.</string>
+    <string name="card_menu_resize">Resize</string>
+    <string name="card_menu_fullscreen">Fullscreen</string>
+    <string name="card_menu_fullscreen_off">Exit fullscreen</string>
     <string name="card_untitled">Card</string>
     <string name="card_widget_unavailable">Widget not available</string>
     <string name="search_cards">Search your cards</string>

@@ -53,14 +53,14 @@ class FeedAdapter(
 
     // key and group place a card in the user's order (FeedOrder); the
     // footer and the empty page have neither and never move.
-    sealed class Row(val key: String?, val group: FeedOrder.Group?) {
-        class Media(val state: MediaCardSource.MediaState) : Row(FeedOrder.MEDIA, FeedOrder.Group.REST)
-        class CalendarRow(val state: CalendarCardSource.CalendarState) : Row(FeedOrder.CALENDAR, FeedOrder.Group.REST)
-        class Contacts(val state: ContactsCardSource.ContactsState) : Row(FeedOrder.CONTACTS, FeedOrder.Group.REST)
-        class Custom(val card: FeedCard, cardGroup: FeedOrder.Group) : Row(card.id, cardGroup)
+    sealed class Row(val key: String?) {
+        class Media(val state: MediaCardSource.MediaState) : Row(FeedOrder.MEDIA)
+        class CalendarRow(val state: CalendarCardSource.CalendarState) : Row(FeedOrder.CALENDAR)
+        class Contacts(val state: ContactsCardSource.ContactsState) : Row(FeedOrder.CONTACTS)
+        class Custom(val card: FeedCard) : Row(card.id)
         // No card at all: the page explains itself. readyMade holds the
         // order keys of the built-in cards that are turned off.
-        class Empty(val readyMade: List<String>) : Row(null, null)
+        class Empty(val readyMade: List<String>) : Row(null)
     }
 
     private val rows = ArrayList<Row>()
@@ -282,10 +282,10 @@ class FeedAdapter(
 
     // A custom card's own menu (its ⋮'s), for a card put down unmoved;
     // false for any other row, whose menu the feed builds itself.
-    fun openCardMenu(holder: RecyclerView.ViewHolder): Boolean {
+    fun openCardMenu(holder: RecyclerView.ViewHolder, at: android.graphics.PointF?): Boolean {
         val custom = holder as? CustomHolder
         val card = custom?.card
-        return card != null && cardBinder.openMenu(custom.binding, card)
+        return card != null && cardBinder.openMenu(custom.binding, card, at)
     }
 
     private inner class CustomHolder(val binding: ItemFeedCustomBinding) :

@@ -4,17 +4,20 @@ import android.view.MotionEvent
 import android.view.VelocityTracker
 import android.view.View
 import android.view.ViewConfiguration
+import android.view.ViewGroup
 import android.view.animation.DecelerateInterpolator
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnLayout
+import androidx.core.view.updateLayoutParams
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.databinding.ActivityLauncherBinding
 import com.supernova.launcher.databinding.ViewFeedPaneBinding
 import com.supernova.launcher.feed.CalendarCardSource
 import com.supernova.launcher.feed.ContactsCardSource
+import com.supernova.launcher.feed.FeedCard
 import com.supernova.launcher.feed.FeedOrder
 import com.supernova.launcher.feed.MediaCardSource
 import com.supernova.launcher.ui.theme.Styles
@@ -35,9 +38,8 @@ import kotlin.math.abs
 // and the pager's left overscroll. Card sources are strictly dormant while
 // the pane is hidden.
 //
-// Cards: every enabled card is in the feed, pinned ones first, then the rest
-// with the built-in cards among them, each group in the user's order
-// (FeedOrder).
+// Cards: every enabled card is in the feed, the built-in ones among them,
+// in the user's order, with a fullscreen card last (FeedOrder).
 //
 // A long-press picks a card up and a drag moves it within its group; let go
 // where it was, it opens the card's menu instead (FeedCardDrag).
@@ -461,6 +463,7 @@ class FeedController(
     private fun endShown() {
         if (!shown) return
         shown = false
+        endResize()
         applyStatusBar()
         collectJob?.cancel()
         collectJob = null
@@ -519,7 +522,7 @@ class FeedController(
         val rows = ArrayList<FeedAdapter.Row>()
         FeedOrder.layout(viewModel.feedOrder(), viewModel.feedCards(), builtIns.keys).forEach { entry ->
             val card = entry.card
-            rows.add(if (card != null) FeedAdapter.Row.Custom(card, entry.group) else builtIns.getValue(entry.key))
+            rows.add(if (card != null) FeedAdapter.Row.Custom(card) else builtIns.getValue(entry.key))
         }
         // Nothing to show: the page says what it is for, with the
         // ready-made cards that are off. With cards, the list is the cards
@@ -721,6 +724,48 @@ class FeedController(
             paneBars.top
         }
         fillPages?.setEdgeGaps(dp(LIST_BOTTOM_DP) + paneBars.bottom, pill + dp(LIST_TOP_DP))
+    }
+
+    // ---- Resize ----------------------------------------------------------
+    //
+    // A widget card's menu offers Resize: the card is framed and a handle
+    // on its bottom edge changes the widget's height, as the home screen
+    // resizes a widget but in height alone (FeedWidgetResize). The height
+    // is stored when the finger lifts, which rebinds the card.
+    private var resizing: FeedWidgetResize? = null
+
+    fun startResize(card: FeedCard, row: View) {
+        val pane = ui ?: return
+        endResize()
+        val hosted = widgetIn(row) ?: return
+        val range = FeedWidgetResize.heightRange(context)
+        val frame = FeedWidgetResize(
+            context,
+            list = pane.feedRecycler,
+            widget = hosted,
+            heights = range,
+            card = FeedWidgetResize.Card(
+                onHeight = { px -> hosted.updateLayoutParams { height = px } },
+                onCommit = { px ->
+                    viewModel.upsertFeedCard(card.copy(widgetHeightDp = FeedWidgetResize.heightDp(context, px)))
+                },
+                onDismiss = { resizing = null }
+            )
+        )
+        resizing = frame
+        frame.show(pane.root)
+    }
+
+    private fun endResize() {
+        resizing?.hide()
+        resizing = null
+    }
+
+    // The hosted widget inside a card's row.
+    private fun widgetIn(row: View): View? = when {
+        row is android.appwidget.AppWidgetHostView -> row
+        row is ViewGroup -> (0 until row.childCount).firstNotNullOfOrNull { widgetIn(row.getChildAt(it)) }
+        else -> null
     }
 
     // The status bar goes while a full-page card has the screen: its
