@@ -1,0 +1,36 @@
+<p>Supernova es una pantalla de inicio que puedes adaptar a tu forma de usar el teléfono. Funciona totalmente sin conexión: sin cuenta, sin rastreo, sin anuncios y sin permiso de internet.</p>
+
+<p><b>Pantalla de inicio y dock</b></p>
+<ul>
+<li>Cuadrícula, tamaño de los iconos, etiquetas y márgenes ajustables, y un dock con varias páginas</li>
+<li>Widgets que pueden cambiar de tamaño, tener márgenes y superponerse (traer al frente o enviar al fondo)</li>
+<li>Varias páginas con efectos al pasar de una a otra e indicador de página</li>
+<li>Carpetas con vistas previas y fondos personalizados, que se abren al deslizar</li>
+</ul>
+
+<p><b>Cajón de aplicaciones</b></p>
+<ul>
+<li>Cuadrícula vertical, lista o páginas horizontales, con desplazamiento rápido</li>
+<li>Pestañas y carpetas para agrupar apps, una pestaña de trabajo independiente y apps ocultas</li>
+<li>Fila de apps abiertas recientemente y búsqueda instantánea de apps, contactos y cálculos</li>
+</ul>
+
+<p><b>Apariencia</b></p>
+<ul>
+<li>Paquetes de iconos, iconos personalizados y formas de iconos, además de iconos temáticos</li>
+<li>Insignias de notificación con varios estilos (requieren acceso a notificaciones)</li>
+<li>Modo claro, oscuro y nocturno automático</li>
+<li>Animaciones al abrir apps, al abrir el cajón y al cambiar de página</li>
+</ul>
+
+<p><b>Gestos</b></p>
+<p>Desliza, toca dos veces, pellizca o usa gestos con dos dedos para abrir apps, accesos directos, el cajón, las notificaciones o la búsqueda, o para bloquear la pantalla.</p>
+
+<p><b>Feed y tarjetas</b></p>
+<p>Una página opcional junto a la pantalla de inicio con tu calendario, los controles multimedia, los contactos destacados y tus propias tarjetas. Las tarjetas contienen apps y accesos directos o un widget, y puedes reordenarlas, cambiar su tamaño y cambiarles el color.</p>
+
+<p><b>Copia de seguridad</b></p>
+<p>Exporta toda tu configuración, incluidos el diseño y los ajustes, a un archivo y restáurala cuando quieras, o trae tu pantalla de inicio desde la copia de seguridad de otro launcher.</p>
+
+<p><b>Permisos</b></p>
+<p>Todos los permisos son opcionales y solo se usan para la función que los pide: contactos para la búsqueda y el feed, calendario para la tarjeta de calendario, teléfono para los accesos directos de llamada, acceso a notificaciones para las insignias y la tarjeta multimedia, y el servicio de accesibilidad o el administrador de dispositivos para los gestos que bloquean la pantalla o abren las aplicaciones recientes y los ajustes rápidos.</p>

@@ -136,7 +136,7 @@ class DrawerGroupsImportTest {
     }
 
     @Test
-    fun categoriesBecomeTabsNamedForTheirId() {
+    fun categoriesBecomeTabsNamedForTheirIdInTheUsersLanguage() {
         val read = groups(
             mapOf(
                 "category" to listOf(
@@ -158,7 +158,11 @@ class DrawerGroupsImportTest {
                 )
             )
         )
-        assertEquals(listOf("Contacts", "Utilities", "Reading"), read.map { it.title })
+        assertEquals(listOf("", "", "Reading"), read.map { it.title })
+        assertEquals(listOf("phone", "utility", null), read.map { it.category })
+        // One the launcher has no name for goes by its id.
+        val made = DrawerGroupConverter.convert(read, phone)
+        assertEquals(listOf("Contacts", "Utility", "Reading"), made.map { it.name })
         assertTrue(read.none { it.folder })
         assertTrue(read.all { it.keepInMain == true })
         assertEquals(listOf(ForeignApp("com.notes", "com.notes.N", 0)), read[1].apps)
@@ -182,7 +186,8 @@ class DrawerGroupsImportTest {
 
     private val phone = LayoutConverter.Phone(
         encodeIcon = { bytes -> "icon${bytes.size}" },
-        installed = { pkg, _ -> pkg != "com.gone" }
+        installed = { pkg, _ -> pkg != "com.gone" },
+        groupNames = GroupNames(folder = "Dossier", tab = "Onglet", categories = mapOf("phone" to "Contacts"))
     )
 
     private fun group(id: Long, title: String, folder: Boolean, vararg packages: String, order: Int = 0) =
@@ -253,7 +258,7 @@ class DrawerGroupsImportTest {
             ),
             phone
         )
-        assertEquals(listOf("Fun", "fun", "Tab", "A/B"), made.map { it.name })
+        assertEquals(listOf("Fun", "fun", "Onglet", "A/B"), made.map { it.name })
         assertEquals(4, made.map { it.id }.toSet().size)
         made.forEach { assertEquals(it, DrawerGroup.decode(it.encode())) }
     }

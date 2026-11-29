@@ -153,7 +153,7 @@ class NestedFoldersTest {
             ) + nested.items
         )
         assertEquals("D", DockFolders.target(model, model.item("O"), 1)?.id)
-        val merged = DockFolders.merged(model, model.item("O"), 1, "unused")
+        val merged = DockFolders.merged(model, model.item("O"), 1, "unused", "unused")
         assertEquals("D", merged.item("O").folderId)
         assertEquals(ContainerType.FOLDER, merged.item("O").container)
         assertEquals(2, merged.item("O").rank)

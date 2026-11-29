@@ -79,7 +79,9 @@ internal data class ForeignGroup(
     // Ids of the drawer folders a tab holds.
     val folders: List<Long> = emptyList(),
     // A folder's own icon, as an image file's bytes.
-    val icon: ByteArray? = null
+    val icon: ByteArray? = null,
+    // The launcher's id for a category of its own, which comes with no title.
+    val category: String? = null
 )
 
 internal data class ForeignLayout(

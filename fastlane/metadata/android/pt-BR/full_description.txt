@@ -1,0 +1,36 @@
+<p>O Supernova é uma tela inicial que você molda ao seu jeito de usar o celular. Funciona totalmente offline: sem conta, sem rastreamento, sem anúncios e sem permissão de acesso à Internet.</p>
+
+<p><b>Tela inicial e dock</b></p>
+<ul>
+<li>Grade, tamanho dos ícones, rótulos e margens ajustáveis, além de um dock com várias páginas</li>
+<li>Widgets que podem ser redimensionados, ter margens e se sobrepor (trazer para a frente ou enviar para trás)</li>
+<li>Várias páginas, com efeitos de rolagem e indicador de página</li>
+<li>Pastas com prévias e fundos personalizados, que também abrem com um deslize</li>
+</ul>
+
+<p><b>Gaveta de apps</b></p>
+<ul>
+<li>Grade vertical, lista ou páginas horizontais, com barra de rolagem rápida</li>
+<li>Abas e pastas para agrupar apps, uma aba Trabalho separada e apps ocultos</li>
+<li>Linha com os apps abertos recentemente e pesquisa instantânea de apps, contatos e cálculos</li>
+</ul>
+
+<p><b>Visual</b></p>
+<ul>
+<li>Pacotes de ícones, ícones personalizados e formas de ícones, incluindo ícones temáticos</li>
+<li>Emblemas de notificação em vários estilos (requer acesso a notificações)</li>
+<li>Modo claro, escuro e noturno automático</li>
+<li>Animações ao abrir apps, abrir a gaveta e mudar de página</li>
+</ul>
+
+<p><b>Gestos</b></p>
+<p>Deslizar, tocar duas vezes, pinçar e fazer gestos com dois dedos: use-os para abrir apps, atalhos, a gaveta, as notificações e a pesquisa ou para bloquear a tela.</p>
+
+<p><b>Feed e cartões</b></p>
+<p>Uma página opcional ao lado da tela inicial, com sua agenda, controles de mídia, contatos favoritos e seus próprios cartões. Os cartões contêm apps e atalhos ou um widget, e você pode reordenar, redimensionar e mudar a cor deles.</p>
+
+<p><b>Backup</b></p>
+<p>Exporte toda a sua configuração, incluindo o layout, para um arquivo e restaure-a quando quiser. Você também pode trazer sua tela inicial do backup de outro launcher.</p>
+
+<p><b>Permissões</b></p>
+<p>Todas as permissões são opcionais e usadas somente pelo recurso que as solicita: contatos para a pesquisa e o feed; agenda para o cartão de agenda; telefone para atalhos de discagem direta; acesso a notificações para os emblemas e o cartão de mídia; e o serviço de acessibilidade ou o administrador do dispositivo para gestos que bloqueiam a tela ou abrem os apps recentes e as configurações rápidas.</p>

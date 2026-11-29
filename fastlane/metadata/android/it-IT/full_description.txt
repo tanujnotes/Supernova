@@ -1,0 +1,36 @@
+<p>Supernova è una schermata Home che puoi modellare in base a come usi il telefono. Funziona completamente offline: nessun account, nessun tracciamento, nessuna pubblicità e nessuna autorizzazione di accesso a Internet.</p>
+
+<p><b>Schermata Home e dock</b></p>
+<ul>
+<li>Griglia, dimensione delle icone, etichette e margini regolabili, e un dock con più pagine</li>
+<li>Widget con ridimensionamento, spaziatura e sovrapposizione (in primo o in secondo piano)</li>
+<li>Più pagine con effetti di scorrimento e un indicatore di pagina</li>
+<li>Cartelle con anteprime e sfondi personalizzati e apertura con uno scorrimento</li>
+</ul>
+
+<p><b>Cassetto delle app</b></p>
+<ul>
+<li>Griglia verticale, elenco o pagine orizzontali, con una barra di scorrimento veloce</li>
+<li>Schede e cartelle per raggruppare le app, una scheda “Lavoro” separata e app nascoste</li>
+<li>Riga delle app aperte di recente e ricerca istantanea di app, contatti e calcoli</li>
+</ul>
+
+<p><b>Aspetto</b></p>
+<ul>
+<li>Pacchetti di icone, icone personalizzate e forme delle icone, comprese le icone a tema</li>
+<li>Badge di notifica in vari stili (richiedono l’accesso alle notifiche)</li>
+<li>Modalità chiara, scura e notturna automatica</li>
+<li>Animazioni per l’avvio delle app, il cassetto e il cambio di pagina</li>
+</ul>
+
+<p><b>Gesti</b></p>
+<p>Scorrimenti, doppio tocco, pizzico e gesti con due dita possono aprire app, scorciatoie, il cassetto, le notifiche o la ricerca, oppure bloccare lo schermo.</p>
+
+<p><b>Feed e card</b></p>
+<p>Una pagina facoltativa accanto alla schermata Home con il calendario, i controlli multimediali, i contatti preferiti e le tue card. Le card contengono app e scorciatoie oppure un widget, e puoi riordinarle, ridimensionarle e cambiarne il colore.</p>
+
+<p><b>Backup</b></p>
+<p>Esporta in un file e ripristina l’intera configurazione, compresi layout e impostazioni, oppure importa la tua schermata Home dal backup di un altro launcher.</p>
+
+<p><b>Autorizzazioni</b></p>
+<p>Ogni autorizzazione è facoltativa e viene usata solo per la funzione che la richiede: i contatti per la ricerca e il feed, il calendario per la card del calendario, il telefono per le scorciatoie di chiamata diretta, l’accesso alle notifiche per i badge e la card multimediale, e il servizio di accessibilità o l’amministrazione del dispositivo per i gesti che bloccano lo schermo o aprono le app recenti e le impostazioni rapide.</p>

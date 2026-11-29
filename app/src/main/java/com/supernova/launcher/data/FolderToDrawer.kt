@@ -6,8 +6,6 @@ package com.supernova.launcher.data
 // activities, launcher actions) stays behind on the home screen, in the
 // folder while two or more are left, else in its place.
 object FolderToDrawer {
-    private const val FALLBACK_NAME = "Folder"
-
     // The folder's apps a drawer group can hold: launchable apps, keyed as
     // the drawer keys them ("serial/package/class").
     fun movable(members: List<LauncherItem>): List<LauncherItem> =
@@ -15,13 +13,14 @@ object FolderToDrawer {
 
     fun memberKey(item: LauncherItem): String = "${item.userSerial}/${item.packageName}/${item.className}"
 
-    // The group's name: the folder's own, never blank and never a '|' (the
-    // storage separator). Another group may have it too.
-    fun groupName(label: String): String = label.trim().replace('|', '/').ifEmpty { FALLBACK_NAME }
+    // The group's name: the folder's own, never blank ([unnamed] then) and
+    // never a '|' (the storage separator). Another group may have it too.
+    fun groupName(label: String, unnamed: String): String = label.trim().replace('|', '/').ifEmpty { unnamed }
 
     // The stored groups with the moved folder added: a drawer folder keeps
     // the folder's icon, and the tab it was put in holds it. The group is
-    // stored under [id].
+    // stored under [id], named as [folder] is: the caller has passed its
+    // label through groupName.
     fun withGroupAdded(
         groups: List<DrawerGroup>,
         folder: LauncherItem,
@@ -33,7 +32,7 @@ object FolderToDrawer {
         val asFolder = type == DrawerGroupType.FOLDER
         val packIcon = asFolder && folder.customIconPack != null && folder.customIconName != null
         val group = DrawerGroup(
-            name = groupName(folder.label),
+            name = folder.label,
             members = movable(members).mapTo(linkedSetOf(), ::memberKey),
             type = type,
             // As New tab and New folder start: the apps leave the main list.

@@ -32,7 +32,7 @@ internal object DrawerGroupConverter {
         val folderIds = folders.associate { it.id to DrawerGroup.newId() }
         val madeFolders = folders.mapIndexed { order, folder ->
             DrawerGroup(
-                name = name(folder.title, FOLDER),
+                name = name(folder, phone.groupNames),
                 members = (apps[folder.id].orEmpty() + held(folder, folderIds)).toSet(),
                 order = order,
                 type = DrawerGroupType.FOLDER,
@@ -43,7 +43,7 @@ internal object DrawerGroupConverter {
         }
         val madeTabs = tabs.mapIndexed { order, tab ->
             DrawerGroup(
-                name = name(tab.title, TAB),
+                name = name(tab, phone.groupNames),
                 members = (apps[tab.id].orEmpty() + held(tab, folderIds)).toSet(),
                 order = order,
                 type = DrawerGroupType.TAB,
@@ -90,8 +90,17 @@ internal object DrawerGroupConverter {
     }
 
     // A group's name: no '|' (the storage separator), never blank.
-    private fun name(title: String, fallback: String): String = title.replace('|', '/').trim().ifEmpty { fallback }
+    private fun name(group: ForeignGroup, names: GroupNames): String =
+        group.title.ifBlank { group.category?.let { names.ofCategory(it) }.orEmpty() }
+            .replace('|', '/').trim().ifEmpty { if (group.folder) names.folder else names.tab }
+}
 
-    private const val FOLDER = "Folder"
-    private const val TAB = "Tab"
+// What a group that comes without a name is called, in the language in use;
+// [categories] by the other launcher's id for its own category.
+internal class GroupNames(
+    val folder: String = "",
+    val tab: String = "",
+    private val categories: Map<String, String> = emptyMap()
+) {
+    fun ofCategory(id: String): String = categories[id] ?: id.replaceFirstChar { it.uppercaseChar() }
 }

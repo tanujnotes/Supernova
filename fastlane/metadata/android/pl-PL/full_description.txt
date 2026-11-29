@@ -1,0 +1,36 @@
+<p>Supernova to ekran główny, który możesz dopasować do tego, jak używasz telefonu. Działa całkowicie offline: bez konta, bez śledzenia, bez reklam i bez uprawnień dostępu do internetu.</p>
+
+<p><b>Ekran główny i dock</b></p>
+<ul>
+<li>Regulowana siatka, rozmiar ikon, etykiety i marginesy oraz dock z wieloma stronami</li>
+<li>Widżety ze zmianą rozmiaru, marginesami i nakładaniem (przesuwanie na wierzch lub na spód)</li>
+<li>Wiele stron z efektami przewijania i wskaźnikiem stron</li>
+<li>Foldery z różnymi podglądami i tłami, otwierane także przesunięciem</li>
+</ul>
+
+<p><b>Menu aplikacji</b></p>
+<ul>
+<li>Siatka pionowa, lista lub strony poziome z szybkim przewijaczem</li>
+<li>Zakładki i foldery do grupowania aplikacji, osobna zakładka Praca i ukryte aplikacje</li>
+<li>Rząd ostatnio otwieranych aplikacji oraz błyskawiczne wyszukiwanie aplikacji, kontaktów i wyników obliczeń</li>
+</ul>
+
+<p><b>Wygląd</b></p>
+<ul>
+<li>Paczki ikon, niestandardowe ikony i kształty ikon, w tym ikony tematyczne</li>
+<li>Plakietki powiadomień w kilku stylach (wymagają dostępu do powiadomień)</li>
+<li>Tryb jasny, ciemny i automatyczny tryb nocny</li>
+<li>Animacje uruchamiania aplikacji, menu aplikacji i przejść między stronami</li>
+</ul>
+
+<p><b>Gesty</b></p>
+<p>Przesunięcia, dwukrotne dotknięcie, uszczypnięcia i gesty dwoma palcami mogą otwierać aplikacje, skróty, menu aplikacji, powiadomienia i wyszukiwanie albo blokować ekran.</p>
+
+<p><b>Kanał informacji i karty</b></p>
+<p>Opcjonalna strona obok ekranu głównego z kalendarzem, sterowaniem multimediami, ulubionymi kontaktami i Twoimi własnymi kartami. Karty zawierają aplikacje i skróty albo widżet; możesz zmieniać ich kolejność, rozmiar i kolory.</p>
+
+<p><b>Kopia zapasowa</b></p>
+<p>Wyeksportuj całą konfigurację, w tym układ i ustawienia, do pliku i przywróć ją w dowolnej chwili albo przenieś ekran główny z kopii zapasowej innego launchera.</p>
+
+<p><b>Uprawnienia</b></p>
+<p>Każde uprawnienie jest opcjonalne i służy tylko funkcji, która o nie prosi: kontakty – wyszukiwaniu i kanałowi informacji, kalendarz – karcie kalendarza, telefon – skrótom do bezpośredniego wybierania numeru, dostęp do powiadomień – plakietkom i karcie multimediów, a usługa ułatwień dostępu lub administrator urządzenia – gestom, które blokują ekran albo otwierają ostatnie aplikacje i szybkie ustawienia.</p>

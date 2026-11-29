@@ -31,9 +31,9 @@ class FolderToDrawerTest {
 
     @Test
     fun nameIsTheFolders() {
-        assertEquals("Games", FolderToDrawer.groupName(" Games "))
-        assertEquals("Folder", FolderToDrawer.groupName("  "))
-        assertEquals("a/b", FolderToDrawer.groupName("a|b"))
+        assertEquals("Games", FolderToDrawer.groupName(" Games ", "Folder"))
+        assertEquals("Folder", FolderToDrawer.groupName("  ", "Folder"))
+        assertEquals("a/b", FolderToDrawer.groupName("a|b", "Folder"))
     }
 
     @Test

@@ -1,0 +1,1 @@
+Pantalla de inicio sin conexión y muy personalizable: gestos, carpetas y feed.

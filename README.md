@@ -17,6 +17,9 @@ Import your settings from Lawnchair, Nova or Smart Launcher to get started quick
 * [Download APK](https://github.com/tanujnotes/Supernova/releases)
 * Play Store: Coming soon!
 
+### Translate
+* Help translate Supernova: see [TRANSLATING.md](TRANSLATING.md).
+
 ### Follow
 * X/Twitter [@SupernovaLaunch](https://x.com/supernovalaunch)
 * Reddit [r/SupernovaLauncher](https://www.reddit.com/r/SupernovaLauncher)

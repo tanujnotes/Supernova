@@ -1,8 +1,8 @@
 <resources>
-    <string name="app_name">Supernova</string>
+    <string name="app_name" translatable="false">Supernova</string>
     <!-- The name the system shows (drawers, the default-home chooser, the
          accessibility and notification-access lists); debug builds rename it. -->
-    <string name="app_label">Supernova</string>
+    <string name="app_label" translatable="false">Supernova</string>
     <string name="settings">Settings</string>
     <string name="default_launcher">Default launcher</string>
     <string name="add_page">Add page</string>
@@ -14,6 +14,7 @@
     <string name="settings_title">Launcher settings</string>
     <string name="search_apps">Search apps</string>
     <string name="drawer_search_hint">Search</string>
+    <!-- "Home" is the home screen, here and in every text that says it. -->
     <string name="add_to_home">Add to Home</string>
     <string name="app_info">App info</string>
     <string name="uninstall">Uninstall</string>
@@ -22,6 +23,7 @@
     <string name="cancel">Cancel</string>
     <string name="folder">Folder</string>
     <string name="folder_name">Folder name</string>
+    <!-- Moves an app from a folder to the home screen. -->
     <string name="remove_from_folder">Move to Home</string>
     <string name="widget">Widget</string>
     <string name="widget_resize">Resize</string>
@@ -68,24 +70,39 @@
     <string name="import_backup">Import backup</string>
     <string name="import_backup_subtitle">A Supernova backup, or a backup file from another launcher</string>
     <string name="backup_exported">Backup exported</string>
+    <!-- These four follow each other in one message, so each is a sentence of its own. -->
     <plurals name="backup_imported_count">
-        <item quantity="one">Restored %1$d item</item>
-        <item quantity="other">Restored %1$d items</item>
+        <item quantity="one">Restored %1$d item.</item>
+        <item quantity="other">Restored %1$d items.</item>
     </plurals>
     <plurals name="backup_dropped_apps">
-        <item quantity="one">, skipped %1$d missing app</item>
-        <item quantity="other">, skipped %1$d missing apps</item>
+        <item quantity="one">Skipped %1$d missing app.</item>
+        <item quantity="other">Skipped %1$d missing apps.</item>
     </plurals>
     <plurals name="backup_widgets_rebind">
-        <item quantity="one">, %1$d widget may need setting up again</item>
-        <item quantity="other">, %1$d widgets may need setting up again</item>
+        <item quantity="one">%1$d widget may need setting up again.</item>
+        <item quantity="other">%1$d widgets may need setting up again.</item>
     </plurals>
     <plurals name="backup_left_out">
-        <item quantity="one">, left out %1$d item Supernova has no place for</item>
-        <item quantity="other">, left out %1$d items Supernova has no place for</item>
+        <item quantity="one">Left out %1$d item Supernova has no place for.</item>
+        <item quantity="other">Left out %1$d items Supernova has no place for.</item>
     </plurals>
     <string name="backup_export_failed">Export failed: %1$s</string>
     <string name="backup_import_failed">Import failed: %1$s</string>
+    <!-- Each reason ends "Import failed: %1$s", so no capital and no full stop. -->
+    <string name="import_not_a_backup">not a launcher backup</string>
+    <string name="import_nothing_to_bring">nothing in the backup to bring over</string>
+    <string name="import_cant_open">can\'t open the file; a copy of it in Downloads may open</string>
+    <string name="import_no_layout">no home screen layout in the file</string>
+    <string name="import_too_many_files">too many files in the backup</string>
+    <string name="import_too_big">the file is too big for a backup</string>
+    <!-- Ends any "... failed: %1$s" message the phone gives no reason for. -->
+    <string name="failure_unknown">unknown</string>
+    <!-- Drawer tabs made from another launcher's app categories. -->
+    <string name="import_tab_contacts">Contacts</string>
+    <string name="import_tab_internet">Internet</string>
+    <string name="import_tab_media">Media</string>
+    <string name="import_tab_utilities">Utilities</string>
     <string name="shortcut_failed">Unable to launch shortcut</string>
     <string name="shortcut_gone">This shortcut no longer exists. Add it again from %1$s.</string>
     <string name="unable_to_launch">Unable to launch %1$s</string>
@@ -120,6 +137,7 @@
     <string name="scroll_effect">Page scroll effect</string>
     <string name="icon_shape">Icon shape</string>
     <string name="reset_custom_icons">Reset custom icons</string>
+    <!-- Under Reset custom icons: no custom icons are set. -->
     <string name="reset_custom_icons_none">None set</string>
     <string name="reset_custom_icons_none_toast">No app, folder or shortcut has a custom icon</string>
     <string name="reset_custom_icons_message">Icons you changed in the ticked groups go back to the default, with any shape or style picked for them. Names, hidden labels, swipe actions and icon sizes stay.</string>
@@ -128,6 +146,7 @@
     <string name="reset_custom_icons_folders">Folders and tabs</string>
     <string name="reset_custom_icons_shortcuts">Shortcuts and contacts</string>
     <string name="reset_hidden_labels">Reset hidden labels</string>
+    <!-- Under Reset hidden labels: no labels are hidden. -->
     <string name="reset_hidden_labels_none">None hidden</string>
     <string name="reset_hidden_labels_none_toast">No app or shortcut has a hidden label</string>
     <string name="reset_hidden_labels_message">Every app and shortcut whose label you hid shows it again. Names, icons and swipe actions stay.</string>
@@ -161,6 +180,7 @@
     <string name="drawer_swipe_haptic">Haptic feedback</string>
     <string name="drawer_swipe_haptic_summary">Vibrate when a swipe up starts opening the drawer</string>
     <string name="drawer_tab_bar">Tab bar position</string>
+    <!-- Where the drawer's tab bar or search bar goes; Hidden shows none. -->
     <string name="tab_bar_top">Top</string>
     <string name="tab_bar_bottom">Bottom</string>
     <string name="tab_bar_none">Hidden</string>
@@ -176,6 +196,7 @@
     <string name="drawer_folders_first">Show folders first</string>
     <string name="smart_folders">Smart folders</string>
     <string name="smart_folders_summary">Groups apps into folders by their category</string>
+    <!-- The smart folders' names, one for each category of app. Travel holds maps apps. -->
     <string name="category_games">Games</string>
     <string name="category_entertainment">Entertainment</string>
     <string name="category_image">Photos</string>
@@ -189,6 +210,7 @@
     <string name="drawer_fast_scroller">Fast scroller</string>
     <string name="drawer_labels">Icon labels</string>
     <string name="drawer_sort">Sort order</string>
+    <!-- The app drawer's sort orders. -->
     <string name="sort_alpha">Alphabetical</string>
     <string name="sort_alpha_reverse">Reverse alphabetical</string>
     <string name="sort_install">Newest installed</string>
@@ -207,8 +229,10 @@
     <string name="move_to_drawer">Move to drawer</string>
     <string name="move_to_drawer_as_folder">Drawer folder</string>
     <string name="move_to_drawer_tab">New tab</string>
+    <!-- Before a list of the drawer's tabs to choose from. -->
     <string name="move_to_drawer_put_in">Put it in</string>
     <string name="move_to_drawer_tab_hint">Its apps get a tab of their own, named “%1$s”.</string>
+    <!-- Button that confirms Move to drawer. -->
     <string name="move">Move</string>
     <plurals name="move_to_drawer_summary">
         <item quantity="one">“%1$s” · %2$d app</item>
@@ -223,6 +247,7 @@
         <item quantity="one">Moved to the drawer. %d shortcut stayed on Home</item>
         <item quantity="other">Moved to the drawer. %d shortcuts stayed on Home</item>
     </plurals>
+    <!-- Switch: cuts the icon to the icon shape. -->
     <string name="reshape">Reshape</string>
     <string name="reshape_summary">Fit the icon to the icon shape</string>
     <string name="folder_menu">Folder options</string>
@@ -232,10 +257,13 @@
     <string name="search_icons_hint">Search icons</string>
     <string name="option_default">Default</string>
     <string name="folder_shape_match_icons">Same as icons</string>
+    <!-- A choice that picks nothing. -->
     <string name="option_none">None</string>
+    <!-- The drawer's tabs: every app, work profile apps, and private space apps. -->
     <string name="drawer_all">All</string>
     <string name="drawer_work">Work</string>
     <string name="drawer_private">Private</string>
+    <!-- Private space is locked or unlocked; below, the buttons that do it. -->
     <string name="private_space_locked">Locked</string>
     <string name="private_space_unlocked">Unlocked</string>
     <string name="private_space_lock">Lock</string>
@@ -257,6 +285,7 @@
     <string name="hide_app">Hide from drawer</string>
     <string name="unhide_app">Unhide</string>
     <string name="set_swipe_up_action">Set swipe up action</string>
+    <!-- What a swipe on an icon does: nothing. -->
     <string name="swipe_none">Nothing</string>
     <string name="swipe_up_title">Swipe up</string>
     <string name="swipe_down_title">Swipe down</string>
@@ -285,11 +314,14 @@
     <string name="label_shadow">Label shadow</string>
     <string name="icon_shadow">Icon shadow</string>
     <string name="icon_glass">Glass background</string>
+    <!-- Kinds of glass behind an icon. Clear is see-through glass, not the verb. -->
     <string name="icon_glass_frosted">Frosted</string>
     <string name="icon_glass_clear">Clear</string>
     <string name="icon_glass_smoked">Smoked</string>
     <string name="icon_swipe_indicator">Mark icons with swipe actions</string>
     <string name="badge_style">Badge style</string>
+    <!-- A badge is the mark on an icon whose app has notifications. Dots has no number,
+         Numeric dots has one, Dynamic badges shows the notification's icon. -->
     <string name="badge_style_dots">Dots</string>
     <string name="badge_style_numeric">Numeric dots</string>
     <string name="badge_style_dynamic">Dynamic badges</string>
@@ -317,6 +349,7 @@
     <string name="pos_bottom_right">Bottom right</string>
     <string name="pos_bottom_left">Bottom left</string>
     <string name="folder_preview_style">Folder preview</string>
+    <!-- How a folder's icon arranges the apps in it. -->
     <string name="preview_grid">Grid</string>
     <string name="preview_stack">Stack</string>
     <string name="preview_fan">Fan</string>
@@ -325,6 +358,7 @@
     <string name="preview_radial_dense">Dense ring</string>
     <string name="preview_grid_3x3">3 × 3 grid</string>
     <string name="folder_mode">Folder open style</string>
+    <!-- How a folder opens: as a small window or on the full screen. -->
     <string name="folder_mode_window">Window</string>
     <string name="folder_mode_immersive">Full screen</string>
     <string name="folder_scroll">Folder scrolling</string>
@@ -404,6 +438,7 @@
     <string name="assistant_unavailable">No assistant app available</string>
 
     <string name="shape_system">System default</string>
+    <!-- Icon shapes, named for what they look like. -->
     <string name="shape_circle">Circle</string>
     <string name="shape_squircle">Squircle</string>
     <string name="shape_rounded_square">Rounded square</string>
@@ -425,6 +460,7 @@
     <string name="corner_top_right">Top right</string>
     <string name="corner_bottom_left">Bottom left</string>
     <string name="corner_bottom_right">Bottom right</string>
+    <!-- How a corner of a custom icon shape is cut. -->
     <string name="corner_round">Round</string>
     <string name="corner_squircle">Squircle</string>
     <string name="corner_cut">Cut</string>
@@ -434,6 +470,7 @@
     <string name="drawer_infinite_scroll">Infinite scroll</string>
     <string name="drawer_page_effect">Page transition effect</string>
     <string name="drawer_transition">Transition animation</string>
+    <!-- How the app drawer opens. -->
     <string name="transition_slide_up">Slide up</string>
     <string name="transition_zoom">Zoom</string>
     <string name="transition_fade">Fade</string>
@@ -443,6 +480,7 @@
     <string name="popup_action_icons_summary">Menu actions as one row of icons</string>
     <string name="popup_group_shortcuts_summary">Shortcuts and notifications in their own tiles</string>
     <string name="popup_style">Long-press menu style</string>
+    <!-- Looks of the long-press menu. Android 12 is the Android version. -->
     <string name="popup_style_block">Block</string>
     <string name="popup_style_pills">Pills</string>
     <string name="popup_style_android12">Android 12</string>
@@ -452,6 +490,7 @@
     <string name="drawer_bar_filled">Filled background</string>
     <string name="drawer_search_bar">Drawer search bar</string>
     <string name="drawer_scrubber_color">Fast scroller color</string>
+    <!-- Keeps a sideways swipe from changing the tab. -->
     <string name="drawer_isolate_tabs">Isolate tabs</string>
     <string name="drawer_isolate_tabs_summary">Prevent changing tabs when swiping sideways</string>
     <string name="drawer_tabs_loop">Loop tabs</string>
@@ -468,6 +507,7 @@
     <string name="tab_align_center">Center</string>
     <string name="group_keep_in_main">Keep apps in main app tab</string>
     <string name="group_keep_in_main_summary">Its apps also stay in the main tab</string>
+    <!-- Goes after other details of a group, so no capital: "5 apps · kept in main tab". -->
     <string name="group_kept_in_main">kept in main tab</string>
     <!-- The Drawer groups page: its list, a group's own page, and the New
          tab / New folder sheet. -->
@@ -485,6 +525,7 @@
     </plurals>
     <string name="move_up">Move up</string>
     <string name="move_down">Move down</string>
+    <!-- Tags on a group in the list: the default tab, and a smart folder. -->
     <string name="group_default_tag">Default</string>
     <string name="group_smart_tag">Smart</string>
     <string name="group_tab_hint">Drag a row to set the order in the tab bar.</string>
@@ -502,6 +543,7 @@
     <string name="group_folder_icon_change">Change</string>
     <string name="group_put_in">Put it in</string>
     <string name="group_put_in_nowhere">No tab or folder</string>
+    <!-- %1$s is a list of the tabs and folders this folder is in. -->
     <string name="group_folder_in">Folder in %1$s</string>
     <string name="group_more_apps">+%d</string>
     <string name="group_default_tab_summary">The drawer opens on this tab</string>
@@ -532,10 +574,12 @@
     <string name="theme_schedule_until">Dark until</string>
     <string name="themed_icons_autogen">Generate missing themed icons</string>
     <string name="search_window_mode">Search window style</string>
+    <!-- How search opens: on the whole screen, or in a window. -->
     <string name="search_window_immersive">Immersive</string>
     <string name="search_window_window">Window</string>
     <string name="search_apps_one_row">Limit apps to one row</string>
     <string name="search_apps_one_row_summary">App results in one row that scrolls sideways</string>
+    <!-- Buttons: call or message a contact. -->
     <string name="contact_call">Call</string>
     <string name="contact_message">Message</string>
     <string name="search_contact_cards">Contact card view</string>
@@ -543,7 +587,7 @@
     <string name="section_about_subtitle">Version, what\'s new and reporting an issue</string>
     <string name="about_version">Version</string>
     <string name="about_license">Open-source license</string>
-    <string name="about_license_name">AGPL-3.0</string>
+    <string name="about_license_name" translatable="false">AGPL-3.0</string>
     <string name="about_whats_new">What\'s new</string>
     <string name="about_whats_new_summary">Changes in this version</string>
     <string name="about_whats_new_title">What\'s new in %1$s</string>
@@ -571,6 +615,7 @@
     <string name="crash_log_share">Share crash log</string>
     <!-- Short, so the dialog's three buttons fit on one row. -->
     <string name="crash_log_share_button">Share</string>
+    <!-- Button: deletes the crash log. Keep it short. -->
     <string name="crash_log_clear">Clear</string>
     <string name="crash_log_subject">Supernova crash log</string>
     <string name="crash_log_share_failed">Couldn\'t share the crash log: %1$s</string>
@@ -602,6 +647,7 @@
     <string name="group_folder_window">Window</string>
     <string name="group_one_finger">One finger</string>
     <string name="group_two_fingers">Two fingers</string>
+    <!-- A letter sample in a lettering, as fonts are shown. -->
     <string name="style_strip_sample">Aa</string>
 
     <string name="dock_enabled">Show dock</string>
@@ -611,11 +657,13 @@
     <string name="dock_bg_radius">Background radius</string>
     <string name="dock_labels">Icon labels</string>
     <string name="dock_icon_scale">Icon size</string>
+    <!-- The dock's background. -->
     <string name="dock_bg_none">None</string>
     <string name="dock_bg_rounded">Rounded rectangle</string>
     <string name="dock_bg_square">Square</string>
     <string name="opacity_percent">%1$d%%</string>
     <string name="color_with_opacity">%1$s, %2$d%%</string>
+    <!-- Sliders that pick a color: its hue, and how light or dark it is. -->
     <string name="color_hue">Color</string>
     <string name="color_shade">Shade</string>
     <string name="color_hex">Hex</string>
@@ -639,6 +687,7 @@
     <string name="infinite_scroll">Infinite scroll</string>
     <string name="remove_empty_pages">Remove empty pages</string>
     <string name="remove_empty_pages_summary">A page left with nothing on it goes when you leave it</string>
+    <!-- Looks of the page indicator, under the home screen's pages. -->
     <string name="indicator_none">None</string>
     <string name="indicator_dots">Dots</string>
     <string name="indicator_line">Line</string>
@@ -654,20 +703,24 @@
     <string name="orientation_landscape">Force landscape</string>
     <string name="overlap_when_placing">Allow overlap when placing</string>
     <string name="overlap_when_placing_summary">A dropped item may land on top of another</string>
+    <!-- A setting that is on or off. -->
     <string name="mode_on">On</string>
     <string name="mode_off">Off</string>
+    <!-- A choice of "Scroll wallpaper with pages": the other way round. -->
     <string name="wallpaper_scroll_reverse">Reverse</string>
     <string name="reshape_legacy">Reshape legacy icons</string>
     <string name="reshape_legacy_auto">Rescale only</string>
     <string name="reshape_legacy_on">Rescale and add background</string>
     <string name="normalize_icon_size">Normalize icon size</string>
     <string name="normalize_icon_size_summary">Scale large icons down to match Material guidelines</string>
+    <!-- Dragging on (upwards) past the end of the app list opens search. -->
     <string name="drawer_pull_to_search">Pull to search</string>
     <string name="folder_prioritize_first">Prioritize first icon</string>
     <string name="folder_prioritize_first_summary">The first app large in the folder icon, the rest small</string>
     <string name="label_customize">Customize labels</string>
     <string name="folder_icon_scale">Icon size</string>
 
+    <!-- Animations for moving between pages, named for what they look like. -->
     <string name="effect_none">None</string>
     <string name="effect_simple">Simple</string>
     <string name="effect_zoom">Zoom</string>
@@ -718,6 +771,7 @@
     <string name="font_monospace">Monospace</string>
     <string name="dock_infinite_scroll">Infinite scroll</string>
     <string name="dock_match_desktop">Match desktop icon size</string>
+    <!-- The dock drawn on top of the home screen. -->
     <string name="dock_overlay">Display as overlay</string>
     <string name="dock_overlay_summary">The dock sits over the home screen instead of below it</string>
     <string name="dock_auto_close">Automatically close</string>
@@ -725,11 +779,12 @@
     <!-- Group labels on the grouped settings pages (the root list and Style). -->
     <string name="settings_group_screens">Screens</string>
     <string name="settings_group_customize">Customize</string>
-    <string name="settings_group_app">Supernova</string>
+    <string name="settings_group_app" translatable="false">Supernova</string>
     <string name="style_group_theme">Theme</string>
     <string name="style_group_surfaces">Surfaces</string>
     <string name="style_tab">Style</string>
     <string name="color_palette">Color palette</string>
+    <!-- Where the app's colors come from. -->
     <string name="palette_system">System</string>
     <string name="palette_wallpaper">Wallpaper</string>
     <string name="palette_custom">Custom</string>
@@ -739,14 +794,17 @@
     <string name="style_popup">Popup menu</string>
     <string name="style_cards">Cards</string>
     <string name="style_bar_glass_note">Glass takes the place of the surface color. It\'s set on the bar\'s own page.</string>
+    <!-- The parts of a surface (dock, drawer, ...) whose color can be set. -->
     <string name="style_slot_surface">Background</string>
     <string name="style_slot_text">Text</string>
     <string name="style_slot_accent">Accent</string>
     <string name="style_fixed_colors">Fixed colors</string>
+    <!-- Names of colors in the palette. -->
     <string name="style_role_primary">Primary variant</string>
     <string name="style_role_neutral">Neutral</string>
     <string name="style_role_neutral_variant">Neutral variant</string>
     <string name="style_opacity">Opacity</string>
+    <!-- The page of experimental settings. -->
     <string name="labs">Labs</string>
     <string name="group_home_button">Home button</string>
     <string name="section_labs_subtitle">Experiments and icon theme tools</string>
@@ -771,6 +829,8 @@
     <string name="permissions">Permissions</string>
     <string name="section_permissions_subtitle">Contacts, calendar, notification access and more</string>
     <string name="permission_contacts">Contacts</string>
+    <!-- Each "_use" says what its permission is for, after its state, so no capital and
+         no full stop: "Allowed · contacts in search and the feed". -->
     <string name="permission_contacts_use">contacts in search and the feed</string>
     <string name="permission_calendar">Calendar</string>
     <string name="permission_calendar_use">the feed\'s calendar card</string>
@@ -801,8 +861,11 @@
     <string name="settings_section_search">Search</string>
     <string name="search_hint">Search</string>
     <string name="search_web_provider">Web search engine</string>
+    <!-- A choice of Web search engine: one of the user's own. -->
+    <string name="search_web_custom">Custom</string>
     <string name="search_web_custom_url">Search URL</string>
     <string name="search_web_custom_title">Custom search engine</string>
+    <!-- Keep both %s as they are: they are what the user types, not text filled in here. -->
     <string name="search_web_custom_message" formatted="false">The address of a search, with %s where your search goes. For example: https://example.org/search?q=%s</string>
     <string name="search_web_custom_invalid">Enter an address starting with https://</string>
     <string name="search_contacts">Search contacts</string>
@@ -825,6 +888,7 @@
     <string name="search_bar_wireframe">Wireframe style</string>
     <string name="search_bar_wireframe_summary">Only an outline, with no fill</string>
     <string name="search_bar_shadow">Shadow</string>
+    <!-- These three name the hint in a search bar: use the same word as search_hint. -->
     <string name="search_bar_hint_text">Show “Search” text</string>
     <string name="drawer_bar_hint_text">Show “Search” text</string>
     <string name="search_window_hint_text">Show “Search” text</string>
@@ -833,6 +897,7 @@
     <string name="search_bar_chip_assistant">Assistant</string>
     <string name="search_bar_chip_date">Date</string>
     <string name="drawer_search_global">Drawer search opens global search</string>
+    <!-- %1$s is the search engine, %2$s what to search for. -->
     <string name="search_web_for">Search %1$s for “%2$s”</string>
     <string name="search_demo_calc">12 × 8 = 96</string>
     <string name="search_demo_shortcut">App shortcut</string>
@@ -841,20 +906,24 @@
     <string name="search_demo_folder">Folder</string>
     <string name="copied_to_clipboard">Copied to clipboard</string>
     <string name="contacts_permission_needed">Grant contacts permission to search contacts</string>
-    <string name="chip_play_store">Play Store</string>
+    <string name="chip_play_store" translatable="false">Play Store</string>
     <string name="search_bar_chip_store">App store</string>
+    <!-- The Maps app. -->
     <string name="chip_maps">Maps</string>
-    <string name="chip_youtube">YouTube</string>
+    <string name="chip_youtube" translatable="false">YouTube</string>
     <string name="chip_wikipedia">Wikipedia</string>
-    <string name="chip_spotify">Spotify</string>
-    <string name="chip_google">Google</string>
+    <string name="chip_spotify" translatable="false">Spotify</string>
+    <string name="chip_google" translatable="false">Google</string>
+    <!-- Before a row of the apps and sites to search with. -->
     <string name="search_with">Search with</string>
     <string name="search_recent_header">Recent searches</string>
+    <!-- Button: deletes the recent searches. -->
     <string name="search_recent_clear">Clear</string>
     <string name="search_recent_desc">Search again for %1$s</string>
     <string name="search_no_matches">No matches on this phone</string>
-    <!-- Why a setting is greyed out: what it waits on, and where. -->
-    <string name="needs_drawer_search_bar">Needs the drawer search bar, in Search</string>
+    <!-- Why a setting is greyed out: what it waits on, and where. Call the
+         settings and pages what their own texts call them. -->
+    <string name="needs_drawer_search_bar">Needs the drawer search bar, in App drawer</string>
     <string name="needs_swipe_up_drawer">Needs Swipe up set to open the app drawer, in Gestures</string>
     <string name="needs_dock">Needs the dock, in Dock</string>
     <string name="needs_badges">Needs notification badges, in Icons &amp; labels</string>
@@ -866,6 +935,7 @@
     <string name="settings_search_needs_on">Needs %1$s on</string>
     <string name="settings_search_needs_off">Needs %1$s off</string>
     <string name="settings_search_depends_on">Depends on %1$s</string>
+    <!-- Button: swaps the search bar for another widget. -->
     <string name="search_bar_replace">Replace</string>
     <string name="search_bar_settings">Search bar settings</string>
     <string name="search_bar_restore">Use the built-in bar</string>
@@ -902,6 +972,7 @@
     <!-- Phase 6: launch animation -->
     <string name="launch_animation">App animation</string>
     <string name="anim_system">System default</string>
+    <!-- How an opening app appears, named for what it looks like. -->
     <string name="anim_adaptive_icon">Adaptive icon</string>
     <string name="anim_circle">Circle</string>
     <string name="anim_reveal">Reveal</string>
@@ -911,12 +982,14 @@
     <string name="anim_slide_left">Slide left</string>
     <string name="disable_animations">Disable animations</string>
     <string name="animation_speed">Animation speed</string>
+    <!-- Speeds of the animations. -->
     <string name="anim_speed_relaxed">Relaxed</string>
     <string name="anim_speed_fast">Fast</string>
 
     <!-- Phase 6: drag UX -->
     <string name="drop_targets">Drag drop targets</string>
     <string name="drop_targets_summary">Remove, App info and Uninstall at the top while dragging</string>
+    <!-- The bar with an Undo button, shown after something is removed. -->
     <string name="undo_remove">Undo bar after removing</string>
     <string name="item_removed">Removed</string>
     <string name="undo">Undo</string>
@@ -929,6 +1002,7 @@
     <string name="popup_notifications">Notifications in popup</string>
     <string name="popup_row_store">Show in store</string>
     <string name="popup_row_close_app">Close app</string>
+    <!-- Long-press menu items for an app. Relaunch closes it and opens it again. -->
     <string name="popup_row_relaunch">Relaunch</string>
     <string name="popup_row_save_apk">Save APK</string>
     <string name="app_closed">Closed background tasks for “%s”</string>
@@ -989,11 +1063,13 @@
     <string name="card_menu_remove">Remove</string>
     <string name="card_removed">Card removed</string>
     <string name="card_name_optional">Name (optional)</string>
+    <!-- What a card holds. -->
     <string name="card_widget_kind">Widget</string>
     <string name="card_widget_change">Change</string>
     <string name="card_items_label">Apps and shortcuts</string>
     <string name="card_widget_items">Shortcuts under the widget</string>
     <string name="card_items_count">%1$d of %2$d</string>
+    <!-- Button. Keep the plus. -->
     <string name="card_items_add">+  Add</string>
     <string name="card_item_earlier">Move earlier</string>
     <string name="card_item_later">Move later</string>
@@ -1029,6 +1105,7 @@
     <string name="onboarding_tagline">Infinitely customizable home screen</string>
     <string name="onboarding_design_home">Design my home screen</string>
     <string name="onboarding_import_lead">Coming from another launcher?</string>
+    <!-- Keep the u tags: they underline it as a link. -->
     <string name="onboarding_import_action"><u>Import your settings</u></string>
     <string name="onboarding_privacy_line">Supernova collects no data. Nothing leaves your phone.</string>
     <string name="onboarding_privacy_link"><u>Privacy policy</u></string>
@@ -1040,20 +1117,24 @@
     <string name="onboarding_skip">Skip</string>
     <string name="onboarding_look_title">Pick a starting point</string>
     <string name="onboarding_look_summary">One tap restyles the whole screen. Refine it on the next steps.</string>
+    <!-- Ready-made looks for the home screen. -->
     <string name="onboarding_look_classic">Classic</string>
     <string name="onboarding_look_glass">Glass</string>
     <string name="onboarding_look_quiet">Quiet</string>
     <string name="onboarding_look_bold">Bold</string>
+    <!-- Button: makes up a random look. -->
     <string name="onboarding_shuffle">Shuffle a look nobody else has</string>
     <string name="onboarding_color_title">Choose your color</string>
     <string name="onboarding_color_summary">It tints search, menus and tinted icons.</string>
     <string name="onboarding_shape_title">Shape your icons</string>
     <string name="onboarding_finish_title">Pick a finish</string>
     <string name="onboarding_finish_summary">Glass lets your wallpaper show through.</string>
+    <!-- How icons are finished: their own colors, or tinted in one. -->
     <string name="onboarding_finish_original">Original</string>
     <string name="onboarding_finish_tinted">Tinted</string>
     <string name="onboarding_density_title">How much fits on a page?</string>
     <string name="onboarding_density_summary">Fewer, bigger icons or more, smaller ones.</string>
+    <!-- How many icons fit on a page, fewest first. -->
     <string name="onboarding_density_roomy">Roomy</string>
     <string name="onboarding_density_balanced">Balanced</string>
     <string name="onboarding_density_packed">Packed</string>
@@ -1061,6 +1142,7 @@
     <string name="onboarding_grid_size">%1$d × %2$d</string>
     <string name="onboarding_names_title">Name your apps</string>
     <string name="onboarding_names_summary">Pick a lettering, or hide the names.</string>
+    <!-- Letterings for the app names. -->
     <string name="onboarding_names_standard">Standard</string>
     <string name="onboarding_names_narrow">Narrow</string>
     <string name="onboarding_names_serif">Serif</string>
@@ -1094,9 +1176,11 @@
     <string name="restart">Restart</string>
     <!-- Popup row jumping straight to one app's widgets. -->
     <string name="widgets_row">Widgets</string>
+    <!-- Switch: shows badges on folders too. -->
     <string name="folder_badges">Badge folders</string>
     <string name="themed_icons">Themed icons</string>
     <string name="icon_variant">Icon style</string>
+    <!-- One app's icon style. -->
     <string name="variant_default">Default</string>
     <string name="variant_themed">Themed</string>
     <string name="variant_original">Original</string>
@@ -1123,6 +1207,7 @@
     <string name="edit_home_page_set">Set as the home page</string>
     <string name="shortcut_row_subtitle">Shortcut</string>
     <string name="launcher_action_row_subtitle">Launcher action</string>
+    <!-- An activity is one screen of an app, as Android calls it. -->
     <string name="activities_row_subtitle">Any app activity</string>
     <plurals name="shortcut_count">
         <item quantity="one">%d shortcut</item>

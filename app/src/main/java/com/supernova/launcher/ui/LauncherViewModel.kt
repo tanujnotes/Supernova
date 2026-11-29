@@ -319,6 +319,7 @@ class LauncherViewModel(
         viewModelScope.launch {
             val ready = state.first { it.loaded && it.apps.isNotEmpty() }
             if (ready.prefs.smartFolders && drawerGroups().none { it.smart }) regenerateSmartFolders()
+            translateSmartFolders()
         }
         viewModelScope.launch {
             repository.modelFlow.map { it.appOverrides }.distinctUntilChanged().collect { overrides ->
@@ -456,6 +457,7 @@ class LauncherViewModel(
         // Behind the drawn frame: the list the drawer needs, and every other
         // icon. The first-frame icons are cache hits here.
         val apps = catalog.listLaunchableApps()
+        repository.followAppNames(appsFlow.value, apps)
         privateSpaceFlow.value = catalog.privateSpace()
         pausedWorkFlow.value = catalog.pausedWorkProfiles()
         appsFlow.value = apps
@@ -572,6 +574,7 @@ class LauncherViewModel(
         val stale = iconsStale
         iconsStale = false
         val apps = catalog.listLaunchableApps()
+        repository.followAppNames(appsFlow.value, apps)
         privateSpaceFlow.value = catalog.privateSpace()
         pausedWorkFlow.value = catalog.pausedWorkProfiles()
         appsFlow.value = apps
@@ -631,6 +634,20 @@ class LauncherViewModel(
                 iconGeneration.value += 1
             }
         }
+    }
+
+    // The language the app list was last made in, as the launcher was created.
+    private var language: String? = null
+
+    // Called as onDisplayDensity is, for a language change, the phone's or
+    // Supernova's own: apps are listed again under their names in it, and
+    // the smart folders take theirs.
+    fun onLanguage(tags: String) {
+        val changed = language != null && language != tags
+        language = tags
+        if (!changed) return
+        requestRefresh(immediate = true)
+        viewModelScope.launch { translateSmartFolders() }
     }
 
     // Signature over everything themed-icon colors depend on, so a palette or
@@ -1040,9 +1057,11 @@ class LauncherViewModel(
         val movable = FolderToDrawer.movable(members)
         if (movable.isEmpty()) return null
         val move = FolderMove(listOf(folder) + members, members.size - movable.size, DrawerGroup.newId())
+        val unnamed = getApplication<Application>().getString(R.string.folder)
+        val named = folder.copy(label = FolderToDrawer.groupName(folder.label, unnamed))
         viewModelScope.launch {
             preferences.updateDrawerGroups { groups ->
-                FolderToDrawer.withGroupAdded(groups, folder, members, move.groupId, target)
+                FolderToDrawer.withGroupAdded(groups, named, members, move.groupId, target)
             }
             repository.removeMovedFolder(folder.id)
         }
@@ -1516,8 +1535,8 @@ class LauncherViewModel(
             // One edit: the group goes, and so does its place in any tab.
             preferences.updateDrawerGroups { groups -> TabFolders.forgotten(groups.filterNot { it.id == id }, id) }
             // A smart folder the user deleted stays deleted as apps install
-            // (smart folders are generated, and dismissed, by name).
-            if (group.smart) preferences.dismissSmartGroup(group.name)
+            // (smart folders are generated, and dismissed, by category).
+            if (group.smart) preferences.dismissSmartGroup(LauncherPreferences.smartKey(group))
         }
     }
 
@@ -1567,19 +1586,28 @@ class LauncherViewModel(
             }
             byCategory.filterValues { it.size >= SMART_FOLDER_MIN_APPS }.map { (category, members) ->
                 DrawerGroup(
-                    name = getApplication<Application>()
-                        .getString(com.supernova.launcher.ui.settings.EnumLabels.of(category)),
+                    name = smartFolderName(category),
                     members = members,
                     type = DrawerGroupType.FOLDER,
-                    smart = true
+                    smart = true,
+                    id = category.key
                 )
             }
         }
         val (kept, tooBig) = generated.partition {
             !freshInstall || it.members.size <= SMART_FOLDER_FRESH_INSTALL_MAX_APPS
         }
-        // The store drops the dismissed names itself, in the same edit.
-        preferences.replaceSmartGroups(kept, dismiss = tooBig.mapTo(mutableSetOf()) { it.name })
+        // The store drops the dismissed ones itself, in the same edit.
+        preferences.replaceSmartGroups(kept, dismiss = tooBig.mapTo(mutableSetOf()) { it.id })
+    }
+
+    private fun smartFolderName(category: com.supernova.launcher.data.SmartCategory): String =
+        getApplication<Application>().getString(com.supernova.launcher.ui.settings.EnumLabels.of(category))
+
+    // After a language change, here or while the launcher wasn't running.
+    private suspend fun translateSmartFolders() {
+        val names = com.supernova.launcher.data.SmartCategory.entries.associate { it.key to smartFolderName(it) }
+        preferences.updateDrawerGroups { LauncherPreferences.withSmartNames(it, names) }
     }
 
     suspend fun availableIconPacks(): List<IconPack> =
@@ -1734,12 +1762,29 @@ class LauncherViewModel(
                             ?.let(com.supernova.launcher.data.GalleryIconCodec::encode)
                     },
                     widgetName = ::widgetName,
-                    installed = ::isInstalled
+                    installed = ::isInstalled,
+                    groupNames = importGroupNames()
                 ),
                 ::isInstalled,
                 widgetBoundCheck()
             )
         }
+
+    private fun importGroupNames(): com.supernova.launcher.data.imports.GroupNames {
+        val app = getApplication<Application>()
+        return com.supernova.launcher.data.imports.GroupNames(
+            folder = app.getString(R.string.folder),
+            tab = app.getString(R.string.group_type_tab),
+            categories = mapOf(
+                "phone" to app.getString(R.string.import_tab_contacts),
+                "internet" to app.getString(R.string.import_tab_internet),
+                "games" to app.getString(R.string.category_games),
+                "media" to app.getString(R.string.import_tab_media),
+                "utility" to app.getString(R.string.import_tab_utilities),
+                "settings" to app.getString(R.string.settings)
+            )
+        )
+    }
 
     private fun isInstalled(packageName: String, userSerial: Long): Boolean =
         catalog.isInstalled(packageName, userSerial)

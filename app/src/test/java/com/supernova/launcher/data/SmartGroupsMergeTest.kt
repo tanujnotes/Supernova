@@ -54,7 +54,7 @@ class SmartGroupsMergeTest {
         val work = DrawerGroup("Work", setOf("w"), type = DrawerGroupType.TAB)
         val merged = merge(
             stored = listOf(mine, myGames, work),
-            generated = listOf(social, games.copy(name = "Maps")),
+            generated = listOf(social, folder("Maps", "a", "b", "c")),
             dismissed = setOf("Games")
         )
         assertEquals(setOf("Social", "Games", "Work", "Maps"), merged.keys)
@@ -85,5 +85,49 @@ class SmartGroupsMergeTest {
         assertEquals(2, merged.map { it.id }.toSet().size)
         assertEquals(renamed, merged.single { it.name == "Arcade" })
         assertTrue(merged.single { it.name == "Games" }.smart)
+    }
+
+    // Generated in French: the name is translated, the id stays the key.
+    private val jeux = games.copy(name = "Jeux")
+
+    @Test
+    fun aDismissedFolderStaysOutInAnotherLanguage() {
+        assertTrue(merge(stored = emptyList(), generated = listOf(jeux), dismissed = setOf("Games")).isEmpty())
+    }
+
+    @Test
+    fun aFolderKeepsItsPlaceAndIdInAnotherLanguage() {
+        val stored = listOf(games.copy(smart = true, order = 4))
+        val merged = merge(stored, generated = listOf(jeux))
+        assertEquals(setOf("Jeux"), merged.keys)
+        assertEquals(4, merged.getValue("Jeux").order)
+        assertEquals("Games", merged.getValue("Jeux").id)
+    }
+
+    @Test
+    fun theUsersFolderUnderTheEnglishNameIsNotDoubled() {
+        val merged = merge(stored = listOf(folder("Games", "y")), generated = listOf(jeux))
+        assertEquals(setOf("Games"), merged.keys)
+    }
+
+    @Test
+    fun onlySmartFoldersTakeTheNewLanguagesNames() {
+        val prefixed = social.copy(smart = true, id = "smart:Social")
+        val groups = listOf(games.copy(smart = true, order = 2), prefixed, folder("News", "n"))
+        val named = LauncherPreferences.withSmartNames(
+            groups, mapOf("Games" to "Jeux", "Social" to "Réseaux", "News" to "Actualités")
+        )
+        assertEquals(listOf("Jeux", "Réseaux", "News"), named.map { it.name })
+        assertEquals(groups.map { it.id }, named.map { it.id })
+        assertEquals(groups.map { it.members }, named.map { it.members })
+        named.forEach { assertEquals(it, DrawerGroup.decode(it.encode())) }
+    }
+
+    @Test
+    fun keysAreTheNamesStoresAlreadyHold() {
+        assertEquals(
+            listOf("Games", "Entertainment", "Photos", "Social", "News", "Travel", "Productivity", "Finance"),
+            SmartCategory.entries.map { it.key }
+        )
     }
 }

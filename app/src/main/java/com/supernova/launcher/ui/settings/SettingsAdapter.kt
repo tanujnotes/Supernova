@@ -626,7 +626,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         // it is too long for there. True when it went under the title.
         private fun bindValue(item: SettingItem.Row, prefs: LauncherPrefs): Boolean {
             val value = item.subtitle(prefs)
-            val trailing = value != null && value.length <= TRAILING_VALUE_MAX && '\n' !in value
+            val trailing = value != null && fitsBeside(value)
             binding.groupRowValue.text = if (trailing) value else null
             binding.groupRowValue.visibility = if (trailing) View.VISIBLE else View.GONE
             val below = value != null && !trailing
@@ -642,6 +642,14 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             binding.groupRowSwatch.visibility = if (swatch != null && trailing) View.VISIBLE else View.GONE
             if (swatch != null) binding.groupRowSwatch.backgroundTintList = ColorStateList.valueOf(swatch)
             return below
+        }
+
+        // Measured too: as many letters take more room in some languages,
+        // and at a larger font size, and would be cut off.
+        private fun fitsBeside(value: CharSequence): Boolean {
+            val view = binding.groupRowValue
+            return value.length <= TRAILING_VALUE_MAX && '\n' !in value &&
+                view.paint.measureText(value, 0, value.length) <= view.maxWidth
         }
     }
 
@@ -846,7 +854,8 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         const val GROUP_SIDE_DP = 16
         const val GROUP_TEXT_START_DP = 72
         const val ROW_CORNER_DP = 16f
-        // Values longer than this go under the title, not on the right.
+        // Values longer than this, or too wide for their view, go under the
+        // title, not on the right.
         const val TRAILING_VALUE_MAX = 24
         // A card row's vertical padding: 56dp on one line, 64dp on two.
         const val ONE_LINE_PADDING_DP = 8

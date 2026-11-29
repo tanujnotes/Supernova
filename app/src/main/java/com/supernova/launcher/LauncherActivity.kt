@@ -126,6 +126,7 @@ import com.supernova.launcher.ui.SearchBarPlacement
 import com.supernova.launcher.ui.SearchController
 import com.supernova.launcher.ui.ScrollEffect
 import com.supernova.launcher.ui.WorkspacePagerAdapter
+import com.supernova.launcher.ui.reason
 import com.supernova.launcher.ui.theme.AccentColor
 import com.supernova.launcher.ui.theme.ThemeEngine
 import com.supernova.launcher.widget.WidgetResizeFrame
@@ -525,7 +526,7 @@ class LauncherActivity :
             }.onFailure {
                 Toast.makeText(
                     this@LauncherActivity,
-                    getString(R.string.export_png_failed, it.message ?: "unknown"),
+                    getString(R.string.export_png_failed, it.reason(this@LauncherActivity)),
                     Toast.LENGTH_LONG
                 ).show()
             }
@@ -663,6 +664,7 @@ class LauncherActivity :
         liveLaunchers += java.lang.ref.WeakReference(this)
         window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
         viewModel.onDisplayDensity(resources.displayMetrics.densityDpi)
+        viewModel.onLanguage(resources.configuration.locales.toLanguageTags())
         appliedAccent = viewModel.state.value.prefs.accentColor
         ThemeEngine.applyAccent(this, appliedAccent)
         binding = ActivityLauncherBinding.inflate(layoutInflater)
@@ -3876,7 +3878,7 @@ class LauncherActivity :
         val members = viewModel.folderMembers(folder.id)
         val apps = FolderToDrawer.movable(members).size
         val stays = members.size - apps
-        val name = FolderToDrawer.groupName(folder.label)
+        val name = FolderToDrawer.groupName(folder.label, getString(R.string.folder))
         val view = DialogMoveToDrawerBinding.inflate(layoutInflater)
         val iconSize = resources.getDimensionPixelSize(R.dimen.move_folder_icon)
         val icon = itemIcons.folderPreviewDrawable(folder)?.apply { setBounds(0, 0, iconSize, iconSize) }

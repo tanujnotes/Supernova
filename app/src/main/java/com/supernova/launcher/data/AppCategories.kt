@@ -3,17 +3,20 @@ package com.supernova.launcher.data
 import android.content.pm.ApplicationInfo
 
 // Category buckets for Smart Folders. Localized display names live in
-// EnumLabels (the data layer stays resource-free).
-enum class SmartCategory {
-    GAMES,
+// EnumLabels (the data layer stays resource-free). [key] is what the store
+// knows a category's folder by, as its id and once the user has deleted it,
+// so both hold in any language. It is the English name, which was the id
+// before there were other languages: never change or translate one.
+enum class SmartCategory(val key: String) {
+    GAMES("Games"),
     // Music and video together.
-    ENTERTAINMENT,
-    IMAGE,
-    SOCIAL,
-    NEWS,
-    MAPS,
-    PRODUCTIVITY,
-    FINANCE
+    ENTERTAINMENT("Entertainment"),
+    IMAGE("Photos"),
+    SOCIAL("Social"),
+    NEWS("News"),
+    MAPS("Travel"),
+    PRODUCTIVITY("Productivity"),
+    FINANCE("Finance")
 }
 
 // Resolves an app to a Smart Folder category: the curated package-prefix map

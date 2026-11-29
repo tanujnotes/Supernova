@@ -121,15 +121,6 @@ private object Categories {
     const val APPS = "draweritem"
     val TABLES = listOf(TABLE, APPS)
 
-    private val NAMES = mapOf(
-        "phone" to "Contacts",
-        "internet" to "Internet",
-        "games" to "Games",
-        "media" to "Media",
-        "utility" to "Utilities",
-        "settings" to "Settings"
-    )
-
     fun read(tables: Map<String, List<Row>>): List<ForeignGroup> {
         // Apps only: an app's shortcut or anything inside another item is
         // no member of a category's tab.
@@ -142,15 +133,17 @@ private object Categories {
             .filter { it.long("enabled") != 0L && (it.text("id") in apps || !it.text("customLabel").isNullOrBlank()) }
             .mapIndexedNotNull { index, row ->
                 row.text("id")?.let { id ->
+                    val title = row.text("customLabel").orEmpty()
                     ForeignGroup(
                         id = index.toLong(),
-                        title = row.text("customLabel")?.takeIf { it.isNotBlank() } ?: name(id),
+                        title = title,
                         folder = false,
                         order = row.int("position") ?: index,
                         // Every app is in some category, so the main list
                         // keeps them all.
                         keepInMain = true,
-                        apps = apps[id].orEmpty().mapNotNull(::app)
+                        apps = apps[id].orEmpty().mapNotNull(::app),
+                        category = id.takeIf { title.isBlank() }
                     )
                 }
             }
@@ -160,6 +153,4 @@ private object Categories {
         val activity = row.text("activityName")?.takeIf(String::isNotEmpty)
         ForeignApp(it, activity, BackupLayouts.userSerial(row.long("userId")))
     }
-
-    private fun name(id: String): String = NAMES[id] ?: id.replaceFirstChar { it.uppercaseChar() }
 }

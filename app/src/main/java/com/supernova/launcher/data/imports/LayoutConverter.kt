@@ -43,6 +43,7 @@ internal object LayoutConverter {
         val widgetName: (provider: String, userSerial: Long) -> String? = { provider, _ -> provider },
         // Whether the app is on this phone, for the drawer's tabs and folders.
         val installed: (packageName: String, userSerial: Long) -> Boolean = { _, _ -> true },
+        val groupNames: GroupNames = GroupNames(),
         val newId: () -> String = { UUID.randomUUID().toString() }
     )
 

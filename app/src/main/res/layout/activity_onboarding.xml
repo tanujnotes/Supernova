@@ -18,16 +18,19 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <FrameLayout
+        <!-- The progress is centered in what Back and Skip leave, so it is
+             clear of a longer word for Skip in another language. -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="56dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
             android:paddingHorizontal="8dp">
 
             <ImageButton
                 android:id="@+id/onboardingBack"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
-                android:layout_gravity="start|center_vertical"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/onboarding_previous"
                 android:src="@drawable/ic_back"
@@ -35,18 +38,18 @@
 
             <LinearLayout
                 android:id="@+id/onboardingProgress"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="4dp"
-                android:layout_gravity="center"
+                android:layout_weight="1"
+                android:gravity="center_horizontal"
                 android:importantForAccessibility="no"
                 android:orientation="horizontal" />
 
             <TextView
                 android:id="@+id/onboardingSkip"
                 style="@style/OnboardingTextButton"
-                android:layout_gravity="end|center_vertical"
                 android:text="@string/onboarding_skip" />
-        </FrameLayout>
+        </LinearLayout>
 
         <com.supernova.launcher.ui.settings.preview.PreviewPane
             android:id="@+id/onboardingPreviewPane"

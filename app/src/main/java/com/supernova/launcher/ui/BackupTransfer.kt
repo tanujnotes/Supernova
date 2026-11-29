@@ -75,7 +75,7 @@ class BackupTransfer(
                 Toast.makeText(app, R.string.backup_exported, Toast.LENGTH_SHORT).show()
             }.onFailure {
                 Toast.makeText(
-                    app, app.getString(R.string.backup_export_failed, it.message ?: "unknown"), Toast.LENGTH_LONG
+                    app, app.getString(R.string.backup_export_failed, it.reason(app)), Toast.LENGTH_LONG
                 ).show()
             }
         }
@@ -90,7 +90,7 @@ class BackupTransfer(
             val read = withContext(NonCancellable) { runCatching { viewModel().readBackupFile(uri) } }
             read.onFailure {
                 Toast.makeText(
-                    app, app.getString(R.string.backup_import_failed, it.message ?: "unknown"), Toast.LENGTH_LONG
+                    app, app.getString(R.string.backup_import_failed, it.reason(app)), Toast.LENGTH_LONG
                 ).show()
             }
             val picked = read.getOrNull() ?: return@launch
@@ -127,7 +127,7 @@ class BackupTransfer(
                 if (!activity.isDestroyed) onImported()
             }.onFailure {
                 Toast.makeText(
-                    app, app.getString(R.string.backup_import_failed, it.message ?: "unknown"), Toast.LENGTH_LONG
+                    app, app.getString(R.string.backup_import_failed, it.reason(app)), Toast.LENGTH_LONG
                 ).show()
             }
         }

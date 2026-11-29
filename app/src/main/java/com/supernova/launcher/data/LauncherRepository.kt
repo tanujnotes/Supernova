@@ -374,12 +374,18 @@ class LauncherRepository(private val context: Context) {
         mutate { current -> movedToDock(current, itemId, rank) }
     }
 
+    // The app list went from [before] to [now]: see AppNames.
+    suspend fun followAppNames(before: List<LaunchableApp>, now: List<LaunchableApp>) {
+        if (before == now) return
+        mutate { current -> AppNames.followed(current, before, now) }
+    }
+
     // A drop on the middle of a dock icon: into the folder there, or a new
     // folder of the two. An item from the drawer comes in new.
     suspend fun mergeIntoDock(item: LauncherItem, rank: Int) {
         mutate { current ->
             val moving = current.items.firstOrNull { it.id == item.id } ?: item
-            DockFolders.merged(current, moving, rank, id())
+            DockFolders.merged(current, moving, rank, id(), context.getString(R.string.folder))
         }
     }
 
@@ -915,18 +921,16 @@ class LauncherRepository(private val context: Context) {
         // Another launcher's items Supernova has no place for.
         val leftOut: Int = 0
     ) {
-        // What an import tells the user: "Restored 12 items, skipped 1
-        // missing app".
-        fun summary(res: Resources): String = buildString {
-            append(res.getQuantityString(R.plurals.backup_imported_count, restored, restored))
-            if (droppedMissingApps > 0) {
-                append(res.getQuantityString(R.plurals.backup_dropped_apps, droppedMissingApps, droppedMissingApps))
-            }
-            if (widgetsNeedingRebind > 0) {
-                append(res.getQuantityString(R.plurals.backup_widgets_rebind, widgetsNeedingRebind, widgetsNeedingRebind))
-            }
-            if (leftOut > 0) append(res.getQuantityString(R.plurals.backup_left_out, leftOut, leftOut))
-        }
+        // What an import tells the user, a sentence for each count:
+        // "Restored 12 items. Skipped 1 missing app."
+        fun summary(res: Resources): String = listOf(
+            R.plurals.backup_imported_count to restored,
+            R.plurals.backup_dropped_apps to droppedMissingApps,
+            R.plurals.backup_widgets_rebind to widgetsNeedingRebind,
+            R.plurals.backup_left_out to leftOut
+        )
+            .filter { (text, count) -> count > 0 || text == R.plurals.backup_imported_count }
+            .joinToString(" ") { (text, count) -> res.getQuantityString(text, count, count) }
     }
 
     // currentPrefs are the prefs being replaced, for the snapshot taken first.
@@ -942,7 +946,7 @@ class LauncherRepository(private val context: Context) {
         snapshotFirst: Boolean = true
     ): ImportResult {
         val payload = runCatching { json.decodeFromString<BackupPayload>(raw) }.getOrElse {
-            throw com.supernova.launcher.data.imports.UnreadableBackupException("not a launcher backup")
+            throw com.supernova.launcher.data.imports.UnreadableBackupException(R.string.import_not_a_backup)
         }
         return restore(withRetiredFolderSort(raw, payload), currentPrefs, isInstalled, widgetBound, snapshotFirst)
     }
@@ -969,7 +973,7 @@ class LauncherRepository(private val context: Context) {
     ): ImportResult {
         val converted = com.supernova.launcher.data.imports.LayoutConverter.convert(layout, currentPrefs, phone)
         if (converted.items.isEmpty()) {
-            throw com.supernova.launcher.data.imports.UnreadableBackupException("nothing in the backup to bring over")
+            throw com.supernova.launcher.data.imports.UnreadableBackupException(R.string.import_nothing_to_bring)
         }
         val payload = BackupPayload(
             exportedAtEpochMs = System.currentTimeMillis(),
@@ -1186,7 +1190,7 @@ class LauncherRepository(private val context: Context) {
             // A folder made on a large icon is as large.
             spanX = target.spanX,
             spanY = target.spanY,
-            label = "Folder"
+            label = context.getString(R.string.folder)
         )
 
         val itemsWithoutTarget = current.items.filterNot { it.id == target.id }

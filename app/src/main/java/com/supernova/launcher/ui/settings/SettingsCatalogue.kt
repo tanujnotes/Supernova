@@ -1059,7 +1059,8 @@ object SettingsCatalogue {
                 // Custom asks for its URL first, and stays as it was on Cancel.
                 rows.choiceText(
                     R.string.search_web_provider, WebProvider.entries,
-                    { it.searchWebProvider }, { it.displayName }
+                    { it.searchWebProvider },
+                    { if (it == WebProvider.CUSTOM) context.getString(R.string.search_web_custom) else it.displayName }
                 ) {
                     if (it == WebProvider.CUSTOM) {
                         actions.editSearchUrl(true)

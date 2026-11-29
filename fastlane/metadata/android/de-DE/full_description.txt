@@ -1,0 +1,36 @@
+<p>Supernova ist ein Startbildschirm, den du ganz an deine Nutzung anpassen kannst. Er funktioniert komplett offline: kein Konto, kein Tracking, keine Werbung und keine Internetberechtigung.</p>
+
+<p><b>Startbildschirm und Dock</b></p>
+<ul>
+<li>Raster, Icon-Größe, Beschriftungen und Abstände nach Wunsch, dazu ein Dock mit mehreren Seiten</li>
+<li>Widgets mit anpassbarer Größe und einstellbarem Abstand, die sich überlappen dürfen (in den Vorder- oder Hintergrund)</li>
+<li>Mehrere Seiten mit Effekten beim Seitenwechsel und einer Seitenanzeige</li>
+<li>Ordner mit eigener Vorschau und eigenem Hintergrund, die sich durch Wischen öffnen lassen</li>
+</ul>
+
+<p><b>App-Drawer</b></p>
+<ul>
+<li>Vertikales Raster, Liste oder horizontale Seiten, mit Schnellbildlauf</li>
+<li>Tabs und Ordner zum Gruppieren von Apps, ein eigener Tab „Geschäftlich“ und ausgeblendete Apps</li>
+<li>Eine Reihe mit zuletzt geöffneten Apps und eine Sofortsuche für Apps, Kontakte und Berechnungen</li>
+</ul>
+
+<p><b>Aussehen und Bedienung</b></p>
+<ul>
+<li>Icon-Pakete, eigene Icons und Icon-Formen, auch mit Themen-Icons</li>
+<li>Benachrichtigungs-Badges in mehreren Stilen (erfordert den Benachrichtigungszugriff)</li>
+<li>Helles und dunkles Design, auf Wunsch mit automatischem Nachtmodus</li>
+<li>Animationen für App-Starts, den Drawer und den Seitenwechsel</li>
+</ul>
+
+<p><b>Gesten</b></p>
+<p>Wischen, Doppeltippen, Zusammen- und Auseinanderziehen sowie Zwei-Finger-Gesten können Apps, Verknüpfungen, den Drawer, Benachrichtigungen oder die Suche öffnen oder den Bildschirm sperren.</p>
+
+<p><b>Feed und Karten</b></p>
+<p>Auf Wunsch gibt es neben dem Startbildschirm eine Seite mit deinem Kalender, einer Mediensteuerung, favorisierten Kontakten und deinen eigenen Karten. Karten enthalten Apps und Verknüpfungen oder ein Widget, und du kannst ihre Reihenfolge, Größe und Farbe ändern.</p>
+
+<p><b>Sicherung</b></p>
+<p>Exportiere deine gesamte Konfiguration mit Layout und Einstellungen in eine Datei und stelle sie wieder her. Oder übernimm deinen Startbildschirm aus der Sicherung eines anderen Launchers.</p>
+
+<p><b>Berechtigungen</b></p>
+<p>Alle Berechtigungen sind optional und werden nur für die Funktion verwendet, die danach fragt: Kontakte für die Suche und den Feed, Kalender für die Kalenderkarte, Telefon für Direktwahl-Verknüpfungen, der Benachrichtigungszugriff für Badges und die Medienkarte und der Bedienungshilfen-Dienst oder Geräteadministrator für Gesten, die den Bildschirm sperren oder „Letzte Apps“ und die Schnelleinstellungen öffnen.</p>
