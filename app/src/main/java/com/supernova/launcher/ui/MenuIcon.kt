@@ -14,16 +14,16 @@ import androidx.annotation.DrawableRes
 // whatever the icon's size.
 sealed interface MenuIcon {
 
-    // One of the launcher's own, in the menu's text colour.
+    // One of the launcher's own, outlined, in the menu's text colour and
+    // quieter than the label it stands by (ALPHA).
     class Glyph(@DrawableRes val res: Int, val sizeDp: Int = GLYPH_DP) : MenuIcon
 
-    // An app's or a shortcut's own icon, in its own colours.
+    // An app's or a shortcut's own icon, as the app draws it.
     class Art(val drawable: Drawable) : MenuIcon
 
     companion object {
-        // Quieter than the labels they stand by.
-        const val ALPHA = 0.5f
-        // The same, as an image's alpha.
+        private const val ALPHA = 0.5f
+        // ALPHA as an image's, for a glyph on a button of its own.
         const val IMAGE_ALPHA = 0x80
 
         const val GLYPH_DP = 20
@@ -35,14 +35,12 @@ sealed interface MenuIcon {
         private const val LABEL_START_DP = 61
         const val ROW_END_DP = CENTER_DP - GLYPH_DP / 2
 
-        // Faded as a view, not by its drawable's alpha: a shortcut dragged
-        // out of a menu is drawn from that drawable, and layered art would
-        // show through itself.
         fun view(context: Context, icon: MenuIcon, tint: Int): ImageView = ImageView(context).apply {
             val size = when (icon) {
                 is Glyph -> {
                     setImageResource(icon.res)
                     imageTintList = ColorStateList.valueOf(tint)
+                    alpha = ALPHA
                     context.dp(icon.sizeDp)
                 }
                 is Art -> {
@@ -50,7 +48,6 @@ sealed interface MenuIcon {
                     context.dp(ART_DP)
                 }
             }
-            alpha = ALPHA
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             layoutParams = LinearLayout.LayoutParams(size, size).apply {
                 marginEnd = context.dp(LABEL_START_DP - CENTER_DP) - size / 2
