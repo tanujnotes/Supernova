@@ -23,6 +23,7 @@ import com.supernova.launcher.ui.IconFitRoom
 import com.supernova.launcher.ui.LabelContext
 import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.MenuPlace
 import com.supernova.launcher.ui.SearchBarButtons
 import com.supernova.launcher.ui.SearchBarChip
 import com.supernova.launcher.ui.SearchBarConfig
@@ -458,8 +459,8 @@ class SettingsPreviewView @JvmOverloads constructor(
             ) {}
         }
         menu.addShortcut(context.getString(R.string.search_demo_shortcut), apps.lastOrNull()?.second?.copied()) {}
-        menu.addRow(context.getString(R.string.app_info), R.drawable.ic_menu_info) {}
-        menu.addRow(context.getString(R.string.uninstall), R.drawable.ic_menu_uninstall) {}
+        menu.addRow(context.getString(R.string.app_info), R.drawable.ic_menu_info, MenuPlace.APP_INFO) {}
+        menu.addRow(context.getString(R.string.uninstall), R.drawable.ic_menu_uninstall, MenuPlace.REMOVE) {}
         menu.addRow(context.getString(R.string.edit), R.drawable.ic_menu_edit) {}
         return menu.previewView().apply {
             isClickable = false

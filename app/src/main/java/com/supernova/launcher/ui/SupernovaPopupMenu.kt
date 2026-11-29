@@ -101,6 +101,11 @@ enum class PopupMenuStyle {
     }
 }
 
+// Where an action goes among a menu's actions, whatever order they are
+// added in: what takes the item away (Remove, Uninstall) always ends them,
+// with App info right before it.
+enum class MenuPlace { ACTION, APP_INFO, REMOVE }
+
 class SupernovaPopupMenu(
     private val context: Context,
     surface: ResolvedSurface,
@@ -264,14 +269,33 @@ class SupernovaPopupMenu(
         rowCount++
     }
 
-    fun addRow(label: CharSequence, @DrawableRes icon: Int, onClick: () -> Unit) {
+    fun addRow(
+        label: CharSequence,
+        @DrawableRes icon: Int,
+        place: MenuPlace = MenuPlace.ACTION,
+        onClick: () -> Unit
+    ) {
         beginGroup(Group.MAIN)
         if (actionIcons) {
-            addActionIcon(label, icon, onClick)
+            places[addActionIcon(label, icon, onClick)] = place
         } else {
-            content.addView(buildRow(label, MenuIcon.Glyph(icon), sub = false, onClick))
+            val row = buildRow(label, MenuIcon.Glyph(icon), sub = false, onClick)
+            val next = places.entries.firstOrNull { it.value > place }?.key
+            // At the end, unless rows that go after it are in already.
+            content.addView(row, next?.let(content::indexOfChild) ?: -1)
+            places[row] = place
+            if (next != null) sortPlaces()
         }
         rowCount++
+    }
+
+    // The actions' rows or icons and their places, in the order shown.
+    private val places = LinkedHashMap<View, MenuPlace>()
+
+    private fun sortPlaces() {
+        val sorted = places.entries.sortedBy { it.value }.map { it.toPair() }
+        places.clear()
+        places.putAll(sorted)
     }
 
     // The icon row a menu's actions go into with popupActionIcons on. Past
@@ -279,11 +303,13 @@ class SupernovaPopupMenu(
     private var actionStrip: LinearLayout? = null
     private val actionStrips = mutableListOf<LinearLayout>()
 
-    // The icons shared out evenly over the rows they fill, so six actions
-    // sit three and three rather than five over a lone one (#237).
+    // The icons in their places, shared out evenly over the rows they fill,
+    // so six actions sit three and three rather than five over a lone one
+    // (#237).
     private fun balanceActionStrips() {
-        if (actionStrips.size < 2) return
-        val buttons = actionStrips.flatMap { strip -> List(strip.childCount) { strip.getChildAt(it) } }
+        if (actionStrips.isEmpty()) return
+        sortPlaces()
+        val buttons = places.keys.toList()
         val perRow = (buttons.size + actionStrips.size - 1) / actionStrips.size
         actionStrips.forEach { it.removeAllViews() }
         buttons.forEachIndexed { index, button -> actionStrips[index / perRow].addView(button) }
@@ -291,7 +317,7 @@ class SupernovaPopupMenu(
 
     // An action as an icon alone: its name is its tooltip (held) and what a
     // screen reader says.
-    private fun addActionIcon(label: CharSequence, @DrawableRes icon: Int, onClick: () -> Unit) {
+    private fun addActionIcon(label: CharSequence, @DrawableRes icon: Int, onClick: () -> Unit): View {
         val strip = actionStrip?.takeIf { it.childCount < ACTION_ICONS_PER_ROW } ?: LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
@@ -328,6 +354,7 @@ class SupernovaPopupMenu(
             layoutParams = LinearLayout.LayoutParams(context.dp(ACTION_ICON_DP), context.dp(ACTION_ICON_DP))
         }
         strip.addView(button)
+        return button
     }
 
     // App shortcuts render with their own badged icon, untinted (the
