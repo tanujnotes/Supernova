@@ -27,7 +27,7 @@
 <p>Swipe, double tap, pinch and two-finger gestures can open apps, shortcuts, the drawer, notifications, search or lock the screen.</p>
 
 <p><b>Feed and cards</b></p>
-<p>An optional page beside the home screen with your calendar, media controls, starred contacts and your own cards. Cards hold apps and shortcuts or a widget, and you can pin, reorder and recolour them.</p>
+<p>An optional page beside the home screen with your calendar, media controls, starred contacts and your own cards. Cards hold apps and shortcuts or a widget, and you can reorder, resize and recolour them.</p>
 
 <p><b>Backup</b></p>
 <p>Export and restore your whole setup, including layout and settings, to a file, or bring your home screen over from another launcher's backup.</p>
