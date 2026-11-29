@@ -82,7 +82,6 @@ import com.supernova.launcher.databinding.DialogMoveToDrawerBinding
 import com.supernova.launcher.databinding.ItemIconBinding
 import com.supernova.launcher.gesture.Gesture
 import com.supernova.launcher.gesture.GestureAction
-import com.supernova.launcher.gesture.GestureBinding
 import com.supernova.launcher.gesture.GestureDefaults
 import com.supernova.launcher.gesture.HomeButtonAction
 import com.supernova.launcher.gesture.HomeGestureDetector
@@ -2856,8 +2855,7 @@ class LauncherActivity :
         val prefs = viewModel.state.value.prefs
         val reachedHome = wasOnDefaultPage || !prefs.homeButtonOnMainPage
         if (onHome && reachedHome && !closed && !drag.isActive) {
-            val action = HomeButtonAction.effective(prefs.homeButtonAction, prefs.homeSearch)
-            if (action != GestureAction.NONE) actions.run(GestureBinding(action))
+            actions.run(HomeButtonAction.effective(prefs.homeButtonAction, prefs.homeSearch))
         }
     }
 

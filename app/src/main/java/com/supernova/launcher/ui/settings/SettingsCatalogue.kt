@@ -18,6 +18,7 @@ import com.supernova.launcher.ui.FolderPreviewStyle
 import androidx.annotation.StringRes
 import com.supernova.launcher.gesture.Gesture
 import com.supernova.launcher.gesture.GestureAction
+import com.supernova.launcher.gesture.GestureBinding
 import com.supernova.launcher.gesture.GestureDefaults
 import com.supernova.launcher.gesture.HomeButtonAction
 import com.supernova.launcher.search.WebProvider
@@ -79,6 +80,7 @@ object SettingsCatalogue {
         val showLicense: () -> Unit = {},
         val showWhatsNew: () -> Unit = {},
         val editGesture: (Gesture) -> Unit = {},
+        val editHomeButton: () -> Unit = {},
         val pickLockMethod: () -> Unit = {},
         val editHiddenApps: () -> Unit = {},
         val editSearchChips: () -> Unit = {},
@@ -212,8 +214,8 @@ object SettingsCatalogue {
             EnumLabels.of(gesture),
             subtitle = { prefs ->
                 val binding = GestureDefaults.decode(prefs.gestureBindings)[gesture]
-                    ?: com.supernova.launcher.gesture.GestureBinding(GestureAction.NONE)
-                binding.label ?: context.getString(EnumLabels.of(binding.action))
+                    ?: GestureBinding(GestureAction.NONE)
+                bindingLabel(context, binding)
             },
             onClick = { actions.editGesture(gesture) }
         )
@@ -1780,21 +1782,19 @@ object SettingsCatalogue {
                 SettingItem.Header(R.string.group_home_button),
                 // Supersedes the legacy homeSearch toggle; the pref remains
                 // underneath as the "" fallback.
-                rows.choice(
-                    R.string.home_button_action, HomeButtonAction.choices,
-                    { HomeButtonAction.effective(it.homeButtonAction, it.homeSearch) }, { EnumLabels.of(it) }
-                ) { action ->
-                    viewModel.set(Pref.homeButtonAction, action.name)
-                    // Mirror the legacy pref so old builds and backups derive the
-                    // same behavior, like badgeStyle keeps badgeCounts in sync.
-                    viewModel.set(Pref.homeSearch, action == GestureAction.OPEN_SEARCH)
-                },
+                SettingItem.Row(
+                    R.string.home_button_action,
+                    subtitle = {
+                        bindingLabel(context, HomeButtonAction.effective(it.homeButtonAction, it.homeSearch))
+                    },
+                    onClick = { actions.editHomeButton() }
+                ),
                 SettingItem.Toggle(
                     R.string.home_button_main_page_only,
                     get = { it.homeButtonOnMainPage },
                     set = { viewModel.set(Pref.homeButtonOnMainPage, it) }
                 ).hiddenWhen {
-                    val action = HomeButtonAction.effective(it.homeButtonAction, it.homeSearch)
+                    val action = HomeButtonAction.effective(it.homeButtonAction, it.homeSearch).action
                     dependsOn(R.string.home_button_action, action == GestureAction.NONE)
                 },
                 SettingItem.Toggle(
@@ -2266,3 +2266,7 @@ internal object SearchBarPrefs {
         return prefs.copy(searchBarConfig = full.copy(drawer = change(full.drawer)).encode())
     }
 }
+
+// The app, shortcut or page a binding opens, else its action.
+private fun bindingLabel(context: Context, binding: GestureBinding): CharSequence =
+    binding.label ?: context.getString(EnumLabels.of(binding.action))

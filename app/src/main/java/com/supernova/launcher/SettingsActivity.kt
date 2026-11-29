@@ -48,10 +48,10 @@ import com.supernova.launcher.databinding.ItemIconPackChoiceBinding
 import com.supernova.launcher.databinding.ItemIconShapeBinding
 import com.supernova.launcher.databinding.SheetIconPackBinding
 import com.supernova.launcher.databinding.SheetIconShapeBinding
-import com.supernova.launcher.gesture.Gesture
 import com.supernova.launcher.gesture.GestureAction
 import com.supernova.launcher.gesture.GestureBinding
 import com.supernova.launcher.gesture.GestureDefaults
+import com.supernova.launcher.gesture.HomeButtonAction
 import com.supernova.launcher.notification.SupernovaNotificationListener
 import com.supernova.launcher.ui.Animations
 import com.supernova.launcher.ui.ChoiceMenu
@@ -257,14 +257,14 @@ class SettingsActivity : AppCompatActivity() {
 
     // Contacts search is useless without the permission: a denied request
     // flips the pref back off so the toggle reflects reality.
-    // A gesture waiting on an app's shortcut screen (the action picker's
-    // Shortcuts tab).
-    private var pendingGestureShortcut: Gesture? = null
+    // What saves the pick waiting on an app's shortcut screen (the action
+    // picker's Shortcuts tab): a gesture's, or the Home button's.
+    private var pendingShortcutPick: ((GestureBinding) -> Unit)? = null
 
     private val createGestureShortcut =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            val gesture = pendingGestureShortcut ?: return@registerForActivityResult
-            pendingGestureShortcut = null
+            val save = pendingShortcutPick ?: return@registerForActivityResult
+            pendingShortcutPick = null
             if (result.resultCode != RESULT_OK) return@registerForActivityResult
             val created = result.data?.let { com.supernova.launcher.ui.CreatedShortcuts.read(this, it) }
             val binding = when (created) {
@@ -277,7 +277,7 @@ class SettingsActivity : AppCompatActivity() {
                     return@registerForActivityResult
                 }
             }
-            viewModel.setGestureBinding(gesture, binding)
+            save(binding)
         }
 
     // The test badge's notification, on Android 13+ where posting one is a
@@ -565,7 +565,14 @@ class SettingsActivity : AppCompatActivity() {
                 }
             },
             showAutoBackups = ::showAutoBackups,
-            editGesture = ::showActionPicker,
+            editGesture = { gesture ->
+                showActionPicker(getString(EnumLabels.of(gesture)), GestureDefaults.pickerActions) {
+                    viewModel.setGestureBinding(gesture, it)
+                }
+            },
+            editHomeButton = {
+                showActionPicker(getString(R.string.home_button_action), HomeButtonAction.choices, ::saveHomeButton)
+            },
             pickLockMethod = ::showLockMethodPicker,
             editHiddenApps = ::showHiddenAppsPicker,
             exportBackup = backup::pickExportFile,
@@ -1448,10 +1455,8 @@ class SettingsActivity : AppCompatActivity() {
 
     // The action picker: the launcher's actions, any app (hidden ones
     // too) or one of its shortcuts, or an app's shortcut screen.
-    private fun showActionPicker(gesture: Gesture) {
-        com.supernova.launcher.ui.ActionPickerSheet.show(
-            this, viewModel, getString(EnumLabels.of(gesture)), GestureDefaults.pickerActions
-        ) { pick ->
+    private fun showActionPicker(title: String, actions: List<GestureAction>, save: (GestureBinding) -> Unit) {
+        com.supernova.launcher.ui.ActionPickerSheet.show(this, viewModel, title, actions) { pick ->
             val binding = when (pick) {
                 com.supernova.launcher.ui.ActionPick.None -> GestureBinding(GestureAction.NONE)
                 is com.supernova.launcher.ui.ActionPick.Action -> GestureBinding(pick.action)
@@ -1468,18 +1473,25 @@ class SettingsActivity : AppCompatActivity() {
                     label = pick.label
                 )
                 is com.supernova.launcher.ui.ActionPick.Legacy -> {
-                    pendingGestureShortcut = gesture
+                    pendingShortcutPick = save
                     runLogged("open shortcut creator") {
                         createGestureShortcut.launch(Intent(Intent.ACTION_CREATE_SHORTCUT).setComponent(pick.component))
                     }.onFailure {
-                        pendingGestureShortcut = null
+                        pendingShortcutPick = null
                         Toast.makeText(this, R.string.launch_failed, Toast.LENGTH_SHORT).show()
                     }
                     return@show
                 }
             }
-            viewModel.setGestureBinding(gesture, binding)
+            save(binding)
         }
+    }
+
+    private fun saveHomeButton(binding: GestureBinding) {
+        viewModel.set(Pref.homeButtonAction, GestureDefaults.encodeBinding(binding))
+        // Mirror the legacy pref so old builds and backups derive the same
+        // behavior, like badgeStyle keeps badgeCounts in sync.
+        viewModel.set(Pref.homeSearch, binding.action == GestureAction.OPEN_SEARCH)
     }
 
     // Icon shape: a sheet of every shape drawn as itself, so the choice is

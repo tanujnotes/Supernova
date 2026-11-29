@@ -478,7 +478,7 @@ data class LauncherPrefs(
     // Pressing home while already on the default page opens search. Kept for
     // compat: homeButtonAction supersedes it ("" derives from this flag).
     val homeSearch: Boolean = false,
-    // Home re-press action as a GestureAction name; "" = derive from homeSearch.
+    // Home re-press action (HomeButtonAction); "" = derive from homeSearch.
     // The app drawer by default.
     val homeButtonAction: String = "OPEN_DRAWER",
     // On: the first home press returns to the main page and only a second one
