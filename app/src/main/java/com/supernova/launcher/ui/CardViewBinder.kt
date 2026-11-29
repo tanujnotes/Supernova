@@ -114,6 +114,9 @@ class CardViewBinder(
         (root.background?.mutate() as? GradientDrawable)?.setColor(Color.TRANSPARENT)
         root.setPadding(0, 0, 0, 0)
         binding.cardHeader.visibility = View.GONE
+        // Nothing but the widget: shortcuts a card kept from before it
+        // went fullscreen are not drawn over the page.
+        binding.customActions.visibility = View.GONE
         margins?.let {
             it.setMargins(-box.left, 0, -box.right, 0)
             // The list's own height. MATCH_PARENT would not do: a row's
@@ -287,9 +290,11 @@ class CardViewBinder(
     }
 
     companion object {
-        // The gap above and below a card, as item_feed_custom sets it; a
-        // full-page card has none.
-        private const val CARD_GAP_DP = 6
+        // The gap above and below a card, as item_feed_custom sets it. A
+        // full-page card has none of its own; the feed gives it this much
+        // above instead, so it stands off the card before it like any
+        // other (FeedFillPages).
+        const val CARD_GAP_DP = 6
 
         // An icon + label pill; also the feed's suggested-shortcut chip, so
         // both read as one family. The fill is a tint of the text color and

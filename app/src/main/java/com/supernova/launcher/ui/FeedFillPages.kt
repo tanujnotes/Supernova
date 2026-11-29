@@ -41,6 +41,15 @@ class FeedFillPages(
     // whole screen or pill, and never flings past it.
     private var revealing = false
 
+    // A full-page card has the whole screen right now: the status bar is
+    // away only while that holds, so scrolling off the card brings it
+    // back and snapping onto the card takes it away again.
+    private var covered = false
+    // Only changes are reported; the feed takes the opening state from
+    // the cards themselves, so the status bar does not flash in and out
+    // while the first layout settles.
+    var onCovered: ((Boolean) -> Unit)? = null
+
     // The list's top and bottom gaps (the system bars among them) ride on
     // the rows instead of the list's padding, so a full-page card, which
     // takes no gap, rests against the screen's edges and not inside them.
@@ -112,17 +121,31 @@ class FeedFillPages(
     // The pill follows the full-page card over the top edge: off the screen
     // while the card has it, sliding back in on the card's top edge as the
     // card is pulled down. Any other card leaves the pill where it is.
+    // Whether such a card has the whole screen goes out as well, for the
+    // status bar to follow (FeedController).
     private fun syncHeader() {
         val view = header ?: return
-        val lm = attached?.layoutManager
-        val covering = if (lm == null || headerSpace <= 0) {
+        val list = attached
+        val lm = list?.layoutManager
+        val onScreen = if (lm == null) {
             emptyList()
         } else {
             (0 until lm.childCount).mapNotNull { lm.getChildAt(it) }
                 .filter { it.bottom > 0 && isFill(lm.getPosition(it)) }
         }
-        val offset = covering.minOfOrNull { it.top - headerSpace }?.coerceIn(-headerSpace, 0) ?: 0
-        view.translationY = offset.toFloat()
+        if (headerSpace > 0) {
+            val offset = onScreen.minOfOrNull { it.top - headerSpace }?.coerceIn(-headerSpace, 0) ?: 0
+            view.translationY = offset.toFloat()
+        }
+        setCovered(list != null && onScreen.any { it.top <= 0 && it.bottom >= list.height })
+    }
+
+    // The full-page card has the screen edge to edge, or it no longer has:
+    // told once per change, never per scrolled pixel.
+    private fun setCovered(value: Boolean) {
+        if (value == covered) return
+        covered = value
+        onCovered?.invoke(value)
     }
 
     // The first card, when it is a full-page one standing down from the
@@ -175,8 +198,14 @@ class FeedFillPages(
             val position = parent.getChildAdapterPosition(view)
             if (position == RecyclerView.NO_POSITION) return
             // The first row clears the pill and its gap, a full-page card
-            // like any other; a full-page card takes no gap of its own.
-            outRect.top = if (position == 0) headerSpace else 0
+            // like any other. Lower down, a full-page card stands off the
+            // card before it by the gap any two cards have: its own row
+            // has no margins, so the space is given here.
+            outRect.top = when {
+                position == 0 -> headerSpace
+                isFill(position) -> parent.context.dp(CardViewBinder.CARD_GAP_DP)
+                else -> 0
+            }
             outRect.bottom = if (position == state.itemCount - 1 && !isFill(position)) edgeBottom else 0
         }
     }

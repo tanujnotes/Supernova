@@ -183,6 +183,12 @@ object CustomCardEditorSheet {
         fun refresh() {
             binding.cardHeightHint.visibility = if (draft.fillPage) View.VISIBLE else View.GONE
             binding.cardWidgetHeightStepper.visibility = if (draft.fillPage) View.GONE else View.VISIBLE
+            // The widget is the whole page, so shortcuts under it have
+            // nowhere to be: the list goes while Fullscreen is on, and
+            // the card keeps whatever it held for when it comes off.
+            val shortcuts = if (draft.fillPage) View.GONE else View.VISIBLE
+            binding.cardItemsRow.visibility = shortcuts
+            binding.cardItems.visibility = shortcuts
             // A fullscreen card is the feed's last page whatever else it
             // is, so there is no top to pin it to: the row greys out and
             // the switch goes off.

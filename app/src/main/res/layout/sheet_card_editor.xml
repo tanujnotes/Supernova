@@ -191,8 +191,11 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- The list: apps and shortcuts, or a widget's shortcuts. -->
+            <!-- The list: apps and shortcuts, or a widget's shortcuts.
+                 A fullscreen widget leaves no room for them, so the row
+                 and the list go. -->
             <LinearLayout
+                android:id="@+id/cardItemsRow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"

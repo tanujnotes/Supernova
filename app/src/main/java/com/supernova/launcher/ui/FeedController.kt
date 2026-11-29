@@ -447,6 +447,9 @@ class FeedController(
             }
         }
         rebuild()
+        // The page opens on the full-page card, so it has the screen from
+        // the first frame; the list says so again once it is laid out.
+        pageCovered = hasFullPageCard()
         applyStatusBar()
         ui?.feedRecycler?.post { fillPages?.showFillPage() }
     }
@@ -524,6 +527,8 @@ class FeedController(
         // the search pill's own button opens.
         if (rows.isEmpty()) rows.add(FeedAdapter.Row.Empty(readyMadeOff(prefs)))
         adapter.submit(rows)
+        // The last full-page card may have gone with this rebuild.
+        if (!hasFullPageCard()) pageCovered = false
         applyStatusBar()
     }
 
@@ -580,7 +585,13 @@ class FeedController(
         pane.feedRecycler.adapter = adapter
         pane.feedRecycler.itemAnimator = null
         fillPages = FeedFillPages(adapter, cardBinder) { cardDrag.holding }
-            .also { it.attach(pane.feedRecycler, pane.feedHeaderRow) }
+            .also {
+                it.attach(pane.feedRecycler, pane.feedHeaderRow)
+                it.onCovered = { covered ->
+                    pageCovered = covered
+                    applyStatusBar()
+                }
+            }
         pane.feedHeaderRow.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> applyPaneInsets() }
         applyPaneInsets()
         val list = pane.feedRecycler
@@ -712,10 +723,13 @@ class FeedController(
         fillPages?.setEdgeGaps(dp(LIST_BOTTOM_DP) + paneBars.bottom, pill + dp(LIST_TOP_DP))
     }
 
-    // The status bar goes while the page is open with a full-page card in
-    // it: that card's widget is the whole screen, status bar included.
+    // The status bar goes while a full-page card has the screen: its
+    // widget is the whole screen, status bar included. Scroll the page
+    // off that card and the bar comes back; snap onto it and it goes.
+    private var pageCovered = false
+
     private fun applyStatusBar() {
-        setStatusBarHidden(shown && hasFullPageCard())
+        setStatusBarHidden(shown && pageCovered)
     }
 
     private fun hasFullPageCard(): Boolean = viewModel.feedCards().any { it.fillPage }
