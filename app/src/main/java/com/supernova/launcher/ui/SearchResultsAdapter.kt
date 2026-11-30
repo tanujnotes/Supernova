@@ -406,7 +406,7 @@ class SearchResultsAdapter(
             val inflater = LayoutInflater.from(grid.context)
             while (grid.childCount < count) {
                 val tile = ItemDrawerAppBinding.inflate(inflater, grid, false)
-                PressScale.attach(tile.appIcon)
+                PressScale.attachIcon(tile.appIcon)
                 grid.addView(tile.root)
             }
             folders.forEachIndexed { index, folder ->

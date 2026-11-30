@@ -4,7 +4,7 @@
      clipToPadding on, the padding still cut it: in the dock, labels hidden,
      the shadow stopped dead at the icon's top and bottom edges.
      The label sits right under the icon, as in item_icon. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<com.supernova.launcher.ui.IconTileLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:foreground="@drawable/focus_icon"
@@ -32,4 +32,4 @@
         android:maxLines="2"
         android:textColor="@color/textPrimary"
         android:textSize="@dimen/text_secondary" />
-</LinearLayout>
+</com.supernova.launcher.ui.IconTileLayout>

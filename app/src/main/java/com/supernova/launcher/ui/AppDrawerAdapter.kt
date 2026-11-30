@@ -508,10 +508,10 @@ class AppDrawerAdapter(
     }
 
     private fun tileBinding(inflater: LayoutInflater, parent: ViewGroup) =
-        ItemDrawerAppBinding.inflate(inflater, parent, false).also { PressScale.attach(it.appIcon) }
+        ItemDrawerAppBinding.inflate(inflater, parent, false).also { PressScale.attachIcon(it.appIcon) }
 
     private fun rowBinding(inflater: LayoutInflater, parent: ViewGroup) =
-        ItemDrawerAppRowBinding.inflate(inflater, parent, false).also { PressScale.attach(it.appIcon) }
+        ItemDrawerAppRowBinding.inflate(inflater, parent, false).also { PressScale.attachIcon(it.appIcon) }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         when (holder) {

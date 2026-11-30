@@ -158,6 +158,6 @@ class LaunchPreviewView(
         const val CLOSE_MS = 240L
         const val LOOP_MS = CLOSE_AT + CLOSE_MS + 300L
         // As far as a pressed icon really dips.
-        const val PRESS_DEPTH = 1f - PressScale.PRESSED
+        const val PRESS_DEPTH = 1f - PressScale.ICON_PRESSED
     }
 }

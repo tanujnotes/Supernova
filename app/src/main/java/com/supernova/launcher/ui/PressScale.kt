@@ -27,6 +27,9 @@ import com.supernova.launcher.appGraph
 object PressScale {
 
     const val PRESSED = 0.97f
+
+    // An icon goes in further: its press is all the feedback it gives.
+    const val ICON_PRESSED = 0.92f
     private const val IN_MS = 100L
     private const val OUT_MS = 150L
     private const val RIPPLE_ALPHA = 0x33
@@ -34,8 +37,13 @@ object PressScale {
     private const val RGB = 0xFFFFFF
     private const val LIGHT_FILL = 0.4
 
-    fun attach(view: View) {
-        val press = Press(view)
+    fun attach(view: View) = attach(view, PRESSED)
+
+    // For an app's or a folder's icon image (see above).
+    fun attachIcon(view: View) = attach(view, ICON_PRESSED)
+
+    private fun attach(view: View, depth: Float) {
+        val press = Press(view, depth)
         view.stateListAnimator = StateListAnimator().apply {
             addState(intArrayOf(android.R.attr.state_pressed, android.R.attr.state_enabled), press.Step(inward = true))
             addState(intArrayOf(), press.Step(inward = false))
@@ -74,7 +82,7 @@ object PressScale {
         return ripple
     }
 
-    private class Press(private val view: View) {
+    private class Press(private val view: View, private val depth: Float) {
 
         // Pushed in by a step here, so a step out has something to undo.
         private var pushed = false
@@ -95,7 +103,7 @@ object PressScale {
                 val ms = if (prefs == null) 0L else Animations.duration(prefs, if (inward) IN_MS else OUT_MS)
                 pushed = inward && ms > 0L
                 if (ms > 0L) {
-                    setFloatValues(view.scaleX, if (inward) PRESSED else 1f)
+                    setFloatValues(view.scaleX, if (inward) depth else 1f)
                     duration = ms
                     super.start()
                 } else if (!inward) {

@@ -117,7 +117,7 @@ class FrequentAppsRowView @JvmOverloads constructor(
                 // The drawer tile's id: a drag lifts its picture from it, and
                 // a launch opens out of the icon rather than the whole cell.
                 id = R.id.appIcon
-                PressScale.attach(this)
+                PressScale.attachIcon(this)
                 val drawable = entry.icon
                 setImageDrawable(drawable?.constantState?.newDrawable(resources)?.mutate() ?: drawable)
             }
