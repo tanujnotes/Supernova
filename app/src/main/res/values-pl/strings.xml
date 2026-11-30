@@ -333,7 +333,6 @@
     <string name="badge_test_title">Powiadomienie testowe</string>
     <string name="badge_test_text">Ustawienia Supernova mają teraz plakietkę. Dotknij, aby ją wyczyścić.</string>
     <string name="badge_test_blocked">Supernova nie ma uprawnień do wysyłania powiadomień</string>
-    <string name="badge_test_badges_off">Wysłano. Włącz funkcję „Plakietki powiadomień”, aby zobaczyć plakietkę.</string>
     <string name="shortcut_unusable">Nie można użyć tego skrótu</string>
     <string name="pos_top_right">Prawy górny róg</string>
     <string name="pos_top_left">Lewy górny róg</string>

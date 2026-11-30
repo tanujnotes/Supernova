@@ -322,7 +322,6 @@
     <string name="badge_test_title">Notificación de prueba</string>
     <string name="badge_test_text">Ajustes de Supernova ya tiene una insignia. Toca para quitarla.</string>
     <string name="badge_test_blocked">Supernova no tiene permiso para enviar notificaciones</string>
-    <string name="badge_test_badges_off">Notificación enviada. Activa “Insignias de notificación” para ver la insignia.</string>
     <string name="shortcut_unusable">No se pudo usar ese acceso directo</string>
     <string name="pos_top_right">Arriba a la derecha</string>
     <string name="pos_top_left">Arriba a la izquierda</string>

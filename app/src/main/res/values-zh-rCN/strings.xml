@@ -300,7 +300,6 @@
     <string name="badge_test_title">测试通知</string>
     <string name="badge_test_text">“Supernova 设置”现在有角标了。点按即可清除。</string>
     <string name="badge_test_blocked">Supernova 未获准发送通知</string>
-    <string name="badge_test_badges_off">已发送。开启“通知角标”即可看到角标。</string>
     <string name="shortcut_unusable">无法使用该快捷方式</string>
     <string name="pos_top_right">右上角</string>
     <string name="pos_top_left">左上角</string>

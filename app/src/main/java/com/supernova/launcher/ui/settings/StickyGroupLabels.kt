@@ -23,6 +23,10 @@ class StickyGroupLabels(context: Context, private val adapter: SettingsAdapter) 
             stripPaint.color = value
         }
 
+    // How far down the stuck label covers the list, 0 while none is stuck.
+    var coveredTo = 0
+        private set
+
     private val gutter = context.resources.getDimensionPixelSize(R.dimen.settings_gutter)
     private val topPad = context.resources.getDimensionPixelSize(R.dimen.space_sm)
     private val stripPaint = Paint()
@@ -30,6 +34,7 @@ class StickyGroupLabels(context: Context, private val adapter: SettingsAdapter) 
     private var labelTitle = 0
 
     override fun onDrawOver(canvas: Canvas, parent: RecyclerView, state: RecyclerView.State) {
+        coveredTo = 0
         val top = firstVisible(parent) ?: return
         val position = parent.getChildAdapterPosition(top)
         val title = adapter.labelOver(position)
@@ -43,6 +48,7 @@ class StickyGroupLabels(context: Context, private val adapter: SettingsAdapter) 
             .filter { (at, _) -> at > position && adapter.isLabel(at) }
             .minOfOrNull { (_, child) -> child.top + child.translationY.toInt() }
         val shift = if (nextTop != null && nextTop < strip) nextTop - strip else 0
+        coveredTo = strip + shift
         canvas.withTranslation(0f, shift.toFloat()) {
             drawRect(0f, 0f, parent.width.toFloat(), strip.toFloat(), stripPaint)
             withTranslation(gutter.toFloat(), topPad.toFloat()) { view.draw(this) }

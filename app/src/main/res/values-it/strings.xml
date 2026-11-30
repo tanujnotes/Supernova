@@ -322,7 +322,6 @@
     <string name="badge_test_title">Notifica di prova</string>
     <string name="badge_test_text">Ora Impostazioni Supernova ha un badge. Tocca per rimuoverlo.</string>
     <string name="badge_test_blocked">Supernova non è autorizzata a inviare notifiche</string>
-    <string name="badge_test_badges_off">Notifica inviata. Attiva “Badge di notifica” per vedere il badge.</string>
     <string name="shortcut_unusable">Impossibile usare questa scorciatoia</string>
     <string name="pos_top_right">In alto a destra</string>
     <string name="pos_top_left">In alto a sinistra</string>

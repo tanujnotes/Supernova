@@ -322,7 +322,6 @@
     <string name="badge_test_title">Notificação de teste</string>
     <string name="badge_test_text">O ícone Configurações do Supernova agora tem um emblema. Toque para removê-lo.</string>
     <string name="badge_test_blocked">O Supernova não tem permissão para enviar notificações</string>
-    <string name="badge_test_badges_off">Notificação enviada. Ative Emblemas de notificação para ver o emblema.</string>
     <string name="shortcut_unusable">Não foi possível usar esse atalho</string>
     <string name="pos_top_right">Canto superior direito</string>
     <string name="pos_top_left">Canto superior esquerdo</string>

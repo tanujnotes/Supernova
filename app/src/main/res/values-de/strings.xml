@@ -311,7 +311,6 @@
     <string name="badge_test_title">Testbenachrichtigung</string>
     <string name="badge_test_text">„Supernova-Einstellungen“ hat jetzt ein Badge. Zum Entfernen tippen.</string>
     <string name="badge_test_blocked">Supernova darf keine Benachrichtigungen senden</string>
-    <string name="badge_test_badges_off">Gesendet. Schalte „Benachrichtigungs-Badges“ ein, um das Badge zu sehen.</string>
     <string name="shortcut_unusable">Diese Verknüpfung konnte nicht verwendet werden</string>
     <string name="pos_top_right">Oben rechts</string>
     <string name="pos_top_left">Oben links</string>

@@ -1344,15 +1344,26 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     // A row of the open page into view, flashed as a search landing is: where
-    // a greyed row that waits on it sends a tap (#323).
+    // a greyed row that waits on it sends a tap (#323). A row already in full
+    // view only flashes: the list stays where it is (#406).
     private fun showRow(@androidx.annotation.StringRes title: Int) {
-        val position = adapter.positionOf(title)
+        val position = adapter.reveal(title)
         if (position < 0) return
-        adapter.setHighlight(title)
-        (binding.settingsRecycler.layoutManager as? LinearLayoutManager)
-            ?.scrollToPositionWithOffset(position, dp(72))
+        if (!fullyInView(position)) {
+            (binding.settingsRecycler.layoutManager as? LinearLayoutManager)
+                ?.scrollToPositionWithOffset(position, dp(72))
+        }
         // A payload rebinds the row in place, so the flash isn't crossfaded.
         adapter.notifyItemChanged(position, SHOW_ROW)
+    }
+
+    // Whether all of a row shows, clear of the group label stuck over the
+    // top. A row just unfolded isn't laid out yet, so it doesn't.
+    private fun fullyInView(position: Int): Boolean {
+        val list = binding.settingsRecycler
+        if (list.hasPendingAdapterUpdates()) return false
+        val row = list.findViewHolderForAdapterPosition(position)?.itemView
+        return row != null && row.top >= stickyLabels.coveredTo && row.bottom <= list.height
     }
 
     private fun navigateTo(sectionTitleRes: Int, itemTitleRes: Int, flash: Boolean = true) {
@@ -2168,12 +2179,7 @@ class SettingsActivity : AppCompatActivity() {
                 Diagnostics.note("badge test", SupernovaNotificationListener.report(app))
             }, BADGE_REPORT_DELAY_MS)
         }
-        when {
-            !posted -> Toast.makeText(this, R.string.badge_test_blocked, Toast.LENGTH_LONG).show()
-            // Posted, but nothing will show it.
-            !viewModel.state.value.prefs.badges ->
-                Toast.makeText(this, R.string.badge_test_badges_off, Toast.LENGTH_LONG).show()
-        }
+        if (!posted) Toast.makeText(this, R.string.badge_test_blocked, Toast.LENGTH_LONG).show()
     }
 
     // "badge everything", so the dialog opens fully checked and re-checking

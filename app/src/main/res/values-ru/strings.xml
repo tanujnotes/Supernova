@@ -333,7 +333,6 @@
     <string name="badge_test_title">Тестовое уведомление</string>
     <string name="badge_test_text">Теперь у иконки «Настройки Supernova» есть бейдж. Нажмите, чтобы убрать его.</string>
     <string name="badge_test_blocked">У Supernova нет разрешения показывать уведомления</string>
-    <string name="badge_test_badges_off">Уведомление показано. Чтобы увидеть бейдж, включите «Бейджи уведомлений».</string>
     <string name="shortcut_unusable">Не удалось использовать этот ярлык</string>
     <string name="pos_top_right">Справа сверху</string>
     <string name="pos_top_left">Слева сверху</string>

@@ -139,6 +139,14 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
     fun positionOf(@StringRes titleRes: Int): Int =
         if (titleRes == 0) -1 else visible.indexOfFirst { it.title == titleRes }
 
+    // Sets the row to flash on its next bind and opens what folds it away.
+    // Its position, or -1 for a row the page doesn't show.
+    fun reveal(@StringRes titleRes: Int): Int {
+        setHighlight(titleRes)
+        if (positionOf(titleRes) < 0) rebuild()
+        return positionOf(titleRes).also { if (it < 0) clearHighlight() }
+    }
+
     // page names the list: a section's title, or 0 for one without
     // accordions. It picks which accordions are open.
     fun submit(items: List<SettingItem>, prefs: LauncherPrefs, @StringRes page: Int = 0, tiled: Boolean = false) {
@@ -203,7 +211,9 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             val shown = item.shownIn(prefs) && (!opensGroup || groupHasRows(index))
             if (!hidden && shown) out.add(item)
             if (item is SettingItem.Accordion) hidden = item.title !in open
-            if (item in nests && item.title !in open) folded = item.nestLevel
+            // A switch its page hides can't be opened, so it folds nothing:
+            // its rows go by their own conditions.
+            if (shown && item in nests && item.title !in open) folded = item.nestLevel
         }
         visible = out
         notifyDataSetChanged()

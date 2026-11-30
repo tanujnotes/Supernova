@@ -343,7 +343,6 @@
     <string name="badge_test_title">Test notification</string>
     <string name="badge_test_text">Supernova Settings has a badge now. Tap to clear it.</string>
     <string name="badge_test_blocked">Supernova isn\'t allowed to post notifications</string>
-    <string name="badge_test_badges_off">Posted. Turn on Notification badges to see the badge.</string>
     <string name="shortcut_unusable">That shortcut couldn\'t be used</string>
     <string name="pos_top_right">Top right</string>
     <string name="pos_top_left">Top left</string>

@@ -322,7 +322,6 @@
     <string name="badge_test_title">Notification de test</string>
     <string name="badge_test_text">Les paramètres de Supernova ont maintenant une pastille. Appuyez pour l’effacer.</string>
     <string name="badge_test_blocked">Supernova n’est pas autorisé à publier des notifications</string>
-    <string name="badge_test_badges_off">Publiée. Activez Pastilles de notification pour voir la pastille.</string>
     <string name="shortcut_unusable">Ce raccourci n’a pas pu être utilisé</string>
     <string name="pos_top_right">En haut à droite</string>
     <string name="pos_top_left">En haut à gauche</string>
