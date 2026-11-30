@@ -2,7 +2,8 @@
 <!-- clipChildren and clipToPadding off: an icon's shadow falls outside its
      image view, into this layout's padding (data/ShadowedIconDrawable). With
      clipToPadding on, the padding still cut it: in the dock, labels hidden,
-     the shadow stopped dead at the icon's top and bottom edges. -->
+     the shadow stopped dead at the icon's top and bottom edges.
+     The label sits right under the icon, as in item_icon. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -26,7 +27,6 @@
         android:id="@+id/appLabel"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_sm"
         android:paddingHorizontal="@dimen/space_xxs"
         android:gravity="center"
         android:maxLines="2"
