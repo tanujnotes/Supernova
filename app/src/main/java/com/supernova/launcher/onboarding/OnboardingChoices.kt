@@ -17,6 +17,7 @@ import com.supernova.launcher.ui.theme.PaletteSourceMode
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceStyle
+import com.supernova.launcher.ui.theme.ThemedColors
 import kotlin.math.abs
 import kotlin.random.Random
 
@@ -77,22 +78,23 @@ internal object OnboardingChoices {
 
             private val BAR_SURFACES = listOf(SurfaceId.SEARCH_BAR, SurfaceId.DRAWER_SEARCH_BAR)
 
-            // A search bar tinted as themed icons are (LauncherViewModel's
-            // themedIconColors): the palette's neutral plate with its glyph
-            // tone for the text and icons, dark at night and light by day.
-            private fun tintedBar(night: Boolean): SurfaceStyle {
-                val ink = ColorSpec(PaletteRole.PRIMARY, if (night) NIGHT_INK else DAY_INK)
-                return SurfaceStyle(
-                    surface = ColorSpec(PaletteRole.NEUTRAL, if (night) NIGHT_PLATE else DAY_PLATE),
-                    text = ink,
-                    accent = ink
-                )
-            }
-            private const val DAY_PLATE = 90
-            private const val NIGHT_PLATE = 20
-            private const val DAY_INK = 40
-            private const val NIGHT_INK = 80
-            private val TINTED_BARS = listOf(tintedBar(night = false), tintedBar(night = true))
+            // A search bar tinted as themed icons are (ThemedColors): their
+            // plate, with the glyph's colour for the text and icons, dark at
+            // night and light by day.
+            private fun tintedBar(night: Boolean): SurfaceStyle =
+                tintedBar(ThemedColors.plate(night).spec, ThemedColors.glyph(night).spec)
+
+            private fun tintedBar(plate: ColorSpec, ink: ColorSpec) =
+                SurfaceStyle(surface = plate, text = ink, accent = ink)
+
+            // The tints this step puts there, with the ones it put there up
+            // to v0.3.0, so those still come off.
+            private val TINTED_BARS = listOf(
+                tintedBar(night = false),
+                tintedBar(night = true),
+                tintedBar(ColorSpec(PaletteRole.NEUTRAL, 90), ColorSpec(PaletteRole.PRIMARY, 40)),
+                tintedBar(ColorSpec(PaletteRole.NEUTRAL, 20), ColorSpec(PaletteRole.PRIMARY, 80))
+            )
         }
     }
 

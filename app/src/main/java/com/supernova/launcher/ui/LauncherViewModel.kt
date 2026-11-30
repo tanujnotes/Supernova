@@ -697,8 +697,8 @@ class LauncherViewModel(
         }
     }
 
-    // Android-style themed-icon colors from the palette: a tonal plate with a
-    // contrasting tinted glyph, flipped for dark mode.
+    // Android's themed-icon colors from the palette (ThemedColors): a tonal
+    // plate with a contrasting tinted glyph, flipped for dark mode.
     private fun themedIconColors(prefs: com.supernova.launcher.data.LauncherPrefs): Pair<Int, Int> {
         val app = getApplication<Application>()
         val palette = com.supernova.launcher.ui.theme.PaletteFactory.resolve(
@@ -708,13 +708,8 @@ class LauncherViewModel(
             fallbackSeed = com.supernova.launcher.ui.theme.ThemeEngine.accentColor(app, prefs.accentColor)
         )
         val night = isNightMode(prefs)
-        val bg = palette.tone(
-            com.supernova.launcher.ui.theme.PaletteRole.NEUTRAL, if (night) 20 else 90
-        )
-        val fg = palette.tone(
-            com.supernova.launcher.ui.theme.PaletteRole.PRIMARY, if (night) 80 else 40
-        )
-        return bg to fg
+        val themed = com.supernova.launcher.ui.theme.ThemedColors
+        return themed.plate(night).of(palette) to themed.glyph(night).of(palette)
     }
 
     fun folderMembers(folderId: String): List<LauncherItem> {

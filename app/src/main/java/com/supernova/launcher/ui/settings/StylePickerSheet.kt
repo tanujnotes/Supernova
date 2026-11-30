@@ -37,6 +37,14 @@ import com.supernova.launcher.ui.theme.ToneRamp
 // the top re-resolves from a prefs copy so it always shows the real result.
 object StylePickerSheet {
 
+    // The palette's rows. SECONDARY has none: only the themed icons and the
+    // search bars tinted to match use it.
+    private val ROLE_ROWS = listOf(
+        PaletteRole.PRIMARY to R.string.style_role_primary,
+        PaletteRole.NEUTRAL to R.string.style_role_neutral,
+        PaletteRole.NEUTRAL_VARIANT to R.string.style_role_neutral_variant
+    )
+
     // Mirrors the curated list in SettingsActivity's color picker, minus the
     // Default entry - clearing a slot is the Default chip's job here.
     private val FIXED = listOf(
@@ -416,12 +424,7 @@ object StylePickerSheet {
             )
         }
 
-        for (role in PaletteRole.entries) {
-            val labelRes = when (role) {
-                PaletteRole.PRIMARY -> R.string.style_role_primary
-                PaletteRole.NEUTRAL -> R.string.style_role_neutral
-                PaletteRole.NEUTRAL_VARIANT -> R.string.style_role_neutral_variant
-            }
+        for ((role, labelRes) in ROLE_ROWS) {
             addRow(labelRes) { row ->
                 ToneRamp.TONES.forEach { tone ->
                     val spec = ColorSpec(role = role, tone = tone)

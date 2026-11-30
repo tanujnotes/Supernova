@@ -14,9 +14,11 @@ import kotlinx.serialization.json.Json
 // had its own and still does until it is styled.
 enum class SurfaceId { DRAWER, DOCK, FOLDER, POPUP, SEARCH_BAR, DRAWER_SEARCH_BAR, SETTINGS, HOME, CARDS }
 
-// Tonal-palette roles, matching Material's accent1/neutral1/neutral2 ramps.
+// Tonal-palette roles, matching Material's accent1/accent2/neutral1/neutral2
+// ramps. SECONDARY is the themed icons' dark plate (ThemedColors); the Style
+// picker doesn't offer it.
 @Serializable
-enum class PaletteRole { PRIMARY, NEUTRAL, NEUTRAL_VARIANT }
+enum class PaletteRole { PRIMARY, SECONDARY, NEUTRAL, NEUTRAL_VARIANT }
 
 // One color slot: a tone from the active palette, a fixed ARGB, or default
 // (fall through to the legacy pref, then the theme).
