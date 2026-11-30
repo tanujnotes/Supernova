@@ -144,6 +144,7 @@ class IconRenderer(context: Context) {
         val shouldNormalize = reshapeLegacy != ReshapeLegacy.OFF && isRawLegacy
         // The pane's outline, when there is one: the shadow keeps clear of it.
         val glassMask = drawSource(canvas, source, decoration, shapePath, glass)
+        if (decoration?.back != null && shapePath == null) return platedAsPackArt(bitmap, source, decoration, shape)
 
         // Glass sizes and places a legacy icon itself.
         var flat = if (shouldNormalize && glassMask == null) normalized(bitmap) else bitmap
@@ -255,11 +256,40 @@ class IconRenderer(context: Context) {
         val offset = (side - drawn) / 2
         source.setBounds(offset, offset, offset + drawn, offset + drawn)
         source.draw(Canvas(bitmap))
-        return when {
-            shadow -> withShadow(bitmap, inset = margin)
-            margin > 0 -> ShadowedIconDrawable(bitmap, margin)
-            else -> bitmap.toDrawable(resources)
+        return packArtDrawable(bitmap, margin)
+    }
+
+    private fun packArtDrawable(bitmap: Bitmap, margin: Int): Drawable = when {
+        shadow -> withShadow(bitmap, inset = margin)
+        margin > 0 -> ShadowedIconDrawable(bitmap, margin)
+        else -> bitmap.toDrawable(resources)
+    }
+
+    // An unthemed app on the pack's plate (back, mask, upon) is the pack's
+    // look as much as its art is, so it gets the size the art gets. Left at
+    // the icon's own size it sat a size below the pack's art beside it
+    // (#332). `plated` is the icon composed at the icon's size, which is
+    // what gets measured; at another size it is composed again rather than
+    // stretched.
+    private fun platedAsPackArt(
+        plated: Bitmap,
+        source: Drawable,
+        decoration: IconPackDecoration,
+        shape: IconShape
+    ): Drawable {
+        val size = iconSizePx
+        val drawn = (size * packArtFraction(plated.toDrawable(resources), shape, null)).roundToInt()
+        if (drawn == size) return packArtDrawable(plated, 0)
+        val margin = ((drawn - size + 1) / 2).coerceAtLeast(0)
+        val side = size + 2 * margin
+        val bitmap = createBitmap(side, side)
+        val offset = (side - drawn) / 2f
+        Canvas(bitmap).withTranslation(offset, offset) {
+            scale(drawn / size.toFloat(), drawn / size.toFloat())
+            drawSource(this, source, decoration, null, IconGlass.OFF)
         }
+        plated.recycle()
+        return packArtDrawable(bitmap, margin)
     }
 
     // An app shortcut's picture as a home icon. One that fills its frame (a
