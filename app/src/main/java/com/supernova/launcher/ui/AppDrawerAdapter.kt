@@ -129,7 +129,7 @@ class AppDrawerAdapter(
     // A grid row's height when the drawer's Rows share out its height (the
     // vertical grid with Rows set); 0 = the tile's own height.
     var tileHeightPx: Int = 0
-    // What a tile holds without its padding (measureTile): icon and
+    // What a tile holds without its padding (measureTile): icon, gap and
     // label as the labels wrap, and with the label on one line. A row
     // shorter than that fits the tile into it (DrawerTileFit); 0 = not
     // measured.

@@ -1571,6 +1571,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         column.addView(
             text,
             LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                .apply { topMargin = resources.getDimensionPixelSize(R.dimen.icon_label_gap) }
         )
         return column
     }

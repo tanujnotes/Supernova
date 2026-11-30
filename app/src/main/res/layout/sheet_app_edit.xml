@@ -65,7 +65,7 @@
                 android:id="@+id/previewLabel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_xs"
+                android:layout_marginTop="@dimen/icon_label_gap"
                 android:gravity="center_horizontal"
                 android:maxLines="1"
                 android:shadowColor="#99000000"

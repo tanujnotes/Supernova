@@ -9,6 +9,7 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
+import com.supernova.launcher.R
 import com.supernova.launcher.data.ContainerType
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LauncherItem
@@ -218,7 +219,7 @@ class HomePreviewView @JvmOverloads constructor(
             label.text = item.label
             label.maxLines = 1
             label.gravity = Gravity.CENTER_HORIZONTAL
-            label.setPadding(dp(2), dp(LABEL_GAP_DP), dp(2), 0)
+            label.setPadding(dp(2), resources.getDimensionPixelSize(R.dimen.icon_label_gap), dp(2), 0)
             LabelStyler.apply(label, prefs, onWallpaper = true, context = labelContext)
             column.addView(label, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         }
@@ -245,7 +246,6 @@ class HomePreviewView @JvmOverloads constructor(
         const val ICON_DP = 48
         const val ICON_INSET_DP = 8
         const val LABEL_ROOM_DP = 22
-        const val LABEL_GAP_DP = 4
         const val GRID_TOP_DP = 8
         const val GRID_GAP_DP = 8
         const val SIDE_PAD_DP = 8

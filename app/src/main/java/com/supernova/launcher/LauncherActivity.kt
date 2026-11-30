@@ -5044,9 +5044,10 @@ class LauncherActivity :
         val linePx = iconBinding.label.lineHeight
         val lines = iconBinding.label.maxLines
         val pad = iconBinding.root.paddingTop
+        val gap = resources.getDimensionPixelSize(R.dimen.icon_label_gap)
         return WorkspaceCanvas.IconFit(desktopIconBoxPx(prefs), pad) { size, room ->
             iconBinding.icon.updateLayoutParams { width = size; height = size }
-            fitDesktopLabel(iconBinding.label, textPx, linePx, lines, room)
+            fitDesktopLabel(iconBinding.label, textPx, linePx, lines, (room - gap).coerceAtLeast(0))
         }
     }
 

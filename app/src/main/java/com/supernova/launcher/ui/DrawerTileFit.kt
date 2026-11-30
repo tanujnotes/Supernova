@@ -3,6 +3,7 @@ package com.supernova.launcher.ui
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.ViewGroup
+import android.widget.LinearLayout
 import android.widget.TextView
 import com.supernova.launcher.R
 import com.supernova.launcher.databinding.ItemDrawerAppBinding
@@ -26,7 +27,7 @@ data class DrawerTileFit(
     val singleLine: Boolean,
     // Icon size, 1 at its own.
     val iconScale: Float,
-    // Label size, 1 at its own.
+    // Gap and label size, 1 at their own.
     val labelScale: Float = iconScale
 ) {
     companion object {
@@ -43,7 +44,7 @@ data class DrawerTileFit(
         }
 
         // rowPx: the row's height, 0 for the tile's own. paddingPx: the tile's
-        // own top and bottom padding. contentPx: its icon and label with
+        // own top and bottom padding. contentPx: its icon, gap and label with
         // the labels wrapping as set; compactPx: the same on one line. 0 for
         // either when not measured yet, which leaves the tile as it is.
         // iconPx: the icon box measured in those, 0 when unknown (everything
@@ -108,6 +109,13 @@ data class DrawerTileFit(
 
         private fun fitLabel(label: TextView, fit: DrawerTileFit) {
             if (fit.singleLine) LabelStyler.capLines(label, 1)
+            val ownGap = label.resources.getDimensionPixelSize(R.dimen.icon_label_gap)
+            val gap = (ownGap * fit.labelScale).roundToInt()
+            val params = label.layoutParams as LinearLayout.LayoutParams
+            if (params.topMargin != gap) {
+                params.topMargin = gap
+                label.layoutParams = params
+            }
             val lastSet = label.getTag(R.id.tag_tile_label_px) as? Float
             val base = (label.getTag(R.id.tag_tile_label_base_px) as? Float)
                 ?.takeIf { lastSet == label.textSize }

@@ -25,6 +25,7 @@
         android:id="@+id/label"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/icon_label_gap"
         android:paddingHorizontal="@dimen/space_xxs"
         android:gravity="center"
         android:maxLines="2"

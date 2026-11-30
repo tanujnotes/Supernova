@@ -24,6 +24,9 @@
     <dimen name="space_ml">20dp</dimen>
     <dimen name="space_lg">24dp</dimen>
     <dimen name="space_xl">32dp</dimen>
+    <!-- Between an app's icon and its label, the same wherever the launcher
+         draws one over the other (#398). -->
+    <dimen name="icon_label_gap">2dp</dimen>
     <!-- Widget picker: tallest a preview is drawn (it shows at its own size
          below that), and the size of the app icon that stands in for one. -->
     <dimen name="picker_card_radius">18dp</dimen>
