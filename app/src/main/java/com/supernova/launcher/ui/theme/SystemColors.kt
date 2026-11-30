@@ -21,6 +21,19 @@ object SystemColors {
         return keyOf(colors)
     }
 
+    // A quick look at the same palette, cheap enough for every style lookup:
+    // a colour from the middle of each of its ramps. Empty before Android 12.
+    fun sample(context: Context): List<Int> =
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+            emptyList()
+        } else {
+            listOf(
+                android.R.color.system_accent1_500, android.R.color.system_accent2_500,
+                android.R.color.system_accent3_500, android.R.color.system_neutral1_500,
+                android.R.color.system_neutral2_500
+            ).map(context::getColor)
+        }
+
     internal fun keyOf(colors: List<Int>): String {
         val bytes = ByteBuffer.allocate(colors.size * Int.SIZE_BYTES)
         colors.forEach(bytes::putInt)

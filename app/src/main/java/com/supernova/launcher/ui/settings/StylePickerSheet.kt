@@ -172,15 +172,10 @@ object StylePickerSheet {
             renderStrip()
             renderSwatches()
             // The home background is transparent by default and the drawer's
-            // field a faint tint, and a color picked without an opacity is
-            // drawn solid: the slider shows which.
-            val defaultOpacity = when (surfaceId) {
-                SurfaceId.HOME -> 0
-                SurfaceId.DRAWER_SEARCH_BAR -> DRAWER_FIELD_OPACITY
-                else -> null
-            }
-            if (defaultOpacity != null && style.alpha == null) {
-                val shown = if (style.surface.isDefault) defaultOpacity else FULL_OPACITY
+            // field a faint tint (solid to match themed icons), and a color
+            // picked without an opacity is drawn solid: the slider shows which.
+            if ((surfaceId == SurfaceId.HOME || surfaceId == SurfaceId.DRAWER_SEARCH_BAR) && style.alpha == null) {
+                val shown = (resolvedNow().surface ushr ALPHA_SHIFT) * FULL_OPACITY / ALPHA_MAX
                 binding.opacitySeek.progress = shown
                 binding.opacityValue.text = context.getString(R.string.opacity_percent, shown)
             }
@@ -491,5 +486,4 @@ object StylePickerSheet {
     private const val FULL_OPACITY = 100
     private const val ALPHA_SHIFT = 24
     private const val ALPHA_MAX = 255
-    private const val DRAWER_FIELD_OPACITY = 14
 }

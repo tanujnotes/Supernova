@@ -11,8 +11,6 @@ import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.ui.LabelFont
 import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.theme.AccentColor
-import com.supernova.launcher.ui.theme.ColorSpec
-import com.supernova.launcher.ui.theme.PaletteRole
 import com.supernova.launcher.ui.theme.PaletteSourceMode
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.SurfaceId
@@ -57,10 +55,10 @@ internal object OnboardingChoices {
             var styles = StyleConfig.decode(prefs.styleConfig)
             for (bar in BAR_SURFACES) {
                 styles = when {
-                    themed -> styles.with(bar, tintedBar(night))
+                    themed -> styles.with(bar, ThemedColors.bar(night))
                     // Only the tint this step put there comes off; a style
                     // set in the Style tab stays.
-                    styles.styleFor(bar) in TINTED_BARS -> styles.with(bar, SurfaceStyle())
+                    styles.styleFor(bar) in ThemedColors.TINTED_BARS -> styles.with(bar, SurfaceStyle())
                     else -> styles
                 }
             }
@@ -77,24 +75,6 @@ internal object OnboardingChoices {
                 entries.firstOrNull { it.glass == prefs.iconGlass && it.themed == prefs.themedIcons }
 
             private val BAR_SURFACES = listOf(SurfaceId.SEARCH_BAR, SurfaceId.DRAWER_SEARCH_BAR)
-
-            // A search bar tinted as themed icons are (ThemedColors): their
-            // plate, with the glyph's colour for the text and icons, dark at
-            // night and light by day.
-            private fun tintedBar(night: Boolean): SurfaceStyle =
-                tintedBar(ThemedColors.plate(night).spec, ThemedColors.glyph(night).spec)
-
-            private fun tintedBar(plate: ColorSpec, ink: ColorSpec) =
-                SurfaceStyle(surface = plate, text = ink, accent = ink)
-
-            // The tints this step puts there, with the ones it put there up
-            // to v0.3.0, so those still come off.
-            private val TINTED_BARS = listOf(
-                tintedBar(night = false),
-                tintedBar(night = true),
-                tintedBar(ColorSpec(PaletteRole.NEUTRAL, 90), ColorSpec(PaletteRole.PRIMARY, 40)),
-                tintedBar(ColorSpec(PaletteRole.NEUTRAL, 20), ColorSpec(PaletteRole.PRIMARY, 80))
-            )
         }
     }
 

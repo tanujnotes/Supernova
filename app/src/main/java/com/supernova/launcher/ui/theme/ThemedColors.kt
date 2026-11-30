@@ -19,6 +19,36 @@ object ThemedColors {
 
     fun glyph(night: Boolean): PaletteTone = if (night) NIGHT_GLYPH else DAY_GLYPH
 
+    // A search bar in the icons' colours: their plate, with the glyph's
+    // colour for the text and icons.
+    fun bar(night: Boolean): SurfaceStyle = bar(plate(night).spec, glyph(night).spec)
+
+    private fun bar(plate: ColorSpec, ink: ColorSpec) = SurfaceStyle(surface = plate, text = ink, accent = ink)
+
+    // The bars the setup's Tinted finish stores, dark or light as the
+    // launcher was then, and the ones it stored up to v0.3.0.
+    val TINTED_BARS: List<SurfaceStyle> by lazy {
+        listOf(
+            bar(night = false),
+            bar(night = true),
+            bar(ColorSpec(PaletteRole.NEUTRAL, tone = 90), ColorSpec(PaletteRole.PRIMARY, tone = 40)),
+            bar(ColorSpec(PaletteRole.NEUTRAL, tone = 20), ColorSpec(PaletteRole.PRIMARY, tone = 80))
+        )
+    }
+
+    // A search bar's style: its own, or with Themed icons on, the icons'
+    // colours as they are now for one with no colours of its own. Those the
+    // setup's Tinted finish stored aren't its own: left as they were, they
+    // stayed dark or light when the icons turned. Its opacity stays either
+    // way.
+    fun barStyle(own: SurfaceStyle, themedIcons: Boolean, night: Boolean): SurfaceStyle {
+        val colors = SurfaceStyle(surface = own.surface, text = own.text, accent = own.accent)
+        val plain = colors.isEmpty() || colors in TINTED_BARS
+        if (!themedIcons || !plain) return own
+        val themed = bar(night)
+        return own.copy(surface = themed.surface, text = themed.text, accent = themed.accent)
+    }
+
     // The context in the launcher's dark or light rather than its own, for
     // reading system colours outside an activity: from Android 17 some
     // palette colours differ between the two (#423).
