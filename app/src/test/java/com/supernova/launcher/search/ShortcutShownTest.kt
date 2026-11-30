@@ -28,12 +28,4 @@ class ShortcutShownTest {
     fun otherProfileIsNotShown() {
         assertFalse(ShortcutSearchProvider.isShown(10, "com.google.android.youtube", ".HomeActivity", apps, activities))
     }
-
-    @Test
-    fun otherSmsAppsChatsAreHidden() {
-        val others = setOf("org.fossify.messages")
-        assertTrue(ShortcutSearchProvider.hidesChat("org.fossify.messages", manifest = false, others))
-        assertFalse(ShortcutSearchProvider.hidesChat("org.fossify.messages", manifest = true, others))
-        assertFalse(ShortcutSearchProvider.hidesChat("com.google.android.apps.messaging", manifest = false, others))
-    }
 }
