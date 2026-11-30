@@ -49,8 +49,9 @@ object LabelStyler {
     // app surface read like the rest of that surface's text, its style's
     // text color and minimum contrast included, which unstyled is the theme's
     // (the dock's, light like the wallpaper's). The dock counts as a surface
-    // only while it draws a background. With no user color set, each surface
-    // needs its own default, so the caller says which it is. The context
+    // only while it draws a background. Label color covers the home screen
+    // and every surface whose style picks no text color. With neither set,
+    // each needs its own default, so the caller says which it is. The context
     // resolves per-surface overrides (labelConfig pref); every unset field
     // inherits the desktop label prefs.
     fun apply(
@@ -69,14 +70,17 @@ object LabelStyler {
                 SurfaceId.DOCK.takeIf { prefs.dockBgStyle != DockBgStyle.NONE }
             LabelContext.DESKTOP -> null
         }
+        val look = surface?.let { Styles.resolve(view.context, prefs).of(it) }
         val fallback = when {
-            surface != null -> Styles.resolve(view.context, prefs).of(surface).text
+            look != null -> look.text
             onWallpaper -> view.context.getColor(R.color.onWallpaper)
             else -> view.context.getColor(R.color.textPrimary)
         }
         val size = (override.size ?: prefs.labelSize).coerceIn(9, 18)
         view.setTextSize(TypedValue.COMPLEX_UNIT_SP, size.toFloat())
-        view.setTextColor(parseColor(prefs.labelColor, fallback))
+        // A text color picked for the surface is the more particular choice:
+        // with Label color first, the Text tab never reached the labels (#416).
+        view.setTextColor(if (look?.textPicked == true) look.text else parseColor(prefs.labelColor, fallback))
         view.typeface = typefaceFor(override.font?.let(LabelFont::fromName) ?: prefs.labelFont)
         applyLines(view, prefs, context, inGrid)
         if (override.shadow ?: prefs.labelShadow) {

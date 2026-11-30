@@ -2228,11 +2228,12 @@ class DrawerController(
         binding.drawerFrequentRow.bindLabeled(entries, textColor, columns, sidePaddingDp = 0, look = look)
     }
 
-    // The label prefs LabelStyler reads for the drawer and the badge prefs
-    // decorateIcon reads, so a change to any of them rebinds the recents row.
+    // The label prefs LabelStyler reads for the drawer (its style too) and the
+    // badge prefs decorateIcon reads, so a change to any of them rebinds the
+    // recents row.
     private fun styleKey(prefs: LauncherPrefs): String =
         listOf(
-            prefs.labelSize, prefs.labelColor, prefs.labelShadow, prefs.labelFont,
+            prefs.styleConfig, prefs.labelSize, prefs.labelColor, prefs.labelShadow, prefs.labelFont,
             prefs.labelSingleLine, LabelStyler.evenRows(LabelContext.DRAWER, prefs),
             prefs.labelConfig, prefs.drawerLabels,
             prefs.badges, prefs.badgeStyle, prefs.badgeCounts, prefs.badgeApps,

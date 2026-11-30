@@ -13,7 +13,9 @@ class ResolvedSurface(
     val accent: Int,
     // [topLeft, topRight, bottomRight, bottomLeft] in dp, or null for the
     // surface's built-in shape.
-    val cornerRadiiDp: FloatArray?
+    val cornerRadiiDp: FloatArray?,
+    // Whether the style picks the text color, rather than leaving it default.
+    val textPicked: Boolean = false
 )
 
 class ResolvedStyles(private val surfaces: Map<SurfaceId, ResolvedSurface>) {
@@ -136,7 +138,8 @@ object Styles {
                 // an older Style tab stored for another surface goes unread.
                 cornerRadiiDp = style.cornerRadii?.takeIf { id == SurfaceId.FOLDER }?.let { radii ->
                     FloatArray(4) { radii.getOrElse(it) { 0f } }
-                }
+                },
+                textPicked = styledText != null
             )
         }
 
@@ -150,6 +153,7 @@ object Styles {
         val folderLegacy = LabelStyler.parseColor(
             prefs.folderBgColor, themeSurface
         )
+        val folderText = folderText(config.styleFor(SurfaceId.FOLDER), palette, folderLegacy, themeText, onWallpaper)
 
         val drawer = resolved(
             SurfaceId.DRAWER, drawerLegacy, themeText, prefs.drawerBgOpacity,
@@ -172,9 +176,7 @@ object Styles {
                 SurfaceId.DOCK to resolved(
                     SurfaceId.DOCK, (0xFF shl 24) or DOCK_BASE_RGB, onWallpaper, prefs.dockBgOpacity
                 ),
-                SurfaceId.FOLDER to resolved(
-                    SurfaceId.FOLDER, folderLegacy, themeText, null
-                ),
+                SurfaceId.FOLDER to resolved(SurfaceId.FOLDER, folderLegacy, folderText, null),
                 SurfaceId.POPUP to popup,
                 SurfaceId.CARDS to cards,
                 SurfaceId.SEARCH_BAR to resolved(
@@ -202,6 +204,22 @@ object Styles {
         } else {
             { base, alpha -> drawerText(base, alpha, onWallpaper) }
         }
+
+    // With no text color picked, the folder's text is read off its own
+    // color, as the drawer's is: the theme's alone left a dark folder in
+    // light mode with a dark title. A see-through folder keeps the theme's:
+    // its color says little about what the text is read on.
+    private fun folderText(
+        style: SurfaceStyle,
+        palette: TonalPalette,
+        defaultSurface: Int,
+        themeText: Int,
+        onWallpaper: Int
+    ): Int {
+        val base = colorFor(style.surface, palette) ?: defaultSurface
+        val alpha = style.alpha ?: (android.graphics.Color.alpha(base) / MAX_ALPHA)
+        return if (isSeeThrough(alpha)) themeText else Contrast.readableOn(base, DARK_TEXT, onWallpaper)
+    }
 
     private fun colorFor(spec: ColorSpec, palette: TonalPalette): Int? = when {
         spec.fixed != null -> runCatching { android.graphics.Color.parseColor(spec.fixed) }.getOrNull()

@@ -247,7 +247,8 @@ class AppDrawerAdapter(
                 labelPrefs?.let { LabelStyler.evenRows(LabelContext.DRAWER, it) } !=
                 LabelStyler.evenRows(LabelContext.DRAWER, prefs) ||
                 labelPrefs?.labelConfig != prefs.labelConfig ||
-                // Unset, the label color is the drawer surface's text color.
+                // The drawer surface's text color, picked or with no label
+                // color set, is the labels'.
                 labelPrefs?.styleConfig != prefs.styleConfig ||
                 labelPrefs?.drawerBgColor != prefs.drawerBgColor ||
                 labelPrefs?.paletteSource != prefs.paletteSource ||
