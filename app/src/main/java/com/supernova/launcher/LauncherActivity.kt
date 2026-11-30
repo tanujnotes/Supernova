@@ -677,7 +677,8 @@ class LauncherActivity :
         setContentView(binding.root)
         rememberConfiguration(resources.configuration)
         setUpEdgeToEdge()
-        // A theme flip recreates this activity with no pref changing.
+        // A theme flip, or new system colors, recreates this activity with no
+        // pref changing; by now its colors are the new ones.
         viewModel.refreshThemedIcons()
 
         widgets = WidgetController(this, binding, viewModel, host = this)
@@ -953,6 +954,9 @@ class LauncherActivity :
         WallpaperManager.OnColorsChangedListener { _, which ->
             if (which and WallpaperManager.FLAG_SYSTEM != 0) {
                 com.supernova.launcher.ui.theme.Styles.onWallpaperChanged()
+                // A Wallpaper palette's themed icons: nothing recreates the
+                // activity for that one.
+                viewModel.refreshThemedIcons()
                 // Based-on-wallpaper status icons; the guard skips it when
                 // their colour stays.
                 applySystemChrome(viewModel.state.value.prefs)

@@ -286,7 +286,8 @@ class AppCatalog(
         val sourceDir = job.info?.applicationInfo?.sourceDir ?: return null
         val themed = themedIcons || override?.iconVariant == "THEMED"
         return "$sourceDir|${java.io.File(sourceDir).lastModified()}|${override?.hashCode()}|" +
-            "${iconRenderer.resolutionScale}|" + (if (themed) "$themedIconBg/$themedIconFg" else "")
+            "${iconRenderer.resolutionScale}|" + (if (themed) "$themedIconBg/$themedIconFg" else "") +
+            iconPacks.systemColorsFor(override?.iconPackPackage)
     }
 
     // Every setting the icons share; a change starts a new disk folder.
@@ -448,10 +449,11 @@ class AppCatalog(
 
     // The launcher turned dark or light (#288). True when the icons were
     // dropped: only a pack with night icons changes, and every icon then
-    // draws again from its other half. Before the pack is loaded this only
-    // sets the mode the load reads it in.
-    fun applyNight(night: Boolean): Boolean = synchronized(renderLock) {
-        if (!iconPacks.setNight(night)) return false
+    // draws again from its other half. Or Android's palette changed, which
+    // any pack may draw in (SystemColors). Before the pack is loaded this
+    // only sets what the load reads it in.
+    fun applyNight(night: Boolean, systemColors: String): Boolean = synchronized(renderLock) {
+        if (!(iconPacks.setNight(night) or iconPacks.setSystemColors(systemColors))) return false
         iconCache.evictAll()
         dominantColors.clear()
         true

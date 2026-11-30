@@ -103,6 +103,36 @@ class IconPackRepository(private val context: Context) {
         return true
     }
 
+    // Android's palette (SystemColors), which a pack's icons may be drawn in.
+    // Nothing tells reliably whether one uses it, so any pack's icons may.
+    private var systemColors = ""
+
+    // With no pack applied: an icon of one has still been asked for, picked
+    // for an app, a folder or a shortcut.
+    @Volatile private var packsUsed = false
+
+    // True when the palette changed and a pack's icons may have been drawn in
+    // the old one: packs are opened afresh, and the caller has to draw every
+    // icon again.
+    @Synchronized
+    fun setSystemColors(value: String): Boolean {
+        if (value == systemColors) return false
+        systemColors = value
+        synchronized(browsed) { browsed.evictAll() }
+        val applied = loadedPackage?.takeIf { it.isNotBlank() }
+        if (applied != null) {
+            openResources(applied)?.let { packResources = it }
+            loadDecoration()
+        }
+        return applied != null || packsUsed
+    }
+
+    // The palette one icon's disk entry depends on: none without a pack's art.
+    fun systemColorsFor(pickedPack: String?): String {
+        if (pickedPack != null) packsUsed = true
+        return if (pickedPack == null && loadedPackage.isNullOrBlank()) "" else systemColors
+    }
+
     // The pack's plates, drawn from its resources as they now are.
     private fun loadDecoration() {
         backDrawables = backNames.mapNotNull { drawableByName(it) }
@@ -142,6 +172,7 @@ class IconPackRepository(private val context: Context) {
     // bitmaps ship in, as the applied pack's icons are (see decodeDensity).
     @android.annotation.SuppressLint("DiscouragedApi")
     fun drawable(packageName: String, name: String): Drawable? {
+        packsUsed = true
         val pack = browse(packageName) ?: return null
         val known = synchronized(pack) { pack.ids }?.get(name)
         val id = (known ?: pack.resources.getIdentifier(name, "drawable", packageName)).takeIf { it != 0 }
