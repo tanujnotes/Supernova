@@ -15,6 +15,7 @@ import com.supernova.launcher.R
 import com.supernova.launcher.data.AppCatalog
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.PausedApps
 import com.supernova.launcher.databinding.ItemDrawerAppBinding
 import com.supernova.launcher.databinding.ItemSearchCalcBinding
 import com.supernova.launcher.databinding.ItemSearchDividerBinding
@@ -35,12 +36,12 @@ import kotlin.math.roundToInt
 class SearchResultsAdapter(
     private val appCatalog: AppCatalog,
     private val callbacks: Callbacks,
-    // The serials of the paused work profiles, whose apps show greyed.
-    private val pausedProfiles: () -> Set<Long> = { emptySet() }
+    // The paused apps, which show greyed.
+    private val pausedApps: () -> PausedApps = { PausedApps() }
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     private fun iconFor(app: LaunchableApp) =
-        PausedIcon.of(appCatalog.iconFor(app), app.userSerial in pausedProfiles())
+        PausedIcon.of(appCatalog.iconFor(app), pausedApps().isPaused(app.userSerial, app.packageName))
 
     class Callbacks(
         val onApp: (View, LaunchableApp) -> Unit,

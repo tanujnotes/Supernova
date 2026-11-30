@@ -41,6 +41,14 @@ class AppChanges(
             override fun onPackagesUnavailable(packageNames: Array<out String>, user: UserHandle, replacing: Boolean) {
                 dispatch(AppChange.Updated(serialFor(user)))
             }
+
+            override fun onPackagesSuspended(packageNames: Array<out String>, user: UserHandle) {
+                dispatch(AppChange.Suspension)
+            }
+
+            override fun onPackagesUnsuspended(packageNames: Array<out String>, user: UserHandle) {
+                dispatch(AppChange.Suspension)
+            }
         }
         callback = created
         launcherApps.registerCallback(created, Handler(Looper.getMainLooper()))

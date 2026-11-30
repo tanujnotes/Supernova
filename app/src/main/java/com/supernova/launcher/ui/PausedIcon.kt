@@ -7,24 +7,25 @@ import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.drawable.Drawable
+import com.supernova.launcher.data.LauncherItem
 
-// A paused work app's icon: grey, lifted halfway to white and a little see
-// through, the way the system launcher shows apps it can't open until work
-// apps are turned back on. Drawn through a layer, so it works on any icon
-// (adaptive, pack, folder plate, monogram) without touching the shared,
-// cached drawable underneath.
+// A paused app's icon (PausedApps: a paused work app, or a suspended one):
+// grey, lifted halfway to white and a little see through, the way the system
+// launcher shows apps it can't open until they are turned back on. Drawn
+// through a layer, so it works on any icon (adaptive, pack, folder plate,
+// monogram) without touching the shared, cached drawable underneath.
 object PausedIcon {
 
     fun of(icon: Drawable?, paused: Boolean): Drawable? =
         if (icon == null || !paused) icon else PausedIconDrawable(icon)
 
-    fun of(icon: Drawable?, state: LauncherUiState, userSerial: Long): Drawable? =
-        of(icon, userSerial in state.pausedWorkProfiles)
+    fun of(icon: Drawable?, state: LauncherUiState, userSerial: Long, packageName: String?): Drawable? =
+        of(icon, state.pausedApps.isPaused(userSerial, packageName))
 
     // An item's part of a bind signature (home pages, the dock): pausing or
-    // turning work apps back on changes only how their icons look.
-    fun mark(state: LauncherUiState, userSerial: Long): String =
-        if (userSerial in state.pausedWorkProfiles) ":paused" else ""
+    // turning an app back on changes only how its icons look.
+    fun mark(state: LauncherUiState, item: LauncherItem): String =
+        if (state.pausedApps.isPaused(item.userSerial, item.packageName)) ":paused" else ""
 
     // Grey first, then each channel halfway to white, then the alpha.
     internal fun matrix(): ColorMatrix {

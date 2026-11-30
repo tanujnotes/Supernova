@@ -77,6 +77,7 @@ import com.supernova.launcher.data.LARGE_ICON_SPAN
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.isLargeIcon
 import com.supernova.launcher.data.LauncherRepository
+import com.supernova.launcher.data.SystemApps
 import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.databinding.ActivityLauncherBinding
 import com.supernova.launcher.databinding.DialogMoveToDrawerBinding
@@ -1966,11 +1967,13 @@ class LauncherActivity :
                             last.model.appOverrides != state.model.appOverrides)
                     ) {
                         search.refresh()
-                    } else if (last != null && last.pausedWorkProfiles != state.pausedWorkProfiles) {
-                        // Work apps pausing or turning back on greys or
-                        // restores their icons in the results.
+                    } else if (last != null && last.pausedApps != state.pausedApps) {
+                        // Apps pausing or turning back on greys or restores
+                        // their icons in the results.
                         search.refresh()
                     }
+                    // And in an open folder, which draws its icons only once.
+                    if (last != null && last.pausedApps != state.pausedApps) activeFolderAdapter?.refreshIcons()
                     workspaceAdapter.refresh()
                     workspaceAdapter.recenterIfNeeded(binding.workspacePager)
                     drag.carryOverToNewPage()
@@ -2237,7 +2240,7 @@ class LauncherActivity :
             "${item.id}:${item.rank}:${item.label}:${item.packageName}/${item.className}" +
                 // The swipes decide the icon's touch handling and its mark.
                 ":${item.swipeAction}:${item.swipeActionDown}:${item.swipeToOpen}" +
-                PausedIcon.mark(state, item.userSerial) +
+                PausedIcon.mark(state, item) +
                 FolderIconDrawable.customIconKey(item) +
                 // A folder's icon is drawn from its members, which are not
                 // dock items themselves, or from its own custom icon.
@@ -3389,8 +3392,16 @@ class LauncherActivity :
             viewModel.appCatalog().openAppInfo(app.packageName, app.className, app.userSerial)
         }
         if (PopupExtraRow.UNINSTALL in extras) {
-            menu.addRow(getString(R.string.uninstall), R.drawable.ic_menu_uninstall, MenuPlace.REMOVE) {
-                startActivity(viewModel.appCatalog().uninstallIntent(app.packageName, app.userSerial))
+            val catalog = viewModel.appCatalog()
+            val system = SystemApps.isSystem(this, app.packageName, catalog.userForSerial(app.userSerial)) == true
+            menu.addRow(
+                getString(R.string.uninstall), R.drawable.ic_menu_uninstall, MenuPlace.REMOVE, dimmed = system
+            ) {
+                if (system) {
+                    Toast.makeText(this, R.string.uninstall_system_app, Toast.LENGTH_SHORT).show()
+                } else {
+                    startActivity(catalog.uninstallIntent(app.packageName, app.userSerial))
+                }
             }
         }
         menu.addRow(getString(R.string.edit), R.drawable.ic_menu_edit) {

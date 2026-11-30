@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui
 
+import com.supernova.launcher.data.PausedApps
 import com.supernova.launcher.data.PrivateSpace
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -18,8 +19,16 @@ class LauncherUiStatePageOnlyTest {
     fun workAppsPausingIsNotOnlyAPageMove() {
         // The app list stays the same when work apps pause, so this was the
         // only change, and the drawer never heard of it.
-        assertFalse(base.copy(pausedWorkProfiles = setOf(10L)).onlyPageMovedFrom(base))
-        assertFalse(base.onlyPageMovedFrom(base.copy(pausedWorkProfiles = setOf(10L))))
+        val paused = base.copy(pausedApps = PausedApps(workProfiles = setOf(10L)))
+        assertFalse(paused.onlyPageMovedFrom(base))
+        assertFalse(base.onlyPageMovedFrom(paused))
+    }
+
+    @Test
+    fun anAppBeingSuspendedIsNotOnlyAPageMove() {
+        val suspended = base.copy(pausedApps = PausedApps(suspended = setOf("0/a.b")))
+        assertFalse(suspended.onlyPageMovedFrom(base))
+        assertFalse(base.onlyPageMovedFrom(suspended))
     }
 
     @Test

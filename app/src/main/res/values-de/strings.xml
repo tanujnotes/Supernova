@@ -14,6 +14,7 @@
     <string name="add_to_home">Zum Startbildschirm</string>
     <string name="app_info">App-Info</string>
     <string name="uninstall">Deinstallieren</string>
+    <string name="uninstall_system_app">System-Apps können nicht deinstalliert werden</string>
     <string name="remove">Entfernen</string>
     <string name="save">Speichern</string>
     <string name="cancel">Abbrechen</string>

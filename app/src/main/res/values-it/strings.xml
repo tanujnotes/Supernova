@@ -14,6 +14,7 @@
     <string name="add_to_home">Aggiungi alla Home</string>
     <string name="app_info">Informazioni app</string>
     <string name="uninstall">Disinstalla</string>
+    <string name="uninstall_system_app">Le app di sistema non si possono disinstallare</string>
     <string name="remove">Rimuovi</string>
     <string name="save">Salva</string>
     <string name="cancel">Annulla</string>

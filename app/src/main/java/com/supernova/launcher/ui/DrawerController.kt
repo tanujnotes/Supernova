@@ -25,6 +25,7 @@ import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.IconThread
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.PausedApps
 import com.supernova.launcher.runLogged
 import com.supernova.launcher.search.AppSearchProvider
 import com.supernova.launcher.databinding.ActivityLauncherBinding
@@ -1827,10 +1828,10 @@ class DrawerController(
         // A tile's content height follows the icon size and the labels.
         if (adapter.setDisplay(drawerScale, state.prefs.drawerLabels, state.prefs)) refreshGridRows(state.prefs)
         rebuildTabs(state.prefs)
-        // Work apps pausing or turning back on greys or restores their icons
+        // Apps pausing or turning back on greys or restores their icons
         // in the list and the recents row alike.
-        val pausedChanged = state.pausedWorkProfiles != lastPaused
-        lastPaused = state.pausedWorkProfiles
+        val pausedChanged = state.pausedApps != lastPaused
+        lastPaused = state.pausedApps
         if (pausedChanged) frequentRowKey = null
         val iconsChanged = state.iconGeneration != lastIconGeneration || pausedChanged
         lastIconGeneration = state.iconGeneration
@@ -2153,7 +2154,7 @@ class DrawerController(
     // Last icon generation the list was bound at; a change means per-app
     // icons moved even though the app list is identical (DiffUtil would skip).
     private var lastIconGeneration = -1
-    private var lastPaused: Set<Long> = emptySet()
+    private var lastPaused = PausedApps()
 
     private fun updateFrequentRow() {
         val prefs = viewModel.state.value.prefs

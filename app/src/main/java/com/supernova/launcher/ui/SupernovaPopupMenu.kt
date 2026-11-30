@@ -18,6 +18,10 @@ import android.widget.PopupWindow
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.annotation.DrawableRes
+import androidx.core.view.AccessibilityDelegateCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import androidx.core.view.children
 import com.supernova.launcher.R
 import com.supernova.launcher.data.SettingEnumSerializer
 import com.supernova.launcher.ui.theme.ResolvedSurface
@@ -269,17 +273,23 @@ class SupernovaPopupMenu(
         rowCount++
     }
 
+    // dimmed: greyed, for an action this item can't have. It still takes a
+    // tap, for onClick to say why.
     fun addRow(
         label: CharSequence,
         @DrawableRes icon: Int,
         place: MenuPlace = MenuPlace.ACTION,
+        dimmed: Boolean = false,
         onClick: () -> Unit
     ) {
         beginGroup(Group.MAIN)
         if (actionIcons) {
-            places[addActionIcon(label, icon, onClick)] = place
+            val button = addActionIcon(label, icon, onClick)
+            if (dimmed) dim(button, listOf(button))
+            places[button] = place
         } else {
             val row = buildRow(label, MenuIcon.Glyph(icon), sub = false, onClick)
+            if (dimmed) dim(row, row.children.toList())
             val next = places.entries.firstOrNull { it.value > place }?.key
             // At the end, unless rows that go after it are in already.
             content.addView(row, next?.let(content::indexOfChild) ?: -1)
@@ -287,6 +297,18 @@ class SupernovaPopupMenu(
             if (next != null) sortPlaces()
         }
         rowCount++
+    }
+
+    // Only what the action draws fades, not its pill; a screen reader says
+    // it is disabled.
+    private fun dim(action: View, drawn: List<View>) {
+        drawn.forEach { it.alpha = DIMMED_ALPHA }
+        ViewCompat.setAccessibilityDelegate(action, object : AccessibilityDelegateCompat() {
+            override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
+                super.onInitializeAccessibilityNodeInfo(host, info)
+                info.isEnabled = false
+            }
+        })
     }
 
     // The actions' rows or icons and their places, in the order shown.
@@ -573,7 +595,7 @@ class SupernovaPopupMenu(
         icon: MenuIcon,
         sub: Boolean,
         onClick: () -> Unit
-    ): View {
+    ): LinearLayout {
         val iconView = MenuIcon.view(context, icon, textColor)
         val row = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -657,6 +679,7 @@ class SupernovaPopupMenu(
         private const val ACTION_ICON_PAD_DP = 14
         private const val ACTION_ICONS_PER_ROW = 5
         private const val NOTIFICATION_ICON_DP = 18
+        private const val DIMMED_ALPHA = 0.38f
         // How far the shortcut card and tile groups sit in from the edge.
         private const val GROUP_INSET_DP = 8
     }

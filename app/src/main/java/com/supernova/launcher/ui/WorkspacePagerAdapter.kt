@@ -352,8 +352,8 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
                     "${it.swipeAction},${it.swipeActionDown},${it.swipeToOpen},${it.widgetPadding}," +
                     // A restored widget's new id swaps its placeholder for the real view.
                     "${it.appWidgetId}" +
-                    // Pausing work apps greys their icons.
-                    PausedIcon.mark(state, it.userSerial) +
+                    // Pausing an app greys its icon.
+                    PausedIcon.mark(state, it) +
                     FolderIconDrawable.customIconKey(it) +
                     // A folder's icon is drawn from its members, which live
                     // in the FOLDER container: an app dropped in from the

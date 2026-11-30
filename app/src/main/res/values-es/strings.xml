@@ -14,6 +14,7 @@
     <string name="add_to_home">Añadir a inicio</string>
     <string name="app_info">Información de la app</string>
     <string name="uninstall">Desinstalar</string>
+    <string name="uninstall_system_app">Las aplicaciones del sistema no se pueden desinstalar</string>
     <string name="remove">Quitar</string>
     <string name="save">Guardar</string>
     <string name="cancel">Cancelar</string>

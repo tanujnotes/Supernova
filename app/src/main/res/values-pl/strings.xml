@@ -14,6 +14,7 @@
     <string name="add_to_home">Dodaj do ekranu głównego</string>
     <string name="app_info">O aplikacji</string>
     <string name="uninstall">Odinstaluj</string>
+    <string name="uninstall_system_app">Aplikacji systemowych nie można odinstalować</string>
     <string name="remove">Usuń</string>
     <string name="save">Zapisz</string>
     <string name="cancel">Anuluj</string>

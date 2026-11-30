@@ -5,7 +5,6 @@ import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
 import android.appwidget.AppWidgetProviderInfo
 import android.content.Context
-import android.content.pm.ApplicationInfo
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -35,6 +34,7 @@ import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.LauncherRepository
+import com.supernova.launcher.data.SystemApps
 import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.data.isLargeIcon
 import com.supernova.launcher.databinding.ActivityLauncherBinding
@@ -1711,12 +1711,10 @@ class LiveDragController(
         is DragPayload.NewWidget, is DragPayload.NewShortcut -> null
     }
 
-    private fun isUninstallable(packageName: String): Boolean =
-        runCatching {
-            val info = context.packageManager.getApplicationInfo(packageName, 0)
-            info.flags and ApplicationInfo.FLAG_SYSTEM == 0 ||
-                info.flags and ApplicationInfo.FLAG_UPDATED_SYSTEM_APP != 0
-        }.getOrDefault(false)
+    private fun isUninstallable(app: LaunchableApp): Boolean =
+        SystemApps.isSystem(
+            context, app.packageName, viewModel.appCatalog().userForSerial(app.userSerial)
+        ) == false
 
     private fun showDropTargetBar() {
         val prefs = viewModel.state.value.prefs
@@ -1732,7 +1730,7 @@ class LiveDragController(
         )
         binding.dropAppInfo.visibility = if (app != null) View.VISIBLE else View.GONE
         binding.dropUninstall.visibility =
-            if (app != null && isUninstallable(app.packageName)) View.VISIBLE else View.GONE
+            if (app != null && isUninstallable(app)) View.VISIBLE else View.GONE
         binding.dropTargetBar.animate().cancel()
         if (Animations.enabled(prefs)) {
             binding.dropTargetBar.animate().alpha(1f).setInterpolator(Motion.OUT)

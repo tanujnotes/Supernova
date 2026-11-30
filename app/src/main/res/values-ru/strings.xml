@@ -14,6 +14,7 @@
     <string name="add_to_home">Добавить на главный экран</string>
     <string name="app_info">О приложении</string>
     <string name="uninstall">Удалить</string>
+    <string name="uninstall_system_app">Системные приложения нельзя удалить</string>
     <string name="remove">Убрать</string>
     <string name="save">Сохранить</string>
     <string name="cancel">Отмена</string>

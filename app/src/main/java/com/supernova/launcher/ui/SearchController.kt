@@ -116,7 +116,7 @@ class SearchController(
         val orchestrator: SearchOrchestrator = buildOrchestrator(cards != null)
         val adapter: SearchResultsAdapter =
             SearchResultsAdapter(viewModel.appCatalog(), adapterCallbacks(this)) {
-                viewModel.state.value.pausedWorkProfiles
+                viewModel.state.value.pausedApps
             }.also { created ->
                 cards?.let(created::setCardBinder)
                 results.adapter = created

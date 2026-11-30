@@ -16,7 +16,7 @@ object FolderPreviewKey {
                 // A shortcut member's Edit changes its tile in the preview.
                 "${it.id}:${it.packageName}/${it.className}/${it.shortcutEdit?.hashCode()}" +
                     "/${it.appEdit?.hashCode()}" +
-                    PausedIcon.mark(state, it.userSerial) +
+                    PausedIcon.mark(state, it) +
                     if (it.itemType == ItemType.FOLDER && depth == 0) {
                         FolderIconDrawable.customIconKey(it) + of(state, it.id, depth + 1)
                     } else {

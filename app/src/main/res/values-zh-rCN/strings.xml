@@ -14,6 +14,7 @@
     <string name="add_to_home">添加到主屏幕</string>
     <string name="app_info">应用信息</string>
     <string name="uninstall">卸载</string>
+    <string name="uninstall_system_app">系统应用无法卸载</string>
     <string name="remove">移除</string>
     <string name="save">保存</string>
     <string name="cancel">取消</string>

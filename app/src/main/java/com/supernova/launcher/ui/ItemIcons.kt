@@ -37,7 +37,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
     fun withBadge(icon: Drawable?, item: LauncherItem): Drawable? =
         withBadge(icon, item.packageName, item.className, item.userSerial, item.shortcutId)
 
-    // The badge, over the icon greyed first when its work profile is paused
+    // The badge, over the icon greyed first when the app is paused
     // (PausedIcon): every caller (home, dock, drawer, folders) gets both.
     fun withBadge(
         icon: Drawable?,
@@ -46,7 +46,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         userSerial: Long,
         shortcutId: String? = null
     ): Drawable? {
-        val shown = PausedIcon.of(icon, viewModel.state.value, userSerial)
+        val shown = PausedIcon.of(icon, viewModel.state.value, userSerial, packageName)
         val prefs = viewModel.state.value.prefs
         val badges = SupernovaNotificationListener.badgeState.value
         val target = packageName
@@ -165,7 +165,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
             if (member.itemType == ItemType.FOLDER) {
                 return@mapNotNull innerFolderIcon(member, onLate, late)
             }
-            PausedIcon.of(previewMemberIcon(member, onLate, late), viewModel.state.value, member.userSerial)
+            pausedMember(member, previewMemberIcon(member, onLate, late))
         }
         val pending = onLate != null && late?.start(viewModel.appCatalog(), onLate) == true
         return if (pending && pendingAsNull) null else composedFolderIcon(memberIcons)
@@ -182,10 +182,13 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
                 if (member.itemType == ItemType.FOLDER) {
                     emptySlot()
                 } else {
-                    PausedIcon.of(previewMemberIcon(member, onLate, late), viewModel.state.value, member.userSerial)
+                    pausedMember(member, previewMemberIcon(member, onLate, late))
                 }
             }
         )
+
+    private fun pausedMember(member: LauncherItem, icon: Drawable?): Drawable? =
+        PausedIcon.of(icon, viewModel.state.value, member.userSerial, member.packageName)
 
     // One member's place in a folder preview: rendered now without `late`,
     // else from the cache or an empty place while it renders.
@@ -231,7 +234,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         val state = viewModel.state.value
         val folderLook = Styles.resolve(context, state.prefs).of(SurfaceId.FOLDER)
         val key = "${group.hashCode()}|${members.hashCode()}|$nested|${state.iconGeneration}|" +
-            "${state.prefs.hashCode()}|${state.pausedWorkProfiles.hashCode()}|" +
+            "${state.prefs.hashCode()}|${state.pausedApps.hashCode()}|" +
             "${viewModel.drawerGroups().hashCode()}|${folderLook.surface}|${folderLook.accent}"
         drawerFolderIcons.get(key)?.let { return it }
         val late = onLate?.let { LateIcons() }
@@ -262,7 +265,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
                             } else {
                                 cachedOrLater(pick.app, late = late) ?: emptySlot()
                             },
-                            viewModel.state.value, pick.app.userSerial
+                            viewModel.state.value, pick.app.userSerial, pick.app.packageName
                         )
                         is GroupPick.Folder ->
                             drawerFolderIcon(pick.group, viewModel.drawerFolderApps(pick.group), false, late)
