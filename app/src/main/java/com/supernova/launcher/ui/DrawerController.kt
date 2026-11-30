@@ -102,7 +102,9 @@ class DrawerController(
         onChip = { chip, query -> onChipSearch(chip, query) },
         onFolderClick = { view, folder -> onFolderClick(view, folder.group, folder.members) },
         onFolderLongPress = { view, folder -> onFolderLongPress(view, folder.group, folder.members) }
-    )
+    ).apply {
+        onFolderTouched = { folder, down -> this@DrawerController.onFolderTouched?.invoke(folder.members.size, down) }
+    }
 
     // The search field's background; mutated in place by applyStyle so the
     // config's radius/fill survive re-styles.
@@ -120,6 +122,9 @@ class DrawerController(
     // (and again as a swipe's settles); the activity drives the wallpaper
     // zoom from it, so the two move together.
     var onOpenStateChanged: ((Boolean) -> Unit)? = null
+
+    // A folder of this many was touched, or let go of.
+    var onFolderTouched: ((Int, Boolean) -> Unit)? = null
 
     private var populated = false
     private var needsRefresh = false

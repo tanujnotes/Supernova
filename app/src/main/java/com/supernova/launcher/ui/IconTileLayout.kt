@@ -22,11 +22,21 @@ class IconTileLayout @JvmOverloads constructor(
     defStyleAttr: Int = 0
 ) : LinearLayout(context, attrs, defStyleAttr) {
 
+    // A folder's: true as a finger lands on it, false as it lifts or a
+    // scroll takes the touch. It gets the card's views ready (FolderParts).
+    var onTouched: ((down: Boolean) -> Unit)? = null
+
     // The click stays View's own.
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
         val handled = super.onTouchEvent(event)
-        if (handled && event.actionMasked == MotionEvent.ACTION_DOWN && isClickable) isPressed = true
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> if (handled && isClickable) {
+                isPressed = true
+                onTouched?.invoke(true)
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> onTouched?.invoke(false)
+        }
         return handled
     }
 }

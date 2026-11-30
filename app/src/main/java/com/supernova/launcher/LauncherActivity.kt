@@ -751,6 +751,7 @@ class LauncherActivity :
             newConfig.screenHeightDp != lastConfigHeightDp
         rememberConfiguration(newConfig)
         if (!moved) return
+        folderPopup.onScreenChanged()
         relayoutForConfiguration()
     }
 
@@ -1544,6 +1545,7 @@ class LauncherActivity :
         )
         // Covers every close path (back, close button, drag-dismiss); opening
         // is also triggered directly from openDrawer for immediacy.
+        drawer.onFolderTouched = folderPopup::onFolderTouched
         drawer.onOpenStateChanged = { open ->
             animateWallpaperZoom(if (open) 1f else 0f)
         }
@@ -4310,6 +4312,9 @@ class LauncherActivity :
         }
     }
 
+    private fun onFolderTouched(folder: LauncherItem, down: Boolean) =
+        folderPopup.onFolderTouched(if (down) viewModel.folderMembers(folder.id).size else 0, down)
+
     private fun showFolderPopup(anchor: View, folder: LauncherItem) {
         var folderAdapter: FolderMemberAdapter? = null
         var popup: android.widget.PopupWindow? = null
@@ -4357,6 +4362,7 @@ class LauncherActivity :
             }
         )
         drawFolderTiles(adapter)
+        adapter.onFolderTouched = ::onFolderTouched
         // An app's swipes work in the open folder too, as on the home screen.
         // A folder inside opens on a tap, so it has none here.
         adapter.attachSwipe = { tile, member ->
@@ -4588,6 +4594,9 @@ class LauncherActivity :
                 }
             }
         )
+        adapter.onFolderTouched = { item, down ->
+            folderPopup.onFolderTouched(held[item.id]?.members?.size ?: 0, down)
+        }
         adapter.decorateIcon = { icon, member ->
             itemIcons.withBadge(icon, member)
         }
@@ -5020,6 +5029,10 @@ class LauncherActivity :
             if (liftPageFromItem(v, item)) return@setOnLongClickListener true
             drag.arm(v, DragPayload.ExistingItem(item.id)) { showWorkspaceItemMenu(v, item) }
             true
+        }
+        // A swipe-to-open folder's tap opens its first app instead.
+        if (item.itemType == ItemType.FOLDER && !swipeToOpen) {
+            iconBinding.root.onTouched = { down -> onFolderTouched(item, down) }
         }
         attachIconSwipe(iconBinding.root, item)
         itemMoves.attach(iconBinding.root, item.id)

@@ -31,6 +31,9 @@ class AppDrawerAdapter(
     private val onFolderLongPress: (View, FolderEntry) -> Unit = { _, _ -> }
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
+    // A folder's tile was touched or let go of (IconTileLayout.onTouched).
+    var onFolderTouched: ((FolderEntry, Boolean) -> Unit)? = null
+
     enum class DisplayMode { TILE, ROW }
 
     // A FOLDER-type drawer group rendered as one grid entry. The icon is a
@@ -664,6 +667,7 @@ class AppDrawerAdapter(
             binding.appIcon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             applyTileFit(binding, baseIconPx)
             binding.appIcon.setImageDrawable(decorateFolderIcon(folder.icon, folder))
+            binding.root.onTouched = { down -> onFolderTouched?.invoke(folder, down) }
             binding.root.setOnClickListener { onFolderClick(it, folder) }
             binding.root.setOnLongClickListener {
                 onFolderLongPress(it, folder)
@@ -685,6 +689,7 @@ class AppDrawerAdapter(
             binding.appIcon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             sizeIcon(binding.root, binding.appIcon, baseIconPx, keepInsideTile = false)
             binding.appIcon.setImageDrawable(decorateFolderIcon(folder.icon, folder))
+            binding.root.onTouched = { down -> onFolderTouched?.invoke(folder, down) }
             binding.root.setOnClickListener { onFolderClick(it, folder) }
             binding.root.setOnLongClickListener {
                 onFolderLongPress(it, folder)

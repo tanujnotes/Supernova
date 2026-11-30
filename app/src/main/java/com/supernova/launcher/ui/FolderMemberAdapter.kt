@@ -46,6 +46,14 @@ class FolderMemberAdapter(
     // folders, the private space), where tiles have no swipes.
     var attachSwipe: ((View, LauncherItem) -> Unit)? = null
 
+    // Where a tile's views come from: FolderPopup has some ready.
+    var newTile: (ViewGroup) -> ItemIconBinding = { parent ->
+        ItemIconBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+    }
+
+    // A folder inside was touched or let go of (IconTileLayout.onTouched).
+    var onFolderTouched: ((LauncherItem, Boolean) -> Unit)? = null
+
     // Rebinds the members in place (a badge moved), keeping the list.
     fun refreshIcons() = notifyItemRangeChanged(0, itemCount)
 
@@ -74,7 +82,7 @@ class FolderMemberAdapter(
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MemberViewHolder {
-        val binding = ItemIconBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        val binding = newTile(parent)
         PressScale.attachIcon(binding.icon)
         // Fill the grid cell so the tile centres in it; the shared item_icon
         // layout wraps its content for the workspace and dock.
@@ -128,6 +136,11 @@ class FolderMemberAdapter(
                     ?: binding.root.context.getDrawable(com.supernova.launcher.R.drawable.ic_folder)
             )
             binding.icon.foreground = swipeMark(item)
+            binding.root.onTouched = if (item.itemType == ItemType.FOLDER) {
+                { down -> onFolderTouched?.invoke(item, down) }
+            } else {
+                null
+            }
             binding.root.setOnClickListener { onClick(item) }
             binding.root.setOnLongClickListener {
                 onLongPress(it, item)

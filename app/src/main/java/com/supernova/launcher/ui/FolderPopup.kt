@@ -8,7 +8,6 @@ import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.view.Gravity
-import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
@@ -20,7 +19,6 @@ import androidx.core.view.doOnLayout
 import androidx.core.view.doOnPreDraw
 import androidx.recyclerview.widget.GridLayoutManager
 import com.supernova.launcher.data.LauncherItem
-import com.supernova.launcher.databinding.PopupFolderBinding
 import kotlin.math.ceil
 import kotlin.math.min
 
@@ -31,6 +29,13 @@ import kotlin.math.min
 // out of the folder icon that was tapped and collapses back into it,
 // whatever closes it.
 class FolderPopup(private val context: Context) {
+
+    private val parts = FolderParts(context)
+
+    // A folder of this many was touched, or let go of.
+    fun onFolderTouched(count: Int, down: Boolean) = if (down) parts.prepare(count) else parts.stop()
+
+    fun onScreenChanged() = parts.clear()
 
     fun show(
         anchor: View,
@@ -83,7 +88,9 @@ class FolderPopup(private val context: Context) {
         // the card takes focus and would drop it a step late otherwise.
         anchor.hideKeyboardForWindow()
 
-        val binding = PopupFolderBinding.inflate(LayoutInflater.from(context))
+        parts.stop()
+        val binding = parts.takeCard()
+        adapter.newTile = parts::takeTile
         binding.folderTitle.setText(title)
 
         if (cornerRadiiDp != null) {
