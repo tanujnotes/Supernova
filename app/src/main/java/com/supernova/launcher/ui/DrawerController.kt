@@ -251,6 +251,19 @@ class DrawerController(
                         }
                         showFastScroller(!moving)
                     }
+
+                    // A sheet already on the move stays with the finger.
+                    override fun holdSheet(hold: Boolean) {
+                        behavior.isDraggable = !hold || behavior.state == BottomSheetBehavior.STATE_DRAGGING
+                    }
+
+                    override fun putSheetBack() {
+                        if (behavior.state != BottomSheetBehavior.STATE_DRAGGING) return
+                        // The list's scroll ends first: its end settles the
+                        // sheet closed, and this turns it round.
+                        binding.drawerRecycler.stopNestedScroll(androidx.core.view.ViewCompat.TYPE_TOUCH)
+                        behavior.state = BottomSheetBehavior.STATE_EXPANDED
+                    }
                 }
             )
         )
@@ -509,14 +522,19 @@ class DrawerController(
     // scroll, and the behavior's own grab never finds the sheet under the
     // finger (the full-screen drag layer sits above it), so a swipe down on
     // the pages left the drawer open. Once a drag reads as down, the page
-    // hands it to the sheet as a close pull (beginClosePull).
+    // hands it to the sheet as a close pull (beginClosePull). A pull that
+    // turns sideways goes back.
     // Lint can't follow the tracker into finish(), which recycles it on
     // every lift and cancel.
     @android.annotation.SuppressLint("Recycle")
     private fun newPageSwipeClose(): RecyclerView.OnItemTouchListener {
-        // Under the list's own slop: the page grid reports a vertical scroll
-        // even with nothing to scroll, and at its slop it takes the stream.
-        val slop = android.view.ViewConfiguration.get(context).scaledTouchSlop / 2
+        // The slop the other styles' sheet starts at: at half of it, the dip
+        // a page swipe can start with closed the drawer (#427). Zoom and Fade
+        // close outright, with nothing to take back, so they wait until the
+        // drag is as long as one that turns the page.
+        val config = android.view.ViewConfiguration.get(context)
+        val slop = config.scaledTouchSlop
+        val outrightSlop = config.scaledPagingTouchSlop
         var downX = 0f
         var downY = 0f
         var pulling = false
@@ -553,7 +571,8 @@ class DrawerController(
                         track(e)
                         val dx = e.rawX - downX
                         val dy = e.rawY - downY
-                        if (dy > slop && dy > abs(dx) && beginClosePull()) {
+                        val closeSlop = if (transition == DrawerTransition.SLIDE_UP) slop else outrightSlop
+                        if (dy > closeSlop && dy > abs(dx) && beginClosePull()) {
                             pulling = true
                             rv.parent?.requestDisallowInterceptTouchEvent(true)
                             pullTo(-dy)
@@ -568,7 +587,18 @@ class DrawerController(
             override fun onTouchEvent(rv: RecyclerView, e: MotionEvent) {
                 track(e)
                 when (e.actionMasked) {
-                    MotionEvent.ACTION_MOVE -> pullTo(-(e.rawY - downY))
+                    MotionEvent.ACTION_MOVE -> {
+                        val dx = e.rawX - downX
+                        val dy = e.rawY - downY
+                        if (pulling && PageSwipeGuard.isVerticalSwipe(dx, dy, slop.toFloat()) == false) {
+                            // The page keeps the touch until the lift. Let
+                            // go of now, the hidden widget sheet (edit
+                            // mode's) could take it and slide up.
+                            pulling = false
+                            endPull(0f)
+                        }
+                        if (pulling) pullTo(-dy)
+                    }
                     MotionEvent.ACTION_UP -> finish(rv, cancelled = false)
                     MotionEvent.ACTION_CANCEL -> finish(rv, cancelled = true)
                 }

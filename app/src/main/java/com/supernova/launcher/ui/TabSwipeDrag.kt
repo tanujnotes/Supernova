@@ -25,6 +25,12 @@ import kotlin.math.sign
 // reads as a sideways swipe. Then it is taken: the row under the finger
 // gets a cancel and drops its press, so a swipe never opens the app it
 // crosses.
+//
+// The list drags the drawer's sheet down with it from the top, and any
+// release on the way down closes the drawer. Only a gesture steeper than 45
+// degrees (PageSwipeGuard) may start that, and one that turns sideways later
+// puts the sheet back (#427). Otherwise a tab swipe angled down a little, or
+// one that dipped first, closed the drawer.
 internal class TabSwipeDrag(
     // What moves with the finger: the list's container.
     private val list: View,
@@ -50,6 +56,14 @@ internal class TabSwipeDrag(
         // True as the list starts to move, false once a drag that changed
         // nothing is back in place (a landing is the caller's).
         fun onMoving(moving: Boolean)
+
+        // While the gesture is more sideways than down, the drawer's sheet
+        // doesn't start to follow the list.
+        fun holdSheet(hold: Boolean)
+
+        // The gesture is sideways after all: a sheet it had started down
+        // goes back up.
+        fun putSheetBack()
     }
 
     private val config = ViewConfiguration.get(list.context)
@@ -64,6 +78,13 @@ internal class TabSwipeDrag(
     private var totalMotion = 0f
     private var lastX = 0f
     private var dragging = false
+    // Past the slop and more sideways than up or down, so far; the sheet is
+    // held while it is.
+    private var sideways = false
+        set(value) {
+            field = value
+            host.holdSheet(value)
+        }
     private var tracker: VelocityTracker? = null
     private var settle: ValueAnimator? = null
 
@@ -73,24 +94,39 @@ internal class TabSwipeDrag(
                 downX = e.rawX
                 downY = e.rawY
                 dragging = false
+                sideways = false
                 tracker?.recycle()
                 tracker = VelocityTracker.obtain()
-                track(e)
+                tracker?.addOnScreen(e)
             }
             MotionEvent.ACTION_MOVE -> {
-                track(e)
+                tracker?.addOnScreen(e)
                 val dx = abs(e.rawX - downX)
                 val dy = abs(e.rawY - downY)
+                sideways = PageSwipeGuard.isVerticalSwipe(dx, dy, slop.toFloat()) == false
                 if (dx > slop && dx > dy * SIDEWAYS_RATIO && host.swipeable()) start(rv, e.rawX)
             }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> release()
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                // Before the list ends its scroll, which would close the
+                // drawer. From the last move: a cancel can come without a
+                // position.
+                if (sideways) host.putSheetBack()
+                sideways = false
+                release()
+            }
         }
         return dragging
     }
 
+    // A view in the list has taken the rest of the gesture; its lift won't
+    // come here.
+    override fun onRequestDisallowInterceptTouchEvent(disallowIntercept: Boolean) {
+        if (disallowIntercept) sideways = false
+    }
+
     override fun onTouchEvent(rv: RecyclerView, e: MotionEvent) {
         if (!dragging) return
-        track(e)
+        tracker?.addOnScreen(e)
         when (e.actionMasked) {
             MotionEvent.ACTION_MOVE -> follow(e.rawX)
             MotionEvent.ACTION_UP -> finish(e.rawX, cancelled = false)
@@ -98,18 +134,12 @@ internal class TabSwipeDrag(
         }
     }
 
-    // Screen coordinates throughout: the list's own move with the list,
-    // which follows the finger, so they saw only part of each drag and
-    // its speed.
-    private fun track(e: MotionEvent) {
-        val onScreen = MotionEvent.obtain(e)
-        onScreen.setLocation(e.rawX, e.rawY)
-        tracker?.addMovement(onScreen)
-        onScreen.recycle()
-    }
-
     private fun start(rv: RecyclerView, x: Float) {
         dragging = true
+        // Taking the gesture ends the list's scroll, which would close the
+        // drawer.
+        host.putSheetBack()
+        sideways = false
         // From where the swipe was claimed, so the list doesn't jump by the
         // slop.
         startX = x
@@ -210,4 +240,13 @@ internal class TabSwipeDrag(
         const val EDGE_RESISTANCE = 0.25f
         const val MS_PER_S = 1000
     }
+}
+
+// Screen coordinates throughout: the list's own move with the list, which
+// follows the finger, so they saw only part of each drag and its speed.
+private fun VelocityTracker.addOnScreen(e: MotionEvent) {
+    val onScreen = MotionEvent.obtain(e)
+    onScreen.setLocation(e.rawX, e.rawY)
+    addMovement(onScreen)
+    onScreen.recycle()
 }
