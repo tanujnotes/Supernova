@@ -42,6 +42,17 @@ class LauncherPreferences(private val context: Context) {
         // device-local state, not settings, and stay out of both.
         fun writeAll(target: MutablePreferences, prefs: LauncherPrefs) = PrefStoreFormat.write(target, prefs)
 
+        // updateDrawerGroups inside an edit that writes more than the groups.
+        internal fun editDrawerGroups(
+            prefs: MutablePreferences,
+            transform: (List<DrawerGroup>) -> List<DrawerGroup>
+        ) {
+            val stored = prefs[Pref.drawerGroups.key].orEmpty()
+            val undecodable = stored.filter { DrawerGroup.decode(it) == null }
+            val groups = stored.mapNotNull { DrawerGroup.decode(it) }
+            prefs[Pref.drawerGroups.key] = (undecodable + transform(groups).map { it.encode() }).toSet()
+        }
+
         // The read-side twin: what the store holds, on LauncherPrefs' defaults.
         fun decode(values: Preferences): LauncherPrefs = PrefStoreFormat.read(values)
 
@@ -129,12 +140,7 @@ class LauncherPreferences(private val context: Context) {
     // checklist quickly and the second save, built on a copy without the
     // first app, took it back out. Entries that don't decode are kept.
     suspend fun updateDrawerGroups(transform: (List<DrawerGroup>) -> List<DrawerGroup>) {
-        context.supernovaStore.edit { prefs ->
-            val stored = prefs[Pref.drawerGroups.key].orEmpty()
-            val undecodable = stored.filter { DrawerGroup.decode(it) == null }
-            val groups = stored.mapNotNull { DrawerGroup.decode(it) }
-            prefs[Pref.drawerGroups.key] = (undecodable + transform(groups).map { it.encode() }).toSet()
-        }
+        context.supernovaStore.edit { prefs -> editDrawerGroups(prefs, transform) }
     }
 
     suspend fun setGestureBinding(gesture: String, encoded: String) {

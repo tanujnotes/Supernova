@@ -24,8 +24,9 @@ import com.supernova.launcher.data.DrawerGroupEdit
 import com.supernova.launcher.data.DrawerGroupOrder
 import com.supernova.launcher.data.DrawerGroupType
 import com.supernova.launcher.data.DrawerTarget
+import com.supernova.launcher.data.FolderCopy
+import com.supernova.launcher.data.FolderFromDrawer
 import com.supernova.launcher.data.FolderMove
-import com.supernova.launcher.data.FolderToDrawer
 import com.supernova.launcher.data.GroupPick
 import com.supernova.launcher.data.HiddenLabels
 import com.supernova.launcher.data.IconPack
@@ -816,6 +817,13 @@ class LauncherViewModel(
         }
     }
 
+    // A drawer folder's copy on the home screen or in the dock: the apps
+    // given, and the folders inside it with theirs (FolderFromDrawer).
+    private fun folderCopy(group: DrawerGroup, apps: List<LaunchableApp>): List<FolderCopy> =
+        FolderFromDrawer.contents(group) {
+            drawerFolderContents(it, if (it.id == group.id) apps else drawerFolderApps(it))
+        }
+
     fun addFolderToWorkspace(
         group: DrawerGroup,
         apps: List<LaunchableApp>,
@@ -827,17 +835,19 @@ class LauncherViewModel(
         displace: List<WorkspaceGeometry.ReorderMove> = emptyList()
     ) {
         val prefs = state.value.prefs
+        val contents = folderCopy(group, apps)
         viewModelScope.launch {
             repository.addFolderToWorkspace(
-                group, apps, page, cellX, cellY, prefs.gridCols, prefs.gridRows, workspaceX, workspaceY, displace
+                group, contents, page, cellX, cellY, prefs.gridCols, prefs.gridRows, workspaceX, workspaceY, displace
             )
         }
     }
 
     fun addFolderToDock(group: DrawerGroup, apps: List<LaunchableApp>, rank: Int, preferredPage: Int = 0) {
         val prefs = state.value.prefs
+        val contents = folderCopy(group, apps)
         viewModelScope.launch {
-            repository.addFolderToDock(group, apps, rank, prefs.gridCols, prefs.gridRows, preferredPage)
+            repository.addFolderToDock(group, contents, rank, prefs.gridCols, prefs.gridRows, preferredPage)
         }
     }
 
@@ -1050,34 +1060,23 @@ class LauncherViewModel(
         }
     }
 
-    // A home or dock folder moved into the drawer (FolderToDrawer). Null,
-    // and nothing moved, when the folder holds no app a drawer group can.
-    fun moveFolderToDrawer(folder: LauncherItem, target: DrawerTarget): FolderMove? {
-        val members = folderMembers(folder.id)
-        val movable = FolderToDrawer.movable(members)
-        if (movable.isEmpty()) return null
-        val move = FolderMove(listOf(folder) + members, members.size - movable.size, DrawerGroup.newId())
-        val unnamed = getApplication<Application>().getString(R.string.folder)
-        val named = folder.copy(label = FolderToDrawer.groupName(folder.label, unnamed))
+    // A home or dock folder moved into the drawer (FolderToDrawer). onMoved
+    // hears it once it is saved; not when the folder holds no app a drawer
+    // group can, and nothing moved.
+    fun moveFolderToDrawer(folderId: String, target: DrawerTarget, onMoved: (FolderMove) -> Unit) {
+        val prefs = state.value.prefs
         viewModelScope.launch {
-            preferences.updateDrawerGroups { groups ->
-                FolderToDrawer.withGroupAdded(groups, named, members, move.groupId, target)
-            }
-            repository.removeMovedFolder(folder.id)
+            repository.moveFolderToDrawer(folderId, target, prefs.gridCols, prefs.gridRows)?.let(onMoved)
         }
-        return move
     }
 
-    // The move's Undo: the group goes (and its place in a tab), and the
-    // folder comes back where it was.
+    // The move's Undo: the groups go (and their places in a tab), and the
+    // home screen comes back as it was.
     fun undoFolderMove(move: FolderMove) {
         val prefs = state.value.prefs
         viewModelScope.launch {
-            val id = move.groupId
-            preferences.updateDrawerGroups { groups -> TabFolders.forgotten(groups.filterNot { it.id == id }, id) }
-            repository.replaceItems(
-                move.items, prefs.gridCols, prefs.gridRows, prefs.dockCount * prefs.dockPages.coerceAtLeast(1)
-            )
+            val dockSlots = prefs.dockCount * prefs.dockPages.coerceAtLeast(1)
+            repository.undoFolderMove(move, prefs.gridCols, prefs.gridRows, dockSlots)
         }
     }
 

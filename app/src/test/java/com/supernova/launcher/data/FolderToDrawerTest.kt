@@ -36,21 +36,32 @@ class FolderToDrawerTest {
         assertEquals("a/b", FolderToDrawer.groupName("a|b", "Folder"))
     }
 
+    // Ids the new groups get, in the order they are made.
+    private class Ids : () -> String {
+        private var next = 0
+        override fun invoke() = "#${next++}"
+    }
+
+    private fun moved(members: List<LauncherItem>, target: DrawerTarget) =
+        FolderToDrawer.moved(LauncherModel(items = listOf(folder) + members), "f", target, "Folder", Ids())
+
+    private fun groups(stored: List<DrawerGroup>, members: List<LauncherItem>, target: DrawerTarget) =
+        FolderToDrawer.withGroupsAdded(stored, moved(members, target)!!.groups, target)
+
     @Test
     fun aNameAnotherGroupHasIsKept() {
         val games = DrawerGroup("Games", emptySet(), type = DrawerGroupType.TAB)
-        val groups = FolderToDrawer
-            .withGroupAdded(listOf(games), folder, listOf(app("a", 0)), "#g", DrawerTarget.MainList)
+        val groups = groups(listOf(games), listOf(app("a", 0)), DrawerTarget.MainList)
         assertEquals(listOf("Games", "Games"), groups.map { it.name })
         assertEquals(games, groups.single { it.id == "Games" })
-        assertEquals(setOf("0/p.a/c.a"), groups.single { it.id == "#g" }.members)
+        assertEquals(setOf("0/p.a/c.a"), groups.single { it.id == "#0" }.members)
     }
 
     @Test
     fun aDrawerFolderInATabKeepsItsAppsAndIcon() {
         val members = listOf(app("a", 0), shortcut("s", 1), app("w", 2, serial = 10L))
-        val groups = FolderToDrawer.withGroupAdded(listOf(tab), folder, members, "#g", DrawerTarget.InTab("Fun"))
-        val added = groups.single { it.id == "#g" }
+        val groups = groups(listOf(tab), members, DrawerTarget.InTab("Fun"))
+        val added = groups.single { it.id == "#0" }
         assertEquals("Games", added.name)
         assertEquals(setOf("0/p.a/c.a", "10/p.w/c.w"), added.members)
         assertEquals(DrawerGroupType.FOLDER, added.type)
@@ -58,14 +69,13 @@ class FolderToDrawerTest {
         assertEquals("pack", added.iconPack)
         assertEquals("games", added.iconName)
         assertTrue(added.iconRaw)
-        assertTrue(TabFolders.keyOf("#g") in groups.single { it.name == "Fun" }.members)
+        assertTrue(TabFolders.keyOf("#0") in groups.single { it.name == "Fun" }.members)
     }
 
     @Test
     fun aTabHasNoIconAndNoTabHoldsIt() {
-        val members = listOf(app("a", 0))
-        val groups = FolderToDrawer.withGroupAdded(listOf(tab), folder, members, "#g", DrawerTarget.OwnTab)
-        val added = groups.single { it.id == "#g" }
+        val groups = groups(listOf(tab), listOf(app("a", 0)), DrawerTarget.OwnTab)
+        val added = groups.single { it.id == "#0" }
         assertEquals(DrawerGroupType.TAB, added.type)
         assertNull(added.iconPack)
         assertFalse(added.iconRaw)
@@ -123,9 +133,7 @@ class FolderToDrawerTest {
 
     @Test
     fun anIconSurvivesTheRoundTripToTheDrawerAndBack() {
-        val group = FolderToDrawer
-            .withGroupAdded(emptyList(), folder, listOf(app("a", 0)), "#g", DrawerTarget.MainList)
-            .single()
+        val group = groups(emptyList(), listOf(app("a", 0)), DrawerTarget.MainList).single()
         val back = group.withIconOn(LauncherItem(id = "h", itemType = ItemType.FOLDER, label = "Games"))
         assertEquals(folder.customIconPack, back.customIconPack)
         assertEquals(folder.customIconName, back.customIconName)

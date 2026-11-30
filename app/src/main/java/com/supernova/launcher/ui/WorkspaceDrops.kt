@@ -138,7 +138,9 @@ class WorkspaceDrops(
                 return true
             }
             is DragPayload.DrawerApp, is DragPayload.DrawerShortcut, is DragPayload.DrawerFolder -> {
-                if (payload is DragPayload.DrawerFolder && payload.apps.isEmpty()) return false
+                if (payload is DragPayload.DrawerFolder && !viewModel.drawerFolderHasContent(payload.group)) {
+                    return false
+                }
                 // Only an app or a shortcut merges; folderHover is false for
                 // a folder.
                 if (folderHover(payload, page, rawCellX, rawCellY)) {

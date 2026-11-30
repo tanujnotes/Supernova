@@ -2,14 +2,16 @@ package com.supernova.launcher.data
 
 // A home or dock folder moved into the drawer, as a drawer folder (on the
 // main list, or held by a tab) or as a tab of its own. Its apps become the
-// group's members; anything a drawer group can't hold (shortcuts, contacts,
-// activities, launcher actions) stays behind on the home screen, in the
-// folder while two or more are left, else in its place.
+// group's members, and each folder inside it (#369) a drawer folder the group
+// holds (#229), to any depth (#420). Anything a drawer group can't hold
+// (shortcuts, contacts, activities, launcher actions) stays behind on the
+// home screen, in its own folder while two or more are left, else in that
+// folder's place.
 object FolderToDrawer {
-    // The folder's apps a drawer group can hold: launchable apps, keyed as
+    // The items a drawer group can hold as apps: launchable apps, keyed as
     // the drawer keys them ("serial/package/class").
-    fun movable(members: List<LauncherItem>): List<LauncherItem> =
-        members.filter { it.itemType == ItemType.APP && it.packageName != null && it.className != null }
+    fun movable(items: List<LauncherItem>): List<LauncherItem> =
+        items.filter { it.itemType == ItemType.APP && it.packageName != null && it.className != null }
 
     fun memberKey(item: LauncherItem): String = "${item.userSerial}/${item.packageName}/${item.className}"
 
@@ -17,54 +19,115 @@ object FolderToDrawer {
     // never a '|' (the storage separator). Another group may have it too.
     fun groupName(label: String, unnamed: String): String = label.trim().replace('|', '/').ifEmpty { unnamed }
 
-    // The stored groups with the moved folder added: a drawer folder keeps
-    // the folder's icon, and the tab it was put in holds it. The group is
-    // stored under [id], named as [folder] is: the caller has passed its
-    // label through groupName.
-    fun withGroupAdded(
-        groups: List<DrawerGroup>,
-        folder: LauncherItem,
-        members: List<LauncherItem>,
-        id: String,
+    // The whole move on the home screen's side: its layout afterwards, the
+    // groups for the drawer, and what its Undo needs. Null when the folder is
+    // gone, or holds no app at any level.
+    fun moved(
+        current: LauncherModel,
+        folderId: String,
+        target: DrawerTarget,
+        unnamed: String,
+        newId: () -> String
+    ): MovedFolder? {
+        val type = if (target == DrawerTarget.OwnTab) DrawerGroupType.TAB else DrawerGroupType.FOLDER
+        val groups = current.items.firstOrNull { it.id == folderId && it.itemType == ItemType.FOLDER }
+            ?.let { Groups(current.items, unnamed, newId).of(it, type) }
+        if (groups.isNullOrEmpty()) return null
+        val after = homeAfterMove(current, folderId)
+        val kept = after.items.associateBy { it.id }
+        val leaves = NestedFolders.leaves(current.items, folderId)
+        val move = FolderMove(
+            items = current.items.filter { kept[it.id] != it },
+            leftBehind = leaves.size - movable(leaves).size,
+            groupIds = groups.mapTo(linkedSetOf()) { it.id }
+        )
+        return MovedFolder(after, groups, move)
+    }
+
+    private class Groups(
+        private val items: List<LauncherItem>,
+        private val unnamed: String,
+        private val newId: () -> String
+    ) {
+        // The folder as a group, then the folders inside it as drawer
+        // folders. A folder with no app at any level makes no group, as the
+        // drawer would never show it. path: the folders on the way down, so a
+        // loop in a damaged model ends.
+        fun of(
+            folder: LauncherItem,
+            type: DrawerGroupType,
+            path: Set<String> = setOf(folder.id)
+        ): List<DrawerGroup> {
+            val members = NestedFolders.members(items, folder.id).sortedBy { it.rank }
+            val inside = members.filter { it.itemType == ItemType.FOLDER && it.id !in path }
+                .map { of(it, DrawerGroupType.FOLDER, path + it.id) }
+                .filter { it.isNotEmpty() }
+            val keys = movable(members).mapTo(linkedSetOf(), ::memberKey)
+            inside.mapTo(keys) { TabFolders.keyOf(it.first().id) }
+            return if (keys.isEmpty()) emptyList() else listOf(group(folder, type, keys)) + inside.flatten()
+        }
+
+        private fun group(folder: LauncherItem, type: DrawerGroupType, keys: Set<String>): DrawerGroup {
+            val asFolder = type == DrawerGroupType.FOLDER
+            val packIcon = asFolder && folder.customIconPack != null && folder.customIconName != null
+            return DrawerGroup(
+                name = groupName(folder.label, unnamed),
+                members = keys,
+                type = type,
+                // As New tab and New folder start: the apps leave the main list.
+                keepInMain = false,
+                iconPack = folder.customIconPack.takeIf { packIcon },
+                iconName = folder.customIconName.takeIf { packIcon },
+                iconBase64 = folder.iconBase64.takeIf { asFolder && !packIcon },
+                iconRaw = asFolder && folder.iconRaw,
+                id = newId()
+            )
+        }
+    }
+
+    // The stored groups with the moved folder's added (its own first); the
+    // tab it was put in holds it, and it holds the ones inside it.
+    fun withGroupsAdded(
+        stored: List<DrawerGroup>,
+        added: List<DrawerGroup>,
         target: DrawerTarget
     ): List<DrawerGroup> {
-        val type = if (target == DrawerTarget.OwnTab) DrawerGroupType.TAB else DrawerGroupType.FOLDER
-        val asFolder = type == DrawerGroupType.FOLDER
-        val packIcon = asFolder && folder.customIconPack != null && folder.customIconName != null
-        val group = DrawerGroup(
-            name = folder.label,
-            members = movable(members).mapTo(linkedSetOf(), ::memberKey),
-            type = type,
-            // As New tab and New folder start: the apps leave the main list.
-            keepInMain = false,
-            iconPack = folder.customIconPack.takeIf { packIcon },
-            iconName = folder.customIconName.takeIf { packIcon },
-            iconBase64 = folder.iconBase64.takeIf { asFolder && !packIcon },
-            iconRaw = asFolder && folder.iconRaw,
-            id = id
-        )
         val holder = (target as? DrawerTarget.InTab)?.tab
-        val held = groups.map { other ->
+        val held = stored.map { other ->
             if (other.id == holder && other.type == DrawerGroupType.TAB) {
-                other.copy(members = other.members + TabFolders.keyOf(id))
+                other.copy(members = other.members + TabFolders.keyOf(added.first().id))
             } else {
                 other
             }
         }
-        return held + group
+        return held + added
     }
 
-    // The home screen after the move: the moved apps go, and the folder with
-    // them unless something stayed behind - then it keeps what stayed, or
-    // gives way to it when only one is left.
+    // Undo's side of the drawer: the move's groups go, and their places in
+    // any tab or folder.
+    fun withGroupsRemoved(stored: List<DrawerGroup>, ids: Set<String>): List<DrawerGroup> =
+        ids.fold(stored.filterNot { it.id in ids }, TabFolders::forgotten)
+
+    // The home screen after the move: the moved apps go, at every level, and
+    // each folder with nothing else in it. A folder something stayed behind
+    // in keeps it, or gives way to it when only one is left - and so does a
+    // folder the moved one was taken out of.
     fun homeAfterMove(current: LauncherModel, folderId: String): LauncherModel {
-        val members = current.items.filter { it.container == ContainerType.FOLDER && it.folderId == folderId }
-        val moved = movable(members).mapTo(mutableSetOf()) { it.id }
+        val contents = NestedFolders.contents(current.items, folderId)
+        val moved = movable(contents).mapTo(mutableSetOf()) { it.id }
         if (moved.isEmpty()) return current
-        val left = members.size - moved.size
-        val gone = if (left == 0) moved + folderId else moved
-        val next = current.copy(items = current.items.filterNot { it.id in gone })
-        return if (left == 0) next else LauncherRepository.withSparseFolderDissolved(next, folderId)
+        val folders = contents.filter { it.itemType == ItemType.FOLDER }.map { it.id } + folderId
+        val emptied = folders.filter { id -> NestedFolders.leaves(current.items, id).all { it.id in moved } }
+        val gone = moved + emptied
+        val shrunk = current.items
+            .filter { it.id in gone && it.container == ContainerType.FOLDER }
+            .mapNotNullTo(mutableSetOf()) { it.folderId } - gone
+        var next = current.copy(items = current.items.filterNot { it.id in gone })
+        // Innermost first: a folder that gives way changes what its own
+        // folder holds.
+        shrunk.sortedByDescending { NestedFolders.holders(next.items, it).size }
+            .forEach { next = LauncherRepository.withSparseFolderDissolved(next, it) }
+        return next
     }
 }
 
@@ -78,6 +141,9 @@ sealed interface DrawerTarget {
     data object OwnTab : DrawerTarget
 }
 
-// One move, for its Undo: the folder and its members as they were, how many
-// of them stayed on the home screen, and the id the group is stored under.
-class FolderMove(val items: List<LauncherItem>, val leftBehind: Int, val groupId: String)
+// A move ready to be saved, both sides in one write.
+class MovedFolder(val home: LauncherModel, val groups: List<DrawerGroup>, val move: FolderMove)
+
+// One move, for its Undo: every home item it removed or changed, as it was,
+// how many shortcuts stayed on the home screen, and the new groups' ids.
+class FolderMove(val items: List<LauncherItem>, val leftBehind: Int, val groupIds: Set<String>)
