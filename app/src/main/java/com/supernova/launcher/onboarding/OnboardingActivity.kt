@@ -324,7 +324,9 @@ class OnboardingActivity : AppCompatActivity() {
                     ?: return@mapNotNull null
                 // An icon edited in Settings is the launcher's to draw.
                 val edited = catalog.overrideFor(app.userSerial, app.packageName, app.className) != null
-                if (app.userSerial == 0L && !edited) components[item.id] = "${app.packageName}/${app.className}"
+                if (app.userSerial == catalog.ownSerial && !edited) {
+                    components[item.id] = "${app.packageName}/${app.className}"
+                }
                 val icon = catalog.iconFor(app) ?: return@mapNotNull null
                 item.id to (icon.constantState?.newDrawable(resources)?.mutate() ?: icon)
             }
@@ -333,7 +335,7 @@ class OnboardingActivity : AppCompatActivity() {
         return icons
     }
 
-    // The preview's items' launcher components (the primary profile's), by
+    // The preview's items' launcher components (its own profile's), by
     // item id, as the last pass found them: what PreviewIcons draws (an
     // icon edited in Settings stays out).
     @Volatile private var previewComponents: Map<String, String> = emptyMap()

@@ -2,6 +2,7 @@ package com.supernova.launcher.data
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -11,6 +12,18 @@ class WorkProfilesTest {
     fun theUsersOwnProfileAndThePrivateSpaceAreNotWork() {
         val profiles = listOf("owner", "work", "private")
         assertEquals(listOf("work"), WorkProfiles.workUsers(profiles, "owner", privateSpace = "private") { true })
+    }
+
+    @Test
+    fun thePrivateSpaceIsAnotherProfile() {
+        val profiles = listOf("owner", "work", "private")
+        assertEquals("private", WorkProfiles.privateSpace(profiles, self = "owner") { it == "private" })
+        assertNull(WorkProfiles.privateSpace(listOf("owner", "work"), self = "owner") { it == "private" })
+    }
+
+    @Test
+    fun insideAPrivateProfileItsOwnAppsAreNotThePrivateSpace() {
+        assertNull(WorkProfiles.privateSpace(listOf("private"), self = "private") { it == "private" })
     }
 
     @Test

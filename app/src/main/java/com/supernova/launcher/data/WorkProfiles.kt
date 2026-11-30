@@ -21,6 +21,13 @@ object WorkProfiles {
     fun isWork(userType: String?, userId: Int): Boolean =
         if (userType != null) userType == TYPE_MANAGED else userId !in CLONE_USER_IDS
 
+    // The private space beside the launcher, never the profile it runs in:
+    // installed inside a private profile (Samsung's Secure Folder on newer
+    // phones), it sees only that one, and all its apps went to the Private
+    // tab, where none could be added to its home screen (#399).
+    fun <U> privateSpace(profiles: List<U>, self: U, isPrivate: (U) -> Boolean): U? =
+        profiles.firstOrNull { it != self && isPrivate(it) }
+
     fun <U> workUsers(profiles: List<U>, self: U, privateSpace: U?, isWork: (U) -> Boolean): List<U> =
         profiles.filter { it != self && it != privateSpace && isWork(it) }
 

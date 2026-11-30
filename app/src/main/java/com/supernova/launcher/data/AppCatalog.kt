@@ -87,7 +87,7 @@ class AppCatalog(
     // shared and mutated during render, and pre-warm runs off the main thread.
     private val renderLock = Any()
     private val waiters = IconWaiters()
-    private val appChanges = AppChanges(launcherApps, ::serialFor)
+    private val appChanges = AppChanges(context, launcherApps, ::serialFor)
     private val profiles = ProfileState(launcherApps, userManager, ::serialFor)
     private val diskIcons = IconDiskCache(context)
 
@@ -899,6 +899,10 @@ class AppCatalog(
 
     private fun serialFor(user: UserHandle): Long =
         serialsByUser.getOrPut(user) { userManager.getSerialNumberForUser(user) }
+
+    // The profile the launcher runs in: 0 for the phone's owner, but not
+    // when it is installed inside another one (Secure Folder, #399).
+    val ownSerial: Long get() = serialFor(android.os.Process.myUserHandle())
 
     // An app's icons render again after an update or removal, from the app
     // as it is now: its cached icons go, and so does its enumerated activity

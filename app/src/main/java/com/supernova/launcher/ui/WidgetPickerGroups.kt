@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.Process
 import android.os.UserManager
 import com.supernova.launcher.R
+import com.supernova.launcher.data.WorkProfiles
 import com.supernova.launcher.gesture.ActionShortcut
 import com.supernova.launcher.gesture.GestureAction
 import com.supernova.launcher.ui.settings.EnumLabels
@@ -261,7 +262,9 @@ object WidgetPickerGroups {
         val renderTile = icons.render
         val launcherApps = context.getSystemService(LauncherApps::class.java)
         val hasPrivateSpace = launcherApps != null && runCatching {
-            launcherApps.profiles.any { isPrivateSpace(launcherApps, it) }
+            WorkProfiles.privateSpace(launcherApps.profiles, Process.myUserHandle()) {
+                isPrivateSpace(launcherApps, it)
+            } != null
         }.getOrDefault(false)
         val offered = ActionShortcut.offered(ActionShortcut.choices, hasPrivateSpace)
         // Only the row's own icon is drawn up front, so this row is ready

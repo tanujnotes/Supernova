@@ -487,10 +487,11 @@ class LauncherViewModel(
             .forEach { (pkg, serial) -> repository.removeItemsForPackage(pkg, serial) }
     }
 
-    // Auto-add: a newly installed primary-profile app lands on the first page
-    // with a free cell, or a new last page, when the pref is on.
+    // Auto-add: an app newly installed in the launcher's own profile lands
+    // on the first page with a free cell, or a new last page, when the pref
+    // is on.
     private fun maybeAutoAddToHome(packageName: String, userSerial: Long) {
-        if (userSerial != 0L) return
+        if (userSerial != catalog.ownSerial) return
         viewModelScope.launch(Dispatchers.Default) {
             val prefs = preferences.flow.first()
             if (!prefs.autoAddApps) return@launch
