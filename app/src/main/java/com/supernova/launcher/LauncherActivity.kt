@@ -3499,14 +3499,7 @@ class LauncherActivity :
     // settings that list.
     private fun showDrawerFolderMenu(anchor: View, group: DrawerGroup, apps: List<LaunchableApp>): SupernovaPopupMenu {
         val menu = newItemPopup()
-        if (!desktopLocked && viewModel.drawerFolderHasContent(group)) {
-            menu.addRow(getString(R.string.add_to_home), R.drawable.ic_menu_add) {
-                placeTapped(viewModel.state.value.currentPage) { spot ->
-                    viewModel.addFolderToWorkspace(group, apps, spot.page, spot.cellX, spot.cellY)
-                    closeItemSources()
-                }
-            }
-        }
+        addGroupToHomeRow(menu, group, apps)
         // A drawer folder lists its apps in the drawer's order, so it has no
         // order of its own to Sort.
         menu.addRow(getString(R.string.select_apps), R.drawable.ic_menu_select_apps) { showDrawerGroupChecklist(group) }
@@ -3517,6 +3510,20 @@ class LauncherActivity :
         menu.addRow(getString(R.string.group_settings), R.drawable.ic_menu_settings) { openDrawerGroupSettings(null) }
         menu.show(anchor, menuTouchX)
         return menu
+    }
+
+    // Add to Home for a drawer folder or a group tab (#412): a home folder
+    // with the group's name, icon, apps and folders. A tab also lists its
+    // work apps, which drawerFolderHasContent leaves out while the Work tab
+    // is on, so the apps given count too.
+    private fun addGroupToHomeRow(menu: SupernovaPopupMenu, group: DrawerGroup, apps: List<LaunchableApp>) {
+        if (desktopLocked || (apps.isEmpty() && !viewModel.drawerFolderHasContent(group))) return
+        menu.addRow(getString(R.string.add_to_home), R.drawable.ic_menu_add) {
+            placeTapped(viewModel.state.value.currentPage) { spot ->
+                viewModel.addFolderToWorkspace(group, apps, spot.page, spot.cellX, spot.cellY)
+                closeItemSources()
+            }
+        }
     }
 
     // A shortcut held in an item's menu drags out of it onto the home screen
@@ -4642,11 +4649,12 @@ class LauncherActivity :
         if (fullScreen && !(::feed.isInitialized && feed.isOpen)) drawer.holdHomeForSearch(true)
     }
 
-    // A drawer tab held, or tapped while it shows. A group tab: Edit tab (its
-    // page in Settings > Drawer groups), Select apps, and Group settings (the
-    // Drawer groups list). The All tab: its hidden apps, shown in its list for
-    // a moment (Show hidden apps) or picked (Hide apps), and Group settings.
-    // Handed back so a drag of the tab can close it.
+    // A drawer tab held, or tapped while it shows. A group tab: Add to Home (a
+    // copy as a home folder), Select apps, Edit (its page in Settings > Drawer
+    // groups), and Group settings (the Drawer groups list). The All tab: its
+    // hidden apps, shown in its list for a moment (Show hidden apps) or
+    // picked (Hide apps), and Group settings. Handed back so a drag of the
+    // tab can close it.
     private fun showDrawerTabMenu(anchor: View, group: DrawerGroup?): SupernovaPopupMenu {
         drawer.hideKeyboardIfShowing()
         val menu = newItemPopup()
@@ -4660,6 +4668,7 @@ class LauncherActivity :
             menu.addRow(getString(R.string.hide_apps), R.drawable.ic_menu_hide) { showHiddenAppsChecklist() }
         } else {
             // Same rows, same order as a drawer folder's menu (#241).
+            addGroupToHomeRow(menu, group, viewModel.appsInGroup(group))
             menu.addRow(getString(R.string.select_apps), R.drawable.ic_menu_select_apps) {
                 showDrawerGroupChecklist(group)
             }
