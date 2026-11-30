@@ -7,7 +7,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:foreground="@drawable/ripple_icon"
+    android:foreground="@drawable/focus_icon"
     android:gravity="center_horizontal"
     android:minHeight="98dp"
     android:orientation="vertical"

@@ -2,6 +2,7 @@ package com.supernova.launcher.ui
 
 import android.content.res.ColorStateList
 import android.graphics.Typeface
+import android.graphics.drawable.RippleDrawable
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.StyleSpan
@@ -9,6 +10,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.annotation.StringRes
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.widget.ImageViewCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.supernova.launcher.R
@@ -539,9 +541,18 @@ class SearchResultsAdapter(
         private val binding: ItemSearchRowBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
-        private fun reset() {
+        private fun reset(isFolder: Boolean = false) {
             // Hidden while it was dragged.
             binding.root.alpha = 1f
+            // A folder doesn't ripple, here or as an icon. A row that stays
+            // the same kind keeps a ripple under way.
+            val ripples = binding.root.foreground is RippleDrawable
+            if (ripples == isFolder) {
+                binding.root.foreground = AppCompatResources.getDrawable(
+                    binding.root.context,
+                    if (isFolder) R.drawable.focus_icon else R.drawable.ripple_icon
+                )
+            }
             ImageViewCompat.setImageTintList(binding.resultIcon, null)
             binding.resultLabel.setTextColor(textColor)
             binding.resultApp.visibility = View.GONE
@@ -634,7 +645,7 @@ class SearchResultsAdapter(
         }
 
         fun bindFolder(folder: SearchResult.Folder) {
-            reset()
+            reset(isFolder = true)
             if (folder.icon != null) {
                 binding.resultIcon.setImageDrawable(folder.icon)
             } else {

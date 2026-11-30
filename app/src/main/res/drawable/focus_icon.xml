@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App and folder icons' highlight: ripple_icon's keyboard focus and
+     pointer hover, without its press. An icon's press is its scale
+     (PressScale), and the end of a folder's ripple came back into view as
+     the folder closed (#401). -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <shape android:shape="rectangle">
+            <corners android:radius="12dp" />
+            <solid android:color="#1FFFFFFF" />
+        </shape>
+    </item>
+    <item android:state_hovered="true">
+        <shape android:shape="rectangle">
+            <corners android:radius="12dp" />
+            <solid android:color="#0AFFFFFF" />
+        </shape>
+    </item>
+</selector>

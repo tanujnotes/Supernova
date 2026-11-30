@@ -17,7 +17,8 @@ import androidx.core.graphics.ColorUtils
 import com.google.android.material.theme.MaterialComponentsViewInflater
 import com.supernova.launcher.appGraph
 
-// A press pushes a button or an icon in a little, on top of its ripple. It
+// A press pushes a button or an icon in a little: on top of a button's
+// ripple, and all there is on an app's or a folder's icon (focus_icon). It
 // hangs off the view's pressed state, so whatever ends the press - a tap, a
 // scroll, a drag taking the gesture - lets it back out.
 //

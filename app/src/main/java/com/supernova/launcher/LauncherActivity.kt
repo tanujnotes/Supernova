@@ -3026,8 +3026,8 @@ class LauncherActivity :
                 if (!launch(bounds, launchOptions(style, anchor))) launchPrelude.clear()
             }
         } else {
-            // The press ripple would stay behind as a gray tile where the
-            // lifted icon was.
+            // A search result's press ripple would stay behind as a gray
+            // tile where the lifted icon was.
             item?.let {
                 it.isPressed = false
                 it.jumpDrawablesToCurrentState()
@@ -5165,7 +5165,7 @@ class LauncherActivity :
         val opensOnSwipe = item.itemType == ItemType.FOLDER && item.swipeToOpen
         // The rest of the stream never reaches the icon's own handler, so its
         // press state and pending long-press are cancelled by hand; a folder
-        // opening in place would keep the ripple.
+        // opening in place would keep the press.
         val cancel = MotionEvent.obtain(event)
         cancel.action = MotionEvent.ACTION_CANCEL
         v.onTouchEvent(cancel)

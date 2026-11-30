@@ -104,7 +104,7 @@ class FrequentAppsRowView @JvmOverloads constructor(
                 clipChildren = false
                 clipToPadding = false
                 contentDescription = entry.label
-                foreground = context.getDrawable(R.drawable.ripple_icon)
+                foreground = context.getDrawable(R.drawable.focus_icon)
                 setOnClickListener { entry.onTap(it) }
                 entry.onLongPress?.let { onLongPress ->
                     setOnLongClickListener {
