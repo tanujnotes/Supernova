@@ -765,7 +765,20 @@ class DrawerController(
                 tabs.layoutParams = lp
             }
         }
+        spaceTopRow(underTabs = shown && !below)
         return Pair(if (shown && !below) 0 else endPad, if (shown && below) 0 else endPad)
+    }
+
+    // Under a tab bar the top row keeps as much room above its icons as it
+    // has between its labels and the rule under it; its own padding alone
+    // left them close to the tabs. The search field brings its own room.
+    private fun spaceTopRow(underTabs: Boolean) {
+        val row = binding.drawerFrequentRow
+        val lp = row.layoutParams as? ViewGroup.MarginLayoutParams ?: return
+        val top = if (underTabs) context.resources.getDimensionPixelSize(R.dimen.space_ms) else 0
+        if (lp.topMargin == top) return
+        lp.topMargin = top
+        row.layoutParams = lp
     }
 
     // The recents row scrolls away with the app list rather than sitting
