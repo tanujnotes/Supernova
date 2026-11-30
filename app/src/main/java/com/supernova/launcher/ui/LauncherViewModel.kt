@@ -702,13 +702,13 @@ class LauncherViewModel(
     // plate with a contrasting tinted glyph, flipped for dark mode.
     private fun themedIconColors(prefs: com.supernova.launcher.data.LauncherPrefs): Pair<Int, Int> {
         val app = getApplication<Application>()
+        val night = isNightMode(prefs)
         val palette = com.supernova.launcher.ui.theme.PaletteFactory.resolve(
-            app,
+            com.supernova.launcher.ui.theme.ThemedColors.inMode(app, night),
             prefs.paletteSource,
             prefs.paletteSeed,
             fallbackSeed = com.supernova.launcher.ui.theme.ThemeEngine.accentColor(app, prefs.accentColor)
         )
-        val night = isNightMode(prefs)
         val themed = com.supernova.launcher.ui.theme.ThemedColors
         return themed.plate(night).of(palette) to themed.glyph(night).of(palette)
     }
