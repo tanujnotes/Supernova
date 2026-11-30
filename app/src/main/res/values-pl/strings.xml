@@ -145,8 +145,8 @@
     <string name="reset_custom_icons_shortcuts">Skróty i kontakty</string>
     <string name="reset_hidden_labels">Resetuj ukryte etykiety</string>
     <string name="reset_hidden_labels_none">Brak ukrytych</string>
-    <string name="reset_hidden_labels_none_toast">Żadna aplikacja ani żaden skrót nie ma ukrytej etykiety</string>
-    <string name="reset_hidden_labels_message">Ukryte etykiety wszystkich aplikacji i skrótów będą znów widoczne. Nazwy, ikony i akcje przesunięcia pozostaną bez zmian.</string>
+    <string name="reset_hidden_labels_empty">Żadna aplikacja, żaden folder ani żaden skrót nie ma ukrytej etykiety</string>
+    <string name="reset_hidden_labels_confirm">Ukryte etykiety wszystkich aplikacji, folderów i skrótów będą znów widoczne. Nazwy, ikony i akcje przesunięcia pozostaną bez zmian.</string>
     <plurals name="custom_icon_apps">
         <item quantity="one">%d aplikacja</item>
         <item quantity="few">%d aplikacje</item>

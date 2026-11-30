@@ -654,7 +654,7 @@ class AppDrawerAdapter(
 
         fun bind(folder: FolderEntry) {
             applyTileWidth(binding.root)
-            binding.appLabel.text = folder.group.name
+            binding.appLabel.text = folder.group.shownLabel
             labelPrefs?.let { LabelStyler.apply(binding.appLabel, it, onWallpaper = false, context = LabelContext.DRAWER) }
             binding.appLabel.visibility = if (showLabels) View.VISIBLE else View.GONE
             // Announce like workspace folders ("Folder: name"), not as a bare app label.

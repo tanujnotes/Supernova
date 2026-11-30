@@ -140,8 +140,8 @@
     <string name="reset_custom_icons_shortcuts">Accesos directos y contactos</string>
     <string name="reset_hidden_labels">Restablecer etiquetas ocultas</string>
     <string name="reset_hidden_labels_none">No hay ninguna</string>
-    <string name="reset_hidden_labels_none_toast">Ninguna app o acceso directo tiene la etiqueta oculta</string>
-    <string name="reset_hidden_labels_message">Todas las apps y los accesos directos cuya etiqueta ocultaste vuelven a mostrarla. Los nombres, los iconos y las acciones al deslizar no cambian.</string>
+    <string name="reset_hidden_labels_empty">Ninguna app, carpeta o acceso directo tiene la etiqueta oculta</string>
+    <string name="reset_hidden_labels_confirm">Todas las apps, las carpetas y los accesos directos cuya etiqueta ocultaste vuelven a mostrarla. Los nombres, los iconos y las acciones al deslizar no cambian.</string>
     <plurals name="custom_icon_apps">
         <item quantity="one">%d app</item>
         <item quantity="many">%d apps</item>

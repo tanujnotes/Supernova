@@ -2060,12 +2060,12 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun confirmResetHiddenLabels() {
         if (viewModel.hiddenLabels().total == 0) {
-            Toast.makeText(this, R.string.reset_hidden_labels_none_toast, Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.reset_hidden_labels_empty, Toast.LENGTH_SHORT).show()
             return
         }
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.reset_hidden_labels)
-            .setMessage(R.string.reset_hidden_labels_message)
+            .setMessage(R.string.reset_hidden_labels_confirm)
             .setPositiveButton(R.string.reset) { _, _ -> viewModel.resetHiddenLabels() }
             .setNegativeButton(R.string.cancel, null)
             .show()

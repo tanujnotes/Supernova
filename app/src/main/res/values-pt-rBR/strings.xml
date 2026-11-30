@@ -140,8 +140,8 @@
     <string name="reset_custom_icons_shortcuts">Atalhos e contatos</string>
     <string name="reset_hidden_labels">Redefinir rótulos ocultos</string>
     <string name="reset_hidden_labels_none">Nenhum oculto</string>
-    <string name="reset_hidden_labels_none_toast">Nenhum app ou atalho tem o rótulo oculto</string>
-    <string name="reset_hidden_labels_message">Todos os apps e atalhos com o rótulo oculto voltam a mostrá-lo. Nomes, ícones e ações de deslizar são mantidos.</string>
+    <string name="reset_hidden_labels_empty">Nenhum app, pasta ou atalho tem o rótulo oculto</string>
+    <string name="reset_hidden_labels_confirm">Todos os apps, pastas e atalhos com o rótulo oculto voltam a mostrá-lo. Nomes, ícones e ações de deslizar são mantidos.</string>
     <plurals name="custom_icon_apps">
         <item quantity="one">%d app</item>
         <item quantity="many">%d apps</item>

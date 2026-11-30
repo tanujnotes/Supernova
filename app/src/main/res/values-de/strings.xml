@@ -135,8 +135,8 @@
     <string name="reset_custom_icons_shortcuts">Verknüpfungen und Kontakte</string>
     <string name="reset_hidden_labels">Ausgeblendete Beschriftungen zurücksetzen</string>
     <string name="reset_hidden_labels_none">Keine ausgeblendet</string>
-    <string name="reset_hidden_labels_none_toast">Für Apps und Verknüpfungen sind keine Beschriftungen ausgeblendet</string>
-    <string name="reset_hidden_labels_message">Alle Apps und Verknüpfungen, deren Beschriftung du ausgeblendet hast, zeigen sie wieder an. Namen, Icons und Wischaktionen bleiben erhalten.</string>
+    <string name="reset_hidden_labels_empty">Für Apps, Ordner und Verknüpfungen sind keine Beschriftungen ausgeblendet</string>
+    <string name="reset_hidden_labels_confirm">Alle Apps, Ordner und Verknüpfungen, deren Beschriftung du ausgeblendet hast, zeigen sie wieder an. Namen, Icons und Wischaktionen bleiben erhalten.</string>
     <plurals name="custom_icon_apps">
         <item quantity="one">%d App</item>
         <item quantity="other">%d Apps</item>

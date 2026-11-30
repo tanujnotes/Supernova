@@ -247,4 +247,31 @@ class NestedFolderCopyTest {
         assertEquals(listOf("Folder D", "b"), items.inside(items.named("Folder M").id))
         assertEquals(listOf("c"), items.inside(items.named("Folder D").id))
     }
+
+    // ---- Hidden labels (#426) ----
+
+    @Test
+    fun aHiddenLabelGoesToHome() {
+        val groups = listOf(
+            drawerFolder("Top", "/Mid", "a"),
+            drawerFolder("Mid", "b").copy(hideLabel = true)
+        )
+        assertTrue(placed(groups, "Top").named("Mid").hideLabel)
+        assertFalse(placed(groups, "Top").named("a").hideLabel)
+    }
+
+    @Test
+    fun aHiddenLabelGoesToTheDrawerButNotOntoATab() {
+        val model = LauncherModel(
+            items = listOf(
+                folder("top").copy(hideLabel = true), app("a", "top"),
+                folder("mid", holder = "top", rank = 1).copy(hideLabel = true), app("b", "mid")
+            )
+        )
+        val asFolder = move(model, "top")!!
+        assertEquals(listOf(true, true), asFolder.groups.map { it.hideLabel })
+        assertTrue(asFolder.move.items.first { it.id == "top" }.hideLabel)
+        val asTab = move(model, "top", DrawerTarget.OwnTab)!!
+        assertEquals(listOf(false, true), asTab.groups.map { it.hideLabel })
+    }
 }

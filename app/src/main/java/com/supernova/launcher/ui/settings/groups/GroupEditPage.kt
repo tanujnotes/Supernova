@@ -20,7 +20,8 @@ import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.dp
 
 // One drawer group's page: its name, tab or folder, a folder's icon, its
-// apps, and its two choices. Every control commits as it changes and the page
+// apps, and two choices: Keep apps in main app tab, and a tab's Default tab
+// or a folder's Hide label. Every control commits as it changes and the page
 // is bound again from what was stored, so nothing here holds a value of its
 // own; the name commits when its field is left (Done, a tap elsewhere, Back).
 class GroupEditPage(
@@ -101,6 +102,9 @@ class GroupEditPage(
         wireToggle(binding.groupDefault, R.string.drawer_default_tab, R.string.group_default_tab_summary) { on ->
             named()?.let { viewModel.set(Pref.drawerDefaultTab, if (on) it.id else "") }
         }
+        wireToggle(binding.groupHideLabel, R.string.hide_label) { on ->
+            named()?.let { viewModel.setGroupHideLabel(it.id, on) }
+        }
     }
 
     // The group for a control to act on, a name still in the field saved
@@ -111,10 +115,10 @@ class GroupEditPage(
     }
 
     // A settings switch row, as the list pages bind theirs.
-    private fun wireToggle(row: ItemSettingToggleBinding, title: Int, summary: Int, set: (Boolean) -> Unit) {
+    private fun wireToggle(row: ItemSettingToggleBinding, title: Int, summary: Int? = null, set: (Boolean) -> Unit) {
         row.settingTitle.setText(title)
-        row.settingSubtitle.setText(summary)
-        row.settingSubtitle.visibility = View.VISIBLE
+        summary?.let(row.settingSubtitle::setText)
+        row.settingSubtitle.isVisible = summary != null
         row.settingSwitch.setOnCheckedChangeListener { _, checked -> if (!syncing) set(checked) }
         row.root.setOnClickListener { row.settingSwitch.toggle() }
     }
@@ -150,8 +154,9 @@ class GroupEditPage(
         bindApps(next)
         binding.groupKeep.settingSwitch.isChecked = !viewModel.leavesMainList(next)
         binding.groupDefault.root.isVisible = tab
-        binding.groupDefaultDivider.isVisible = tab
         binding.groupDefault.settingSwitch.isChecked = viewModel.state.value.prefs.drawerDefaultTab == next.id
+        binding.groupHideLabel.root.isVisible = !tab
+        binding.groupHideLabel.settingSwitch.isChecked = next.hideLabel
         binding.groupDelete.setText(if (tab) R.string.delete_tab else R.string.delete_folder_group)
         syncing = false
     }

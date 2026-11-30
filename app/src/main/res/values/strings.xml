@@ -149,8 +149,8 @@
     <string name="reset_hidden_labels">Reset hidden labels</string>
     <!-- Under Reset hidden labels: no labels are hidden. -->
     <string name="reset_hidden_labels_none">None hidden</string>
-    <string name="reset_hidden_labels_none_toast">No app or shortcut has a hidden label</string>
-    <string name="reset_hidden_labels_message">Every app and shortcut whose label you hid shows it again. Names, icons and swipe actions stay.</string>
+    <string name="reset_hidden_labels_empty">No app, folder or shortcut has a hidden label</string>
+    <string name="reset_hidden_labels_confirm">Every app, folder and shortcut whose label you hid shows it again. Names, icons and swipe actions stay.</string>
     <plurals name="custom_icon_apps">
         <item quantity="one">%d app</item>
         <item quantity="other">%d apps</item>

@@ -80,7 +80,8 @@ object FolderToDrawer {
                 iconName = folder.customIconName.takeIf { packIcon },
                 iconBase64 = folder.iconBase64.takeIf { asFolder && !packIcon },
                 iconRaw = asFolder && folder.iconRaw,
-                id = newId()
+                id = newId(),
+                hideLabel = asFolder && folder.hideLabel
             )
         }
     }

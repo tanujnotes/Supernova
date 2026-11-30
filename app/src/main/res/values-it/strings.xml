@@ -140,8 +140,8 @@
     <string name="reset_custom_icons_shortcuts">Scorciatoie e contatti</string>
     <string name="reset_hidden_labels">Reimposta etichette nascoste</string>
     <string name="reset_hidden_labels_none">Nessuna nascosta</string>
-    <string name="reset_hidden_labels_none_toast">Nessuna app o scorciatoia ha l’etichetta nascosta</string>
-    <string name="reset_hidden_labels_message">Tutte le app e le scorciatoie di cui hai nascosto l’etichetta la mostreranno di nuovo. Nomi, icone e azioni di scorrimento non cambiano.</string>
+    <string name="reset_hidden_labels_empty">Nessuna app, cartella o scorciatoia ha l’etichetta nascosta</string>
+    <string name="reset_hidden_labels_confirm">Tutte le app, le cartelle e le scorciatoie di cui hai nascosto l’etichetta la mostreranno di nuovo. Nomi, icone e azioni di scorrimento non cambiano.</string>
     <plurals name="custom_icon_apps">
         <item quantity="one">%d app</item>
         <item quantity="many">%d di app</item>

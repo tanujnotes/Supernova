@@ -43,8 +43,11 @@ object FolderFromDrawer {
                     )
                 )
                 is FolderCopy.Folder ->
-                    listOf(copy.group.withIconOn(item.copy(label = copy.group.name))) +
-                        items(item.id, copy.contents, newId)
+                    listOf(
+                        copy.group.withIconOn(
+                            item.copy(label = copy.group.name, hideLabel = copy.group.hideLabel)
+                        )
+                    ) + items(item.id, copy.contents, newId)
             }
         }
 }

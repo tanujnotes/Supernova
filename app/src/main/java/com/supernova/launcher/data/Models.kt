@@ -106,8 +106,16 @@ data class LauncherItem(
     // the dock or a folder. Its name and hidden label are the copy's own; an
     // icon, shape or style set here is too, and with none set the copy draws
     // the drawer's (appOverrides) - see AppItemEdits.
-    val appEdit: AppOverride? = null
-)
+    val appEdit: AppOverride? = null,
+    // Folders only, Edit's Hide label: the icon shows no label. The name
+    // stays, for the open folder, search and screen readers. Apps and
+    // shortcuts keep theirs in appEdit and shortcutEdit.
+    val hideLabel: Boolean = false
+) {
+    // The label as drawn under the icon. A folder's hidden one is blank, not
+    // gone, so it keeps its line and the icon stays level with its row.
+    val shownLabel: String get() = if (hideLabel) "" else label
+}
 
 // Per-app customization, keyed "userSerial/pkg/cls" in LauncherModel: the
 // drawer entry's. A placed copy of the app draws its icon too unless it has
@@ -610,8 +618,14 @@ data class DrawerGroup(
     // share one. A group stored before ids existed has its name as its id,
     // which is what tabs and the default tab already hold for it; a new
     // group gets a fresh one (newId).
-    val id: String = name
+    val id: String = name,
+    // A folder's Hide label, as a placed folder has (LauncherItem.hideLabel).
+    // Never set on a tab.
+    val hideLabel: Boolean = false
 ) {
+    // As LauncherItem.shownLabel.
+    val shownLabel: String get() = if (hideLabel) "" else name
+
     val hasCustomIcon: Boolean get() = iconName != null || !iconBase64.isNullOrEmpty()
 
     // A home or dock folder made from this drawer folder (Add to Home, or
@@ -636,8 +650,9 @@ data class DrawerGroup(
     // read parts 0..2, so a FOLDER group degrades to a TAB there. The keep
     // segment is "keep", "move" or absent (null). A custom icon adds pack,
     // name, "raw" and photo after it; none of them can hold a "|". An id
-    // other than the name comes last; an entry without one has its name as
+    // other than the name comes next; an entry without one has its name as
     // its id, so groups stored before ids keep the identity tabs hold them by.
+    // "hide" comes last for a folder whose label is hidden, always after an id.
     fun encode(): String {
         val base = "$name|${members.joinToString(",")}|$order|${type.name}|${if (smart) SMART_MARKER else ""}"
         val keep = when (keepInMain) {
@@ -648,7 +663,8 @@ data class DrawerGroup(
         val raw = if (iconRaw) RAW_MARKER else ""
         val icon = "${iconPack.orEmpty()}|${iconName.orEmpty()}|$raw|${iconBase64.orEmpty()}"
         return when {
-            // An id other than the name follows every other segment.
+            hideLabel -> "$base|$keep|$icon|$id|$HIDE_MARKER"
+            // An id other than the name follows the segments before it.
             id != name -> "$base|$keep|$icon|$id"
             hasCustomIcon -> "$base|$keep|$icon"
             keepInMain == null -> base
@@ -666,7 +682,9 @@ data class DrawerGroup(
         private const val ICON_RAW_FIELD = 8
         private const val ICON_PHOTO_FIELD = 9
         private const val ID_FIELD = 10
+        private const val HIDE_LABEL_FIELD = 11
         private const val RAW_MARKER = "raw"
+        private const val HIDE_MARKER = "hide"
         private const val ID_PREFIX = "#"
 
         // A fresh id: "#" and 12 random hex digits, never a ',' or
@@ -697,7 +715,8 @@ data class DrawerGroup(
                 iconName = parts.getOrNull(ICON_NAME_FIELD)?.ifEmpty { null },
                 iconBase64 = parts.getOrNull(ICON_PHOTO_FIELD)?.ifEmpty { null },
                 iconRaw = parts.getOrNull(ICON_RAW_FIELD) == RAW_MARKER,
-                id = parts.getOrNull(ID_FIELD)?.takeIf { it.isNotBlank() } ?: name
+                id = parts.getOrNull(ID_FIELD)?.takeIf { it.isNotBlank() } ?: name,
+                hideLabel = parts.getOrNull(HIDE_LABEL_FIELD) == HIDE_MARKER
             )
         }
     }

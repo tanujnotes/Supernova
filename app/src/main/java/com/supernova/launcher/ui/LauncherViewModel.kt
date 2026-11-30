@@ -1249,10 +1249,22 @@ class LauncherViewModel(
         }
     }
 
-    fun hiddenLabels(): HiddenLabels.Count =
-        HiddenLabels.count(state.value.model)
+    fun setFolderHideLabel(folderId: String, hide: Boolean) =
+        persist { repository.setFolderHideLabel(folderId, hide) }
 
-    fun resetHiddenLabels() = persist { repository.resetHiddenLabels() }
+    // As a custom icon does, this makes a smart folder the user's.
+    fun setGroupHideLabel(id: String, hide: Boolean) = editGroup(id) { it.copy(hideLabel = hide, smart = false) }
+
+    fun hiddenLabels(): HiddenLabels.Count {
+        val count = HiddenLabels.count(state.value.model)
+        return count.copy(folders = count.folders + drawerGroups().count { it.hideLabel })
+    }
+
+    // Drawer folders go with the placed ones.
+    fun resetHiddenLabels() = persist {
+        repository.resetHiddenLabels()
+        preferences.updateDrawerGroups { groups -> groups.map { it.copy(hideLabel = false) } }
+    }
 
     // As a rename does, a custom icon makes a smart folder the user's, or the
     // next regeneration would drop it.
@@ -1388,7 +1400,11 @@ class LauncherViewModel(
     }
 
     private fun retyped(group: DrawerGroup, type: DrawerGroupType): DrawerGroup =
-        group.copy(type = type, smart = false, keepInMain = group.keepInMain ?: !leavesMainList(group))
+        group.copy(
+            type = type, smart = false, keepInMain = group.keepInMain ?: !leavesMainList(group),
+            // A tab always shows its name.
+            hideLabel = group.hideLabel && type == DrawerGroupType.FOLDER
+        )
 
     // One group changed against what is stored, not against the caller's
     // copy of it; see LauncherPreferences.updateDrawerGroups.

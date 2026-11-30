@@ -170,4 +170,27 @@ class DrawerGroupCodecTest {
         assertEquals(100, ids.toSet().size)
         ids.forEach { id -> assertTrue(id.startsWith("#") && id.none { it == '|' || it == ',' || it == '%' }) }
     }
+
+    @Test
+    fun roundTripsAHiddenLabel() {
+        // With its name as its id, from before ids, and with one of its own.
+        listOf("Games", "#0123456789ab").forEach { id ->
+            val original = DrawerGroup(
+                "Games", setOf("0/com.a/com.a.Main"), order = 1, type = DrawerGroupType.FOLDER, id = id,
+                hideLabel = true
+            )
+            val decoded = DrawerGroup.decode(original.encode())
+            assertEquals(original, decoded)
+            assertEquals("", decoded!!.shownLabel)
+        }
+    }
+
+    @Test
+    fun aGroupWithoutAHiddenLabelIsStoredAsBefore() {
+        val group = DrawerGroup(
+            "Games", setOf("0/com.a/com.a.Main"), type = DrawerGroupType.FOLDER, id = "#0123456789ab"
+        )
+        assertTrue(group.encode().endsWith("|#0123456789ab"))
+        assertFalse(DrawerGroup.decode(group.encode())!!.hideLabel)
+    }
 }

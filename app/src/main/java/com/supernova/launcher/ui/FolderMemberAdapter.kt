@@ -9,6 +9,7 @@ import android.view.ViewGroup
 import androidx.core.view.updateLayoutParams
 import androidx.recyclerview.widget.RecyclerView
 import com.supernova.launcher.data.AppCatalog
+import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherPrefs
@@ -103,13 +104,10 @@ class FolderMemberAdapter(
         @SuppressLint("ClickableViewAccessibility")
         fun bind(item: LauncherItem) {
             binding.root.alpha = if (item.id == hiddenItemId) 0f else 1f
-            // An app's own name and hidden label, from its Edit here.
-            val own = item.appEdit
-            val label = own?.customLabel ?: item.label
-            binding.label.text = label
+            bindName(item)
             labelPrefs?.let { LabelStyler.apply(binding.label, it, onWallpaper = false, context = LabelContext.FOLDER) }
-            binding.label.visibility = if (showLabels && own?.hideLabel != true) View.VISIBLE else View.GONE
-            binding.root.contentDescription = label
+            binding.label.visibility =
+                if (showLabels && item.appEdit?.hideLabel != true) View.VISIBLE else View.GONE
             binding.icon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             // Sized, not scaled, as on the desktop: scaleX/scaleY drew a big
             // icon out past its box, where the tile's padding cut it square
@@ -138,6 +136,16 @@ class FolderMemberAdapter(
             // A recycled tile drops the last member's swipe first.
             binding.root.setOnTouchListener(null)
             attachSwipe?.invoke(binding.root, item)
+        }
+
+        // The label, and what a screen reader says even when it is hidden or
+        // blank. An app's own name is from its Edit here.
+        private fun bindName(item: LauncherItem) {
+            val own = item.appEdit?.customLabel
+            val name = own ?: item.label
+            binding.label.text = own ?: item.shownLabel
+            binding.root.contentDescription =
+                if (item.itemType == ItemType.FOLDER) binding.root.context.shownFolderName(name) else name
         }
 
         // The same mark a home icon with a swipe shows, in the folder's

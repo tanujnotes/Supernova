@@ -348,7 +348,7 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
             .sortedBy { it.id }
             .joinToString(";") {
                 "${it.id}:${it.cellX},${it.cellY},${it.spanX},${it.spanY},${it.halfCells}," +
-                    "${it.workspaceX},${it.workspaceY},${it.label}," +
+                    "${it.workspaceX},${it.workspaceY},${it.label},${it.hideLabel}," +
                     "${it.swipeAction},${it.swipeActionDown},${it.swipeToOpen},${it.widgetPadding}," +
                     // A restored widget's new id swaps its placeholder for the real view.
                     "${it.appWidgetId}" +

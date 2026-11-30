@@ -16,12 +16,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-// A placed folder's Edit sheet (a launcher action's too): name, icon
-// (and Reshape, for a custom one), Swipe to open folder, and the swipe up and
-// down actions. It is the app Edit sheet's layout with the app-only rows
-// hidden. Name, icon and Reshape commit with Save, like the app sheet's
-// fields; the swipe switch and actions commit at once, as the app sheet's
-// swipe rows do.
+// A placed folder's Edit sheet (a launcher action's too): name, Hide label
+// (folders only), icon (and Reshape, for a custom one), Swipe to open folder,
+// and the swipe up and down actions. It is the app Edit sheet's layout with
+// the app-only rows hidden. Name, label, icon and Reshape commit with Save,
+// like the app sheet's fields; the swipe switch and actions commit at once,
+// as the app sheet's swipe rows do.
 object FolderEditSheet {
 
     fun show(
@@ -48,11 +48,12 @@ object FolderEditSheet {
         val originalRaw = folder.iconRaw
         val icon = IconChoice(originalPack, originalIcon, originalPhoto, originalRaw)
 
-        binding.editTitle.text = originalName.ifBlank { context.getString(R.string.folder) }
+        binding.editTitle.text = context.shownFolderName(originalName)
         binding.editLabel.setText(originalName)
         hideAppRows(binding)
         bindIconRows(scope, viewModel, binding, icon, pickPhoto, folderApps(viewModel, folder))
         val isFolder = folder.itemType == ItemType.FOLDER
+        if (isFolder) bindHideLabel(binding, folder.hideLabel)
 
         // Read live, so a re-open shows what a just-committed pick left.
         fun live(): LauncherItem? = viewModel.state.value.model.items.firstOrNull { it.id == folder.id }
@@ -92,9 +93,13 @@ object FolderEditSheet {
         binding.cancelButton.setOnClickListener { dialog.dismiss() }
         binding.saveButton.setOnClickListener {
             val typed = binding.editLabel.text?.toString().orEmpty().trim()
-            if (typed.isNotEmpty() && typed != originalName) {
+            if (typed != originalName) {
+                // A folder's name may be cleared; a shortcut keeps the one it
+                // has (renameShortcut).
                 if (isFolder) viewModel.renameFolder(folder.id, typed) else viewModel.renameShortcut(folder.id, typed)
             }
+            val hideLabel = binding.hideLabelSwitch.isChecked
+            if (isFolder && hideLabel != folder.hideLabel) viewModel.setFolderHideLabel(folder.id, hideLabel)
             if (icon.pack != originalPack || icon.name != originalIcon || icon.photo != originalPhoto) {
                 if (icon.photo != null) {
                     viewModel.setFolderIcon(folder.id, null, null, icon.photo)
@@ -109,8 +114,9 @@ object FolderEditSheet {
         dialog.show()
     }
 
-    // A drawer folder's Edit: its name and icon, the same rows as a placed
-    // folder's. Its apps have no home screen icon to swipe.
+    // A drawer folder's name and icon, opened from its Drawer groups page,
+    // which has its Hide label. The same rows as a placed folder's. Its apps
+    // have no home screen icon to swipe.
     fun showDrawerFolder(
         context: Context,
         scope: CoroutineScope,
@@ -158,8 +164,16 @@ object FolderEditSheet {
         val savedRaw: Boolean get() = raw && isCustom
     }
 
-    // A folder's sheet keeps its name, icon and swipe rows; the preview,
-    // style and shape are an app's.
+    // A placed folder's; the whole row toggles it, as in the app sheet.
+    private fun bindHideLabel(binding: SheetAppEditBinding, hidden: Boolean) {
+        binding.hideLabelRow.visibility = View.VISIBLE
+        binding.hideLabelSwitch.isChecked = hidden
+        binding.hideLabelRow.setOnClickListener { binding.hideLabelSwitch.toggle() }
+    }
+
+    // A folder's sheet keeps its name, icon and swipe rows, and a placed one
+    // gets Hide label back (bindHideLabel); the preview, style and shape are
+    // an app's.
     private fun hideAppRows(binding: SheetAppEditBinding) {
         binding.previewCard.visibility = View.GONE
         binding.hideLabelRow.visibility = View.GONE

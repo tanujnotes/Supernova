@@ -130,8 +130,8 @@
     <string name="reset_custom_icons_shortcuts">快捷方式和联系人</string>
     <string name="reset_hidden_labels">重置隐藏的名称</string>
     <string name="reset_hidden_labels_none">没有隐藏的名称</string>
-    <string name="reset_hidden_labels_none_toast">没有应用或快捷方式隐藏了名称</string>
-    <string name="reset_hidden_labels_message">所有被你隐藏名称的应用和快捷方式都会重新显示名称。名称内容、图标和滑动操作保持不变。</string>
+    <string name="reset_hidden_labels_empty">没有应用、文件夹或快捷方式隐藏了名称</string>
+    <string name="reset_hidden_labels_confirm">所有被你隐藏名称的应用、文件夹和快捷方式都会重新显示名称。名称内容、图标和滑动操作保持不变。</string>
     <plurals name="custom_icon_apps">
         <item quantity="other">%d 个应用</item>
     </plurals>

@@ -12,6 +12,7 @@ class HiddenLabelsTest {
         items = listOf(
             LauncherItem(id = "app", itemType = ItemType.APP, packageName = "com.a", className = "com.a.Main"),
             LauncherItem(id = "folder", itemType = ItemType.FOLDER, label = "Games"),
+            LauncherItem(id = "hiddenFolder", itemType = ItemType.FOLDER, label = "Work", hideLabel = true),
             // Hidden label only: the edit goes entirely.
             LauncherItem(
                 id = "hiddenOnly", itemType = ItemType.SHORTCUT, label = "Call Mum", shortcutId = "c7",
@@ -38,8 +39,8 @@ class HiddenLabelsTest {
     )
 
     @Test
-    fun countsAppsAndShortcutsWithAHiddenLabel() {
-        assertEquals(HiddenLabels.Count(apps = 2, shortcuts = 2), HiddenLabels.count(model))
+    fun countsAppsFoldersAndShortcutsWithAHiddenLabel() {
+        assertEquals(HiddenLabels.Count(apps = 2, shortcuts = 2, folders = 1), HiddenLabels.count(model))
     }
 
     @Test
@@ -63,6 +64,18 @@ class HiddenLabelsTest {
         assertEquals("OWN", withIcon.iconBase64)
         assertEquals(model.items.first { it.id == "shown" }, items.getValue("shown"))
         assertEquals(model.items.first { it.id == "folder" }, items.getValue("folder"))
+    }
+
+    @Test
+    fun resetShowsFolderLabelsAndKeepsTheirNames() {
+        val hidden = model.items.first { it.id == "hiddenFolder" }
+        assertEquals("", hidden.shownLabel)
+
+        val folder = HiddenLabels.reset(model).items.first { it.id == "hiddenFolder" }
+
+        assertFalse(folder.hideLabel)
+        assertEquals("Work", folder.label)
+        assertEquals("Work", folder.shownLabel)
     }
 
     @Test

@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- One drawer group's page: its name, whether it shows as a tab or a
-     folder (and a folder's icon), its apps, where its apps stay and whether
-     the drawer opens on it, and Delete. Everything commits as it changes.
+     folder (and a folder's icon), its apps, where its apps stay, whether
+     the drawer opens on it (a tab) or its label is hidden (a folder), and
+     Delete. Everything commits as it changes.
      The cards are the settings pages' cards, here as views: 16dp in, 24dp
      apart, their rows 16dp in with the control in the 48dp slot that ends
      4dp from the card. -->
@@ -296,8 +297,8 @@
                 android:id="@+id/groupKeep"
                 layout="@layout/item_setting_toggle" />
 
+            <!-- Over the one of these two its type has. -->
             <View
-                android:id="@+id/groupDefaultDivider"
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:layout_marginStart="@dimen/space_md"
@@ -305,6 +306,10 @@
 
             <include
                 android:id="@+id/groupDefault"
+                layout="@layout/item_setting_toggle" />
+
+            <include
+                android:id="@+id/groupHideLabel"
                 layout="@layout/item_setting_toggle" />
         </LinearLayout>
 

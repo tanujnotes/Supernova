@@ -103,10 +103,21 @@ class FolderPopup(private val context: Context) {
             }
         }
         // The title row reads on the card's own color: a fixed hint was white
-        // on the light theme's white card, so an unnamed folder showed nothing.
+        // on the light theme's white card. The hint only shows while the name
+        // is being edited, as a cleared name shows nothing (#426). It is
+        // clear the rest of the time, not gone, so the row keeps its height
+        // and a screen reader still has words for the field.
         val text = textColor ?: context.getColor(com.supernova.launcher.R.color.textPrimary)
         binding.folderTitle.setTextColor(text)
-        binding.folderTitle.setHintTextColor(androidx.core.graphics.ColorUtils.setAlphaComponent(text, HINT_ALPHA))
+        binding.folderTitle.setHintTextColor(
+            android.content.res.ColorStateList(
+                arrayOf(intArrayOf(android.R.attr.state_focused), intArrayOf()),
+                intArrayOf(
+                    androidx.core.graphics.ColorUtils.setAlphaComponent(text, HINT_ALPHA),
+                    android.graphics.Color.TRANSPARENT
+                )
+            )
+        )
         binding.folderCount.setTextColor(androidx.core.graphics.ColorUtils.setAlphaComponent(text, COUNT_ALPHA))
         binding.folderEditButton.imageTintList = android.content.res.ColorStateList.valueOf(text)
         binding.folderAction.setTextColor(text)
@@ -313,7 +324,9 @@ class FolderPopup(private val context: Context) {
             // as outside ones; they are no business of a closed card's.
             popup.setTouchInterceptor(null)
             val newName = binding.folderTitle.text?.toString().orEmpty()
-            if (newName.isNotBlank() && newName != title) onRename(newName)
+            // Blank too: the caller's onRename decides whether its name can
+            // be cleared.
+            if (newName != title) onRename(newName)
             onDismiss?.invoke()
         }
 
@@ -458,7 +471,7 @@ class FolderPopup(private val context: Context) {
     }
 
     private fun measureCellHeight(adapter: FolderMemberAdapter, members: List<LauncherItem>, cellWidth: Int): Int {
-        val sample = members.maxByOrNull { it.label.length } ?: return context.dp(72)
+        val sample = members.maxByOrNull { it.shownLabel.length } ?: return context.dp(72)
         adapter.submit(listOf(sample))
         val holder = adapter.createViewHolder(FrameLayout(context), 0)
         adapter.bindViewHolder(holder, 0)

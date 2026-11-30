@@ -784,7 +784,7 @@ class SettingsPreviewView @JvmOverloads constructor(
                 ItemType.SHORTCUT -> icons.intentItemIcon(item) ?: app?.let { catalog.iconFor(it) }
                 else -> app?.let { catalog.iconFor(it, viewModel.overrideFor(item)) }
             }
-            item.rank to ((item.label.ifEmpty { app?.label.orEmpty() }) to icon)
+            item.rank to ((item.shownLabel.ifEmpty { app?.label.orEmpty() }) to icon)
         }
     }
 
