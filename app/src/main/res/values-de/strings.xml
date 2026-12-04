@@ -632,7 +632,6 @@
     <string name="indicator_none">Keine</string>
     <string name="indicator_dots">Punkte</string>
     <string name="indicator_line">Linie</string>
-    <string name="indicator_circle">Kreise</string>
     <string name="home_orientation">Ausrichtung des Bildschirms</string>
     <string name="home_orientation_keywords">querformat hochformat drehen drehung rotation automatisch drehen</string>
     <string name="orientation_default">Standard (Hochformat)</string>

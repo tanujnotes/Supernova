@@ -648,7 +648,6 @@
     <string name="indicator_none">Ninguno</string>
     <string name="indicator_dots">Puntos</string>
     <string name="indicator_line">Línea</string>
-    <string name="indicator_circle">Círculos</string>
     <string name="home_orientation">Orientación de la pantalla</string>
     <string name="home_orientation_keywords">horizontal vertical apaisado paisaje retrato girar giro rotar rotación giro automático</string>
     <string name="orientation_default">Predeterminada (vertical)</string>

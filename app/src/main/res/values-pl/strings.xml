@@ -664,7 +664,6 @@
     <string name="indicator_none">Brak</string>
     <string name="indicator_dots">Kropki</string>
     <string name="indicator_line">Linia</string>
-    <string name="indicator_circle">Kółka</string>
     <string name="home_orientation">Orientacja ekranu</string>
     <string name="home_orientation_keywords">pozioma pionowa poziomo pionowo obrót obracanie obracać autoobracanie</string>
     <string name="orientation_default">Domyślna (pionowa)</string>

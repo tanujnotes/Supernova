@@ -187,6 +187,14 @@ class LauncherActivity :
     }
     // A home swipe turns the page or swipes up or down, never both (#82).
     private val pageSwipeGuard by lazy { com.supernova.launcher.ui.PageSwipeGuard(binding.workspacePager) }
+    // A tap on a page indicator dot goes to its page (#453).
+    private val indicatorTaps by lazy {
+        com.supernova.launcher.ui.IndicatorTaps(
+            binding.pageIndicator,
+            replay = { dispatchTouchEvent(it) },
+            goTo = ::showPageFromIndicator
+        )
+    }
 
     private val gestureDetector by lazy {
         HomeGestureDetector(
@@ -1141,6 +1149,7 @@ class LauncherActivity :
             if (feed.isOpen) return super.dispatchTouchEvent(ev)
         }
         if (heldBySwipe(ev)) return true
+        if (indicatorTaps.onTouch(ev)) return true
         // A widget scrolling its own content owns the vertical stream. The
         // detector observes without consuming, so otherwise a drag inside a
         // list widget also read as the home swipe-up/down binding and fired
@@ -4070,6 +4079,13 @@ class LauncherActivity :
 
     // No scroll event tells the indicator and the wallpaper when the pager
     // jumps to a page showing what it already showed.
+    private fun showPageFromIndicator(page: Int) {
+        val pager = binding.workspacePager
+        if (workspaceAdapter.realPage(pager.currentItem) == page) return
+        pager.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+        pager.setCurrentItem(workspaceAdapter.centerPosition(page), Animations.scrollPages(viewModel.state.value.prefs))
+    }
+
     private fun showPageAfterRemoval(page: Int) {
         binding.workspacePager.setCurrentItem(workspaceAdapter.centerPosition(page), false)
         viewModel.setCurrentPage(page)

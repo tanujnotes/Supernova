@@ -111,7 +111,20 @@ class PrefRegistryTest {
         NAMES_STORED_BY_0_1_8.trim().split(Regex("\\s+")).forEach { entry ->
             val (key, names) = entry.split(':')
             val known = checkNotNull(current[key]) { "$key is no longer an enum setting" }
-            names.split(',').forEach { assertTrue("$key lost the value $it", it in known) }
+            names.split(',').filterNot { it in MERGED[key].orEmpty() }
+                .forEach { assertTrue("$key lost the value $it", it in known) }
+        }
+    }
+
+    @Test
+    fun `a value merged into another reads back as that one`() {
+        MERGED.forEach { (key, names) ->
+            names.forEach { (old, now) ->
+                val stored = LauncherPreferences.decode(mutablePreferencesOf(stringPreferencesKey(key) to old))
+                val written = mutablePreferencesOf()
+                LauncherPreferences.writeAll(written, stored)
+                assertEquals("$key:$old", now, written[stringPreferencesKey(key)])
+            }
         }
     }
 
@@ -169,6 +182,10 @@ class PrefRegistryTest {
         // key:NAME,NAME for each enum setting (a long one over several
         // entries). A constant renamed or removed turns the setting of
         // everyone who chose it back to the default.
+        // Values since folded into another, and the one each now reads as.
+        // CIRCLE: the dots without a stretching current dot became DOTS (#453).
+        val MERGED = mapOf("page_indicator_style" to mapOf("CIRCLE" to "DOTS"))
+
         const val NAMES_STORED_BY_0_1_8 = """
         scroll_effect:NONE,SIMPLE,ZOOM,ACCORDION,FLIP,DEPTH,CUBE,CARD_STACK,TABLET,REVOLVING_DOOR
         scroll_effect:FLIP_VERTICAL,IN_AND_OUT,GLASS,WIPE,ZOOM_FADE,THROW

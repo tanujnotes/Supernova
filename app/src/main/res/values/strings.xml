@@ -692,7 +692,6 @@
     <string name="indicator_none">None</string>
     <string name="indicator_dots">Dots</string>
     <string name="indicator_line">Line</string>
-    <string name="indicator_circle">Circles</string>
     <string name="home_orientation">Screen orientation</string>
     <!-- More words settings search finds Screen orientation by. -->
     <string name="home_orientation_keywords">landscape portrait rotate rotation auto-rotate</string>

@@ -664,7 +664,6 @@
     <string name="indicator_none">Нет</string>
     <string name="indicator_dots">Точки</string>
     <string name="indicator_line">Линия</string>
-    <string name="indicator_circle">Кружки</string>
     <string name="home_orientation">Ориентация экрана</string>
     <string name="home_orientation_keywords">альбомная книжная ландшафтная портретная горизонтальная вертикальная поворот повернуть вращение автоповорот</string>
     <string name="orientation_default">По умолчанию (книжная)</string>
