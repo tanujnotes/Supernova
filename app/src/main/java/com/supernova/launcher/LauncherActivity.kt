@@ -3374,8 +3374,8 @@ class LauncherActivity :
     // It closes with the drawer when the app goes home, before Edit (as a
     // focusable window it would keep the sheet's field from the keyboard),
     // after Hide, which takes the app out of it, and after a shortcut the
-    // menu opens on a locked desktop if the Close folder when launching
-    // setting is on, as after the card's own launches.
+    // menu opens if the Close folder when launching setting is on, as after
+    // the card's own launches.
     private fun showDrawerItemMenu(
         anchor: View,
         app: LaunchableApp,
@@ -3444,37 +3444,19 @@ class LauncherActivity :
         }
         addExtraRows(menu, extras, app)
 
-        // Drawer semantics: tapping a shortcut pins it to the workspace. A
-        // locked desktop takes nothing new, so there the row opens the
-        // shortcut instead, as a home icon's menu does, and the card or
-        // search window it came from closes as after
-        // any launch from them.
+        // A tapped shortcut opens, as from a home icon's menu (#452: it used
+        // to be put on the home screen); held, it drags out onto the home
+        // screen unless that takes nothing new. The card or search window it
+        // came from closes as after any launch from them.
         viewModel.appCatalog().appShortcuts(app.packageName, app.userSerial).take(4).forEach { shortcut ->
             menu.addShortcut(
                 shortcut.shortLabel ?: shortcut.longLabel ?: shortcut.id,
                 menuShortcutIcon(shortcut),
                 onLongPress = shortcutDrag(menu, app.packageName, shortcut, app.userSerial).takeUnless { homeClosed }
             ) {
-                if (homeClosed) {
-                    launchShortcut(app.packageName, shortcut.id, app.userSerial, anchor)
-                    if (viewModel.state.value.prefs.folderCloseOnLaunch) source?.dismiss()
-                    if (::search.isInitialized && search.isOpen) search.hide()
-                    return@addShortcut
-                }
-                placeTapped(viewModel.state.value.currentPage) { spot ->
-                    viewModel.addShortcutToWorkspace(
-                        app = app,
-                        shortcutId = shortcut.id,
-                        label = shortcut.shortLabel?.toString() ?: app.label,
-                        page = spot.page,
-                        cellX = spot.cellX,
-                        cellY = spot.cellY,
-                        iconBase64 = shortcutOwnIcon(shortcut)?.let { com.supernova.launcher.data.GalleryIconCodec.encode(it) }
-                    )
-                    pinShortcut(app.packageName, shortcut.id, app.userSerial)
-                    source?.dismiss()
-                    closeItemSources()
-                }
+                launchShortcut(app.packageName, shortcut.id, app.userSerial, anchor)
+                if (viewModel.state.value.prefs.folderCloseOnLaunch) source?.dismiss()
+                if (::search.isInitialized && search.isOpen) search.hide()
             }
         }
         menu.show(anchor, menuTouchX)
