@@ -17,6 +17,7 @@ import androidx.core.graphics.drawable.toDrawable
 import androidx.core.graphics.get
 import androidx.core.graphics.scale
 import androidx.core.graphics.withClip
+import androidx.core.graphics.withSave
 import androidx.core.graphics.withTranslation
 import kotlin.math.roundToInt
 
@@ -140,11 +141,11 @@ class IconRenderer(context: Context) {
         // Only raw legacy icons need it: adaptive icons and pack plates are
         // already uniform, and shaped rendering deliberately overfills.
         val isRawLegacy = shapePath == null &&
-            decoration?.back == null && source !is AdaptiveIconDrawable
+            decoration == null && source !is AdaptiveIconDrawable
         val shouldNormalize = reshapeLegacy != ReshapeLegacy.OFF && isRawLegacy
         // The pane's outline, when there is one: the shadow keeps clear of it.
         val glassMask = drawSource(canvas, source, decoration, shapePath, glass)
-        if (decoration?.back != null && shapePath == null) return platedAsPackArt(bitmap, source, decoration, shape)
+        if (decoration != null && shapePath == null) return platedAsPackArt(bitmap, source, decoration, shape)
 
         // Glass sizes and places a legacy icon itself.
         var flat = if (shouldNormalize && glassMask == null) normalized(bitmap) else bitmap
@@ -397,6 +398,9 @@ class IconRenderer(context: Context) {
     // The icon onto the canvas: a pack's back, the source - as glass, shaped
     // or plain - then the pack's mask and upon. The glass pane's outline
     // when it drew one.
+    // With a pack's plates the icon is drawn as the reference draws it
+    // (#430): at the pack's scale, in a layer of its own that the mask cuts,
+    // so the mask never cuts the back under it.
     private fun drawSource(
         canvas: Canvas,
         source: Drawable,
@@ -409,9 +413,9 @@ class IconRenderer(context: Context) {
             back.draw(canvas)
         }
 
-        val scale = decoration?.scale?.takeIf { it > 0f } ?: 1f
-        // A pack's back plate is the pack's look, so its icons keep it.
-        val glassMask = if (glass != IconGlass.OFF && decoration?.back == null) {
+        val iconLayer = decoration?.mask?.let { canvas.saveLayer(null, null) }
+        // A pack's plates are the pack's look, so its icons keep them.
+        val glassMask = if (glass != IconGlass.OFF && decoration == null) {
             val mask = glassShape(source, shapePath)
             // The platform draws its layers at its own bleed; a chosen shape
             // overfills as drawShapedBase does.
@@ -419,33 +423,44 @@ class IconRenderer(context: Context) {
             glassPainter.drawIcon(canvas, source, mask, glass, bleed)
             mask
         } else {
+            drawIcon(canvas, source, decoration, shapePath)
             null
         }
-        if (glassMask == null && shapePath != null) {
-            canvas.save()
-            canvas.clipPath(shapePath)
-            drawShapedBase(canvas, source, scale, hasBack = decoration?.back != null)
-            canvas.restore()
-        } else if (glassMask == null) {
-            val hasBack = decoration?.back != null
-            // A legacy icon drawn as it is: Normalize icon size can shrink it.
-            val legacyFraction = if (hasBack || source is AdaptiveIconDrawable) null else asIsFraction(source)
-            drawBase(canvas, source, scale, hasBack, legacyFraction)
-        }
-
-        decoration?.mask?.let { mask ->
-            val maskPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_OUT)
-            }
-            val maskBitmap = drawableToBitmap(mask)
-            canvas.drawBitmap(maskBitmap, null, android.graphics.Rect(0, 0, iconSizePx, iconSizePx), maskPaint)
-        }
+        decoration?.mask?.let { cutMask(canvas, it, decoration.maskKeeps) }
+        iconLayer?.let(canvas::restoreToCount)
 
         decoration?.upon?.let { upon ->
             upon.setBounds(0, 0, iconSizePx, iconSizePx)
             upon.draw(canvas)
         }
         return glassMask
+    }
+
+    // The source itself, shaped or plain; on a pack's plates at the pack's
+    // scale. There an adaptive icon keeps the chosen shape, made small, and
+    // a legacy one is drawn small as it is.
+    private fun drawIcon(canvas: Canvas, source: Drawable, decoration: IconPackDecoration?, shapePath: Path?) {
+        val plated = decoration != null
+        val scale = decoration?.scale?.takeIf { it > 0f }?.coerceIn(MIN_PACK_SCALE, 1f) ?: 1f
+        if (shapePath != null && (!plated || source is AdaptiveIconDrawable)) {
+            canvas.withSave {
+                if (plated) scale(scale, scale, iconSizePx / 2f, iconSizePx / 2f)
+                clipPath(shapePath)
+                drawShapedBase(this, source)
+            }
+        } else {
+            // A legacy icon drawn as it is: Normalize icon size can shrink it.
+            val legacyFraction = if (plated || source is AdaptiveIconDrawable) null else asIsFraction(source)
+            drawBase(canvas, source, scale, plated, legacyFraction)
+        }
+    }
+
+    // A pack's mask over what is drawn: cut out of it, or with `keeps` the
+    // rest cut away.
+    private fun cutMask(canvas: Canvas, mask: Drawable, keeps: Boolean) {
+        val mode = if (keeps) PorterDuff.Mode.DST_IN else PorterDuff.Mode.DST_OUT
+        val maskPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(mode) }
+        canvas.drawBitmap(drawableToBitmap(mask), null, android.graphics.Rect(0, 0, iconSizePx, iconSizePx), maskPaint)
     }
 
     // A neutral plate - rounded, or cut to a chosen shape - with the icon
@@ -561,13 +576,13 @@ class IconRenderer(context: Context) {
         canvas: Canvas,
         source: Drawable,
         packScale: Float,
-        hasBack: Boolean,
+        plated: Boolean,
         legacyFraction: Float? = null
     ) {
-        // Icon packs expect the app icon shrunk to sit inside their background
-        // plate; adaptive icons already carry their own mask.
+        // Icon packs expect the app icon shrunk to sit inside their plates;
+        // adaptive icons already carry their own mask.
         val fraction = when {
-            hasBack -> packScale.coerceIn(0.3f, 1f)
+            plated -> packScale
             source is AdaptiveIconDrawable -> 1f
             else -> legacyFraction ?: (1f - (LEGACY_INSET_FRACTION * 2))
         }
@@ -577,7 +592,7 @@ class IconRenderer(context: Context) {
         source.draw(canvas)
     }
 
-    private fun drawShapedBase(canvas: Canvas, source: Drawable, packScale: Float, hasBack: Boolean) {
+    private fun drawShapedBase(canvas: Canvas, source: Drawable) {
         if (source is AdaptiveIconDrawable) {
             // Draw the adaptive layers directly so our shape replaces the
             // platform mask instead of compounding with it.
@@ -585,10 +600,6 @@ class IconRenderer(context: Context) {
             val bounds = android.graphics.Rect(-bleed, -bleed, iconSizePx + bleed, iconSizePx + bleed)
             source.background?.let { it.bounds = bounds; it.draw(canvas) }
             source.foreground?.let { it.bounds = bounds; it.draw(canvas) }
-            return
-        }
-        if (hasBack) {
-            drawBase(canvas, source, packScale, hasBack = true)
             return
         }
         // Legacy icons rarely fill their canvas; scale up so the shape reads as
@@ -625,6 +636,7 @@ class IconRenderer(context: Context) {
         private const val ICON_SIZE_DP = 48f
         private const val LEGACY_INSET_FRACTION = 0.04f
         private const val LEGACY_SHAPE_FILL = 1.18f
+        private const val MIN_PACK_SCALE = 0.3f
         private const val ADAPTIVE_BLEED = 0.12f
         // AdaptiveIconDrawable's own: its layers reach a quarter past the icon.
         private const val PLATFORM_BLEED = 0.25f
