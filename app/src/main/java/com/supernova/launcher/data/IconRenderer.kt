@@ -60,38 +60,79 @@ class IconRenderer(context: Context) {
     // behind them).
     var reshapeLegacy: ReshapeLegacy = ReshapeLegacy.OFF
 
-    // iconNormalization pref (Normalize icon size, #332): a pack's art drawn
-    // as it is, and with Reshape legacy Off a legacy icon, shrinks to keep
-    // within the Material icon guidelines (IconNormalizer); one already
-    // inside them keeps its size. Reshape legacy's own resizing replaces it
-    // for legacy icons; the reference keeps it for pack art either way.
+    // iconNormalization pref (Normalize icon size, #332): art drawn as it is
+    // (a pack's, a legacy icon's) shrinks so it is no wider than an adaptive
+    // icon of the shape; art already inside that keeps its size. It applies
+    // to pack art whatever Reshape legacy is, and to legacy icons drawn as
+    // they are; Reshape legacy Auto always does it for those.
     var normalizeSize: Boolean = false
 
-    // The scale a legacy icon drawn as it is gets from Normalize icon size:
-    // at most its usual footprint, smaller for one that covers more than the
-    // guidelines allow.
-    private fun asIsFraction(source: Drawable): Float {
-        val usual = 1f - LEGACY_INSET_FRACTION * 2
-        if (!normalizeSize || reshapeLegacy != ReshapeLegacy.OFF) return usual
-        return minOf(usual, IconNormalizer.scale(source, iconSizePx))
-    }
-
-    // The scale a pack's art drawn as it is gets, as the reference sizes it
-    // (#332). There an adaptive icon is shrunk to the Material guidelines
-    // while pack art is drawn at the icon's full size, and Normalize icon
-    // size shrinks art only as far as it is wider than an adaptive icon of
-    // the shape: a square tile ends up as wide as the app icons around it,
-    // round art up to a guideline circle's extra width. Adaptive icons fill
-    // the icon here, so the art is drawn larger by as much as the reference
-    // shrinks them; at 92% it sat a size below them.
-    private fun packArtFraction(source: Drawable, shape: IconShape, customShape: CustomShapeSpec?): Float {
+    // The one size rule for everything drawn as it is rather than reshaped:
+    // a pack's art, an app on a pack's plate, a legacy icon Reshape legacy
+    // leaves alone (#458). Each one got a rule of its own before, and fixing
+    // one against its neighbour (#231, #249, #332) left the next one off.
+    //
+    // The reference shrinks an adaptive icon to the Material guidelines and
+    // draws everything else at the icon's full size. Adaptive icons fill the
+    // icon here, so as-is art is drawn larger by as much as the reference
+    // shrinks them (1/K): every as-is picture keeps the reference's size
+    // against the adaptive icons beside it.
+    //
+    // Normalize then shrinks a set as one. A pack is drawn as a set: its
+    // designer sized its circles, its tiles and its odd shapes against each
+    // other, and fitting each icon to the shape on its own made its circles
+    // 13% wider than its tiles and shrank a tile with a hand sticking out of
+    // it (#458). `setBox` is how wide the set's typical icon is (PackArtBox),
+    // and the whole set shrinks until that is as wide as an adaptive icon.
+    // A legacy icon is a set of its own: square art no wider than the shape,
+    // round art up to a guideline circle's extra width.
+    private fun asIsFraction(
+        source: Drawable,
+        setBox: Float?,
+        shape: IconShape,
+        customShape: CustomShapeSpec?,
+        normalize: Boolean = normalizeSize
+    ): Float {
         val (scale, maskBox) = adaptiveFootprint(shape, customShape)
         val full = 1f / scale
-        // Measured at half opacity: a pack's soft shadow around its art
-        // doesn't count, as it doesn't in the reference.
-        val art = if (normalizeSize) IconNormalizer.footprint(source, iconSizePx, ART_ALPHA_MIN) else null
-        val allowance = if (art?.round == true) IconNormalizer.roundAllowance else 1f
-        return if (art == null) full else minOf(full, maskBox * allowance / art.box)
+        // Measured at half opacity: a soft shadow around the art doesn't
+        // count, as it doesn't in the reference.
+        val art = if (normalize && setBox == null) IconNormalizer.footprint(source, iconSizePx, ART_ALPHA_MIN) else null
+        val widest = when {
+            !normalize -> full
+            setBox != null -> maskBox / setBox
+            art == null -> full
+            else -> maskBox * (if (art.round) IconNormalizer.roundAllowance else 1f) / art.box
+        }
+        return minOf(full, widest)
+    }
+
+    // How wide a pack's typical icon is, by its package (the catalog's
+    // IconPackRepository.artBox); null for one that can't be measured.
+    var packArtBox: (pack: String) -> Float? = { null }
+
+    // A legacy icon drawn as it is, by the as-is rule: Reshape legacy Off, or
+    // Auto for one it can't reshape (a logo, not a tile or a disc).
+    private fun legacyAsIs(source: Drawable, shape: IconShape, customShape: CustomShapeSpec?): Drawable =
+        drawnAsIs(source, asIsFraction(source, null, shape, customShape, ownNormalize))
+
+    // Reshape legacy Auto hides the Normalize switch and always sized its
+    // logos, so it always normalizes them.
+    private val ownNormalize: Boolean get() = normalizeSize || reshapeLegacy == ReshapeLegacy.AUTO
+
+    // The source drawn square, centred, `fraction` of the icon across. Art
+    // drawn past the icon's edges gets a margin of its own, drawn past the
+    // icon's bounds as a shadow is (ShadowedIconDrawable).
+    private fun drawnAsIs(source: Drawable, fraction: Float): Drawable {
+        val size = iconSizePx
+        val drawn = (size * fraction).roundToInt()
+        val margin = ((drawn - size + 1) / 2).coerceAtLeast(0)
+        val side = size + 2 * margin
+        val bitmap = createBitmap(side, side)
+        val offset = (side - drawn) / 2
+        source.setBounds(offset, offset, offset + drawn, offset + drawn)
+        source.draw(Canvas(bitmap))
+        return packArtDrawable(bitmap, margin)
     }
 
     // How far the reference shrinks an adaptive icon of this shape (the
@@ -131,27 +172,46 @@ class IconRenderer(context: Context) {
         customShape: CustomShapeSpec? = null,
         glass: IconGlass = this.glass
     ): Drawable {
-        val bitmap = Bitmap.createBitmap(iconSizePx, iconSizePx, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-
         // A user-chosen shape means every icon gets clipped to it, so legacy
         // icons must fill the frame rather than sit inset inside the mask.
         val shapePath = shape.pathFor(iconSizePx.toFloat(), customShape)
+        // Glass sizes and places a legacy icon itself; Reshape legacy On
+        // puts it on a plate. Otherwise it is drawn as it is.
+        val asIs = isRawLegacy(source, decoration, shapePath) && glass == IconGlass.OFF &&
+            reshapeLegacy != ReshapeLegacy.ON
+        return if (asIs) {
+            legacyAsIs(source, shape, customShape)
+        } else {
+            composed(source, decoration, shape, shapePath, glass)
+        }
+    }
 
-        // Only raw legacy icons need it: adaptive icons and pack plates are
-        // already uniform, and shaped rendering deliberately overfills.
-        val isRawLegacy = shapePath == null &&
-            decoration == null && source !is AdaptiveIconDrawable
-        val shouldNormalize = reshapeLegacy != ReshapeLegacy.OFF && isRawLegacy
+    // Only raw legacy icons need resizing: adaptive icons and pack plates
+    // are already uniform, and shaped rendering deliberately overfills.
+    private fun isRawLegacy(source: Drawable, decoration: IconPackDecoration?, shapePath: Path?): Boolean =
+        shapePath == null && decoration == null && source !is AdaptiveIconDrawable
+
+    // The icon drawn onto a canvas of the icon's size: a pack's plates, glass,
+    // a chosen shape, Reshape legacy On's plate.
+    private fun composed(
+        source: Drawable,
+        decoration: IconPackDecoration?,
+        shape: IconShape,
+        shapePath: Path?,
+        glass: IconGlass
+    ): Drawable {
+        val isRawLegacy = isRawLegacy(source, decoration, shapePath)
+        val bitmap = Bitmap.createBitmap(iconSizePx, iconSizePx, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val shouldNormalize = reshapeLegacy == ReshapeLegacy.ON && isRawLegacy
         // The pane's outline, when there is one: the shadow keeps clear of it.
         val glassMask = drawSource(canvas, source, decoration, shapePath, glass)
         if (decoration != null && shapePath == null) return platedAsPackArt(bitmap, source, decoration, shape)
 
-        // Glass sizes and places a legacy icon itself.
         var flat = if (shouldNormalize && glassMask == null) normalized(bitmap) else bitmap
         // ON: bake a plate behind the (normalized) legacy icon so it reads
         // like an adaptive icon.
-        if (reshapeLegacy == ReshapeLegacy.ON && isRawLegacy && glassMask == null) flat = withPlate(flat)
+        if (shouldNormalize && glassMask == null) flat = withPlate(flat)
         return if (shadow) withShadow(flat, glassMask) else BitmapDrawable(resources, flat)
     }
 
@@ -228,10 +288,10 @@ class IconRenderer(context: Context) {
             source.draw(Canvas(picture))
             val shapePath = shape.pathFor(size.toFloat(), customShape)
             val mask = shapePath ?: glassPainter.systemMask(AdaptiveIconDrawable(Color.BLACK.toDrawable(), null), size)
-            // Auto with the system shape only resizes, as render does.
-            val plated = shapePath != null || reshapeLegacy == ReshapeLegacy.ON
+            // A logo goes on a plate with On; Auto leaves it as it is.
             legacyTile(picture, mask) ?: legacyDisc(picture, mask)
-                ?: if (plated) legacyLogo(picture, mask) else null
+                ?: if (reshapeLegacy == ReshapeLegacy.ON) legacyLogo(picture, mask)
+                else legacyAsIs(source, shape, customShape)
         } else {
             null
         }
@@ -244,20 +304,18 @@ class IconRenderer(context: Context) {
     // a plate with its logo) takes the shape as before; art drawn on nothing
     // (line art, a glyph) is drawn whole, since the shape's overfill and clip
     // cut its outer lines away.
-    fun renderPackArt(source: Drawable, shape: IconShape, customShape: CustomShapeSpec?): Drawable {
+    // `pack` is the package it comes from: every icon of one pack is drawn
+    // at one scale, by its typical icon (packArtBox), as the pack made them.
+    // Art with no pack to measure is sized on its own.
+    fun renderPackArt(
+        source: Drawable,
+        shape: IconShape,
+        customShape: CustomShapeSpec?,
+        pack: String? = null
+    ): Drawable {
         val asMade = source !is AdaptiveIconDrawable && (shape == IconShape.SYSTEM || !solid(source))
         if (!asMade) return render(source, null, shape, customShape, IconGlass.OFF)
-        // Art drawn past the icon's edges gets a margin of its own, drawn
-        // past the icon's bounds as a shadow is (ShadowedIconDrawable).
-        val size = iconSizePx
-        val drawn = (size * packArtFraction(source, shape, customShape)).roundToInt()
-        val margin = ((drawn - size + 1) / 2).coerceAtLeast(0)
-        val side = size + 2 * margin
-        val bitmap = createBitmap(side, side)
-        val offset = (side - drawn) / 2
-        source.setBounds(offset, offset, offset + drawn, offset + drawn)
-        source.draw(Canvas(bitmap))
-        return packArtDrawable(bitmap, margin)
+        return drawnAsIs(source, asIsFraction(source, pack?.let(packArtBox), shape, customShape))
     }
 
     private fun packArtDrawable(bitmap: Bitmap, margin: Int): Drawable = when {
@@ -267,11 +325,11 @@ class IconRenderer(context: Context) {
     }
 
     // An unthemed app on the pack's plate (back, mask, upon) is the pack's
-    // look as much as its art is, so it gets the size the art gets. Left at
-    // the icon's own size it sat a size below the pack's art beside it
-    // (#332). `plated` is the icon composed at the icon's size, which is
-    // what gets measured; at another size it is composed again rather than
-    // stretched.
+    // look as much as its art is, so it gets the scale the art gets: the
+    // pack's (IconPackDecoration.artBox). Left at the icon's own size it sat
+    // a size below the pack's art beside it (#332). `plated` is the icon
+    // composed at the icon's size, measured when the pack has no size; at
+    // another size it is composed again rather than stretched.
     private fun platedAsPackArt(
         plated: Bitmap,
         source: Drawable,
@@ -279,7 +337,8 @@ class IconRenderer(context: Context) {
         shape: IconShape
     ): Drawable {
         val size = iconSizePx
-        val drawn = (size * packArtFraction(plated.toDrawable(resources), shape, null)).roundToInt()
+        val fraction = asIsFraction(plated.toDrawable(resources), decoration.artBox, shape, null)
+        val drawn = (size * fraction).roundToInt()
         if (drawn == size) return packArtDrawable(plated, 0)
         val margin = ((drawn - size + 1) / 2).coerceAtLeast(0)
         val side = size + 2 * margin
@@ -354,13 +413,12 @@ class IconRenderer(context: Context) {
         return filledMask(picture, box, mask, 1f)
     }
 
-    // A legacy logo: whole, at the uniform size, on a plate cut to the
-    // icon's shape - the chosen one, or the system's, so it matches the
-    // icons beside it - (Reshape legacy On) or on nothing (Auto). Drawn
-    // across the shape as a tile would be, it lost its edges to the clip.
+    // A legacy logo with Reshape legacy On: whole, at the uniform size, on a
+    // plate cut to the icon's shape - the chosen one, or the system's, so it
+    // matches the icons beside it. Drawn across the shape as a tile would be,
+    // it lost its edges to the clip.
     private fun legacyLogo(picture: Bitmap, shapePath: Path): Drawable {
-        val logo = normalized(picture)
-        val flat = if (reshapeLegacy == ReshapeLegacy.ON) withPlate(logo, shapePath, SHAPED_PLATE_CONTENT) else logo
+        val flat = withPlate(normalized(picture), shapePath, SHAPED_PLATE_CONTENT)
         return if (shadow) withShadow(flat) else flat.toDrawable(resources)
     }
 
@@ -449,9 +507,7 @@ class IconRenderer(context: Context) {
                 drawShapedBase(this, source)
             }
         } else {
-            // A legacy icon drawn as it is: Normalize icon size can shrink it.
-            val legacyFraction = if (plated || source is AdaptiveIconDrawable) null else asIsFraction(source)
-            drawBase(canvas, source, scale, plated, legacyFraction)
+            drawBase(canvas, source, scale, plated)
         }
     }
 
@@ -576,15 +632,15 @@ class IconRenderer(context: Context) {
         canvas: Canvas,
         source: Drawable,
         packScale: Float,
-        plated: Boolean,
-        legacyFraction: Float? = null
+        plated: Boolean
     ) {
         // Icon packs expect the app icon shrunk to sit inside their plates;
         // adaptive icons already carry their own mask.
         val fraction = when {
             plated -> packScale
             source is AdaptiveIconDrawable -> 1f
-            else -> legacyFraction ?: (1f - (LEGACY_INSET_FRACTION * 2))
+            // A legacy icon here goes on to Reshape legacy On's resizing.
+            else -> 1f - (LEGACY_INSET_FRACTION * 2)
         }
         val drawnSize = (iconSizePx * fraction).roundToInt()
         val offset = (iconSizePx - drawnSize) / 2

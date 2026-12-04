@@ -35,7 +35,7 @@ class AppCatalog(
     private val launcherApps = context.getSystemService(LauncherApps::class.java)
     private val userManager = context.getSystemService(UserManager::class.java)
     private val pm = context.packageManager
-    private val iconRenderer = IconRenderer(context)
+    private val iconRenderer = IconRenderer(context).apply { packArtBox = iconPacks::artBox }
     private val profileBadge = ProfileBadge(context)
     private val listedShortcuts = ListedShortcuts(context, iconRenderer, profileBadge) { draw ->
         waiters.ahead { synchronized(renderLock) { draw() } }
@@ -317,7 +317,7 @@ class AppCatalog(
         return iconCache.get(calKey) ?: iconPacks.calendarDrawable(app.packageName, app.className, day)
             ?.let { calendar ->
                 runLogged("render calendar icon") {
-                    iconRenderer.renderPackArt(calendar, shapeFor(override), customShapeSpec)
+                    iconRenderer.renderPackArt(calendar, shapeFor(override), customShapeSpec, iconPacks.loadedPack())
                 }.getOrNull()
             }
             ?.let { rendered ->
@@ -363,9 +363,9 @@ class AppCatalog(
 
         val source: Drawable
         val decoration: IconPackDecoration?
-        // A pack's own art or a picked picture is finished as it is:
-        // glass leaves it alone.
-        var finishedArt = false
+        // A pack's own art is finished as it is: glass leaves it alone. The
+        // pack it comes from sizes it with the rest of the pack (#458).
+        var artPack: String? = null
         // The app's own icon, left as it comes: no pack, no pick in Edit.
         var ownIcon = false
         if (custom != null) {
@@ -375,7 +375,7 @@ class AppCatalog(
                 ?.let { themedIcon(it, force = variant == "THEMED") }
             source = mono ?: custom
             decoration = null
-            finishedArt = !pickedAppIcon
+            artPack = override?.iconPackPackage?.takeIf { gallery == null && !pickedAppIcon }
             ownIcon = pickedAppIcon && mono == null
         } else if (variant == "ORIGINAL") {
             // The app's own icon with no pack plate and no shape clip.
@@ -398,17 +398,17 @@ class AppCatalog(
             val mono = own?.let { themedIcon(it, force = false) }
             source = themed ?: mono ?: own ?: return null
             decoration = if (themed == null && mono == null) iconPacks.decoration(packComponent) else null
-            finishedArt = themed != null
+            artPack = iconPacks.loadedPack()?.takeIf { themed != null }
             ownIcon = themed == null && mono == null && decoration == null
         }
 
         // ORIGINAL is the app's own icon, glass and all left off.
-        val glass = if (variant == "ORIGINAL" || finishedArt) IconGlass.OFF else iconRenderer.glass
+        val glass = if (variant == "ORIGINAL" || artPack != null) IconGlass.OFF else iconRenderer.glass
         return runLogged("render icon") {
             when {
                 gallery != null -> pickedPicture(gallery.bitmap, effectiveShape)
                 ownIcon -> iconRenderer.renderOwnIcon(source, effectiveShape, customShapeSpec, glass)
-                finishedArt -> iconRenderer.renderPackArt(source, effectiveShape, customShapeSpec)
+                artPack != null -> iconRenderer.renderPackArt(source, effectiveShape, customShapeSpec, artPack)
                 else -> iconRenderer.render(source, decoration, effectiveShape, customShapeSpec, glass)
             }
         }.getOrNull()
@@ -697,7 +697,7 @@ class AppCatalog(
             renderPickedAppIcon(source)
         } else {
             runLogged("render pack drawable") {
-                iconRenderer.renderPackArt(source, iconShape, customShapeSpec)
+                iconRenderer.renderPackArt(source, iconShape, customShapeSpec, packPackage)
             }.getOrNull()
         }
     }
@@ -947,7 +947,7 @@ class AppCatalog(
     companion object {
         // Bumped when a render changes how an icon looks for the same
         // settings, so the disk cache starts over.
-        const val DISK_FORMAT = 6
+        const val DISK_FORMAT = 7
 
         // Marks a Large icon's copy in a cache key.
         const val LARGE_KEY = "^large"

@@ -14,13 +14,6 @@ import kotlin.math.sqrt
 // launcher measures it.
 object IconNormalizer {
 
-    // The scale (at most 1) for the drawable drawn into a box `side` pixels
-    // across, keeping its own proportions.
-    fun scale(source: Drawable, side: Int): Float {
-        val (alpha, width, height) = alphaOf(source, side)
-        return scale(alpha, side, width, height)
-    }
-
     // How wide the drawable's visible part is, drawn into a box `side`
     // pixels across keeping its proportions: the longer side of the box
     // around it as a share of `side`, and whether it is round (its hull
