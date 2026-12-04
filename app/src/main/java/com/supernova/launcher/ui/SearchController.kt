@@ -6,8 +6,10 @@ import android.content.Intent
 import android.content.res.ColorStateList
 import android.provider.ContactsContract
 import android.view.View
+import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
+import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -345,31 +347,13 @@ class SearchController(
         // itself out of the system bars. The keyboard overlaps the panel, but
         // the results pad past it: a list that nearly fits can't be dragged,
         // so the drag that drops the keyboard never came and its last rows
-        // stayed under it (#284).
+        // stayed under it (#284). WINDOW mode's card already starts below
+        // the status bar (its top margin clears it), so it pads only by what
+        // the margin leaves, and it is sized by its list instead of the
+        // screen: the list is capped where the keyboard (or the card's own
+        // bottom gap) begins, so a short list leaves a short card (#456).
         ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
-            val bars = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
-            )
-            // The panel keeps its surface out to the window edges; the field
-            // and the results sit in a centred column on a wide screen.
-            val gutter = WideScreen.gutterPx(
-                view.context, view.resources.displayMetrics.widthPixels - bars.left - bars.right
-            )
-            val density = view.resources.displayMetrics.density
-            // The floating window stops short of the screen's bottom: only
-            // the part of the keyboard or navigation bar that rises past its
-            // edge covers it.
-            val windowGap = (ui.root.layoutParams as? android.view.ViewGroup.MarginLayoutParams)?.bottomMargin ?: 0
-            val nav = (bars.bottom - windowGap).coerceAtLeast(0)
-            // Navigation buttons (tappableElement; 0 for a gesture handle)
-            // get a strip of the panel to themselves, so results never
-            // scroll behind them (#324); a handle has the results run under it.
-            val buttons = (insets.getInsets(WindowInsetsCompat.Type.tappableElement()).bottom - windowGap)
-                .coerceIn(0, nav)
-            view.setPadding(bars.left + gutter, bars.top, bars.right + gutter, buttons)
-            val ime = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom - windowGap
-            val covered = (maxOf(nav, ime) - buttons).coerceAtLeast(0)
-            ui.searchResults.setPadding(0, 0, 0, (24 * density).toInt() + covered)
+            padPanel(ui, view, insets)
             insets
         }
         root.requestApplyInsets()
@@ -652,13 +636,19 @@ class SearchController(
 
     // The empty search window: recent searches, suggested shortcuts, the
     // recently opened apps, then - under a hairline - the drawer's folders
-    // and every app that isn't in one.
+    // and every app that isn't in one. The floating WINDOW card stops after
+    // the recent apps, as the reference's window does: it is not a second
+    // drawer, and it stays the size of what it shows (#456).
     private fun showZeroState() {
         val frequent = viewModel.recentApps(gridColumns())
         val shortcuts = SuggestedShortcuts.pills(viewModel)
         // Folder members live inside their folder, as in the drawer.
         // A folder inside another (#229) lives inside it too.
-        val groups = viewModel.drawerFolderGroups().filter { viewModel.drawerFolderHasContent(it) }
+        val groups = if (windowMode()) {
+            emptyList()
+        } else {
+            viewModel.drawerFolderGroups().filter { viewModel.drawerFolderHasContent(it) }
+        }
         val inFolders = groups.filter { viewModel.leavesMainList(it) }.flatMapTo(HashSet()) { it.members }
         val shown = groups.filterNot { com.supernova.launcher.data.TabFolders.keyOf(it.id) in inFolders }
         val folders = shown.map { group ->
@@ -667,9 +657,13 @@ class SearchController(
                 icon = folderIcon(com.supernova.launcher.search.FolderSearchProvider.Hit(null, group.id, group.name))
             )
         }
-        val allApps = com.supernova.launcher.data.LabelOrder.sorted(
-            viewModel.visibleApps().filterNot { viewModel.hiddenKey(it) in inFolders }
-        ) { it.label }
+        val allApps = if (windowMode()) {
+            emptyList()
+        } else {
+            com.supernova.launcher.data.LabelOrder.sorted(
+                viewModel.visibleApps().filterNot { viewModel.hiddenKey(it) in inFolders }
+            ) { it.label }
+        }
         val surface = overlaySurface ?: return
         styleSurface(surface)
         surface.adapter.submitZeroState(shortcuts, frequent, allApps, folders, recentQueries)
@@ -687,6 +681,45 @@ class SearchController(
         context.getSystemService(ClipboardManager::class.java)
             ?.setPrimaryClip(ClipData.newPlainText("calculation", value))
         Toast.makeText(context, R.string.copied_to_clipboard, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun padPanel(ui: ViewSearchOverlayBinding, view: View, insets: WindowInsetsCompat) {
+        val bars = insets.getInsets(
+            WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+        )
+        // The panel keeps its surface out to the window edges; the field
+        // and the results sit in a centred column on a wide screen.
+        val gutter = WideScreen.gutterPx(
+            view.context, view.resources.displayMetrics.widthPixels - bars.left - bars.right
+        )
+        val density = view.resources.displayMetrics.density
+        val imeHeight = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+        if (windowMode()) {
+            val panelTop = (WINDOW_TOP_DP * density).toInt()
+            val top = (bars.top - panelTop).coerceAtLeast(0)
+            view.setPadding(bars.left + gutter, top, bars.right + gutter, 0)
+            val reserve = maxOf(
+                (WINDOW_BOTTOM_DP * density).toInt(),
+                imeHeight + (WINDOW_IME_GAP_DP * density).toInt()
+            )
+            val pill = (WINDOW_PILL_DP * density).toInt()
+            val screen = (view.parent as? View)?.height?.takeIf { it > 0 }
+                ?: view.resources.displayMetrics.heightPixels
+            ui.searchResults.maxHeight = (screen - panelTop - top - pill - reserve).coerceAtLeast(0)
+            // The last row's own spacing already sits under it; the card
+            // ends a step below, near its side margins.
+            ui.searchResults.setPadding(0, 0, 0, (WINDOW_FOOT_DP * density).toInt())
+            return
+        }
+        // Navigation buttons (tappableElement; 0 for a gesture handle)
+        // get a strip of the panel to themselves, so results never
+        // scroll behind them (#324); a handle has the results run under it.
+        val nav = bars.bottom
+        val buttons = insets.getInsets(WindowInsetsCompat.Type.tappableElement()).bottom.coerceIn(0, nav)
+        view.setPadding(bars.left + gutter, bars.top, bars.right + gutter, buttons)
+        val covered = (maxOf(nav, imeHeight) - buttons).coerceAtLeast(0)
+        ui.searchResults.maxHeight = BoundedRecyclerView.NO_CAP
+        ui.searchResults.setPadding(0, 0, 0, (RESULTS_FOOT_DP * density).toInt() + covered)
     }
 
     private fun applyStyle(ui: ViewSearchOverlayBinding) {
@@ -714,12 +747,19 @@ class SearchController(
             val side = if (windowMode) binding.root.dp(14f).toInt() else 0
             params.leftMargin = side
             params.rightMargin = side
-            params.topMargin = if (windowMode) binding.root.dp(48f).toInt() else 0
-            params.bottomMargin = if (windowMode) binding.root.dp(160f).toInt() else 0
+            params.topMargin = if (windowMode) binding.root.dp(WINDOW_TOP_DP).toInt() else 0
+            params.bottomMargin = if (windowMode) binding.root.dp(WINDOW_BOTTOM_DP).toInt() else 0
+            // The floating card wraps its list; the full-screen sheet fills
+            // the window.
+            params.height = if (windowMode) ViewGroup.LayoutParams.WRAP_CONTENT else ViewGroup.LayoutParams.MATCH_PARENT
             ui.root.layoutParams = params
-            // The inset listener measures the window's gap to the screen's
-            // bottom from these margins.
+            // The inset listener caps the card's list from these margins.
             ViewCompat.requestApplyInsets(ui.root)
+        }
+        (ui.searchResults.layoutParams as? LinearLayout.LayoutParams)?.let { list ->
+            list.height = if (windowMode) ViewGroup.LayoutParams.WRAP_CONTENT else 0
+            list.weight = if (windowMode) 0f else 1f
+            ui.searchResults.layoutParams = list
         }
         if (windowMode) {
             ui.root.background = com.supernova.launcher.ui.theme.SurfaceShapes.background(
@@ -797,6 +837,15 @@ class SearchController(
 
     private companion object {
         const val OPAQUE = 255
+        // WINDOW mode's floating card: its distance from the window's top and
+        // bottom edges, the room the pill takes, and the gap it keeps above
+        // the keyboard.
+        const val WINDOW_TOP_DP = 48f
+        const val WINDOW_BOTTOM_DP = 160f
+        const val WINDOW_PILL_DP = 60f
+        const val WINDOW_IME_GAP_DP = 8f
+        const val WINDOW_FOOT_DP = 8f
+        const val RESULTS_FOOT_DP = 24f
         const val BAR_SHADOW_DP = 4f
         const val TOP_HIT_MIN_CHARS = 3
         const val TOP_HIT_MAX_SHORTCUTS = 6
