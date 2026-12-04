@@ -1095,10 +1095,14 @@ class DrawerController(
                 swipeDirection = 0
                 shownTabIndex = tab.position
                 if (selectedTab == null) snapshotAllHeader()
+                // A rebuilt bar (a group or the work tab coming or going, a
+                // tab's icon) selects the tab already showing again: its
+                // list stays where it was (#432).
+                val sameTab = rebuildingTabs && sameTab(tab.tag, selectedTab)
                 selectedTab = tab.tag
                 // Another tab's list replaces this one outright, from its top.
-                submit(replace = true)
-                binding.drawerRecycler.scrollToPosition(0)
+                submit(replace = !sameTab)
+                if (!sameTab) binding.drawerRecycler.scrollToPosition(0)
                 // submit() has cut the pages; only a query filters again.
                 val query = binding.drawerSearch.text?.toString().orEmpty()
                 if (query.isNotEmpty()) {
@@ -2104,6 +2108,10 @@ class DrawerController(
         else -> viewModel.visibleApps()
     }
 
+    // The same tab by what it shows: a rebuilt bar holds new group objects.
+    private fun sameTab(a: Any?, b: Any?): Boolean =
+        if (a is DrawerGroup && b is DrawerGroup) a.id == b.id else a === b
+
     // The tab holds the group as it was when the bar was built, and picking
     // its apps doesn't rebuild the bar: read the members from what is stored,
     // or an app just added leaves All without showing up here.
@@ -2704,25 +2712,28 @@ class DrawerController(
                 if (prefs.drawerRows > 0 && recycler.height == 0) {
                     recycler.doOnLayout { refreshGridRows(viewModel.state.value.prefs) }
                 }
-                recycler.layoutManager = DrawerLayoutManager(context, columns).apply {
-                    spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
-                        override fun getSpanSize(position: Int): Int =
-                            adapter.spanSizeAt(position, columns)
+                setListLayout(
+                    recycler,
+                    DrawerLayoutManager(context, columns).apply {
+                        spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
+                            override fun getSpanSize(position: Int): Int =
+                                adapter.spanSizeAt(position, columns)
+                        }
                     }
-                }
+                )
             }
             DrawerStyle.VERTICAL_LIST -> {
                 adapter.tileHeightPx = 0
                 adapter.displayMode = AppDrawerAdapter.DisplayMode.ROW
                 // One column: a list, with the grid's scrollbar arithmetic.
-                recycler.layoutManager = DrawerLayoutManager(context, 1)
+                setListLayout(recycler, DrawerLayoutManager(context, 1))
             }
             DrawerStyle.PAGED_GRID -> {
                 adapter.tileHeightPx = 0
                 adapter.displayMode = AppDrawerAdapter.DisplayMode.TILE
                 // The flat list only shows here when there is nothing to
                 // page: the empty state or the search rows, all full-width.
-                recycler.layoutManager = DrawerLayoutManager(context, 1)
+                setListLayout(recycler, DrawerLayoutManager(context, 1))
             }
         }
         val paged = currentStyle == DrawerStyle.PAGED_GRID
@@ -2754,6 +2765,17 @@ class DrawerController(
             if (resolvedDrawer.surface ushr 24 < 250) 0f else 12f * context.resources.displayMetrics.density
 
         updateFastScrollerVisibility()
+    }
+
+    // A new layout manager starts at the list's top. A style pass comes with
+    // no change of style too: the system bars' insets or the window size
+    // moving, the wallpaper's colours. With the drawer kept behind an app,
+    // the kept scroll jumped to the top on the way back (#432), so the old
+    // manager's place goes to the new one.
+    private fun setListLayout(recycler: RecyclerView, manager: RecyclerView.LayoutManager) {
+        val kept = recycler.layoutManager?.onSaveInstanceState()
+        recycler.layoutManager = manager
+        if (kept != null) manager.onRestoreInstanceState(kept)
     }
 
     // Re-applies colors after an out-of-band style invalidation (wallpaper
