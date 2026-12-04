@@ -1006,11 +1006,11 @@ class SettingsActivity : AppCompatActivity() {
             rootItems()
         } else {
             // The pinned pane owns the preview (F2); the list keeps the rest.
-            if (bindPreviewPane(section)) {
-                section.items.filterNot { it is SettingItem.Preview }
-            } else {
-                section.items
-            }
+            // That holds while the preview is hidden too: the Dock page opened
+            // with the dock off would otherwise show it twice once the dock
+            // is turned on, in the pane and as a row (#445).
+            bindPreviewPane(section)
+            section.items.filterNot { it is SettingItem.Preview }
         }
         if (section == null) bindPreviewPane(null)
         adapter.submit(items, viewModel.state.value.prefs, page = section?.title ?: 0, tiled = section == null)
