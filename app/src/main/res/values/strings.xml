@@ -28,13 +28,6 @@
     <string name="remove_from_folder">Move to Home</string>
     <string name="widget">Widget</string>
     <string name="widget_resize">Resize</string>
-    <string name="widget_resize_controls">Resize with controls</string>
-    <string name="widget_decrease_width">Decrease width</string>
-    <string name="widget_increase_width">Increase width</string>
-    <string name="widget_decrease_height">Decrease height</string>
-    <string name="widget_increase_height">Increase height</string>
-    <string name="widget_size_cells">Width %1$s cells, height %2$s cells</string>
-    <string name="widget_resize_no_room">The widget doesn’t fit at that size</string>
     <!-- Long-press menu of a home screen icon or folder: makes it 2x2 cells, its icon twice the size, and back. -->
     <string name="large_icon">Large icon</string>
     <string name="normal_icon">Normal icon</string>
@@ -78,24 +71,20 @@
     <string name="import_backup">Import backup</string>
     <string name="import_backup_subtitle">A Supernova backup, or a backup file from another launcher</string>
     <string name="backup_exported">Backup exported</string>
-    <!-- These can follow each other in one message, so each is a sentence of its own. -->
+    <!-- These four follow each other in one message, so each is a sentence of its own. -->
     <plurals name="backup_imported_count">
         <item quantity="one">Restored %1$d item.</item>
         <item quantity="other">Restored %1$d items.</item>
     </plurals>
+    <!-- In place of backup_imported_count, in the confirm dialog before a restore. -->
     <plurals name="backup_preview_count">
         <item quantity="one">Will restore %1$d item.</item>
         <item quantity="other">Will restore %1$d items.</item>
     </plurals>
-    <plurals name="backup_awaiting_install">
-        <item quantity="one">%1$d icon will be ready when its app is available.</item>
-        <item quantity="other">%1$d icons will be ready when their apps are available.</item>
+    <plurals name="backup_dropped_apps">
+        <item quantity="one">Skipped %1$d missing app.</item>
+        <item quantity="other">Skipped %1$d missing apps.</item>
     </plurals>
-    <plurals name="backup_missing_widget_apps">
-        <item quantity="one">%1$d widget cannot be imported because its app is unavailable.</item>
-        <item quantity="other">%1$d widgets cannot be imported because their apps are unavailable.</item>
-    </plurals>
-    <string name="restored_app_unavailable">%1$s is unavailable</string>
     <plurals name="backup_widgets_rebind">
         <item quantity="one">%1$d widget may need setting up again.</item>
         <item quantity="other">%1$d widgets may need setting up again.</item>
@@ -1020,7 +1009,6 @@
     <string name="popup_row_close_app">Close app</string>
     <!-- Long-press menu items for an app. Relaunch closes it and opens it again. -->
     <string name="popup_row_relaunch">Relaunch</string>
-    <string name="popup_row_open_app">Open app</string>
     <string name="popup_row_save_apk">Save APK</string>
     <string name="app_closed">Closed background tasks for “%s”</string>
     <string name="apk_saved">APK saved</string>

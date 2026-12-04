@@ -608,24 +608,6 @@ class WidgetController(
         if (anchorResizeFrame(frame, widgetView)) activeResizeFrame = frame
     }
 
-    fun showResizeControls(item: LauncherItem, widgetView: View) {
-        dismissResizeFrame()
-        val cells = widgetView.layoutParams as? WorkspaceCanvas.WidgetParams ?: return
-        val rect = WorkspaceGeometry.CellRect(
-            cells.cellX, cells.cellY, cells.cellX + cells.spanX, cells.cellY + cells.spanY
-        )
-        val units = if (viewModel.state.value.prefs.subgrid) 2 else 1
-        val step = 1f / units
-        WidgetSizeDialog.show(activity, rect, step, room = { current ->
-            val state = viewModel.state.value
-            WorkspaceGeometry.resizeRoom(state.model, item.page, item.id, current, step, cells.cols, cells.rows)
-        }) { resized ->
-            viewModel.resizeWidget(item.id, resized, onRefused = {
-                Toast.makeText(activity, R.string.widget_resize_no_room, Toast.LENGTH_SHORT).show()
-            })
-        }
-    }
-
     // Puts the frame around the widget's host view, on top of its canvas.
     private fun anchorResizeFrame(frame: WidgetResizeFrame, widgetView: View): Boolean {
         val canvas = widgetView.parent as? ViewGroup

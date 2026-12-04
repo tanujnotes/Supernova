@@ -67,6 +67,14 @@
         <item quantity="one">%1$d Element wiederhergestellt.</item>
         <item quantity="other">%1$d Elemente wiederhergestellt.</item>
     </plurals>
+    <plurals name="backup_preview_count">
+        <item quantity="one">%1$d Element wird wiederhergestellt.</item>
+        <item quantity="other">%1$d Elemente werden wiederhergestellt.</item>
+    </plurals>
+    <plurals name="backup_dropped_apps">
+        <item quantity="one">%1$d fehlende App übersprungen.</item>
+        <item quantity="other">%1$d fehlende Apps übersprungen.</item>
+    </plurals>
     <plurals name="backup_widgets_rebind">
         <item quantity="one">%1$d Widget muss eventuell neu eingerichtet werden.</item>
         <item quantity="other">%1$d Widgets müssen eventuell neu eingerichtet werden.</item>
@@ -395,6 +403,7 @@
     <string name="action_assistant">Assistent</string>
     <string name="action_launch_app">App öffnen</string>
     <string name="action_launch_shortcut">Verknüpfung öffnen</string>
+    <string name="action_first_item_in_folder">Erstes Element im Ordner</string>
     <string name="assistant_unavailable">Keine Assistenten-App verfügbar</string>
     <string name="shape_system">Systemstandard</string>
     <string name="shape_circle">Kreis</string>

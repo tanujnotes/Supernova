@@ -16,7 +16,6 @@ import com.supernova.launcher.data.BackupPayload
 import com.supernova.launcher.data.ContainerType
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LauncherItem
-import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherModel
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
@@ -191,25 +190,36 @@ class LayoutEditTest {
     }
 
     @Test
-    fun importPreviewDoesNotWriteAndMissingAppsKeepTheirCells() = runBlocking {
-        val app = LaunchableApp("fixture.missing.app", "fixture.missing.app.Main", "Missing app")
-        val item = LauncherItem(
-            id = "unavailable-fixture", itemType = ItemType.APP, packageName = app.packageName,
-            className = app.className, label = app.label, cellX = 1
+    fun importPreviewWritesNothingAndDropsMissingAppsAndEmptyFolders() = runBlocking {
+        // No package, so nothing to find missing: it stays.
+        val kept = LauncherItem(
+            id = "kept-fixture", itemType = ItemType.SHORTCUT, label = "Kept", intentUri = "https://example.com"
         )
-        val raw = Json.encodeToString(BackupPayload(1, 0L, LauncherModel(items = listOf(item)), prefsBefore))
+        // A folder whose only app is gone goes with it.
+        val folder = LauncherItem(id = "folder-fixture", itemType = ItemType.FOLDER, label = "Folder", cellX = 1)
+        val missing = LauncherItem(
+            id = "missing-fixture", itemType = ItemType.APP, packageName = "fixture.missing.app",
+            className = "fixture.missing.app.Main", label = "Missing app",
+            container = ContainerType.FOLDER, folderId = folder.id
+        )
+        // As another launcher's folder of only folders arrives.
+        val emptyFolder = LauncherItem(
+            id = "empty-folder-fixture", itemType = ItemType.FOLDER, label = "Empty", cellX = 2
+        )
+        val raw = Json.encodeToString(
+            BackupPayload(1, 0L, LauncherModel(items = listOf(kept, folder, missing, emptyFolder)), prefsBefore)
+        )
+        val installed = { pkg: String, _: Long -> pkg != missing.packageName }
         val files = graph.repository.autoBackups()
-        val preview = graph.repository.importBackup(raw, { _, _ -> false }, { _, _ -> false }, preview = true)
-        assertEquals(1, preview.appsAwaitingInstall)
+        val preview = graph.repository.importBackup(raw, installed, { _, _ -> false }, preview = true)
+        assertEquals(1, preview.restored)
+        assertEquals(1, preview.droppedMissingApps)
         assertEquals(modelBefore, graph.repository.modelFlow.first())
         assertEquals(files, graph.repository.autoBackups())
 
-        val applied = graph.repository.importBackup(raw, { _, _ -> false }, { _, _ -> false })
+        val applied = graph.repository.importBackup(raw, installed, { _, _ -> false })
         assertEquals(preview, applied)
-        graph.repository.removeItemsForPackage(app.packageName, app.userSerial)
-        assertEquals(item.copy(awaitingInstall = true), graph.repository.modelFlow.first().items.single())
-        graph.repository.followApps(emptyList(), listOf(app)) { _, _ -> app.className }
-        assertEquals(item, graph.repository.modelFlow.first().items.single())
+        assertEquals(listOf(kept.id), graph.repository.modelFlow.first().items.map { it.id })
     }
 
     @Test
@@ -239,7 +249,7 @@ class LayoutEditTest {
         assertEquals(restored.items.size, result.restored)
         // With no app gone and no widget unbound since, which is the usual
         // case for a phone's own layout, it comes back whole.
-        if (result.appsAwaitingInstall == 0 && result.widgetsNeedingRebind == 0) assertEquals(modelBefore, restored)
+        if (result.droppedMissingApps == 0 && result.widgetsNeedingRebind == 0) assertEquals(modelBefore, restored)
     }
 
     // The icons on the page that only one view on screen is called by.

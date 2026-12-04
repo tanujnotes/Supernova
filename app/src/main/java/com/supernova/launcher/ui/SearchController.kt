@@ -520,7 +520,7 @@ class SearchController(
     private fun topHit(surface: Surface, query: String): SearchResultsAdapter.TopHit? {
         val app = (surface.lastResults.firstOrNull { it is SearchResult.App } as? SearchResult.App)?.app
             ?.takeIf { query.length >= TOP_HIT_MIN_CHARS && it.label.startsWith(query, ignoreCase = true) }
-        val shortcuts = surface.topHitShortcuts.forApp(app?.takeIf { viewModel.state.value.prefs.searchShortcuts }) {
+        val shortcuts = surface.topHitShortcuts.forApp(app) {
             submitResults(surface, surface.input.text.toString().trim())
         }
         return app?.let { SearchResultsAdapter.TopHit(it, shortcuts) }

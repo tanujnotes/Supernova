@@ -376,21 +376,8 @@ class LauncherRepository(private val context: Context) {
         main: (packageName: String, userSerial: Long) -> String?
     ) {
         AppKeyMoves.moves(before, now).takeIf { it.isNotEmpty() }?.let { moveAppKeys(it) }
-        val stored = modelFlow.first()
-        val installed = now.mapTo(HashSet()) { it.userSerial to it.packageName }
-        val restoredIds = stored.items.filter { item ->
-            item.awaitingInstall && item.packageName?.let { (item.userSerial to it) in installed } == true
-        }.mapTo(HashSet()) { it.id }
-        if (before == now && !AppRetargets.needed(stored, now) && restoredIds.isEmpty()) return
-        mutate { current ->
-            val followed = AppNames.followed(AppRetargets.followed(current, before, now, main), before, now)
-            followed.copy(items = followed.items.map { item ->
-                if (item.id in restoredIds) item.copy(awaitingInstall = false) else item
-            })
-        }
-        if (restoredIds.isNotEmpty()) {
-            ShortcutPins.repin(context, modelFlow.first().items.filter { it.id in restoredIds })
-        }
+        if (before == now && !AppRetargets.needed(modelFlow.first(), now)) return
+        mutate { current -> AppNames.followed(AppRetargets.followed(current, before, now, main), before, now) }
     }
 
     // What the drawer keeps by activity, moved to the one an app swapped to:
@@ -1011,18 +998,19 @@ class LauncherRepository(private val context: Context) {
 
     data class ImportResult(
         val restored: Int,
+        val droppedMissingApps: Int,
         val widgetsNeedingRebind: Int,
         // Another launcher's items Supernova has no place for.
-        val leftOut: Int = 0,
-        val appsAwaitingInstall: Int = 0,
-        val widgetsMissingApp: Int = 0
+        val leftOut: Int = 0
     ) {
+        // What an import tells the user, a sentence for each count:
+        // "Restored 12 items. Skipped 1 missing app." Before it is
+        // confirmed, the first says what it will restore.
         fun summary(res: Resources, preview: Boolean = false): String {
             val total = if (preview) R.plurals.backup_preview_count else R.plurals.backup_imported_count
             return listOf(
                 total to restored,
-                R.plurals.backup_awaiting_install to appsAwaitingInstall,
-                R.plurals.backup_missing_widget_apps to widgetsMissingApp,
+                R.plurals.backup_dropped_apps to droppedMissingApps,
                 R.plurals.backup_widgets_rebind to widgetsNeedingRebind,
                 R.plurals.backup_left_out to leftOut
             ).filter { (text, count) -> text == total || count > 0 }
@@ -1079,7 +1067,9 @@ class LauncherRepository(private val context: Context) {
             prefs = converted.prefs
         )
         val restored = restore(payload, phone.installed, widgetBound, preview = preview)
-        return restored.copy(widgetsMissingApp = converted.missing, leftOut = converted.skipped)
+        return restored.copy(
+            droppedMissingApps = restored.droppedMissingApps + converted.missing, leftOut = converted.skipped
+        )
     }
 
     private suspend fun restore(
@@ -1091,19 +1081,17 @@ class LauncherRepository(private val context: Context) {
     ): ImportResult {
         val migrated = ModelMigrations.migrate(payload.model)
 
-        val available = mutableMapOf<Pair<String, Long>, Boolean>()
-        val items = migrated.items.map { item ->
-            val packageName = item.packageName
-            if (packageName == null || (item.itemType != ItemType.APP && item.itemType != ItemType.SHORTCUT)) {
-                return@map item
-            }
-            val installed = available.getOrPut(packageName to item.userSerial) {
-                isInstalled(packageName, item.userSerial)
-            }
-            item.copy(awaitingInstall = !installed)
-        }
+        // Apps that vanished since the backup would render as dead icons.
+        val missing = migrated.items.filter { item ->
+            (item.itemType == ItemType.APP || item.itemType == ItemType.SHORTCUT) &&
+                item.packageName?.let { !isInstalled(it, item.userSerial) } ?: false
+        }.map { it.id }.toSet()
+
+        val kept = migrated.items.filterNot { it.id in missing }
+        // A folder left empty goes, and one that held only that folder too.
+        // Another launcher's folder of only folders or widgets arrives empty.
         val validated = RestoredWidgets.withStaleCleared(
-            migrated.copy(items = items),
+            migrated.copy(items = NestedFolders.withEmptyFoldersRemoved(kept)),
             widgetBound
         )
         val restoredPrefs = if (widgetBound(payload.prefs.searchBarWidgetId, payload.prefs.searchBarWidgetProvider)) {
@@ -1116,9 +1104,9 @@ class LauncherRepository(private val context: Context) {
 
         return ImportResult(
             restored = validated.items.size,
+            droppedMissingApps = missing.size,
             widgetsNeedingRebind = RestoredWidgets.needingRebind(validated) +
-                if (payload.prefs.searchBarWidgetId != 0 && restoredPrefs.searchBarWidgetId == 0) 1 else 0,
-            appsAwaitingInstall = items.count { it.awaitingInstall }
+                if (payload.prefs.searchBarWidgetId != 0 && restoredPrefs.searchBarWidgetId == 0) 1 else 0
         )
     }
 

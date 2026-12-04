@@ -69,6 +69,16 @@
         <item quantity="many">%1$d itens restaurados.</item>
         <item quantity="other">%1$d itens restaurados.</item>
     </plurals>
+    <plurals name="backup_preview_count">
+        <item quantity="one">%1$d item será restaurado.</item>
+        <item quantity="many">%1$d itens serão restaurados.</item>
+        <item quantity="other">%1$d itens serão restaurados.</item>
+    </plurals>
+    <plurals name="backup_dropped_apps">
+        <item quantity="one">%1$d app não instalado foi ignorado.</item>
+        <item quantity="many">%1$d apps não instalados foram ignorados.</item>
+        <item quantity="other">%1$d apps não instalados foram ignorados.</item>
+    </plurals>
     <plurals name="backup_widgets_rebind">
         <item quantity="one">Talvez seja necessário configurar %1$d widget novamente.</item>
         <item quantity="many">Talvez seja necessário configurar %1$d widgets novamente.</item>
@@ -405,6 +415,7 @@
     <string name="action_assistant">Assistente</string>
     <string name="action_launch_app">Abrir app</string>
     <string name="action_launch_shortcut">Abrir atalho</string>
+    <string name="action_first_item_in_folder">Primeiro item da pasta</string>
     <string name="assistant_unavailable">Nenhum app assistente disponível</string>
     <string name="shape_system">Padrão do sistema</string>
     <string name="shape_circle">Círculo</string>

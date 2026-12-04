@@ -242,13 +242,9 @@ internal object LayoutConverter {
         }
 
         private fun app(item: ForeignItem, start: LauncherItem): LauncherItem? {
-            val pkg = item.intent?.targetPackage ?: return null
-            val cls = phone.activityFor(pkg, item.intent.component?.second, item.userSerial)
-            return if (cls != null || !phone.installed(pkg, item.userSerial)) {
-                start.copy(packageName = pkg, className = cls, label = item.title.ifBlank { pkg })
-            } else {
-                null
-            }
+            val pkg = item.intent?.targetPackage
+            val cls = pkg?.let { phone.activityFor(it, item.intent?.component?.second, item.userSerial) }
+            return cls?.let { start.copy(packageName = pkg, className = it) }
         }
 
         private fun appShortcut(item: ForeignItem, start: LauncherItem): LauncherItem? {

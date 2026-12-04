@@ -49,9 +49,6 @@ enum class PopupExtraRow {
 // selection needs its own spelling.
 object PopupRows {
     const val NONE_TOKEN = "NONE"
-    val canCloseApps: Boolean get() = Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE
-
-    fun isAvailable(row: PopupExtraRow): Boolean = row != PopupExtraRow.CLOSE_APP || canCloseApps
 
     // HIDE only makes sense in the drawer (the workspace has Remove).
     val homeChoices = listOf(

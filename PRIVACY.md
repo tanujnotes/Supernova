@@ -26,7 +26,7 @@ most are off until you turn the feature on.
 | Phone (`CALL_PHONE`) | Direct dial shortcuts placed on the home screen | The first time you tap one |
 | Post notifications | The "Test notification badge" row in Settings | Only when you tap that row |
 | Private space apps (`ACCESS_HIDDEN_PROFILES`) | Showing Android 15+ private space apps while Supernova is your home app | Granted at install |
-| Set wallpaper, close apps, request uninstall | Setting a wallpaper you picked, the optional Close app row on Android 13 or earlier, and uninstalling an app you chose | Granted at install; used only when you take that action |
+| Set wallpaper, close apps, request uninstall | Setting a wallpaper you picked, the optional Close app row, and uninstalling an app you chose | Granted at install; used only when you take that action |
 
 ## What Supernova stores locally
 

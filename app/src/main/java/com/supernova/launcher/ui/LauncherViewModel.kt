@@ -486,7 +486,7 @@ class LauncherViewModel(
     private suspend fun pruneUninstalled(apps: List<LaunchableApp>) {
         val listed = apps.mapTo(HashSet()) { "${it.userSerial}/${it.packageName}" }
         repository.modelFlow.first().items.asSequence()
-            .filter { !it.awaitingInstall && (it.itemType == ItemType.APP || it.itemType == ItemType.SHORTCUT) }
+            .filter { it.itemType == ItemType.APP || it.itemType == ItemType.SHORTCUT }
             .mapNotNull { item -> item.packageName?.let { it to item.userSerial } }
             .distinct()
             .filter { (pkg, serial) -> "$serial/$pkg" !in listed && catalog.isUninstalled(pkg, serial) }

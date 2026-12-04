@@ -2495,7 +2495,7 @@ class SettingsActivity : AppCompatActivity() {
             choices: List<com.supernova.launcher.ui.PopupExtraRow>,
             selected: MutableSet<com.supernova.launcher.ui.PopupExtraRow>
         ) {
-            choices.filter(com.supernova.launcher.ui.PopupRows::isAvailable).forEach { row ->
+            choices.forEach { row ->
                 column.addView(android.widget.CheckBox(this).apply {
                     text = getString(EnumLabels.of(row))
                     // The box drawable has no inset of its own.

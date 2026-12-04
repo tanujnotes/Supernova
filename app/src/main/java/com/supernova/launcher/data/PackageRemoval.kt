@@ -14,8 +14,7 @@ internal object PackageRemoval {
         val removed = current.items.filter { item ->
             when (item.itemType) {
                 ItemType.APP,
-                ItemType.SHORTCUT -> !item.awaitingInstall &&
-                    item.packageName == packageName && item.userSerial == userSerial
+                ItemType.SHORTCUT -> item.packageName == packageName && item.userSerial == userSerial
                 // So only the launcher's own user losing the app takes
                 // its widgets: the work copy of an app going leaves the
                 // personal widget alone.
