@@ -32,7 +32,7 @@ object ActionIcons {
         GestureAction.LAUNCH_APP,
         GestureAction.LAUNCH_SHORTCUT,
         GestureAction.LAUNCH_INTENT -> R.drawable.ic_action_drawer
-        GestureAction.JUMP_TO_PAGE -> R.drawable.ic_action_home
+        GestureAction.JUMP_TO_PAGE -> R.drawable.ic_action_jump_page
         GestureAction.NONE -> R.drawable.ic_action_drawer
     }
 }

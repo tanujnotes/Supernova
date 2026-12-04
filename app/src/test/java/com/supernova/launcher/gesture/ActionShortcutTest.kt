@@ -53,6 +53,17 @@ class ActionShortcutTest {
     }
 
     @Test
+    fun homeListAddsJumpToPage() {
+        // #454: the home shortcut list offers Jump to page; its page rides
+        // in the uri, so the placed icon keeps it through a backup.
+        val list = ActionShortcut.homeChoices
+        assertEquals(ActionShortcut.choices, list - GestureAction.JUMP_TO_PAGE)
+        assertEquals(GestureAction.DEFAULT_PAGE, list[list.indexOf(GestureAction.JUMP_TO_PAGE) - 1])
+        val placed = ActionShortcut.decode(ActionShortcut.encode(GestureAction.JUMP_TO_PAGE, "3"))
+        assertEquals("3", placed?.payload)
+    }
+
+    @Test
     fun choicesAreAllRenderableAndPayloadless() {
         // Everything offered as a standalone icon must be launchable with no
         // target; payload actions are added through their own target pickers.

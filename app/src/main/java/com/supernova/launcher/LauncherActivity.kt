@@ -4122,7 +4122,7 @@ class LauncherActivity :
     // screen. Targets are stored as LaunchTarget strings, action uris
     // (ActionShortcut) or intent URIs (CreatedShortcuts).
     private fun showSwipeActionPicker(item: LauncherItem, down: Boolean, onPicked: (String?) -> Unit = {}) {
-        val actions = com.supernova.launcher.gesture.ActionShortcut.choices + GestureAction.JUMP_TO_PAGE
+        val actions = com.supernova.launcher.gesture.ActionShortcut.homeChoices
         com.supernova.launcher.ui.ActionPickerSheet.show(
             this,
             viewModel,

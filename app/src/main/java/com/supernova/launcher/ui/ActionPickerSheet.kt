@@ -244,16 +244,8 @@ class ActionPickerSheet private constructor(
             }
     }
 
-    // Jump to page: one row per home page, 0-based.
-    private fun pickPage(onPage: (Int, String) -> Unit) {
-        val pageCount = viewModel.state.value.model.pageCount.coerceAtLeast(1)
-        val labels = (1..pageCount).map { context.getString(R.string.page_number, it) }
-        MaterialAlertDialogBuilder(context)
-            .setTitle(R.string.action_jump_to_page)
-            .setItems(labels.toTypedArray()) { _, which -> onPage(which, labels[which]) }
-            .setNegativeButton(R.string.cancel, null)
-            .showTracked()
-    }
+    private fun pickPage(onPage: (Int, String) -> Unit) =
+        PagePicker.show(context, viewModel.state.value.model.pageCount, onPage)
 
     private class RowAdapter(private val textColor: Int) : RecyclerView.Adapter<RowAdapter.Holder>() {
 

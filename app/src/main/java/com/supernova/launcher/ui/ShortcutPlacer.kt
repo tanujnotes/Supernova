@@ -13,6 +13,7 @@ import com.supernova.launcher.data.GalleryIconCodec
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.gesture.ActionShortcut
+import com.supernova.launcher.gesture.GestureAction
 import com.supernova.launcher.runLogged
 import com.supernova.launcher.ui.settings.EnumLabels
 
@@ -66,13 +67,20 @@ class ShortcutPlacer(
                         Toast.makeText(activity, R.string.launch_failed, Toast.LENGTH_SHORT).show()
                     }
             }
-            is ShortcutTarget.Action -> addIntentItem(
-                ActionShortcut.encode(target.action),
-                activity.getString(EnumLabels.of(target.action)),
-                iconBase64 = null,
-                cell
-            )
+            is ShortcutTarget.Action -> pickAction(target.action, cell)
             ShortcutTarget.Activities -> showActivitiesPicker(cell)
+        }
+    }
+
+    // A launcher action as an icon. Jump to page asks for its page first and
+    // is named after it.
+    private fun pickAction(action: GestureAction, cell: DropCell?) {
+        if (action == GestureAction.JUMP_TO_PAGE) {
+            PagePicker.show(activity, viewModel().state.value.model.pageCount) { index, label ->
+                addIntentItem(ActionShortcut.encode(action, index.toString()), label, iconBase64 = null, cell)
+            }
+        } else {
+            addIntentItem(ActionShortcut.encode(action), activity.getString(EnumLabels.of(action)), null, cell)
         }
     }
 
