@@ -1,0 +1,9 @@
+Eight new languages, folders that open from their icon, and up to 100 pages.
+
+- In German, Spanish, French, Italian, Polish, Portuguese, Russian and Chinese
+- Folders open out of their icon; faster, smoother animations
+- Up to 100 pages; tap a page dot to jump. Dots is the new default
+- Themed icons follow Android's colours
+- Icon packs apply their backs, gloss and masks
+- Suspended apps show greyed
+- Widget resize controls removed: drag the frame instead
