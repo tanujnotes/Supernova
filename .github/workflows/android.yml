@@ -28,7 +28,9 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Install Android build platform
-        run: sdkmanager 'platforms;android-37.0'
+        # sdkmanager is installed on the runner but not on PATH.
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0"
       - name: Run unit tests and static checks
         run: ./gradlew :app:testDebugUnitTest :app:lintDebug :app:detekt
       - name: Run launcher tests on a disposable emulator
