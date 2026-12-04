@@ -71,12 +71,6 @@
         <item quantity="many">Восстановлено %1$d элементов.</item>
         <item quantity="other">Восстановлено %1$d элемента.</item>
     </plurals>
-    <plurals name="backup_dropped_apps">
-        <item quantity="one">Пропущено %1$d отсутствующее приложение.</item>
-        <item quantity="few">Пропущено %1$d отсутствующих приложения.</item>
-        <item quantity="many">Пропущено %1$d отсутствующих приложений.</item>
-        <item quantity="other">Пропущено %1$d отсутствующего приложения.</item>
-    </plurals>
     <plurals name="backup_widgets_rebind">
         <item quantity="one">Возможно, потребуется заново настроить %1$d виджет.</item>
         <item quantity="few">Возможно, потребуется заново настроить %1$d виджета.</item>

@@ -12,15 +12,18 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import com.supernova.launcher.data.AccessibleMoves
+import com.supernova.launcher.data.BackupPayload
 import com.supernova.launcher.data.ContainerType
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LauncherItem
+import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherModel
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.data.supernovaStore
 import com.supernova.launcher.widget.SupernovaWidgetHost
+import kotlinx.serialization.json.Json
 import java.io.File
 import kotlin.math.abs
 import kotlinx.coroutines.delay
@@ -69,7 +72,7 @@ class LayoutEditTest {
             storeBefore = context.supernovaStore.data.first()
             prefsBefore = graph.preferences.snapshot()
             modelBefore = graph.repository.modelFlow.first()
-            backup = graph.repository.exportBackup(prefsBefore)
+            backup = graph.repository.exportBackup()
         }
         autoBackupsKept.deleteRecursively()
         if (autoBackups.exists()) autoBackups.copyRecursively(autoBackupsKept, overwrite = true)
@@ -188,6 +191,28 @@ class LayoutEditTest {
     }
 
     @Test
+    fun importPreviewDoesNotWriteAndMissingAppsKeepTheirCells() = runBlocking {
+        val app = LaunchableApp("fixture.missing.app", "fixture.missing.app.Main", "Missing app")
+        val item = LauncherItem(
+            id = "unavailable-fixture", itemType = ItemType.APP, packageName = app.packageName,
+            className = app.className, label = app.label, cellX = 1
+        )
+        val raw = Json.encodeToString(BackupPayload(1, 0L, LauncherModel(items = listOf(item)), prefsBefore))
+        val files = graph.repository.autoBackups()
+        val preview = graph.repository.importBackup(raw, { _, _ -> false }, { _, _ -> false }, preview = true)
+        assertEquals(1, preview.appsAwaitingInstall)
+        assertEquals(modelBefore, graph.repository.modelFlow.first())
+        assertEquals(files, graph.repository.autoBackups())
+
+        val applied = graph.repository.importBackup(raw, { _, _ -> false }, { _, _ -> false })
+        assertEquals(preview, applied)
+        graph.repository.removeItemsForPackage(app.packageName, app.userSerial)
+        assertEquals(item.copy(awaitingInstall = true), graph.repository.modelFlow.first().items.single())
+        graph.repository.followApps(emptyList(), listOf(app)) { _, _ -> app.className }
+        assertEquals(item, graph.repository.modelFlow.first().items.single())
+    }
+
+    @Test
     fun aBackupRestoresTheLayoutAndSettingsItWasTakenFrom() = runBlocking {
         // A change to each half of what a backup holds.
         graph.repository.setAppOverride(PROBE_APP) { it.copy(customLabel = "layout edit test") }
@@ -201,7 +226,6 @@ class LayoutEditTest {
         val hostIds = SupernovaWidgetHost(context.applicationContext, SupernovaWidgetHost.HOST_ID).appWidgetIds.toSet()
         val result = graph.repository.importBackup(
             backup,
-            graph.preferences.snapshot(),
             isInstalled = { pkg, serial -> graph.catalog.isInstalled(pkg, serial) },
             widgetBound = { id, provider ->
                 id in hostIds && provider != null &&
@@ -215,7 +239,7 @@ class LayoutEditTest {
         assertEquals(restored.items.size, result.restored)
         // With no app gone and no widget unbound since, which is the usual
         // case for a phone's own layout, it comes back whole.
-        if (result.droppedMissingApps == 0 && result.widgetsNeedingRebind == 0) assertEquals(modelBefore, restored)
+        if (result.appsAwaitingInstall == 0 && result.widgetsNeedingRebind == 0) assertEquals(modelBefore, restored)
     }
 
     // The icons on the page that only one view on screen is called by.

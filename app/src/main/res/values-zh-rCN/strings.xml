@@ -65,9 +65,6 @@
     <plurals name="backup_imported_count">
         <item quantity="other">已恢复 %1$d 个项目。</item>
     </plurals>
-    <plurals name="backup_dropped_apps">
-        <item quantity="other">已跳过 %1$d 个未安装的应用。</item>
-    </plurals>
     <plurals name="backup_widgets_rebind">
         <item quantity="other">有 %1$d 个微件可能需要重新设置。</item>
     </plurals>

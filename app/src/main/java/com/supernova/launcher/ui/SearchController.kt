@@ -115,6 +115,7 @@ class SearchController(
 
         var lastResults: List<SearchResult> = emptyList()
         var appliedStyle: List<Any?>? = null
+        val topHitShortcuts = TopHitShortcuts(scope, viewModel.appCatalog())
         val orchestrator: SearchOrchestrator = buildOrchestrator(cards != null)
         val adapter: SearchResultsAdapter =
             SearchResultsAdapter(viewModel.appCatalog(), adapterCallbacks(this)) {
@@ -259,13 +260,10 @@ class SearchController(
         }
     }
 
-    // The top hit's shortcuts by app, for as long as the window is open.
-    private val topHitShortcuts = HashMap<String, List<SearchResult.Shortcut>>()
-
     fun hide() {
         if (!isOpen) return
         isOpen = false
-        topHitShortcuts.clear()
+        overlaySurface?.topHitShortcuts?.clear()
         onHidden()
         val ui = overlay ?: return
         overlaySurface?.orchestrator?.cancel()
@@ -445,6 +443,7 @@ class SearchController(
     private fun onQueryChanged(surface: Surface, query: String) {
         if (query.isBlank()) {
             surface.orchestrator.cancel()
+            surface.topHitShortcuts.clear()
             surface.lastResults = emptyList()
             surface.ghost.text = null
             surface.onEmptyQuery(surface)
@@ -452,13 +451,16 @@ class SearchController(
             styleSurface(surface)
             surface.orchestrator.search(query) { results ->
                 surface.lastResults = results
-                surface.adapter.submitResults(
-                    results, query.trim(), topHit(results, query.trim()),
-                    viewModel.state.value.prefs.searchAppsOneRow
-                )
+                submitResults(surface, query.trim())
                 showCompletion(surface, query, results)
             }
         }
+    }
+
+    private fun submitResults(surface: Surface, query: String) {
+        surface.adapter.submitResults(
+            surface.lastResults, query, topHit(surface, query), viewModel.state.value.prefs.searchAppsOneRow
+        )
     }
 
     // The list's colors and column count, per surface and only when the
@@ -515,28 +517,13 @@ class SearchController(
 
     // Top hit: once the query is a few letters and the best match
     // starts with it, that app becomes a card carrying its own shortcuts.
-    private fun topHit(results: List<SearchResult>, query: String): SearchResultsAdapter.TopHit? {
-        if (query.length < TOP_HIT_MIN_CHARS) return null
-        val app = (results.firstOrNull { it is SearchResult.App } as? SearchResult.App)?.app ?: return null
-        if (!app.label.startsWith(query, ignoreCase = true)) return null
-        val catalog = viewModel.appCatalog()
-        // Asked once per app while the window is open: each keystroke used
-        // to read the app's shortcuts and their icons again, on the main
-        // thread, for the same app.
-        val shortcuts = topHitShortcuts.getOrPut("${app.userSerial}/${app.packageName}") {
-            catalog.appShortcuts(app.packageName, app.userSerial)
-                .take(TOP_HIT_MAX_SHORTCUTS)
-                .map { shortcut ->
-                    SearchResult.Shortcut(
-                        packageName = app.packageName,
-                        shortcutId = shortcut.id,
-                        label = (shortcut.shortLabel ?: shortcut.longLabel ?: shortcut.id).toString(),
-                        userSerial = app.userSerial,
-                        icon = catalog.shortcutIcon(shortcut)
-                    )
-                }
+    private fun topHit(surface: Surface, query: String): SearchResultsAdapter.TopHit? {
+        val app = (surface.lastResults.firstOrNull { it is SearchResult.App } as? SearchResult.App)?.app
+            ?.takeIf { query.length >= TOP_HIT_MIN_CHARS && it.label.startsWith(query, ignoreCase = true) }
+        val shortcuts = surface.topHitShortcuts.forApp(app?.takeIf { viewModel.state.value.prefs.searchShortcuts }) {
+            submitResults(surface, surface.input.text.toString().trim())
         }
-        return SearchResultsAdapter.TopHit(app, shortcuts)
+        return app?.let { SearchResultsAdapter.TopHit(it, shortcuts) }
     }
 
     // The app tiles follow the drawer's column setting; automatic means as
@@ -848,6 +835,5 @@ class SearchController(
         const val RESULTS_FOOT_DP = 24f
         const val BAR_SHADOW_DP = 4f
         const val TOP_HIT_MIN_CHARS = 3
-        const val TOP_HIT_MAX_SHORTCUTS = 6
     }
 }

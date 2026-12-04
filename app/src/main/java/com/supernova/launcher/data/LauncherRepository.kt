@@ -2,6 +2,8 @@ package com.supernova.launcher.data
 
 import android.content.Context
 import android.content.res.Resources
+import android.util.AtomicFile
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import com.supernova.launcher.R
 import com.supernova.launcher.runLogged
@@ -374,8 +376,21 @@ class LauncherRepository(private val context: Context) {
         main: (packageName: String, userSerial: Long) -> String?
     ) {
         AppKeyMoves.moves(before, now).takeIf { it.isNotEmpty() }?.let { moveAppKeys(it) }
-        if (before == now && !AppRetargets.needed(modelFlow.first(), now)) return
-        mutate { current -> AppNames.followed(AppRetargets.followed(current, before, now, main), before, now) }
+        val stored = modelFlow.first()
+        val installed = now.mapTo(HashSet()) { it.userSerial to it.packageName }
+        val restoredIds = stored.items.filter { item ->
+            item.awaitingInstall && item.packageName?.let { (item.userSerial to it) in installed } == true
+        }.mapTo(HashSet()) { it.id }
+        if (before == now && !AppRetargets.needed(stored, now) && restoredIds.isEmpty()) return
+        mutate { current ->
+            val followed = AppNames.followed(AppRetargets.followed(current, before, now, main), before, now)
+            followed.copy(items = followed.items.map { item ->
+                if (item.id in restoredIds) item.copy(awaitingInstall = false) else item
+            })
+        }
+        if (restoredIds.isNotEmpty()) {
+            ShortcutPins.repin(context, modelFlow.first().items.filter { it.id in restoredIds })
+        }
     }
 
     // What the drawer keeps by activity, moved to the one an app swapped to:
@@ -932,69 +947,104 @@ class LauncherRepository(private val context: Context) {
     private val autoBackupDir: File get() = File(context.filesDir, "auto_backups")
 
     // Whether the snapshot was written.
-    suspend fun writeAutoBackup(prefs: LauncherPrefs): Boolean = runLogged("write automatic backup") {
-        val payload = exportBackup(prefs)
-        autoBackupDir.mkdirs()
-        val written = File(autoBackupDir, "layout-${System.currentTimeMillis()}.json")
-        written.writeText(payload)
+    suspend fun writeAutoBackup(): Boolean = withContext(Dispatchers.IO) {
+        lock.withLock {
+            runLogged("write automatic backup") {
+                writeAutoBackup(context.supernovaStore.data.first())
+            }.isSuccess
+        }
+    }
+
+    private fun writeAutoBackup(values: Preferences) {
+        val payload = encodeBackup(values)
+        check(autoBackupDir.isDirectory || autoBackupDir.mkdirs()) { "couldn't create the backup directory" }
+        val written = File(autoBackupDir, "layout-${System.currentTimeMillis()}-${id()}.json")
+        writeAtomically(written, payload)
         // The newest by name are kept, but never at the cost of the one
         // just written: a clock set back names it older than the rest, and
         // the snapshot taken before a reset or an import must survive.
-        autoBackupDir.listFiles()
-            ?.filter { it != written }
-            ?.sortedByDescending { it.name }
-            ?.drop(AUTO_BACKUP_KEEP - 1)
-            ?.forEach { it.delete() }
-    }.isSuccess
+        autoBackups().filter { it != written }.drop(AUTO_BACKUP_KEEP - 1).forEach { it.delete() }
+    }
 
     fun autoBackups(): List<File> =
-        autoBackupDir.listFiles()?.sortedByDescending { it.name }.orEmpty()
+        autoBackupDir.listFiles { file -> file.isFile && AUTO_BACKUP_NAME.matches(file.name) }
+            ?.sortedByDescending { it.name.removeSuffix(".json") }.orEmpty()
 
-    suspend fun exportBackup(prefs: LauncherPrefs): String {
-        val model = modelFlow.first()
+    suspend fun exportBackup(): String = withContext(Dispatchers.IO) {
+        encodeBackup(context.supernovaStore.data.first())
+    }
+
+    private fun encodeBackup(values: Preferences): String {
+        val model = checkNotNull(decode(values[StoreKeys.model])) { "the current layout is unreadable" }
         val payload = BackupPayload(
             exportedAtEpochMs = System.currentTimeMillis(),
             model = model,
-            prefs = prefs
+            prefs = LauncherPreferences.decode(values)
         )
         return json.encodeToString(payload)
     }
 
-    data class ImportResult(
-        val restored: Int,
-        val droppedMissingApps: Int,
-        val widgetsNeedingRebind: Int,
-        // Another launcher's items Supernova has no place for.
-        val leftOut: Int = 0
-    ) {
-        // What an import tells the user, a sentence for each count:
-        // "Restored 12 items. Skipped 1 missing app."
-        fun summary(res: Resources): String = listOf(
-            R.plurals.backup_imported_count to restored,
-            R.plurals.backup_dropped_apps to droppedMissingApps,
-            R.plurals.backup_widgets_rebind to widgetsNeedingRebind,
-            R.plurals.backup_left_out to leftOut
-        )
-            .filter { (text, count) -> count > 0 || text == R.plurals.backup_imported_count }
-            .joinToString(" ") { (text, count) -> res.getQuantityString(text, count, count) }
+    // A manual restore can recover an unreadable layout. Keep its raw document
+    // for a newer build without rotating out a usable snapshot.
+    private fun snapshotBeforeReplace(values: Preferences) {
+        val raw = values[StoreKeys.model]
+        if (raw != null && decode(raw) == null) {
+            writeAtomically(File(context.filesDir, "unreadable_model.json"), raw)
+            return
+        }
+        writeAutoBackup(values)
     }
 
-    // currentPrefs are the prefs being replaced, for the snapshot taken first.
+    private fun writeAtomically(file: File, contents: String) {
+        val atomic = AtomicFile(file)
+        val output = atomic.startWrite()
+        try {
+            output.write(contents.toByteArray())
+            output.fd.sync()
+        } catch (failure: java.io.IOException) {
+            atomic.failWrite(output)
+            throw failure
+        }
+        atomic.finishWrite(output)
+        check(file.isFile) { "couldn't finalize ${file.name}" }
+    }
+
+    data class ImportResult(
+        val restored: Int,
+        val widgetsNeedingRebind: Int,
+        // Another launcher's items Supernova has no place for.
+        val leftOut: Int = 0,
+        val appsAwaitingInstall: Int = 0,
+        val widgetsMissingApp: Int = 0
+    ) {
+        fun summary(res: Resources, preview: Boolean = false): String {
+            val total = if (preview) R.plurals.backup_preview_count else R.plurals.backup_imported_count
+            return listOf(
+                total to restored,
+                R.plurals.backup_awaiting_install to appsAwaitingInstall,
+                R.plurals.backup_missing_widget_apps to widgetsMissingApp,
+                R.plurals.backup_widgets_rebind to widgetsNeedingRebind,
+                R.plurals.backup_left_out to leftOut
+            ).filter { (text, count) -> text == total || count > 0 }
+                .joinToString(" ") { (text, count) -> res.getQuantityString(text, count, count) }
+        }
+    }
+
     suspend fun importBackup(
         raw: String,
-        currentPrefs: LauncherPrefs,
         isInstalled: (packageName: String, userSerial: Long) -> Boolean,
         // Whether this id is still bound here, to this provider: a backup of
         // this same install, with its widget still up.
         widgetBound: (appWidgetId: Int, provider: String?) -> Boolean,
         // Off when there is nothing to keep (an unreadable store, emptied):
         // its empty snapshot would push a real backup out.
-        snapshotFirst: Boolean = true
+        snapshotFirst: Boolean = true,
+        preview: Boolean = false
     ): ImportResult {
         val payload = runCatching { json.decodeFromString<BackupPayload>(raw) }.getOrElse {
             throw com.supernova.launcher.data.imports.UnreadableBackupException(R.string.import_not_a_backup)
         }
-        return restore(withRetiredFolderSort(raw, payload), currentPrefs, isInstalled, widgetBound, snapshotFirst)
+        return restore(withRetiredFolderSort(raw, payload), isInstalled, widgetBound, snapshotFirst, preview)
     }
 
     // A backup from before the folder A-Z setting was retired, taken with it
@@ -1014,8 +1064,8 @@ class LauncherRepository(private val context: Context) {
         layout: com.supernova.launcher.data.imports.ForeignLayout,
         currentPrefs: LauncherPrefs,
         phone: com.supernova.launcher.data.imports.LayoutConverter.Phone,
-        isInstalled: (packageName: String, userSerial: Long) -> Boolean,
-        widgetBound: (appWidgetId: Int, provider: String?) -> Boolean
+        widgetBound: (appWidgetId: Int, provider: String?) -> Boolean,
+        preview: Boolean = false
     ): ImportResult {
         val converted = com.supernova.launcher.data.imports.LayoutConverter.convert(layout, currentPrefs, phone)
         if (converted.items.isEmpty()) {
@@ -1028,31 +1078,32 @@ class LauncherRepository(private val context: Context) {
             ),
             prefs = converted.prefs
         )
-        val restored = restore(payload, currentPrefs, isInstalled, widgetBound)
-        return restored.copy(
-            droppedMissingApps = restored.droppedMissingApps + converted.missing, leftOut = converted.skipped
-        )
+        val restored = restore(payload, phone.installed, widgetBound, preview = preview)
+        return restored.copy(widgetsMissingApp = converted.missing, leftOut = converted.skipped)
     }
 
     private suspend fun restore(
         payload: BackupPayload,
-        currentPrefs: LauncherPrefs,
         isInstalled: (packageName: String, userSerial: Long) -> Boolean,
         widgetBound: (appWidgetId: Int, provider: String?) -> Boolean,
-        snapshotFirst: Boolean = true
+        snapshotFirst: Boolean = true,
+        preview: Boolean = false
     ): ImportResult {
         val migrated = ModelMigrations.migrate(payload.model)
 
-        // Apps that vanished since the backup would render as dead icons.
-        val missing = migrated.items.filter { item ->
-            (item.itemType == ItemType.APP || item.itemType == ItemType.SHORTCUT) &&
-                item.packageName?.let { !isInstalled(it, item.userSerial) } ?: false
-        }.map { it.id }.toSet()
-
-        val kept = migrated.items.filterNot { it.id in missing }
-        // A folder left empty goes, and one that held only that folder too.
+        val available = mutableMapOf<Pair<String, Long>, Boolean>()
+        val items = migrated.items.map { item ->
+            val packageName = item.packageName
+            if (packageName == null || (item.itemType != ItemType.APP && item.itemType != ItemType.SHORTCUT)) {
+                return@map item
+            }
+            val installed = available.getOrPut(packageName to item.userSerial) {
+                isInstalled(packageName, item.userSerial)
+            }
+            item.copy(awaitingInstall = !installed)
+        }
         val validated = RestoredWidgets.withStaleCleared(
-            migrated.copy(items = NestedFolders.withEmptyFoldersRemoved(kept)),
+            migrated.copy(items = items),
             widgetBound
         )
         val restoredPrefs = if (widgetBound(payload.prefs.searchBarWidgetId, payload.prefs.searchBarWidgetProvider)) {
@@ -1061,27 +1112,26 @@ class LauncherRepository(private val context: Context) {
             payload.prefs.copy(searchBarWidgetId = 0, searchBarWidgetProvider = "")
         }
 
-        // What is being replaced stays recoverable from Automatic backups, as
-        // Reset's does: without that snapshot, no import. Written under the
-        // lock, so no layout edit lands in between and is lost.
-        if (snapshotFirst) {
-            check(writeAutoBackup(currentPrefs)) { "couldn't save a backup of the current layout first" }
-        }
+        if (!preview) applyRestore(validated, restoredPrefs, snapshotFirst)
+
+        return ImportResult(
+            restored = validated.items.size,
+            widgetsNeedingRebind = RestoredWidgets.needingRebind(validated) +
+                if (payload.prefs.searchBarWidgetId != 0 && restoredPrefs.searchBarWidgetId == 0) 1 else 0,
+            appsAwaitingInstall = items.count { it.awaitingInstall }
+        )
+    }
+
+    private suspend fun applyRestore(model: LauncherModel, restoredPrefs: LauncherPrefs, snapshotFirst: Boolean) {
         lock.withLock {
             context.supernovaStore.edit { prefs ->
-                prefs[StoreKeys.model] = json.encodeToString(validated)
+                if (snapshotFirst) snapshotBeforeReplace(prefs)
+                prefs[StoreKeys.model] = json.encodeToString(model)
                 LauncherPreferences.writeAll(prefs, restoredPrefs)
                 prefs.remove(StoreKeys.retiredFolderSortAz)
             }
         }
-        // A backup from another install comes without its shortcut pins.
-        ShortcutPins.repin(context, validated.items)
-
-        return ImportResult(
-            restored = validated.items.size,
-            droppedMissingApps = missing.size,
-            widgetsNeedingRebind = RestoredWidgets.needingRebind(validated)
-        )
+        ShortcutPins.repin(context, model.items)
     }
 
     // The fresh-install layout (see DefaultLayoutBuilder), written only into a
@@ -1110,11 +1160,10 @@ class LauncherRepository(private val context: Context) {
     // removed widgets are deleted by the caller, which can reach the host by
     // id; the next launcher create's sweepOrphanWidgetIds would reclaim them
     // regardless.
-    suspend fun resetToDefaults(prefs: LauncherPrefs, fresh: LauncherPrefs) {
-        // No snapshot, no reset: the reset has to be undoable.
-        check(writeAutoBackup(prefs)) { "couldn't save a backup first" }
+    suspend fun resetToDefaults(fresh: LauncherPrefs) {
         lock.withLock {
             context.supernovaStore.edit { target ->
+                snapshotBeforeReplace(target)
                 target[StoreKeys.model] = json.encodeToString(LauncherModel(version = CURRENT_MODEL_VERSION))
                 LauncherPreferences.writeAll(target, fresh)
             }
@@ -1654,6 +1703,7 @@ class LauncherRepository(private val context: Context) {
         }
 
         private const val AUTO_BACKUP_KEEP = 5
+        private val AUTO_BACKUP_NAME = Regex("layout-\\d+(?:-[0-9a-f-]+)?\\.json")
         // The narrowest a widget resizes to: half a cell, on the subgrid.
         private const val MIN_WIDGET_SPAN = 0.5f
         // Shared with the surfaces that offer an add-page control. The

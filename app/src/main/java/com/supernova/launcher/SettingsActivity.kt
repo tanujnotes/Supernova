@@ -1884,35 +1884,12 @@ class SettingsActivity : AppCompatActivity() {
         }
         val format = java.text.DateFormat.getDateTimeInstance()
         val labels = backups.map { file ->
-            val stamp = file.name.removePrefix("layout-").removeSuffix(".json").toLongOrNull()
+            val stamp = file.name.removePrefix("layout-").removeSuffix(".json").substringBefore('-').toLongOrNull()
             if (stamp != null) format.format(java.util.Date(stamp)) else file.name
         }.toTypedArray()
 
         showChoice(R.string.auto_backups, labels, -1) { which ->
-            MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.restore_backup_q)
-                .setMessage(labels[which])
-                .setPositiveButton(R.string.restore) { _, _ ->
-                    lifecycleScope.launch {
-                        runLogged("restore automatic backup") { viewModel.restoreAutoBackup(backups[which]) }
-                            .onSuccess {
-                                Toast.makeText(
-                                    this@SettingsActivity,
-                                    it.summary(resources),
-                                    Toast.LENGTH_LONG
-                                ).show()
-                            }
-                            .onFailure {
-                                Toast.makeText(
-                                    this@SettingsActivity,
-                                    getString(R.string.backup_import_failed, it.reason(this@SettingsActivity)),
-                                    Toast.LENGTH_LONG
-                                ).show()
-                            }
-                    }
-                }
-                .setNegativeButton(R.string.cancel, null)
-                .show()
+            backup.pickAutomaticBackup(backups[which], labels[which])
         }
     }
 
@@ -2518,7 +2495,7 @@ class SettingsActivity : AppCompatActivity() {
             choices: List<com.supernova.launcher.ui.PopupExtraRow>,
             selected: MutableSet<com.supernova.launcher.ui.PopupExtraRow>
         ) {
-            choices.forEach { row ->
+            choices.filter(com.supernova.launcher.ui.PopupRows::isAvailable).forEach { row ->
                 column.addView(android.widget.CheckBox(this).apply {
                     text = getString(EnumLabels.of(row))
                     // The box drawable has no inset of its own.

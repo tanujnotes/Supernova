@@ -71,12 +71,6 @@
         <item quantity="many">Przywrócono %1$d elementów.</item>
         <item quantity="other">Przywrócono %1$d elementu.</item>
     </plurals>
-    <plurals name="backup_dropped_apps">
-        <item quantity="one">Pominięto %1$d brakującą aplikację.</item>
-        <item quantity="few">Pominięto %1$d brakujące aplikacje.</item>
-        <item quantity="many">Pominięto %1$d brakujących aplikacji.</item>
-        <item quantity="other">Pominięto %1$d brakującej aplikacji.</item>
-    </plurals>
     <plurals name="backup_widgets_rebind">
         <item quantity="one">%1$d widżet może wymagać ponownej konfiguracji.</item>
         <item quantity="few">%1$d widżety mogą wymagać ponownej konfiguracji.</item>

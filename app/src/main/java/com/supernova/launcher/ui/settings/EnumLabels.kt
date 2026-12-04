@@ -136,7 +136,11 @@ object EnumLabels {
         PopupExtraRow.UNINSTALL -> R.string.uninstall
         PopupExtraRow.PLAY_STORE -> R.string.popup_row_store
         PopupExtraRow.CLOSE_APP -> R.string.popup_row_close_app
-        PopupExtraRow.RELAUNCH -> R.string.popup_row_relaunch
+        PopupExtraRow.RELAUNCH -> if (com.supernova.launcher.ui.PopupRows.canCloseApps) {
+            R.string.popup_row_relaunch
+        } else {
+            R.string.popup_row_open_app
+        }
         PopupExtraRow.SAVE_APK -> R.string.popup_row_save_apk
     }
 

@@ -6,11 +6,12 @@ import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.view.updateLayoutParams
 import androidx.recyclerview.widget.RecyclerView
+import com.supernova.launcher.R
 import com.supernova.launcher.data.AppCatalog
 import com.supernova.launcher.data.ItemType
-import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.databinding.ItemIconBinding
@@ -127,14 +128,7 @@ class FolderMemberAdapter(
             val room = cellWidthPx - binding.root.paddingLeft - binding.root.paddingRight
             if (cellWidthPx > 0 && room > 0) box = box.coerceAtMost(room)
             binding.icon.updateLayoutParams { width = box; height = box }
-            val app = item.packageName?.let { pkg ->
-                item.className?.let { cls -> LaunchableApp(pkg, cls, item.label, item.userSerial) }
-            }
-            binding.icon.setImageDrawable(
-                (shortcutIcon(item) ?: app?.let { appCatalog.iconFor(it, item.appEdit) })
-                    ?.let { decorateIcon(it, item) }
-                    ?: binding.root.context.getDrawable(com.supernova.launcher.R.drawable.ic_folder)
-            )
+            binding.icon.setImageDrawable(memberIcon(item))
             binding.icon.foreground = swipeMark(item)
             binding.root.onTouched = if (opensOnTap(item)) {
                 { down -> onFolderTouched?.invoke(item, down) }
@@ -151,14 +145,27 @@ class FolderMemberAdapter(
             attachSwipe?.invoke(binding.root, item)
         }
 
+        private fun memberIcon(item: LauncherItem): Drawable? {
+            val context = binding.root.context
+            if (item.awaitingInstall) return AppCompatResources.getDrawable(context, R.drawable.ic_history)
+            val app = item.toLaunchableApp()
+            return (shortcutIcon(item) ?: app?.let { appCatalog.iconFor(it, item.appEdit) })
+                ?.let { decorateIcon(it, item) }
+                ?: AppCompatResources.getDrawable(context, R.drawable.ic_folder)
+        }
+
         // The label, and what a screen reader says even when it is hidden or
         // blank. An app's own name is from its Edit here.
         private fun bindName(item: LauncherItem) {
             val own = item.appEdit?.customLabel
             val name = own ?: item.label
             binding.label.text = own ?: item.shownLabel
-            binding.root.contentDescription =
-                if (item.itemType == ItemType.FOLDER) binding.root.context.shownFolderName(name) else name
+            val context = binding.root.context
+            binding.root.contentDescription = when {
+                item.awaitingInstall -> context.getString(R.string.restored_app_unavailable, name)
+                item.itemType == ItemType.FOLDER -> context.shownFolderName(name)
+                else -> name
+            }
         }
 
         // A folder opens on a tap, unless it is swipe-to-open: its tap opens

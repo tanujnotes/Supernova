@@ -69,11 +69,6 @@
         <item quantity="many">%1$d di elementi ripristinati.</item>
         <item quantity="other">%1$d elementi ripristinati.</item>
     </plurals>
-    <plurals name="backup_dropped_apps">
-        <item quantity="one">%1$d app mancante ignorata.</item>
-        <item quantity="many">%1$d di app mancanti ignorate.</item>
-        <item quantity="other">%1$d app mancanti ignorate.</item>
-    </plurals>
     <plurals name="backup_widgets_rebind">
         <item quantity="one">%1$d widget potrebbe dover essere configurato di nuovo.</item>
         <item quantity="many">%1$d di widget potrebbero dover essere configurati di nuovo.</item>

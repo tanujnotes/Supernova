@@ -193,6 +193,9 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
     // One member's place in a folder preview: rendered now without `late`,
     // else from the cache or an empty place while it renders.
     private fun previewMemberIcon(member: LauncherItem, onLate: (() -> Unit)?, late: LateIcons?): Drawable? {
+        if (member.awaitingInstall) {
+            return AppCompatResources.getDrawable(context, com.supernova.launcher.R.drawable.ic_history)
+        }
         val shortcut = member.itemType == ItemType.SHORTCUT
         val look = when {
             !shortcut -> null

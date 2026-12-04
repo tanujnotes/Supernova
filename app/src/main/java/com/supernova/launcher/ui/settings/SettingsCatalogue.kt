@@ -1700,8 +1700,10 @@ object SettingsCatalogue {
                         val popupRows = com.supernova.launcher.ui.PopupRows
                         context.getString(
                             R.string.popup_rows_summary,
-                            popupRows.decode(prefs.popupItemsHome, popupRows.homeDefaults).size,
-                            popupRows.decode(prefs.popupItemsDrawer, popupRows.drawerDefaults).size
+                            popupRows.decode(prefs.popupItemsHome, popupRows.homeDefaults)
+                                .count(popupRows::isAvailable),
+                            popupRows.decode(prefs.popupItemsDrawer, popupRows.drawerDefaults)
+                                .count(popupRows::isAvailable)
                         )
                     },
                     onClick = actions.editPopupRows

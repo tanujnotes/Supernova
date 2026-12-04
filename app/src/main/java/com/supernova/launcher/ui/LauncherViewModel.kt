@@ -52,6 +52,7 @@ import com.supernova.launcher.gesture.GestureBinding
 import com.supernova.launcher.gesture.GestureDefaults
 import com.supernova.launcher.onboarding.DefaultLayoutBuilder
 import com.supernova.launcher.ui.ScrollEffect
+import com.supernova.launcher.runLogged
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.BufferOverflow
@@ -485,7 +486,7 @@ class LauncherViewModel(
     private suspend fun pruneUninstalled(apps: List<LaunchableApp>) {
         val listed = apps.mapTo(HashSet()) { "${it.userSerial}/${it.packageName}" }
         repository.modelFlow.first().items.asSequence()
-            .filter { it.itemType == ItemType.APP || it.itemType == ItemType.SHORTCUT }
+            .filter { !it.awaitingInstall && (it.itemType == ItemType.APP || it.itemType == ItemType.SHORTCUT) }
             .mapNotNull { item -> item.packageName?.let { it to item.userSerial } }
             .distinct()
             .filter { (pkg, serial) -> "$serial/$pkg" !in listed && catalog.isUninstalled(pkg, serial) }
@@ -1014,7 +1015,34 @@ class LauncherViewModel(
 
     fun setDesktopPadding(horizontal: Int, vertical: Int) = persist { preferences.setDesktopPadding(horizontal, vertical) }
 
-    fun setSearchBarWidget(id: Int, provider: String) = persist { preferences.setSearchBarWidget(id, provider) }
+    // Keep newly assigned ids out of any sweep that began before the save.
+    private val searchBarWidgetCommitIds = mutableSetOf<Int>()
+
+    internal fun isSearchBarWidgetCommittedHere(id: Int): Boolean = id in searchBarWidgetCommitIds
+
+    fun setSearchBarWidget(id: Int, provider: String, expectedId: Int? = null) {
+        if (id != 0) searchBarWidgetCommitIds += id
+        viewModelScope.launch {
+            withContext(kotlinx.coroutines.NonCancellable) {
+                val context = getApplication<Application>()
+                val host = com.supernova.launcher.widget.SupernovaWidgetHost(
+                    context, com.supernova.launcher.widget.SupernovaWidgetHost.HOST_ID
+                )
+                val saved = runLogged("save search bar widget") {
+                    preferences.setSearchBarWidget(id, provider, expectedId)
+                }
+                val unused = saved.getOrElse { id }
+                if (unused != 0 && (saved.isFailure || unused != id)) {
+                    runLogged("release search bar widget") { host.deleteAppWidgetId(unused) }
+                }
+                if (saved.isFailure) {
+                    android.widget.Toast.makeText(
+                        context, R.string.widget_bind_failed, android.widget.Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+        }
+    }
 
     // Rewrites one context's slice of the labelConfig document. The transform
     // sees the stored override (values kept while switched off); an all-null
@@ -1730,27 +1758,24 @@ class LauncherViewModel(
 
     // Back to what a fresh install on this screen starts with: its grid and
     // the default search bar, over an empty home screen.
-    suspend fun resetToDefaults() = repository.resetToDefaults(
-        preferences.snapshot(),
-        DeviceProfile.forDevice(getApplication()).applyTo(LauncherPrefs()).copy(
-            searchBarConfig = SearchBarConfig(desktop = DesktopSearchBarConfig.FRESH).encode()
+    suspend fun resetToDefaults() = withContext(Dispatchers.IO) {
+        repository.resetToDefaults(
+            DeviceProfile.forDevice(getApplication()).applyTo(LauncherPrefs()).copy(
+                searchBarConfig = SearchBarConfig(desktop = DesktopSearchBarConfig.FRESH).encode()
+            )
         )
-    )
+    }
 
-    suspend fun exportBackup(): String = repository.exportBackup(state.value.prefs)
+    suspend fun exportBackup(): String = repository.exportBackup()
 
     fun autoBackups(): List<java.io.File> = repository.autoBackups()
-
-    suspend fun restoreAutoBackup(file: java.io.File): LauncherRepository.ImportResult =
-        importBackup(withContext(Dispatchers.IO) { file.readText() })
 
     // One snapshot per session, taken once the real layout has loaded.
     fun writeAutoBackupOnce() {
         if (autoBackupWritten) return
         autoBackupWritten = true
         viewModelScope.launch {
-            val prefs = state.value.prefs
-            withContext(Dispatchers.Default) { repository.writeAutoBackup(prefs) }
+            autoBackupWritten = repository.writeAutoBackup()
         }
     }
 
@@ -1770,10 +1795,6 @@ class LauncherViewModel(
     // before this view model's state has loaded them.
     // Off the main thread: the decode, an install check per item and the
     // snapshot write are no work for it.
-    suspend fun importBackup(raw: String): LauncherRepository.ImportResult = withContext(Dispatchers.IO) {
-        repository.importBackup(raw, preferences.snapshot(), ::isInstalled, widgetBoundCheck())
-    }
-
     // A backup file the user picked: Supernova's own, or another launcher's,
     // whose home screen is brought over.
     // Read first, import after: the user confirms in between, told whether the
@@ -1782,12 +1803,14 @@ class LauncherViewModel(
         BackupFiles.read(getApplication(), uri)
     }
 
-    internal suspend fun importPicked(picked: PickedBackup): LauncherRepository.ImportResult =
-        withContext(Dispatchers.IO) { importPickedNow(picked) }
+    internal suspend fun importPicked(picked: PickedBackup, preview: Boolean = false): LauncherRepository.ImportResult =
+        withContext(Dispatchers.IO) { importPickedNow(picked, preview) }
 
-    private suspend fun importPickedNow(picked: PickedBackup): LauncherRepository.ImportResult =
+    private suspend fun importPickedNow(picked: PickedBackup, preview: Boolean): LauncherRepository.ImportResult =
         when (picked) {
-            is PickedBackup.Own -> importBackup(picked.json)
+            is PickedBackup.Own -> repository.importBackup(
+                picked.json, ::isInstalled, widgetBoundCheck(), preview = preview
+            )
             is PickedBackup.Other -> repository.importLayout(
                 picked.layout,
                 preferences.snapshot(),
@@ -1801,8 +1824,8 @@ class LauncherViewModel(
                     installed = ::isInstalled,
                     groupNames = importGroupNames()
                 ),
-                ::isInstalled,
-                widgetBoundCheck()
+                widgetBoundCheck(),
+                preview = preview
             )
         }
 

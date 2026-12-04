@@ -31,6 +31,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.children
 import androidx.core.view.isGone
@@ -159,7 +160,8 @@ class LauncherActivity :
     override lateinit var workspaceAdapter: WorkspacePagerAdapter
     private lateinit var drawer: DrawerController
     private lateinit var drag: LiveDragController
-    private lateinit var widgets: WidgetController
+    internal lateinit var widgets: WidgetController
+        private set
     private lateinit var search: SearchController
     private lateinit var feed: FeedController
     // Swipe-up drawer pull (a finger-tracking open): armed on a down
@@ -1984,16 +1986,13 @@ class LauncherActivity :
                     // and the drawer's groups made; a change to any of them
                     // (Hide, Edit or Rename from one of its own menus, an
                     // install) runs a showing query again.
-                    if (last != null && (last.apps !== state.apps ||
+                    if (last != null) {
+                        val searchOptionsChanged = last.prefs.searchShortcuts != state.prefs.searchShortcuts ||
                             last.prefs.hiddenApps != state.prefs.hiddenApps ||
-                            last.prefs.drawerGroups != state.prefs.drawerGroups ||
-                            last.model.appOverrides != state.model.appOverrides)
-                    ) {
-                        search.refresh()
-                    } else if (last != null && last.pausedApps != state.pausedApps) {
-                        // Apps pausing or turning back on greys or restores
-                        // their icons in the results.
-                        search.refresh()
+                            last.prefs.drawerGroups != state.prefs.drawerGroups
+                        val searchAppsChanged = last.apps !== state.apps || last.pausedApps != state.pausedApps ||
+                            last.model.appOverrides != state.model.appOverrides
+                        if (searchOptionsChanged || searchAppsChanged) search.refresh()
                     }
                     // And in an open folder, which draws its icons only once.
                     if (last != null && last.pausedApps != state.pausedApps) activeFolderAdapter?.refreshIcons()
@@ -3085,6 +3084,10 @@ class LauncherActivity :
     }.toBundle()
 
     private fun launchItem(item: LauncherItem, anchor: View? = null) {
+        if (item.awaitingInstall) {
+            Toast.makeText(this, getString(R.string.restored_app_unavailable, item.label), Toast.LENGTH_SHORT).show()
+            return
+        }
         when (item.itemType) {
             ItemType.FOLDER -> showFolderPopup(anchor ?: binding.root, item)
             ItemType.WIDGET -> Unit
@@ -3275,14 +3278,16 @@ class LauncherActivity :
                 openPlayStore(app.packageName)
             }
         }
-        if (PopupExtraRow.CLOSE_APP in extras) {
+        if (PopupExtraRow.CLOSE_APP in extras && PopupRows.canCloseApps) {
             menu.addRow(getString(R.string.popup_row_close_app), R.drawable.ic_menu_close_app) {
                 closeApp(app.packageName, app.label)
             }
         }
         if (PopupExtraRow.RELAUNCH in extras) {
-            menu.addRow(getString(R.string.popup_row_relaunch), R.drawable.ic_menu_relaunch) {
-                relaunchApp(app)
+            val title = com.supernova.launcher.ui.settings.EnumLabels.of(PopupExtraRow.RELAUNCH)
+            menu.addRow(getString(title), R.drawable.ic_menu_relaunch) {
+                if (PopupRows.canCloseApps) closeApp(app.packageName, app.label, toast = false)
+                launchApp(app)
             }
         }
         if (PopupExtraRow.SAVE_APK in extras) {
@@ -3633,6 +3638,9 @@ class LauncherActivity :
                 if (!locked) {
                     menu.addRow(getString(R.string.widget_resize), R.drawable.ic_menu_resize) {
                         widgets.showResizeFrame(item, anchor)
+                    }
+                    menu.addRow(getString(R.string.widget_resize_controls), R.drawable.ic_menu_resize) {
+                        widgets.showResizeControls(item, anchor)
                     }
                     menu.addRow(getString(R.string.padding), R.drawable.ic_menu_padding) {
                         widgets.showPaddingDialog(item, anchor)
@@ -4115,11 +4123,6 @@ class LauncherActivity :
         if (toast) Toast.makeText(this, getString(R.string.app_closed, label), Toast.LENGTH_SHORT).show()
     }
 
-    private fun relaunchApp(app: LaunchableApp) {
-        closeApp(app.packageName, app.label, toast = false)
-        launchApp(app)
-    }
-
     private fun saveApk(packageName: String) {
         val info = runCatching { packageManager.getApplicationInfo(packageName, 0) }.getOrNull()
         if (info == null) {
@@ -4309,7 +4312,7 @@ class LauncherActivity :
             closeCard()
             showFolderPopup(anchor, target)
         } else {
-            if (viewModel.state.value.prefs.folderCloseOnLaunch) closeCard()
+            if (!target.awaitingInstall && viewModel.state.value.prefs.folderCloseOnLaunch) closeCard()
             launchItem(target)
         }
     }
@@ -4913,6 +4916,7 @@ class LauncherActivity :
     // nothing yet), rendered on the icon thread, and `onLate` runs on the
     // main thread once it is in. A bind used to render it right there.
     private fun itemIcon(item: LauncherItem, onLate: () -> Unit): android.graphics.drawable.Drawable? {
+        if (item.awaitingInstall) return AppCompatResources.getDrawable(this, R.drawable.ic_history)
         val app = item.toLaunchableApp()
         val shown = lastItemIcons[item.id]
         val fresh = when (item.itemType) {
@@ -4921,7 +4925,8 @@ class LauncherActivity :
             ItemType.APP -> if (app == null) getDrawable(R.drawable.ic_supernova) else appItemIcon(item, app, onLate)
             ItemType.SHORTCUT -> when (val look = itemIcons.shortcutLook(item, onLate)) {
                 null -> null
-                else -> look.icon ?: app?.let { appItemIcon(item, it, onLate) } ?: getDrawable(R.drawable.ic_supernova)
+                else -> look.icon ?: app?.let { appItemIcon(item, it, onLate) }
+                    ?: AppCompatResources.getDrawable(this, R.drawable.ic_supernova)
             }
         }
         // While a late icon renders, the item keeps the picture it last
@@ -5041,8 +5046,9 @@ class LauncherActivity :
         iconBinding.label.visibility = if (labelVisible) View.VISIBLE else View.GONE
         if (!inDock) iconBinding.root.setTag(R.id.tag_icon_fit, desktopIconFit(iconBinding, prefs))
         // Announce what the icon actually is; the label may be hidden.
-        iconBinding.root.contentDescription = when (item.itemType) {
-            ItemType.FOLDER -> folderDescription(displayLabel)
+        iconBinding.root.contentDescription = when {
+            item.awaitingInstall -> getString(R.string.restored_app_unavailable, displayLabel)
+            item.itemType == ItemType.FOLDER -> folderDescription(displayLabel)
             else -> displayLabel
         }
         iconBinding.icon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
