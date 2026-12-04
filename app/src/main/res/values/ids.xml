@@ -40,4 +40,7 @@
     <item name="a11y_narrower" type="id" />
     <item name="a11y_taller" type="id" />
     <item name="a11y_shorter" type="id" />
+    <!-- Accessibility action on a swipe-to-open folder inside a folder: it
+         opens, as its tap launches the first app. -->
+    <item name="a11y_open_folder" type="id" />
 </resources>

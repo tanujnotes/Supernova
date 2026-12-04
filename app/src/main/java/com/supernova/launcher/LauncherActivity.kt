@@ -31,6 +31,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.children
 import androidx.core.view.isGone
 import androidx.core.view.updateLayoutParams
@@ -4286,12 +4287,19 @@ class LauncherActivity :
     // A tap in a home folder's card. A folder inside opens in the card's
     // place (#369); Back then closes it, as a drawer folder's does.
     private fun openFolderMember(anchor: View, member: LauncherItem, closeCard: () -> Unit) {
-        if (member.itemType == ItemType.FOLDER) {
+        // A swipe-to-open folder inside works as on home: a tap opens its
+        // first app, and only a folder with nothing to launch opens (#438).
+        val target = if (member.itemType == ItemType.FOLDER && member.swipeToOpen) {
+            viewModel.folderFirstMember(member.id) ?: member
+        } else {
+            member
+        }
+        if (target.itemType == ItemType.FOLDER) {
             closeCard()
-            showFolderPopup(anchor, member)
+            showFolderPopup(anchor, target)
         } else {
             if (viewModel.state.value.prefs.folderCloseOnLaunch) closeCard()
-            launchItem(member)
+            launchItem(target)
         }
     }
 
@@ -4314,6 +4322,20 @@ class LauncherActivity :
                 else -> null
             }
         }
+    }
+
+    // A swipe-to-open folder inside a folder: its tap launches the first
+    // app, so a screen reader gets the open as an action of its own, as on
+    // home. Tiles are recycled, so another member's tile drops it (no label
+    // and no command).
+    private fun bindOpenFolderAction(tile: View, member: LauncherItem, open: (LauncherItem) -> Unit) {
+        val opensOnSwipe = member.itemType == ItemType.FOLDER && member.swipeToOpen
+        ViewCompat.replaceAccessibilityAction(
+            tile,
+            AccessibilityNodeInfoCompat.AccessibilityActionCompat(R.id.a11y_open_folder, null),
+            if (opensOnSwipe) getString(R.string.open_folder) else null,
+            if (opensOnSwipe) { _, _ -> open(member); true } else null
+        )
     }
 
     private fun onFolderTouched(folder: LauncherItem, down: Boolean) =
@@ -4367,14 +4389,18 @@ class LauncherActivity :
         )
         drawFolderTiles(adapter)
         adapter.onFolderTouched = ::onFolderTouched
-        // An app's swipes work in the open folder too, as on the home screen.
-        // A folder inside opens on a tap, so it has none here.
+        // Swipes work in the open folder too, as on the home screen: an
+        // app's, and a folder inside's from its Edit sheet. A swipe-to-open
+        // folder's swipe up opens it in place of this card.
+        val openInPlace: (LauncherItem) -> Unit = {
+            popup?.dismiss()
+            showFolderPopup(anchor, it)
+        }
         adapter.attachSwipe = { tile, member ->
-            if (member.itemType != ItemType.FOLDER) {
-                attachIconSwipe(tile, member) {
-                    if (viewModel.state.value.prefs.folderCloseOnLaunch) popup?.dismiss()
-                }
+            attachIconSwipe(tile, member, openFolder = openInPlace) {
+                if (viewModel.state.value.prefs.folderCloseOnLaunch) popup?.dismiss()
             }
+            bindOpenFolderAction(tile, member, openInPlace)
         }
         folderAdapter = adapter
 
@@ -5121,7 +5147,14 @@ class LauncherActivity :
     // through the normal listeners. `inFolder` is set for an app in an open
     // folder (#224) and runs just before the action (the folder's close on
     // launch).
-    private fun attachIconSwipe(view: View, item: LauncherItem, inFolder: (() -> Unit)? = null) {
+    // `openFolder` opens a swipe-to-open folder inside an open folder, which
+    // replaces that folder's card instead of opening from the tile.
+    private fun attachIconSwipe(
+        view: View,
+        item: LauncherItem,
+        openFolder: ((LauncherItem) -> Unit)? = null,
+        inFolder: (() -> Unit)? = null
+    ) {
         // A swipe-to-open folder's swipe up is its own: it opens the folder,
         // whatever swipe-up action it still holds.
         val opensOnSwipe = item.itemType == ItemType.FOLDER && item.swipeToOpen
@@ -5156,7 +5189,12 @@ class LauncherActivity :
                     val up = iconSwipeAt(event.rawX - startX, startY - event.rawY, claimsUp, claimsDown)
                     if (up != null) {
                         swiped = true
-                        runIconSwipe(v, event, item, up, inFolder)
+                        if (up && opensOnSwipe && openFolder != null) {
+                            cancelIconPress(v, event)
+                            openFolder(item)
+                        } else {
+                            runIconSwipe(v, event, item, up, inFolder)
+                        }
                     }
                 }
             }
@@ -5190,6 +5228,17 @@ class LauncherActivity :
         if (claimsUp) drawerPullArmed = false
     }
 
+    // The rest of the stream never reaches the icon's own handler, so its
+    // press state and pending long-press are cancelled by hand; a folder
+    // opening in place would keep the press.
+    private fun cancelIconPress(v: View, event: MotionEvent) {
+        val cancel = MotionEvent.obtain(event)
+        cancel.action = MotionEvent.ACTION_CANCEL
+        v.onTouchEvent(cancel)
+        cancel.recycle()
+        v.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+    }
+
     private fun runIconSwipe(
         v: View,
         event: MotionEvent,
@@ -5198,14 +5247,7 @@ class LauncherActivity :
         inFolder: (() -> Unit)?
     ) {
         val opensOnSwipe = item.itemType == ItemType.FOLDER && item.swipeToOpen
-        // The rest of the stream never reaches the icon's own handler, so its
-        // press state and pending long-press are cancelled by hand; a folder
-        // opening in place would keep the press.
-        val cancel = MotionEvent.obtain(event)
-        cancel.action = MotionEvent.ACTION_CANCEL
-        v.onTouchEvent(cancel)
-        cancel.recycle()
-        v.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+        cancelIconPress(v, event)
         inFolder?.invoke()
         when {
             up && opensOnSwipe -> showFolderPopup(v, item)

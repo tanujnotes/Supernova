@@ -136,7 +136,7 @@ class FolderMemberAdapter(
                     ?: binding.root.context.getDrawable(com.supernova.launcher.R.drawable.ic_folder)
             )
             binding.icon.foreground = swipeMark(item)
-            binding.root.onTouched = if (item.itemType == ItemType.FOLDER) {
+            binding.root.onTouched = if (opensOnTap(item)) {
                 { down -> onFolderTouched?.invoke(item, down) }
             } else {
                 null
@@ -161,10 +161,15 @@ class FolderMemberAdapter(
                 if (item.itemType == ItemType.FOLDER) binding.root.context.shownFolderName(name) else name
         }
 
+        // A folder opens on a tap, unless it is swipe-to-open: its tap opens
+        // its first app, as on home.
+        private fun opensOnTap(item: LauncherItem) = item.itemType == ItemType.FOLDER && !item.swipeToOpen
+
         // The same mark a home icon with a swipe shows, in the folder's
         // label color.
         private fun swipeMark(item: LauncherItem): Drawable? {
-            val swipes = item.swipeAction != null || item.swipeActionDown != null
+            val swipes = item.swipeAction != null || item.swipeActionDown != null ||
+                (item.itemType == ItemType.FOLDER && item.swipeToOpen)
             if (!swipes || attachSwipe == null || labelPrefs?.iconSwipeIndicator == false) return null
             return SwipeIndicatorDrawable(binding.root.resources.displayMetrics.density, binding.label.currentTextColor)
         }
