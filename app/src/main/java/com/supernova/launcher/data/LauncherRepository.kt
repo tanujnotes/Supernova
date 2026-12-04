@@ -364,10 +364,35 @@ class LauncherRepository(private val context: Context) {
         mutate { current -> movedToDock(current, itemId, rank) }
     }
 
-    // The app list went from [before] to [now]: see AppNames.
-    suspend fun followAppNames(before: List<LaunchableApp>, now: List<LaunchableApp>) {
-        if (before == now) return
-        mutate { current -> AppNames.followed(current, before, now) }
+    // The app list went from [before] to [now]: see AppNames and
+    // AppRetargets. Icons left on a switched-off activity are looked for on
+    // every scan, not only on a change: one may have been left so while the
+    // launcher wasn't running, or by an older version.
+    suspend fun followApps(
+        before: List<LaunchableApp>,
+        now: List<LaunchableApp>,
+        main: (packageName: String, userSerial: Long) -> String?
+    ) {
+        AppKeyMoves.moves(before, now).takeIf { it.isNotEmpty() }?.let { moveAppKeys(it) }
+        if (before == now && !AppRetargets.needed(modelFlow.first(), now)) return
+        mutate { current -> AppNames.followed(AppRetargets.followed(current, before, now, main), before, now) }
+    }
+
+    // What the drawer keeps by activity, moved to the one an app swapped to:
+    // its drawer edit in the layout, the rest in the settings. A layout this
+    // build can't read is left as it is, as mutate leaves it.
+    private suspend fun moveAppKeys(moves: Map<String, String>) = withContext(Dispatchers.Default) {
+        lock.withLock {
+            context.supernovaStore.edit { prefs ->
+                prefs[StoreKeys.model]?.let(::decode)?.let { model ->
+                    val overrides = AppKeyMoves.movedOverrides(model.appOverrides, moves)
+                    if (overrides != model.appOverrides) {
+                        prefs[StoreKeys.model] = json.encodeToString(model.copy(appOverrides = overrides))
+                    }
+                }
+                AppKeyMoves.moveSettings(prefs, moves)
+            }
+        }
     }
 
     // A drop on the middle of a dock icon: into the folder there, or a new

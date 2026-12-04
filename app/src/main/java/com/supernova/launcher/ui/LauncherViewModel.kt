@@ -463,7 +463,7 @@ class LauncherViewModel(
         // Behind the drawn frame: the list the drawer needs, and every other
         // icon. The first-frame icons are cache hits here.
         val apps = catalog.listLaunchableApps()
-        repository.followAppNames(appsFlow.value, apps)
+        repository.followApps(appsFlow.value, apps, ::mainActivityOf)
         privateSpaceFlow.value = catalog.privateSpace()
         pausedAppsFlow.value = catalog.pausedApps()
         appsFlow.value = apps
@@ -471,6 +471,10 @@ class LauncherViewModel(
         pruneUninstalled(apps)
         catalog.warmIcons(apps)
     }
+
+    // An app's own launcher activity, the first the system lists for it.
+    private fun mainActivityOf(packageName: String, userSerial: Long): String? =
+        catalog.mainActivityFor(packageName, userSerial)?.className
 
     private val appListCache by lazy { com.supernova.launcher.data.AppListCache(getApplication()) }
 
@@ -581,7 +585,7 @@ class LauncherViewModel(
         val stale = iconsStale
         iconsStale = false
         val apps = catalog.listLaunchableApps()
-        repository.followAppNames(appsFlow.value, apps)
+        repository.followApps(appsFlow.value, apps, ::mainActivityOf)
         privateSpaceFlow.value = catalog.privateSpace()
         pausedAppsFlow.value = catalog.pausedApps()
         appsFlow.value = apps
