@@ -69,6 +69,11 @@
         <item quantity="many">%1$d itens restaurados.</item>
         <item quantity="other">%1$d itens restaurados.</item>
     </plurals>
+    <plurals name="backup_preview_count">
+        <item quantity="one">%1$d item será restaurado.</item>
+        <item quantity="many">%1$d itens serão restaurados.</item>
+        <item quantity="other">%1$d itens serão restaurados.</item>
+    </plurals>
     <plurals name="backup_dropped_apps">
         <item quantity="one">%1$d app não instalado foi ignorado.</item>
         <item quantity="many">%1$d apps não instalados foram ignorados.</item>
@@ -410,6 +415,7 @@
     <string name="action_assistant">Assistente</string>
     <string name="action_launch_app">Abrir app</string>
     <string name="action_launch_shortcut">Abrir atalho</string>
+    <string name="action_first_item_in_folder">Primeiro item da pasta</string>
     <string name="assistant_unavailable">Nenhum app assistente disponível</string>
     <string name="shape_system">Padrão do sistema</string>
     <string name="shape_circle">Círculo</string>
@@ -648,7 +654,6 @@
     <string name="indicator_none">Nenhum</string>
     <string name="indicator_dots">Pontos</string>
     <string name="indicator_line">Linha</string>
-    <string name="indicator_circle">Círculos</string>
     <string name="home_orientation">Orientação da tela</string>
     <string name="home_orientation_keywords">paisagem retrato horizontal vertical girar giro rotação automática</string>
     <string name="orientation_default">Padrão (retrato)</string>

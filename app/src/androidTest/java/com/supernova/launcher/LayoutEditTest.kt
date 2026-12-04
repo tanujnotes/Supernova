@@ -12,6 +12,7 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import com.supernova.launcher.data.AccessibleMoves
+import com.supernova.launcher.data.BackupPayload
 import com.supernova.launcher.data.ContainerType
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LauncherItem
@@ -21,6 +22,7 @@ import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.data.supernovaStore
 import com.supernova.launcher.widget.SupernovaWidgetHost
+import kotlinx.serialization.json.Json
 import java.io.File
 import kotlin.math.abs
 import kotlinx.coroutines.delay
@@ -69,7 +71,7 @@ class LayoutEditTest {
             storeBefore = context.supernovaStore.data.first()
             prefsBefore = graph.preferences.snapshot()
             modelBefore = graph.repository.modelFlow.first()
-            backup = graph.repository.exportBackup(prefsBefore)
+            backup = graph.repository.exportBackup()
         }
         autoBackupsKept.deleteRecursively()
         if (autoBackups.exists()) autoBackups.copyRecursively(autoBackupsKept, overwrite = true)
@@ -188,6 +190,39 @@ class LayoutEditTest {
     }
 
     @Test
+    fun importPreviewWritesNothingAndDropsMissingAppsAndEmptyFolders() = runBlocking {
+        // No package, so nothing to find missing: it stays.
+        val kept = LauncherItem(
+            id = "kept-fixture", itemType = ItemType.SHORTCUT, label = "Kept", intentUri = "https://example.com"
+        )
+        // A folder whose only app is gone goes with it.
+        val folder = LauncherItem(id = "folder-fixture", itemType = ItemType.FOLDER, label = "Folder", cellX = 1)
+        val missing = LauncherItem(
+            id = "missing-fixture", itemType = ItemType.APP, packageName = "fixture.missing.app",
+            className = "fixture.missing.app.Main", label = "Missing app",
+            container = ContainerType.FOLDER, folderId = folder.id
+        )
+        // As another launcher's folder of only folders arrives.
+        val emptyFolder = LauncherItem(
+            id = "empty-folder-fixture", itemType = ItemType.FOLDER, label = "Empty", cellX = 2
+        )
+        val raw = Json.encodeToString(
+            BackupPayload(1, 0L, LauncherModel(items = listOf(kept, folder, missing, emptyFolder)), prefsBefore)
+        )
+        val installed = { pkg: String, _: Long -> pkg != missing.packageName }
+        val files = graph.repository.autoBackups()
+        val preview = graph.repository.importBackup(raw, installed, { _, _ -> false }, preview = true)
+        assertEquals(1, preview.restored)
+        assertEquals(1, preview.droppedMissingApps)
+        assertEquals(modelBefore, graph.repository.modelFlow.first())
+        assertEquals(files, graph.repository.autoBackups())
+
+        val applied = graph.repository.importBackup(raw, installed, { _, _ -> false })
+        assertEquals(preview, applied)
+        assertEquals(listOf(kept.id), graph.repository.modelFlow.first().items.map { it.id })
+    }
+
+    @Test
     fun aBackupRestoresTheLayoutAndSettingsItWasTakenFrom() = runBlocking {
         // A change to each half of what a backup holds.
         graph.repository.setAppOverride(PROBE_APP) { it.copy(customLabel = "layout edit test") }
@@ -201,7 +236,6 @@ class LayoutEditTest {
         val hostIds = SupernovaWidgetHost(context.applicationContext, SupernovaWidgetHost.HOST_ID).appWidgetIds.toSet()
         val result = graph.repository.importBackup(
             backup,
-            graph.preferences.snapshot(),
             isInstalled = { pkg, serial -> graph.catalog.isInstalled(pkg, serial) },
             widgetBound = { id, provider ->
                 id in hostIds && provider != null &&

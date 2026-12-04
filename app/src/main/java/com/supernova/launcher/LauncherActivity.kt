@@ -159,7 +159,8 @@ class LauncherActivity :
     override lateinit var workspaceAdapter: WorkspacePagerAdapter
     private lateinit var drawer: DrawerController
     private lateinit var drag: LiveDragController
-    private lateinit var widgets: WidgetController
+    internal lateinit var widgets: WidgetController
+        private set
     private lateinit var search: SearchController
     private lateinit var feed: FeedController
     // Swipe-up drawer pull (a finger-tracking open): armed on a down
@@ -187,6 +188,14 @@ class LauncherActivity :
     }
     // A home swipe turns the page or swipes up or down, never both (#82).
     private val pageSwipeGuard by lazy { com.supernova.launcher.ui.PageSwipeGuard(binding.workspacePager) }
+    // A tap on a page indicator dot goes to its page (#453).
+    private val indicatorTaps by lazy {
+        com.supernova.launcher.ui.IndicatorTaps(
+            binding.pageIndicator,
+            replay = { dispatchTouchEvent(it) },
+            goTo = ::showPageFromIndicator
+        )
+    }
 
     private val gestureDetector by lazy {
         HomeGestureDetector(
@@ -1141,6 +1150,7 @@ class LauncherActivity :
             if (feed.isOpen) return super.dispatchTouchEvent(ev)
         }
         if (heldBySwipe(ev)) return true
+        if (indicatorTaps.onTouch(ev)) return true
         // A widget scrolling its own content owns the vertical stream. The
         // detector observes without consuming, so otherwise a drag inside a
         // list widget also read as the home swipe-up/down binding and fired
@@ -1975,16 +1985,13 @@ class LauncherActivity :
                     // and the drawer's groups made; a change to any of them
                     // (Hide, Edit or Rename from one of its own menus, an
                     // install) runs a showing query again.
-                    if (last != null && (last.apps !== state.apps ||
+                    if (last != null) {
+                        val searchOptionsChanged = last.prefs.searchShortcuts != state.prefs.searchShortcuts ||
                             last.prefs.hiddenApps != state.prefs.hiddenApps ||
-                            last.prefs.drawerGroups != state.prefs.drawerGroups ||
-                            last.model.appOverrides != state.model.appOverrides)
-                    ) {
-                        search.refresh()
-                    } else if (last != null && last.pausedApps != state.pausedApps) {
-                        // Apps pausing or turning back on greys or restores
-                        // their icons in the results.
-                        search.refresh()
+                            last.prefs.drawerGroups != state.prefs.drawerGroups
+                        val searchAppsChanged = last.apps !== state.apps || last.pausedApps != state.pausedApps ||
+                            last.model.appOverrides != state.model.appOverrides
+                        if (searchOptionsChanged || searchAppsChanged) search.refresh()
                     }
                     // And in an open folder, which draws its icons only once.
                     if (last != null && last.pausedApps != state.pausedApps) activeFolderAdapter?.refreshIcons()
@@ -4070,6 +4077,13 @@ class LauncherActivity :
 
     // No scroll event tells the indicator and the wallpaper when the pager
     // jumps to a page showing what it already showed.
+    private fun showPageFromIndicator(page: Int) {
+        val pager = binding.workspacePager
+        if (workspaceAdapter.realPage(pager.currentItem) == page) return
+        pager.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+        pager.setCurrentItem(workspaceAdapter.centerPosition(page), Animations.scrollPages(viewModel.state.value.prefs))
+    }
+
     private fun showPageAfterRemoval(page: Int) {
         binding.workspacePager.setCurrentItem(workspaceAdapter.centerPosition(page), false)
         viewModel.setCurrentPage(page)
@@ -4122,7 +4136,12 @@ class LauncherActivity :
     // screen. Targets are stored as LaunchTarget strings, action uris
     // (ActionShortcut) or intent URIs (CreatedShortcuts).
     private fun showSwipeActionPicker(item: LauncherItem, down: Boolean, onPicked: (String?) -> Unit = {}) {
-        val actions = com.supernova.launcher.gesture.ActionShortcut.choices + GestureAction.JUMP_TO_PAGE
+        val actions = buildList {
+            // A folder's own swipes can open one of its apps by position,
+            // listed first, right under Nothing, as the reference does.
+            if (item.itemType == ItemType.FOLDER) add(GestureAction.LAUNCH_FOLDER_ITEM)
+            addAll(com.supernova.launcher.gesture.ActionShortcut.homeChoices)
+        }
         com.supernova.launcher.ui.ActionPickerSheet.show(
             this,
             viewModel,
@@ -4137,6 +4156,13 @@ class LauncherActivity :
                 com.supernova.launcher.ui.ActionPick.None -> save(null, null)
                 is com.supernova.launcher.ui.ActionPick.Action ->
                     save(com.supernova.launcher.gesture.ActionShortcut.encode(pick.action), pick.label)
+                is com.supernova.launcher.ui.ActionPick.FolderItem ->
+                    save(
+                        com.supernova.launcher.gesture.ActionShortcut.encode(
+                            GestureAction.LAUNCH_FOLDER_ITEM, pick.index.toString()
+                        ),
+                        pick.label
+                    )
                 is com.supernova.launcher.ui.ActionPick.Page -> {
                     val page = pick.index.toString()
                     val target = com.supernova.launcher.gesture.ActionShortcut.encode(GestureAction.JUMP_TO_PAGE, page)
@@ -5174,7 +5200,7 @@ class LauncherActivity :
                         swiped = true
                         if (up && opensOnSwipe && openFolder != null) {
                             cancelIconPress(v, event)
-                            openFolder(item)
+                            nudgeIcon(v, up = true, atRest = true) { openFolder(item) }
                         } else {
                             runIconSwipe(v, event, item, up, inFolder)
                         }
@@ -5231,23 +5257,48 @@ class LauncherActivity :
     ) {
         val opensOnSwipe = item.itemType == ItemType.FOLDER && item.swipeToOpen
         cancelIconPress(v, event)
-        inFolder?.invoke()
-        when {
-            up && opensOnSwipe -> showFolderPopup(v, item)
-            up -> launchSwipeAction(item, item.swipeAction, item.swipeLabel)
-            else -> launchSwipeAction(item, item.swipeActionDown, item.swipeLabelDown)
+        // A folder's own position action is resolved against the swiped icon,
+        // its item opening out of it unless the icon sat in a folder card that
+        // has just closed.
+        val folderItem = com.supernova.launcher.gesture.ActionShortcut
+            .decode(if (up) item.swipeAction else item.swipeActionDown)
+            ?.takeIf { it.action == GestureAction.LAUNCH_FOLDER_ITEM && item.itemType == ItemType.FOLDER }
+        nudgeIcon(v, up, atRest = up && opensOnSwipe) {
+            inFolder?.invoke()
+            when {
+                up && opensOnSwipe -> showFolderPopup(v, item)
+                folderItem != null ->
+                    launchFolderItem(item, folderItem.payload?.toIntOrNull() ?: 0, v.takeIf { inFolder == null })
+                up -> launchSwipeAction(item, item.swipeAction, item.swipeLabel)
+                else -> launchSwipeAction(item, item.swipeActionDown, item.swipeLabelDown)
+            }
+        }
+    }
+
+    // The swiped icon moves the way the finger went and the action runs as
+    // it gets there (#455), as the reference launcher plays it.
+    private fun nudgeIcon(v: View, up: Boolean, atRest: Boolean = false, action: () -> Unit) {
+        com.supernova.launcher.ui.IconSwipeNudge.play(v, up, viewModel.state.value.prefs, atRest) {
+            // The launcher may have moved on while the icon nudged.
+            if (!isFinishing && !isDestroyed) action()
         }
     }
 
     // A swipe-to-open folder's tap: the first app its window shows, launched
     // from the folder's icon. A folder with nothing to launch opens instead.
     private fun launchFolderFirstItem(folder: LauncherItem, anchor: View) {
-        val first = viewModel.folderFirstMember(folder.id)
-        if (first == null) {
-            showFolderPopup(anchor, folder)
+        launchFolderItem(folder, 0, anchor)
+    }
+
+    // A folder's own swipe: the app at [index] in the order the folder shows.
+    // A position it no longer has opens the folder, as the tap above does.
+    private fun launchFolderItem(folder: LauncherItem, index: Int, anchor: View?) {
+        val member = viewModel.folderMembers(folder.id).getOrNull(index)
+        if (member == null) {
+            showFolderPopup(anchor ?: binding.root, folder)
             return
         }
-        launchItem(first, anchor)
+        launchItem(member, anchor)
     }
 
     private fun launchSwipeAction(item: LauncherItem, action: String?, label: String?) {

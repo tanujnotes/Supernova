@@ -71,6 +71,12 @@
         <item quantity="many">Przywrócono %1$d elementów.</item>
         <item quantity="other">Przywrócono %1$d elementu.</item>
     </plurals>
+    <plurals name="backup_preview_count">
+        <item quantity="one">Zostanie przywrócony %1$d element.</item>
+        <item quantity="few">Zostaną przywrócone %1$d elementy.</item>
+        <item quantity="many">Zostanie przywróconych %1$d elementów.</item>
+        <item quantity="other">Zostanie przywrócone %1$d elementu.</item>
+    </plurals>
     <plurals name="backup_dropped_apps">
         <item quantity="one">Pominięto %1$d brakującą aplikację.</item>
         <item quantity="few">Pominięto %1$d brakujące aplikacje.</item>
@@ -421,6 +427,7 @@
     <string name="action_assistant">Asystent</string>
     <string name="action_launch_app">Uruchom aplikację</string>
     <string name="action_launch_shortcut">Uruchom skrót</string>
+    <string name="action_first_item_in_folder">Pierwszy element folderu</string>
     <string name="assistant_unavailable">Brak dostępnej aplikacji asystenta</string>
     <string name="shape_system">Domyślny systemowy</string>
     <string name="shape_circle">Koło</string>
@@ -664,7 +671,6 @@
     <string name="indicator_none">Brak</string>
     <string name="indicator_dots">Kropki</string>
     <string name="indicator_line">Linia</string>
-    <string name="indicator_circle">Kółka</string>
     <string name="home_orientation">Orientacja ekranu</string>
     <string name="home_orientation_keywords">pozioma pionowa poziomo pionowo obrót obracanie obracać autoobracanie</string>
     <string name="orientation_default">Domyślna (pionowa)</string>

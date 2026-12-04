@@ -166,11 +166,16 @@ class LauncherPreferences(private val context: Context) {
         }
     }
 
-    suspend fun setSearchBarWidget(id: Int, provider: String) {
+    suspend fun setSearchBarWidget(id: Int, provider: String, expectedId: Int? = null): Int {
+        var previous = 0
         context.supernovaStore.edit {
+            val current = it[Pref.searchBarWidgetId.key] ?: 0
+            if (expectedId != null && current != expectedId) return@edit
+            previous = current
             it[Pref.searchBarWidgetId.key] = id
             it[Pref.searchBarWidgetProvider.key] = provider
         }
+        return previous
     }
 
     // Smart Folders bookkeeping: one atomic edit replaces every smart-marked

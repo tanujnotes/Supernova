@@ -71,6 +71,12 @@
         <item quantity="many">Восстановлено %1$d элементов.</item>
         <item quantity="other">Восстановлено %1$d элемента.</item>
     </plurals>
+    <plurals name="backup_preview_count">
+        <item quantity="one">Будет восстановлен %1$d элемент.</item>
+        <item quantity="few">Будет восстановлено %1$d элемента.</item>
+        <item quantity="many">Будет восстановлено %1$d элементов.</item>
+        <item quantity="other">Будет восстановлено %1$d элемента.</item>
+    </plurals>
     <plurals name="backup_dropped_apps">
         <item quantity="one">Пропущено %1$d отсутствующее приложение.</item>
         <item quantity="few">Пропущено %1$d отсутствующих приложения.</item>
@@ -421,6 +427,7 @@
     <string name="action_assistant">Ассистент</string>
     <string name="action_launch_app">Запустить приложение</string>
     <string name="action_launch_shortcut">Запустить ярлык</string>
+    <string name="action_first_item_in_folder">Первый элемент папки</string>
     <string name="assistant_unavailable">Нет доступного ассистента</string>
     <string name="shape_system">Как в системе</string>
     <string name="shape_circle">Круг</string>
@@ -664,7 +671,6 @@
     <string name="indicator_none">Нет</string>
     <string name="indicator_dots">Точки</string>
     <string name="indicator_line">Линия</string>
-    <string name="indicator_circle">Кружки</string>
     <string name="home_orientation">Ориентация экрана</string>
     <string name="home_orientation_keywords">альбомная книжная ландшафтная портретная горизонтальная вертикальная поворот повернуть вращение автоповорот</string>
     <string name="orientation_default">По умолчанию (книжная)</string>

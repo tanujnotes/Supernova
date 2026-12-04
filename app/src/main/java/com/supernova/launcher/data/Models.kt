@@ -191,7 +191,7 @@ data class LauncherPrefs(
     // Drawer tabs as "Name|key1,key2,..." entries; the All tab is implicit.
     val drawerGroups: Set<String> = emptySet(),
     // Line by default.
-    val pageIndicatorStyle: IndicatorStyle = IndicatorStyle.LINE,
+    val pageIndicatorStyle: IndicatorStyle = IndicatorStyle.DOTS,
     // The indicator only shows while the page moves; off keeps it up.
     val pageIndicatorAutoHide: Boolean = true,
     // Indicator color; "" draws it in the labels' color, as the swipe

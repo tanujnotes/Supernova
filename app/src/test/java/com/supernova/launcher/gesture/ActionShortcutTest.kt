@@ -23,6 +23,22 @@ class ActionShortcutTest {
         assertEquals("2", decoded?.payload)
     }
 
+    // The first item is position 0, and a payload of "0" is a payload.
+    @Test
+    fun folderItemCarriesItsPosition() {
+        val decoded = ActionShortcut.decode(ActionShortcut.encode(GestureAction.LAUNCH_FOLDER_ITEM, "0"))
+        assertEquals(GestureAction.LAUNCH_FOLDER_ITEM, decoded?.action)
+        assertEquals("0", decoded?.payload)
+    }
+
+    // The folder is the icon the swipe is on, so neither the gesture pickers
+    // nor the standalone action list can offer it where there is no folder.
+    @Test
+    fun folderItemIsOnlyOfferedOnAFolderIcon() {
+        assert(GestureAction.LAUNCH_FOLDER_ITEM !in GestureDefaults.pickerActions)
+        assert(GestureAction.LAUNCH_FOLDER_ITEM !in ActionShortcut.choices)
+    }
+
     @Test
     fun decodeReturnsNullForForeignUris() {
         assertNull(ActionShortcut.decode(null))
@@ -50,6 +66,17 @@ class ActionShortcutTest {
         assertEquals(ActionShortcut.choices, withSpace)
         assertEquals(ActionShortcut.choices - GestureAction.PRIVATE_SPACE, without)
         assert(GestureAction.PRIVATE_SPACE in GestureDefaults.pickerActions)
+    }
+
+    @Test
+    fun homeListAddsJumpToPage() {
+        // #454: the home shortcut list offers Jump to page; its page rides
+        // in the uri, so the placed icon keeps it through a backup.
+        val list = ActionShortcut.homeChoices
+        assertEquals(ActionShortcut.choices, list - GestureAction.JUMP_TO_PAGE)
+        assertEquals(GestureAction.DEFAULT_PAGE, list[list.indexOf(GestureAction.JUMP_TO_PAGE) - 1])
+        val placed = ActionShortcut.decode(ActionShortcut.encode(GestureAction.JUMP_TO_PAGE, "3"))
+        assertEquals("3", placed?.payload)
     }
 
     @Test

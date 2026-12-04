@@ -76,6 +76,11 @@
         <item quantity="one">Restored %1$d item.</item>
         <item quantity="other">Restored %1$d items.</item>
     </plurals>
+    <!-- In place of backup_imported_count, in the confirm dialog before a restore. -->
+    <plurals name="backup_preview_count">
+        <item quantity="one">Will restore %1$d item.</item>
+        <item quantity="other">Will restore %1$d items.</item>
+    </plurals>
     <plurals name="backup_dropped_apps">
         <item quantity="one">Skipped %1$d missing app.</item>
         <item quantity="other">Skipped %1$d missing apps.</item>
@@ -435,6 +440,7 @@
     <string name="action_assistant">Assistant</string>
     <string name="action_launch_app">Launch app</string>
     <string name="action_launch_shortcut">Launch shortcut</string>
+    <string name="action_first_item_in_folder">First item in folder</string>
     <string name="assistant_unavailable">No assistant app available</string>
 
     <string name="shape_system">System default</string>
@@ -691,7 +697,6 @@
     <string name="indicator_none">None</string>
     <string name="indicator_dots">Dots</string>
     <string name="indicator_line">Line</string>
-    <string name="indicator_circle">Circles</string>
     <string name="home_orientation">Screen orientation</string>
     <!-- More words settings search finds Screen orientation by. -->
     <string name="home_orientation_keywords">landscape portrait rotate rotation auto-rotate</string>

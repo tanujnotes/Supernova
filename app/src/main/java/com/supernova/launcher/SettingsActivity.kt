@@ -1484,6 +1484,9 @@ class SettingsActivity : AppCompatActivity() {
                     payload = "${pick.app.packageName}|${pick.shortcutId}@${pick.app.userSerial}",
                     label = pick.label
                 )
+                // Only a folder's own swipe rows offer this: there is no
+                // folder for a gesture to open an item of.
+                is com.supernova.launcher.ui.ActionPick.FolderItem -> return@show
                 is com.supernova.launcher.ui.ActionPick.Legacy -> {
                     pendingShortcutPick = save
                     runLogged("open shortcut creator") {
@@ -1881,35 +1884,12 @@ class SettingsActivity : AppCompatActivity() {
         }
         val format = java.text.DateFormat.getDateTimeInstance()
         val labels = backups.map { file ->
-            val stamp = file.name.removePrefix("layout-").removeSuffix(".json").toLongOrNull()
+            val stamp = file.name.removePrefix("layout-").removeSuffix(".json").substringBefore('-').toLongOrNull()
             if (stamp != null) format.format(java.util.Date(stamp)) else file.name
         }.toTypedArray()
 
         showChoice(R.string.auto_backups, labels, -1) { which ->
-            MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.restore_backup_q)
-                .setMessage(labels[which])
-                .setPositiveButton(R.string.restore) { _, _ ->
-                    lifecycleScope.launch {
-                        runLogged("restore automatic backup") { viewModel.restoreAutoBackup(backups[which]) }
-                            .onSuccess {
-                                Toast.makeText(
-                                    this@SettingsActivity,
-                                    it.summary(resources),
-                                    Toast.LENGTH_LONG
-                                ).show()
-                            }
-                            .onFailure {
-                                Toast.makeText(
-                                    this@SettingsActivity,
-                                    getString(R.string.backup_import_failed, it.reason(this@SettingsActivity)),
-                                    Toast.LENGTH_LONG
-                                ).show()
-                            }
-                    }
-                }
-                .setNegativeButton(R.string.cancel, null)
-                .show()
+            backup.pickAutomaticBackup(backups[which], labels[which])
         }
     }
 

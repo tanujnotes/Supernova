@@ -296,7 +296,10 @@ class WidgetController(
             adoptHostRestoredIds()
             val referenced = viewModel.persistedWidgetIds() ?: return@launch
             appWidgetHost.appWidgetIds
-                .filter { it !in referenced && it != pendingWidget?.widgetId && it !in reboundIds }
+                .filter {
+                    it !in referenced && it != pendingWidget?.widgetId && it !in reboundIds &&
+                        !viewModel.isSearchBarWidgetCommittedHere(it)
+                }
                 .forEach {
                     appWidgetHost.deleteAppWidgetId(it)
                     widgetHostViews.remove(it)
@@ -436,7 +439,7 @@ class WidgetController(
             // leaving an empty slot.
             slot.removeAllViews()
             hostedSearchWidgetId = 0
-            viewModel.setSearchBarWidget(0, "")
+            viewModel.setSearchBarWidget(0, "", expectedId = id)
             Toast.makeText(activity, R.string.search_bar_widget_gone, Toast.LENGTH_SHORT).show()
             return null
         }
@@ -480,8 +483,7 @@ class WidgetController(
 
     fun restoreBuiltInSearchBar() {
         val id = viewModel.state.value.prefs.searchBarWidgetId
-        if (id != 0) appWidgetHost.deleteAppWidgetId(id)
-        viewModel.setSearchBarWidget(0, "")
+        viewModel.setSearchBarWidget(0, "", expectedId = id)
     }
 
     // Per-widget padding, as an amount rather than an on/off: the Widget
@@ -594,12 +596,12 @@ class WidgetController(
                 if (current != null &&
                     resized != WorkspaceGeometry.itemRect(current, state.prefs.gridCols, state.prefs.gridRows)
                 ) {
-                    viewModel.resizeWidget(item.id, resized) {
+                    viewModel.resizeWidget(item.id, resized, onRefused = {
                         // Nothing was saved, so no rebind is coming: the page
                         // is rebuilt to put the widget, and the frame with it
                         // (onPageBound), back at the size it has.
                         host.workspaceAdapter.invalidatePagesWith { it.id == item.id }
-                    }
+                    })
                 }
             }
         )
@@ -1024,12 +1026,6 @@ class WidgetController(
                 )
             }
             Target.SearchBar -> {
-                // The old stand-in is dropped only once the new one is bound,
-                // so a cancelled pick leaves the bar as it was.
-                val previous = viewModel.state.value.prefs.searchBarWidgetId
-                if (previous != 0 && previous != pending.widgetId) {
-                    appWidgetHost.deleteAppWidgetId(previous)
-                }
                 viewModel.setSearchBarWidget(
                     pending.widgetId, info.provider?.flattenToString().orEmpty()
                 )

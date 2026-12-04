@@ -96,6 +96,12 @@ class DesktopPreviewsOverlay(
         overlay = scrim
         thumbRow = row
         rebuild()
+        // Opened on the page shown, which past the first few pages (#453)
+        // would start off the screen.
+        scroll.post {
+            val thumb = row.getChildAt(host.currentPage()) ?: return@post
+            scroll.scrollTo(thumb.left + thumb.width / 2 - scroll.width / 2, 0)
+        }
         val duration = animationMs(OPEN_MS)
         if (duration <= 0L) return
         scrim.alpha = 0f

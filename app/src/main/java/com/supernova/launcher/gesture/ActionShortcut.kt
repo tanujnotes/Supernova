@@ -49,6 +49,13 @@ object ActionShortcut {
         GestureAction.PRIVATE_SPACE
     )
 
+    // The home-screen shortcut list and the icon-swipe picker: the same,
+    // with Jump to page after Go to home page, where the reference lists it.
+    // Its page is picked when it is added.
+    val homeChoices: List<GestureAction> = choices.flatMap {
+        if (it == GestureAction.DEFAULT_PAGE) listOf(it, GestureAction.JUMP_TO_PAGE) else listOf(it)
+    }
+
     // What a picker lists on this phone: the private space action only
     // where there is a private space to open.
     fun offered(actions: List<GestureAction>, hasPrivateSpace: Boolean): List<GestureAction> =

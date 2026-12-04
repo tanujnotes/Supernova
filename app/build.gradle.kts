@@ -32,7 +32,7 @@ android {
         versionName = "v0.3.0"
         // For app/src/androidTest (SmokeTest): read its warning before
         // running it on a phone in use.
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunner = "com.supernova.launcher.LauncherTestRunner"
     }
 
     signingConfigs {

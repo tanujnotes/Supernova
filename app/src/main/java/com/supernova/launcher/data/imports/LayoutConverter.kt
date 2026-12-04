@@ -270,8 +270,8 @@ internal object LayoutConverter {
                 intent == null -> null
                 // One of the other launcher's own actions: Supernova's twin
                 // of it, or nothing.
-                ownAction != null -> ownAction(ownAction)?.let {
-                    start.copy(itemType = ItemType.SHORTCUT, intentUri = ActionShortcut.encode(it))
+                ownAction != null -> ownAction(ownAction, intent.extras[PAGE_NUMBER])?.let {
+                    start.copy(itemType = ItemType.SHORTCUT, intentUri = it)
                 }
                 // An app's own entry, kept as an intent.
                 intent.action == ACTION_MAIN && CATEGORY_LAUNCHER in intent.categories && intent.component != null ->
@@ -286,8 +286,20 @@ internal object LayoutConverter {
     private fun halves(cells: Float): Int = (cells * 2f).roundToInt().coerceAtLeast(0)
 
     // The launcher's own settings screen is named after it, so by its ending.
-    private fun ownAction(name: String): GestureAction? =
-        OWN_ACTIONS[name] ?: GestureAction.OPEN_SETTINGS.takeIf { name.endsWith("_SETTINGS") }
+    // Its page jump keeps its 0-based page; one with no page goes to the
+    // home page, as it does there.
+    private fun ownAction(name: String, page: String?): String? {
+        if (name == GOTO_SCREEN) {
+            val index = page?.toIntOrNull()?.coerceAtLeast(0)
+            return if (index == null) {
+                ActionShortcut.encode(GestureAction.DEFAULT_PAGE)
+            } else {
+                ActionShortcut.encode(GestureAction.JUMP_TO_PAGE, index.toString())
+            }
+        }
+        val action = OWN_ACTIONS[name] ?: GestureAction.OPEN_SETTINGS.takeIf { name.endsWith("_SETTINGS") }
+        return action?.let { ActionShortcut.encode(it) }
+    }
 
     private val OWN_ACTIONS = mapOf(
         "APP_DRAWER" to GestureAction.OPEN_DRAWER,
@@ -307,6 +319,8 @@ internal object LayoutConverter {
     private const val EDGE = 0.05f
     private const val HALF = 0.5f
     private const val OWN_ACTION = "LAUNCHER_ACTION"
+    private const val GOTO_SCREEN = "GOTO_SCREEN"
+    private const val PAGE_NUMBER = "PAGE_NUMBER"
     private const val ACTION_MAIN = "android.intent.action.MAIN"
     private const val CATEGORY_LAUNCHER = "android.intent.category.LAUNCHER"
 }

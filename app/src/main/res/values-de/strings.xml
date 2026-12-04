@@ -67,6 +67,10 @@
         <item quantity="one">%1$d Element wiederhergestellt.</item>
         <item quantity="other">%1$d Elemente wiederhergestellt.</item>
     </plurals>
+    <plurals name="backup_preview_count">
+        <item quantity="one">%1$d Element wird wiederhergestellt.</item>
+        <item quantity="other">%1$d Elemente werden wiederhergestellt.</item>
+    </plurals>
     <plurals name="backup_dropped_apps">
         <item quantity="one">%1$d fehlende App übersprungen.</item>
         <item quantity="other">%1$d fehlende Apps übersprungen.</item>
@@ -399,6 +403,7 @@
     <string name="action_assistant">Assistent</string>
     <string name="action_launch_app">App öffnen</string>
     <string name="action_launch_shortcut">Verknüpfung öffnen</string>
+    <string name="action_first_item_in_folder">Erstes Element im Ordner</string>
     <string name="assistant_unavailable">Keine Assistenten-App verfügbar</string>
     <string name="shape_system">Systemstandard</string>
     <string name="shape_circle">Kreis</string>
@@ -632,7 +637,6 @@
     <string name="indicator_none">Keine</string>
     <string name="indicator_dots">Punkte</string>
     <string name="indicator_line">Linie</string>
-    <string name="indicator_circle">Kreise</string>
     <string name="home_orientation">Ausrichtung des Bildschirms</string>
     <string name="home_orientation_keywords">querformat hochformat drehen drehung rotation automatisch drehen</string>
     <string name="orientation_default">Standard (Hochformat)</string>

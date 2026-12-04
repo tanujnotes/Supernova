@@ -1,0 +1,75 @@
+name: Android checks
+
+on:
+  pull_request:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - name: Enable emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install Android build platform
+        # sdkmanager is installed on the runner but not on PATH.
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0"
+      - name: Run unit tests and static checks
+        run: ./gradlew :app:testDebugUnitTest :app:lintDebug :app:detekt
+      # Tried twice: the emulator sometimes isn't settled for the first try
+      # (twice on 2026-12-04, both green on a re-run with no change). A real
+      # failure fails both; a retry that passes leaves a warning on the run.
+      - name: Run launcher tests on a disposable emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          # The runner runs each line on its own, so the retry is one line.
+          script: ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.supernovaDisposable=true || { echo "::warning title=Launcher tests retried::The first try failed; the result below is the second try's."; ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.supernovaDisposable=true; }
+      # Gradle only says "There were failing tests": name each one in the
+      # run's annotations and print its stack trace here.
+      - name: Show failed tests
+        if: failure()
+        run: |
+          python3 - <<'EOF'
+          import glob, xml.etree.ElementTree as ET
+          for path in glob.glob('app/build/**/TEST-*.xml', recursive=True):
+              for case in ET.parse(path).iter('testcase'):
+                  for failure in case.findall('failure') + case.findall('error'):
+                      message = (failure.get('message') or failure.text or '').strip().splitlines()
+                      first = message[0].replace('%', '%25') if message else ''
+                      print(f"::error title={case.get('classname')}.{case.get('name')}::{first}")
+                      print(failure.text)
+          EOF
+      # Reports, test XML and each test's logcat.
+      - name: Upload test results
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: |
+            app/build/reports
+            app/build/outputs/androidTest-results
+            app/build/test-results
+          if-no-files-found: ignore
+          retention-days: 14

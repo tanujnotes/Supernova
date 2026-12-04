@@ -65,6 +65,9 @@
     <plurals name="backup_imported_count">
         <item quantity="other">已恢复 %1$d 个项目。</item>
     </plurals>
+    <plurals name="backup_preview_count">
+        <item quantity="other">将恢复 %1$d 个项目。</item>
+    </plurals>
     <plurals name="backup_dropped_apps">
         <item quantity="other">已跳过 %1$d 个未安装的应用。</item>
     </plurals>
@@ -388,6 +391,7 @@
     <string name="action_assistant">数字助理</string>
     <string name="action_launch_app">打开应用</string>
     <string name="action_launch_shortcut">打开快捷方式</string>
+    <string name="action_first_item_in_folder">文件夹中的第一项</string>
     <string name="assistant_unavailable">没有可用的数字助理应用</string>
     <string name="shape_system">系统默认</string>
     <string name="shape_circle">圆形</string>
@@ -616,7 +620,6 @@
     <string name="indicator_none">无</string>
     <string name="indicator_dots">圆点</string>
     <string name="indicator_line">线条</string>
-    <string name="indicator_circle">圆圈</string>
     <string name="home_orientation">屏幕方向</string>
     <string name="home_orientation_keywords">横屏 竖屏 横向 纵向 旋转 转屏 自动旋转</string>
     <string name="orientation_default">默认（竖屏）</string>

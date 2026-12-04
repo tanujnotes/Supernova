@@ -32,7 +32,7 @@ import org.junit.runner.RunWith
 //
 //   ./gradlew :app:installDebug :app:installDebugAndroidTest
 //   adb shell am instrument -w \
-//       com.supernova.launcher.debug.test/androidx.test.runner.AndroidJUnitRunner
+//       com.supernova.launcher.debug.test/com.supernova.launcher.LauncherTestRunner
 @RunWith(AndroidJUnit4::class)
 class SmokeTest {
 
@@ -55,8 +55,7 @@ class SmokeTest {
         // Started while already in front, the launcher takes this as the
         // home button pressed again, which may be set to open the drawer.
         if (device.hasObject(By.res(appId, "drawerSheet"))) {
-            device.pressBack()
-            assertTrue("the drawer didn't close", gone("drawerSheet"))
+            closeDrawerUsingBack(runBlocking { context.appGraph.preferences.snapshot().drawerAutoKeyboard })
         }
     }
 
@@ -73,12 +72,12 @@ class SmokeTest {
 
         val width = device.displayWidth
         val height = device.displayHeight
-        device.swipe(width / 2, height * 2 / 3, width / 2, height / 5, SWIPE_STEPS)
+        // Cross the drawer's halfway point even when the emulator injects a slow swipe.
+        device.swipe(width / 2, height * 4 / 5, width / 2, height / 8, SWIPE_STEPS)
         assertTrue("the drawer didn't open", shows("drawerSheet"))
 
         device.waitForIdle()
-        device.pressBack()
-        assertTrue("the drawer didn't close", gone("drawerSheet"))
+        closeDrawerUsingBack(prefs.drawerAutoKeyboard)
     }
 
     @Test
@@ -96,7 +95,7 @@ class SmokeTest {
         val prefs = graph.preferences.snapshot()
         val model = graph.repository.modelFlow.first()
 
-        val raw = graph.repository.exportBackup(prefs)
+        val raw = graph.repository.exportBackup()
         val payload = Json { ignoreUnknownKeys = true }.decodeFromString(BackupPayload.serializer(), raw)
 
         assertEquals(prefs, payload.prefs)
@@ -108,6 +107,14 @@ class SmokeTest {
 
     private fun gone(viewId: String): Boolean =
         device.wait(Until.gone(By.res(appId, viewId)), WAIT_MS)
+
+    private fun closeDrawerUsingBack(autoKeyboard: Boolean) {
+        device.pressBack()
+        // Android gives the first Back to the open keyboard.
+        if (gone("drawerSheet")) return
+        if (autoKeyboard) device.pressBack()
+        assertTrue("the drawer didn't close", gone("drawerSheet"))
+    }
 
     private companion object {
         const val WAIT_MS = 5_000L

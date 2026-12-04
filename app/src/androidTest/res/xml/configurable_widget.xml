@@ -1,0 +1,5 @@
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="com.supernova.launcher.fixture.ConfigureWidgetActivity"
+    android:initialLayout="@android:layout/simple_list_item_1"
+    android:minWidth="48dp"
+    android:minHeight="48dp" />
