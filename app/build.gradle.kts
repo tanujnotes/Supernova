@@ -78,6 +78,15 @@ android {
         generateLocaleConfig = true
     }
 
+    // Settings > Language (AppLanguage) can switch to any language the app
+    // ships, so a Play bundle must keep them all in every install rather
+    // than only the phone's.
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
+
     // No Google-encrypted dependency report in the APK signing block: F-Droid's
     // scanner rejects it, and it breaks reproducible-build verification.
     dependenciesInfo {

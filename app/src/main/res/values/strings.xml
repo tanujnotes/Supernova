@@ -1180,6 +1180,9 @@
     <!-- The root list sits under the Supernova header (#360); Backup keeps the long form. -->
     <string name="restart_link">Restart</string>
     <string name="restart_supernova_subtitle">Close and reopen the launcher</string>
+    <!-- Settings > Language (#462): Supernova's own language, or the phone's. -->
+    <string name="app_language">Language</string>
+    <string name="app_language_system">System default</string>
     <string name="restart_launcher_q">Restart Supernova?</string>
     <string name="restart_launcher_message">Settings and the home screen close and open again. Nothing is lost.</string>
     <string name="restart">Restart</string>

@@ -145,6 +145,19 @@
                 android:resource="@xml/file_paths" />
         </provider>
 
+        <!-- Settings > Language (AppLanguage) on Android 12 and older:
+             AppCompat stores the language picked and puts it back on the
+             next start. Android 13 and later keep it themselves (and this
+             hands a choice kept here over to them after an upgrade). -->
+        <service
+            android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
+            android:enabled="false"
+            android:exported="false">
+            <meta-data
+                android:name="autoStoreLocales"
+                android:value="true" />
+        </service>
+
         <service
             android:name=".notification.SupernovaNotificationListener"
             android:exported="true"

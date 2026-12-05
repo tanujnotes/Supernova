@@ -1083,6 +1083,9 @@ class SettingsActivity : AppCompatActivity() {
                         )
                     )
                 }
+                // Language heads the App card (#462): a choice of its own,
+                // not a section; Android 12 and older only.
+                if (label == R.string.settings_group_app && AppLanguage.offered) add(languageLink())
                 members.forEach { add(sectionLink(it)) }
             }
             add(restartLink())
@@ -1098,6 +1101,45 @@ class SettingsActivity : AppCompatActivity() {
             subtitle = { getString(R.string.restart_supernova_subtitle) },
             onClick = ::confirmRestart
         )
+
+    // Supernova's language, apart from the phone's (#462, AppLanguage):
+    // the phone's, or one of those the app ships, each named in itself.
+    // Android 13 and later have this in the phone's own app settings.
+    private fun languageLink(): SettingItem.SectionLink =
+        SettingItem.SectionLink(
+            R.string.app_language,
+            icon = R.drawable.ic_settings_language,
+            subtitle = { AppLanguage.current()?.let(AppLanguage::nameOf) ?: getString(R.string.app_language_system) },
+            onClick = ::pickLanguage
+        )
+
+    private fun pickLanguage() {
+        val languages = AppLanguage.LANGUAGES
+        val current = AppLanguage.current()
+        val labels = listOf(getString(R.string.app_language_system)) + languages.map { it.name }
+        // A language set from outside (adb) that Supernova doesn't ship
+        // ticks nothing.
+        val selected = if (current == null) 0 else AppLanguage.indexOf(current).let { if (it < 0) -1 else it + 1 }
+        showChoice(R.string.app_language, labels, selected) { which ->
+            AppLanguage.set(this, languages.getOrNull(which - 1)?.tag)
+        }
+    }
+
+    // Language is on the root list, outside the catalogue the search index
+    // reads, so it is matched here. The English word finds it too, in
+    // whatever language the app is showing.
+    private fun languageHit(query: String): SettingItem.Row? {
+        val words = query.trim().lowercase().split(' ').filter { it.isNotEmpty() }
+        val title = getString(R.string.app_language)
+        val haystack = "${title.lowercase()} language"
+        if (!AppLanguage.offered || words.isEmpty() || !words.all { haystack.contains(it) }) return null
+        return SettingItem.Row(
+            R.string.app_language,
+            subtitle = { getString(R.string.settings) },
+            onClick = { navigateTo(0, R.string.app_language) },
+            titleText = title
+        )
+    }
 
     private fun sectionLink(s: SettingsSection): SettingItem.SectionLink =
         SettingItem.SectionLink(
@@ -1230,8 +1272,9 @@ class SettingsActivity : AppCompatActivity() {
         val input = if (currentSection == null) binding.rootSearchInput else binding.settingsSearchInput
         val query = input.text?.toString().orEmpty()
         val found = searchIndex.search(query, viewModel.state.value.prefs, limit = 40)
+        val language = languageHit(query)
         // A query that finds nothing says so, rather than leave a blank list.
-        if (found.isEmpty() && query.isNotBlank()) {
+        if (found.isEmpty() && language == null && query.isNotBlank()) {
             return listOf(
                 SettingItem.Row(
                     0,
@@ -1241,7 +1284,7 @@ class SettingsActivity : AppCompatActivity() {
                 )
             )
         }
-        return found.map { hit ->
+        return listOfNotNull(language) + found.map { hit ->
             val entry = hit.entry
             // The entry's own name: a control found inside a row (the Label
             // card's size) is listed as itself and leads to that row. A row
