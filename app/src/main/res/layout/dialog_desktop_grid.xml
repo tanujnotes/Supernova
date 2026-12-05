@@ -1,16 +1,62 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The grid dialog: the grid drawn to scale in a phone-shaped box, then
-     a row per count with its minus and plus on the steppers' light circles,
-     and the subgrid option (the desktop's only). The rows reach the
-     dialog's sides; their text keeps its 24dp inset. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- The grid dialog: the drawer's note and Portrait/Landscape switch (the drawer's
+     only), the grid drawn to scale in a phone-shaped box, then a row per
+     count with its minus and plus on the steppers' light circles, and the
+     subgrid option (the desktop's only). The rows reach the dialog's sides;
+     their text keeps its 24dp inset. It scrolls: a phone on its side is
+     shorter than the dialog, and the note sits in here, not in the
+     dialog's message, or it pushes OK off the screen. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+<LinearLayout
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:paddingTop="@dimen/space_ms"
     android:paddingBottom="@dimen/space_xs">
 
+    <TextView
+        android:id="@+id/gridNote"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/space_md"
+        android:paddingHorizontal="@dimen/space_lg"
+        android:textColor="@color/settingsTextSecondary"
+        android:textSize="@dimen/text_body"
+        android:visibility="gone" />
+
+    <com.google.android.material.button.MaterialButtonToggleGroup
+        android:id="@+id/gridOrientation"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/space_lg"
+        android:layout_marginBottom="@dimen/space_ms"
+        android:visibility="gone"
+        app:selectionRequired="true"
+        app:singleSelection="true">
+
+        <Button
+            android:id="@+id/gridPortrait"
+            style="@style/Widget.Supernova.Button.Segment"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/grid_portrait" />
+
+        <Button
+            android:id="@+id/gridLandscape"
+            style="@style/Widget.Supernova.Button.Segment"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/grid_landscape" />
+    </com.google.android.material.button.MaterialButtonToggleGroup>
+
     <FrameLayout
+        android:id="@+id/gridPreviewBox"
         android:layout_width="150dp"
         android:layout_height="230dp"
         android:layout_gravity="center_horizontal"
@@ -55,9 +101,12 @@
 
         <TextView
             android:id="@+id/rowsValue"
-            android:layout_width="44dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:gravity="center"
+            android:maxLines="1"
+            android:minWidth="64dp"
+            android:paddingHorizontal="@dimen/space_xs"
             android:textColor="@color/textPrimary"
             android:textSize="@dimen/text_title"
             android:textStyle="bold" />
@@ -109,9 +158,12 @@
 
         <TextView
             android:id="@+id/colsValue"
-            android:layout_width="44dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:gravity="center"
+            android:maxLines="1"
+            android:minWidth="64dp"
+            android:paddingHorizontal="@dimen/space_xs"
             android:textColor="@color/textPrimary"
             android:textSize="@dimen/text_title"
             android:textStyle="bold" />
@@ -169,3 +221,4 @@
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>
+</ScrollView>

@@ -21,6 +21,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnNextLayout
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.Lifecycle
@@ -1705,51 +1706,100 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     // The drawer twin of the desktop grid dialog, on the same layout: rows
-    // and columns step down to 0 = Auto (both apply to the two grid styles); the subgrid switch has no drawer meaning
-    // and hides. Only OK commits.
+    // and columns step down to 0 = Auto (both apply to the two grid styles);
+    // the subgrid switch has no drawer meaning and hides. Portrait and
+    // landscape each keep a grid, as the reference's dialog does (#472): a
+    // switch on top picks which one the steppers edit, starting on the
+    // orientation the screen is in. Only OK commits, both grids at once.
     private fun showDrawerGridDialog() {
         val dialogBinding = DialogDesktopGridBinding.inflate(layoutInflater)
         val prefs = viewModel.state.value.prefs
-        var rows = prefs.drawerRows
-        var cols = prefs.drawerColumns
+        // [rows, columns] per orientation.
+        val portrait = intArrayOf(prefs.drawerRows, prefs.drawerColumns)
+        val landscape = intArrayOf(prefs.drawerRowsLand, prefs.drawerColumnsLand)
+        val sidewaysNow = resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+        var editing = if (sidewaysNow) landscape else portrait
         dialogBinding.gridPreview.cellColor = (0x30 shl 24) or (getColor(R.color.textPrimary) and 0xFFFFFF)
         dialogBinding.subgridRow.visibility = View.GONE
         val auto = getString(R.string.drawer_columns_auto)
+        // The phone-shaped box's long and short sides, as the layout has it.
+        val boxSides = dialogBinding.gridPreviewBox.layoutParams.let { it.height to it.width }
+        dialogBinding.gridNote.visibility = View.VISIBLE
 
         fun refresh() {
-            dialogBinding.rowsValue.text = rows.takeIf { it > 0 }?.toString() ?: auto
-            dialogBinding.colsValue.text = cols.takeIf { it > 0 }?.toString() ?: auto
-            // Preview the effective grid; Auto renders a representative one.
-            dialogBinding.gridPreview.set(
-                rows.takeIf { it > 0 } ?: 6,
-                cols.takeIf { it > 0 } ?: 4
-            )
+            val sideways = editing === landscape
+            dialogBinding.rowsValue.text = editing[0].takeIf { it > 0 }?.toString() ?: auto
+            dialogBinding.colsValue.text = editing[1].takeIf { it > 0 }?.toString() ?: auto
+            previewDrawerGrid(dialogBinding, editing[0], editing[1], sideways, boxSides)
+            dialogBinding.gridNote.text = drawerGridNote(sideways)
         }
-        val mostRows = maxOf(com.supernova.launcher.data.GridLimits.drawerRows(prefs), prefs.drawerRows)
-        val mostCols = maxOf(com.supernova.launcher.data.GridLimits.drawerColumns(prefs), prefs.drawerColumns)
-        fun nudge(current: Int, delta: Int, most: Int, set: (Int) -> Unit): Boolean {
+        val mostRows = maxOf(
+            com.supernova.launcher.data.GridLimits.drawerRows(prefs), prefs.drawerRows, prefs.drawerRowsLand
+        )
+        val mostCols = maxOf(
+            com.supernova.launcher.data.GridLimits.drawerColumns(prefs), prefs.drawerColumns, prefs.drawerColumnsLand
+        )
+        fun nudge(index: Int, delta: Int, most: Int): Boolean {
+            val current = editing[index]
             val target = (current + delta).coerceIn(0, most)
             if (target == current) return false
-            set(target)
+            editing[index] = target
             refresh()
             return true
         }
-        Steppers.hold(dialogBinding.rowsUp, { nudge(rows, 1, mostRows) { rows = it } })
-        Steppers.hold(dialogBinding.rowsDown, { nudge(rows, -1, mostRows) { rows = it } })
-        Steppers.hold(dialogBinding.colsUp, { nudge(cols, 1, mostCols) { cols = it } })
-        Steppers.hold(dialogBinding.colsDown, { nudge(cols, -1, mostCols) { cols = it } })
+        Steppers.hold(dialogBinding.rowsUp, { nudge(0, 1, mostRows) })
+        Steppers.hold(dialogBinding.rowsDown, { nudge(0, -1, mostRows) })
+        Steppers.hold(dialogBinding.colsUp, { nudge(1, 1, mostCols) })
+        Steppers.hold(dialogBinding.colsDown, { nudge(1, -1, mostCols) })
+        dialogBinding.gridOrientation.visibility = View.VISIBLE
+        dialogBinding.gridOrientation.check(
+            if (editing === landscape) R.id.gridLandscape else R.id.gridPortrait
+        )
+        dialogBinding.gridOrientation.addOnButtonCheckedListener { _, id, checked ->
+            if (!checked) return@addOnButtonCheckedListener
+            editing = if (id == R.id.gridLandscape) landscape else portrait
+            refresh()
+        }
         refresh()
 
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.drawer_grid)
-            .setMessage(R.string.drawer_grid_rows_note)
             .setView(dialogBinding.root)
             .setPositiveButton(R.string.ok) { _, _ ->
-                viewModel.set(Pref.drawerRows, rows)
-                viewModel.set(Pref.drawerColumns, cols)
+                viewModel.set(Pref.drawerRows, portrait[0])
+                viewModel.set(Pref.drawerColumns, portrait[1])
+                viewModel.set(Pref.drawerRowsLand, landscape[0])
+                viewModel.set(Pref.drawerColumnsLand, landscape[1])
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
+    }
+
+    // The drawer grid dialog's preview: the box turns with the screen it
+    // stands for, and shows the effective grid; Auto renders a
+    // representative one. boxSides: the box's long and short side.
+    private fun previewDrawerGrid(
+        binding: DialogDesktopGridBinding,
+        rows: Int,
+        cols: Int,
+        sideways: Boolean,
+        boxSides: Pair<Int, Int>
+    ) {
+        val (long, short) = boxSides
+        binding.gridPreviewBox.updateLayoutParams {
+            width = if (sideways) long else short
+            height = if (sideways) short else long
+        }
+        binding.gridPreview.set(
+            rows.takeIf { it > 0 } ?: if (sideways) AUTO_PREVIEW_SHORT else AUTO_PREVIEW_ROWS,
+            cols.takeIf { it > 0 } ?: if (sideways) AUTO_PREVIEW_LONG else AUTO_PREVIEW_COLS
+        )
+    }
+
+    // The landscape grid adds what its Auto means.
+    private fun drawerGridNote(landscape: Boolean): String {
+        val rows = getString(R.string.drawer_grid_rows_note)
+        return if (landscape) rows + "\n\n" + getString(R.string.drawer_grid_land_note) else rows
     }
 
     // Folder icon appearance: shape + outline/window-color toggles, all
@@ -2543,6 +2593,12 @@ class SettingsActivity : AppCompatActivity() {
 
     companion object {
         private const val DISABLED_ALPHA = 0.38f
+        // The drawer grid preview at Auto: portrait rows and columns, and the
+        // landscape box's short and long side.
+        private const val AUTO_PREVIEW_ROWS = 6
+        private const val AUTO_PREVIEW_COLS = 4
+        private const val AUTO_PREVIEW_SHORT = 3
+        private const val AUTO_PREVIEW_LONG = 7
         private const val BADGE_REPORT_DELAY_MS = 2000L
 
         // Lines a tick box up with the dialog message's 24dp text edge.
