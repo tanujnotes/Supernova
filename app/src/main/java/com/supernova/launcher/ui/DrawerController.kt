@@ -276,11 +276,10 @@ class DrawerController(
     private var peekList: EdgeFadeRecyclerView? = null
     private var peekAdapter: AppDrawerAdapter? = null
     private var peekIndex = -1
-    // The list header's height (top row, sort strip) on the All tab and on
-    // the others, as last laid out: the neighbour's list starts that far
+    // The All tab's list header height (top row, sort strip), as last laid
+    // out: with no snapshot of it, the neighbour's list starts that far
     // down, so its apps sit where they will once the tab lands.
     private var allHeaderPx = 0
-    private var tabHeaderPx = 0
 
     private fun followTabSwipe(offset: Float) {
         val container = binding.drawerListContainer
@@ -368,17 +367,40 @@ class DrawerController(
     }
 
     private fun recordHeaderHeight(px: Int) {
-        if (selectedTab == null) allHeaderPx = px else tabHeaderPx = px
+        if (selectedTab == null) allHeaderPx = px
     }
 
-    // The tab's apps, laid out as the drawer's list lays them out, from the
-    // top, as a tab picked shows them.
-    private fun bindTabPeek(peek: EdgeFadeRecyclerView, tab: Any?) {
-        val prefs = viewModel.state.value.prefs
-        val list = binding.drawerRecycler
-        val adapter = peekAdapter ?: return
-        val columns = if (currentStyle == DrawerStyle.VERTICAL_GRID) columnCount(prefs) else 1
-        // The All tab's header from its snapshot, or room for it.
+    // The sort strip the neighbour's list draws over its apps. A group
+    // tab's header is only that strip (the top row is the All tab's), and
+    // the drawer's own is one view, in its list. Room left for it instead
+    // came from the last laid-out header height, which a same-height header
+    // never reported: the tab came in flush at the top and the strip
+    // pushed its apps down once it landed (#464).
+    private val peekSortBars by lazy {
+        DrawerSortBars(context, View(context), viewModel).apply {
+            listBar.layoutParams = android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        }
+    }
+
+    // Whether the All tab's header holds the top row (updateFrequentRow).
+    private fun allTopRowShows(prefs: LauncherPrefs): Boolean =
+        prefs.drawerFrequentRow && viewModel.recentApps(columnCount(prefs)).isNotEmpty()
+
+    // The header a tab's list shows when it is at most the sort strip: any
+    // group tab, and the All tab without its top row. Null for no strip.
+    private fun peekStrip(prefs: LauncherPrefs): View? {
+        if (!prefs.drawerSortButtons || !binding.drawerSearch.text.isNullOrBlank()) return null
+        peekSortBars.show(prefs, topRow = false, list = true)
+        peekSortBars.applyColors(Styles.resolve(context, prefs).of(SurfaceId.DRAWER).text)
+        return peekSortBars.listBar
+    }
+
+    // The neighbour's header and the room left over it: the All tab's
+    // header from its snapshot, else room for its top row; otherwise the
+    // sort strip, drawn.
+    private fun bindPeekHeader(adapter: AppDrawerAdapter, tab: Any?, prefs: LauncherPrefs): Int {
         val snapshot = allHeaderSnapshot.takeIf { tab == null && allHeaderPx > 0 && it?.height == allHeaderPx }
         if (snapshot != null) {
             peekHeader.setImageBitmap(snapshot)
@@ -388,12 +410,25 @@ class DrawerController(
                 ViewGroup.LayoutParams.MATCH_PARENT, snapshot.height
             )
         }
-        adapter.setHeader(if (snapshot != null) peekHeader else null)
-        val header = when {
-            snapshot != null -> 0
-            tab == null -> allHeaderPx
-            else -> tabHeaderPx
-        }
+        val roomForTopRow = snapshot == null && tab == null && allTopRowShows(prefs)
+        adapter.setHeader(
+            when {
+                snapshot != null -> peekHeader
+                roomForTopRow -> null
+                else -> peekStrip(prefs)
+            }
+        )
+        return if (roomForTopRow) allHeaderPx else 0
+    }
+
+    // The tab's apps, laid out as the drawer's list lays them out, from the
+    // top, as a tab picked shows them.
+    private fun bindTabPeek(peek: EdgeFadeRecyclerView, tab: Any?) {
+        val prefs = viewModel.state.value.prefs
+        val list = binding.drawerRecycler
+        val adapter = peekAdapter ?: return
+        val columns = if (currentStyle == DrawerStyle.VERTICAL_GRID) columnCount(prefs) else 1
+        val header = bindPeekHeader(adapter, tab, prefs)
         peek.setPadding(list.paddingLeft, list.paddingTop + header, list.paddingRight, list.paddingBottom)
         peek.fadeTop = list.fadeTop
         peek.fadeBottom = list.fadeBottom
