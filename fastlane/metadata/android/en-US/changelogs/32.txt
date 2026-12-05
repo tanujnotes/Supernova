@@ -1,0 +1,9 @@
+A language picker on older Android, a better drawer on tablets, and faster home icons.
+
+- Pick Supernova's language in Settings on Android 12 and older
+- Drawer keyboard works on landscape tablets, with a landscape drawer grid
+- Home icons load sooner after a restart
+- Drawer sort button shows on a swiped-in tab
+- Wallpaper sweeps across when infinite scroll wraps
+- Settings main page no longer blinks on resume
+- German translation fixes
