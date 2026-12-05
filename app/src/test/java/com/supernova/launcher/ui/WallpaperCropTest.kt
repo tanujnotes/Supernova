@@ -93,6 +93,23 @@ class WallpaperCropTest {
     }
 
     @Test
+    fun infiniteScrollWrapSweepsTheWallpaperBack() {
+        val delta = 0.0001f
+        fun on(page: Int, offset: Float, wrapping: Boolean) =
+            WallpaperScrollMode.ON.offset(WallpaperScrollMode.scrollPosition(page, offset, 3, wrapping), 3)
+        // Between pages: the usual pan.
+        assertEquals(0.75f, on(1, 0.5f, wrapping = false), delta)
+        // Last page round to the first: 1 -> 0 in step with the swipe, no jump.
+        assertEquals(1f, on(2, 0f, wrapping = true), delta)
+        assertEquals(0.9f, on(2, 0.1f, wrapping = true), delta)
+        assertEquals(0.5f, on(2, 0.5f, wrapping = true), delta)
+        assertEquals(0f, on(2, 1f, wrapping = true), delta)
+        // Reverse mode mirrors it.
+        val reverse = WallpaperScrollMode.REVERSE.offset(WallpaperScrollMode.scrollPosition(2, 0.1f, 3, true), 3)
+        assertEquals(0.1f, reverse, delta)
+    }
+
+    @Test
     fun theSampleSizeKeepsAtLeastTheFramesRows() {
         // 4000 rows framed for a 2340 screen: halving would leave 2000.
         assertEquals(1, WallpaperCrop.sampleSize(3000, 4000, 4000f, 2340))
