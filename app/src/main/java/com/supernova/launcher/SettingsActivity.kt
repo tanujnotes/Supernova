@@ -743,10 +743,10 @@ class SettingsActivity : AppCompatActivity() {
                         if (shownTitle != null) {
                             currentSection = sections.firstOrNull { it.title == shownTitle }
                         }
-                        // The root's rows capture their section objects, so
-                        // it re-renders too: a cold start loads the cards
-                        // after the root is up, and its Cards row would
-                        // otherwise open the stale, empty section.
+                        // An open section shows its new rows. The root keeps
+                        // its rows (#460): they look their section up by
+                        // title when tapped, so a cold start's late cards
+                        // never leave the Cards row on the stale, empty one.
                         if (!searchActive) render()
                     }
                     binding.settingsRecycler.followLauncherAnimations(state.prefs)
@@ -1016,13 +1016,26 @@ class SettingsActivity : AppCompatActivity() {
         adapter.submit(items, viewModel.state.value.prefs, page = section?.title ?: 0, tiled = section == null)
     }
 
-    // The root list, grouped: Default launcher on a card of its own,
-    // then the sections in three labelled cards. A section no group names
-    // (a new one) joins the last card, so it is never lost from the list.
+    // The root list's rows, kept while the same sections show. The adapter
+    // keys its stable ids by row object, so fresh rows on every render
+    // (each resume, a screen off/on, the cards loading) faded the whole
+    // list out and back in (#460). The rows read their subtitles at bind
+    // time and their sections at tap time, so kept rows stay current.
+    private var rootList: Pair<List<Int>, List<SettingItem>>? = null
+
     private fun rootItems(): List<SettingItem> {
         val shown = sections.filter {
             it.items.isNotEmpty() && it.title !in subPageParents
         }
+        val key = shown.map { it.title }
+        rootList?.let { (titles, rows) -> if (titles == key) return rows }
+        return buildRootItems(shown).also { rootList = key to it }
+    }
+
+    // The root list, grouped: Default launcher on a card of its own,
+    // then the sections in three labelled cards. A section no group names
+    // (a new one) joins the last card, so it is never lost from the list.
+    private fun buildRootItems(shown: List<SettingsSection>): List<SettingItem> {
         val groups = listOf(
             R.string.settings_group_screens to listOf(
                 R.string.settings_section_home, R.string.settings_section_dock, R.string.settings_section_drawer,
@@ -1091,7 +1104,9 @@ class SettingsActivity : AppCompatActivity() {
             icon = sectionIcon(s.title),
             subtitle = { sectionSubtitle(s.title) },
             onClick = {
-                currentSection = s
+                // The catalogue is rebuilt when the cards change; the kept
+                // row opens the section as it is now.
+                currentSection = sections.firstOrNull { it.title == s.title } ?: s
                 render()
             }
         )
