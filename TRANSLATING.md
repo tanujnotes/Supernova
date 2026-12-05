@@ -11,7 +11,9 @@ Text that isn't translated yet shows in English, so a part of a language is welc
 
 ## How to send a translation
 
-Open a pull request **to the `dev` branch**, with one language in it. To start a new language, copy the English file into a new `values-xx` folder (`values-it`, or `values-pt-rBR` with a region) and translate it. The app offers the language by itself.
+Send one language at a time, based on the **`dev` branch**. To start a new language, copy the English file into a new `values-xx` folder (`values-it`, or `values-pt-rBR` with a region) and translate it. The app offers the language by itself.
+
+Then open an issue and attach the file (zip it or rename it to `.txt` if GitHub won't take `.xml`), or link to the commit in your fork. Say which language it is and whether it's new or a fix. If you can open a pull request to `dev`, that works too.
 
 ## Rules
 
@@ -76,4 +78,5 @@ Turn on the *Cleanup translation files* add-on for the App component, and leave 
 ## Thanks
 
 * French: [@madvik](https://github.com/madvik)
+* German: [@R7010A](https://github.com/R7010A)
 * Polish: [@tmpjx555](https://github.com/tmpjx555)
