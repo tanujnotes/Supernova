@@ -68,6 +68,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -194,8 +195,8 @@ class LauncherViewModel(
     // before applyIconPack / applyIconShape / applyOverrides is thrown away
     // by their evictAll, and the workspace would draw the stock icons it
     // produced only to replace them a moment later.
-    private var prefsApplied = false
-    private var overridesApplied = false
+    @Volatile private var prefsApplied = false
+    @Volatile private var overridesApplied = false
     private val configApplied = CompletableDeferred<Unit>()
     // Held so onCleared can remove exactly this view model's listener from
     // the shared catalog.
@@ -219,8 +220,18 @@ class LauncherViewModel(
                 doRefresh()
             }
         }
-        viewModelScope.launch {
-            preferences.flow.collect { prefs ->
+        // The icon configuration's two collectors and the startup scan they
+        // release run off the main thread from the start. On a cold start the
+        // main thread is busy building the activity and its first frames for
+        // most of a second; a collector resumed there waited all of it before
+        // the first-frame warm could even begin, so the home screen came up
+        // empty and its icons arrived late (#463: home after the system had
+        // killed the launcher behind a video app). Off it, the warm runs while
+        // the activity is built.
+        viewModelScope.launch(Dispatchers.Default) {
+            // Under the look lock: refreshThemedIcons applies the look too,
+            // from the main thread.
+            preferences.flow.collect { prefs -> lookRefresh.withLock {
                 WorkspaceGeometry.allowWidgetOverlap = prefs.widgetOverlap
                 WorkspaceGeometry.allowPlacementOverlap = prefs.overlapWhenPlacing
                 val packChanged = prefs.iconPack != appliedIconPack
@@ -293,11 +304,11 @@ class LauncherViewModel(
                     // What the home screen shows draws before it rebinds, so
                     // it changes at once rather than icon by icon; the rest
                     // follows in the refresh's warm (#288).
-                    withContext(Dispatchers.Default) { warmHomeFirst() }
+                    warmHomeFirst()
                     requestRefresh(immediate = true)
-                    iconGeneration.value += 1
+                    iconGeneration.update { it + 1 }
                 }
-            }
+            } }
         }
         // Both flows re-emit on every store write; only a real move counts.
         viewModelScope.launch {
@@ -329,14 +340,14 @@ class LauncherViewModel(
             if (ready.prefs.smartFolders && drawerGroups().none { it.smart }) regenerateSmartFolders()
             translateSmartFolders()
         }
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.Default) {
             repository.modelFlow.map { it.appOverrides }.distinctUntilChanged().collect { overrides ->
-                withContext(Dispatchers.Default) { catalog.applyOverrides(overrides) }
+                catalog.applyOverrides(overrides)
                 // As above: the first emission only settles the overrides.
                 val firstConfig = !overridesApplied
                 overridesApplied = true
                 signalConfigAppliedIfReady()
-                if (!firstConfig) iconGeneration.value += 1
+                if (!firstConfig) iconGeneration.update { it + 1 }
             }
         }
         appChangeListener = { change ->
@@ -381,9 +392,9 @@ class LauncherViewModel(
         // collectors have applied their first emission. This is the only
         // thing that moves the generation off 0, so it is also what lets the
         // workspace bind at all.
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.Default) {
             configApplied.await()
-            withContext(Dispatchers.Default) { runStartupScan() }
+            runStartupScan()
         }
         // Safety valve for a warm that takes too long (a big icon pack, a
         // large work profile): let the workspace draw anyway.
