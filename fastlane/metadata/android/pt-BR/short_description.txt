@@ -1,1 +1,1 @@
-Tela inicial offline e muito personalizável, com gestos, pastas e um feed.
+Tela inicial muito personalizável, com gestos, pastas, widgets e um feed.
