@@ -142,7 +142,8 @@ class BackupLayoutsTest {
                     "desktop_grid" to "12x10 subgrid",
                     "dock_grid_cols" to "6",
                     "workspace_screen_count" to "3",
-                    "drawer_grid" to "6x5"
+                    "drawer_grid" to "6x5",
+                    "drawer_grid_land" to "4x9"
                 )
             )
         )!!
@@ -150,7 +151,8 @@ class BackupLayoutsTest {
         assertEquals(1, layout.unread)
         assertTrue(layout.literalPages)
         val grid = ForeignGrid(
-            cols = 10, rows = 12, dockSlots = 6, pageCount = 3, drawerCols = 5, drawerRows = 6, subgrid = true
+            cols = 10, rows = 12, dockSlots = 6, pageCount = 3, drawerCols = 5, drawerRows = 6,
+            drawerColsLand = 9, drawerRowsLand = 4, subgrid = true
         )
         assertEquals(grid, layout.grid)
 

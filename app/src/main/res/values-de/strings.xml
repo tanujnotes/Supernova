@@ -32,7 +32,7 @@
     <string name="pin_widget_title">Widget „%1$s“ zum Startbildschirm hinzufügen?</string>
     <string name="widget_picker_empty">Keine Widgets verfügbar</string>
     <string name="widget_search_no_matches">Keine Treffer für „%1$s“</string>
-    <string name="home_action_wallpaper">Hintergrundbild</string>
+    <string name="home_action_wallpaper">Hintergrundbilder</string>
     <string name="wallpaper_apps">Apps für Hintergrundbilder</string>
     <string name="wallpaper_from_files">Bild aus Dateien</string>
     <string name="wallpaper_set">Hintergrundbild festlegen</string>
@@ -438,7 +438,7 @@
     <string name="drawer_transition">Übergangsanimation</string>
     <string name="transition_slide_up">Nach oben gleiten</string>
     <string name="transition_zoom">Zoom</string>
-    <string name="transition_fade">Einblenden</string>
+    <string name="transition_fade">Überblenden</string>
     <string name="popup_card_bg">Verknüpfungen in einer Karte gruppieren</string>
     <string name="popup_group_shortcuts">Verknüpfungen optisch gruppieren</string>
     <string name="popup_action_icons">Aktionen als Icons</string>
@@ -1043,6 +1043,8 @@
     <string name="restart_supernova">Supernova neu starten</string>
     <string name="restart_link">Neu starten</string>
     <string name="restart_supernova_subtitle">Schließt den Launcher und öffnet ihn wieder</string>
+    <string name="app_language">Sprache</string>
+    <string name="app_language_system">Systemstandard</string>
     <string name="restart_launcher_q">Supernova neu starten?</string>
     <string name="restart_launcher_message">Die Einstellungen und der Startbildschirm werden geschlossen und wieder geöffnet. Dabei geht nichts verloren.</string>
     <string name="restart">Neu starten</string>
@@ -1097,10 +1099,10 @@
     <string name="a11y_move_to_home">Auf den Startbildschirm verschieben</string>
     <string name="a11y_moved">Verschoben</string>
     <string name="a11y_swatch_tone">%1$s, Tonwert %2$d</string>
-    <string name="a11y_expanded">Maximiert</string>
-    <string name="a11y_collapsed">Minimiert</string>
-    <string name="a11y_expand">Maximieren</string>
-    <string name="a11y_collapse">Minimieren</string>
+    <string name="a11y_expanded">Ausgeklappt</string>
+    <string name="a11y_collapsed">Eingeklappt</string>
+    <string name="a11y_expand">Ausklappen</string>
+    <string name="a11y_collapse">Einklappen</string>
     <string name="a11y_decrease">%1$s verringern</string>
     <string name="a11y_increase">%1$s erhöhen</string>
     <string name="a11y_preview">Vorschau dieser Einstellungen</string>

@@ -1024,6 +1024,8 @@
     <string name="restart_supernova">重启 Supernova</string>
     <string name="restart_link">重启</string>
     <string name="restart_supernova_subtitle">关闭并重新打开启动器</string>
+    <string name="app_language">语言</string>
+    <string name="app_language_system">系统默认</string>
     <string name="restart_launcher_q">要重启 Supernova 吗？</string>
     <string name="restart_launcher_message">设置和主屏幕会关闭并重新打开。不会丢失任何内容。</string>
     <string name="restart">重启</string>

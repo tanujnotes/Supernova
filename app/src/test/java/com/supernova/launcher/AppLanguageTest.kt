@@ -1,0 +1,58 @@
+package com.supernova.launcher
+
+import java.io.File
+import java.util.Properties
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class AppLanguageTest {
+
+    private val res = listOf(File("src/main/res"), File("app/src/main/res")).first { it.isDirectory }
+
+    // values-pt-rBR -> pt-BR; values-night and other qualifiers -> null.
+    private fun tagOf(folder: String): String? =
+        Regex("values-([a-z]{2,3})(?:-r([A-Z]{2}))?").matchEntire(folder)?.let { match ->
+            val (language, region) = match.destructured
+            if (region.isEmpty()) language else "$language-$region"
+        }
+
+    @Test
+    fun `the picker offers every language the app ships, and only those`() {
+        val base = Properties().apply { File(res, "resources.properties").inputStream().use(::load) }
+            .getProperty("unqualifiedResLocale")
+        val shipped = res.list().orEmpty().mapNotNull(::tagOf).filter {
+            File(res, "values-${it.replace("-", "-r")}/strings.xml").exists()
+        } + base
+        assertEquals(shipped.sorted(), AppLanguage.LANGUAGES.map { it.tag }.sorted())
+    }
+
+    @Test
+    fun `a tag finds its own language first, then one of the same language`() {
+        assertEquals(1, AppLanguage.indexOf("en-US"))
+        assertEquals(1, AppLanguage.indexOf("en-GB"))
+        assertEquals(6, AppLanguage.indexOf("pt-BR"))
+        assertEquals(6, AppLanguage.indexOf("pt-PT"))
+        assertEquals(8, AppLanguage.indexOf("zh-cn"))
+        assertEquals(0, AppLanguage.indexOf("de-AT"))
+    }
+
+    @Test
+    fun `no language, or one not shipped, is none of them`() {
+        assertEquals(-1, AppLanguage.indexOf(null))
+        assertEquals(-1, AppLanguage.indexOf(""))
+        assertEquals(-1, AppLanguage.indexOf("ja"))
+    }
+
+    @Test
+    fun `a shipped language is named in itself, any other by Java`() {
+        assertEquals("English", AppLanguage.nameOf("en-GB"))
+        assertEquals("Русский", AppLanguage.nameOf("ru"))
+        assertEquals("日本語", AppLanguage.nameOf("ja"))
+    }
+
+    @Test
+    fun `the list is in name order`() {
+        val names = AppLanguage.LANGUAGES.map { it.name }
+        assertEquals(names.sortedWith(java.text.Collator.getInstance(java.util.Locale.ROOT)), names)
+    }
+}

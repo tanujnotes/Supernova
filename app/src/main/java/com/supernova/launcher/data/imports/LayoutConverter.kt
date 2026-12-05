@@ -6,6 +6,7 @@ import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.LauncherRepository
 import com.supernova.launcher.data.Pref
+import com.supernova.launcher.data.PrefSpec
 import com.supernova.launcher.gesture.ActionShortcut
 import com.supernova.launcher.gesture.GestureAction
 import java.util.UUID
@@ -109,8 +110,10 @@ internal object LayoutConverter {
                 dockPages = Pref.dockPages.clamped(dockPages),
                 dockEnabled = base.dockEnabled || dock.isNotEmpty(),
                 subgrid = base.subgrid || grid.subgrid || halfCells,
-                drawerColumns = grid.drawerCols?.let { Pref.drawerColumns.clamped(max(1, it)) } ?: base.drawerColumns,
-                drawerRows = grid.drawerRows?.let { Pref.drawerRows.clamped(max(1, it)) } ?: base.drawerRows,
+                drawerColumns = count(grid.drawerCols, Pref.drawerColumns, base.drawerColumns),
+                drawerRows = count(grid.drawerRows, Pref.drawerRows, base.drawerRows),
+                drawerColumnsLand = count(grid.drawerColsLand, Pref.drawerColumnsLand, base.drawerColumnsLand),
+                drawerRowsLand = count(grid.drawerRowsLand, Pref.drawerRowsLand, base.drawerRowsLand),
                 folderColumns = grid.folderCols?.let { Pref.folderColumns.clamped(max(1, it)) } ?: base.folderColumns,
                 smartFolders = base.smartFolders && groups == null,
                 drawerGroups = groups?.let { DrawerGroupConverter.merged(it, base.drawerGroups, maker.phone) }
@@ -324,3 +327,8 @@ internal object LayoutConverter {
     private const val ACTION_MAIN = "android.intent.action.MAIN"
     private const val CATEGORY_LAUNCHER = "android.intent.category.LAUNCHER"
 }
+
+// A count the backup states, held to the setting's range; the setting as it
+// was where the backup says nothing.
+private fun count(stated: Int?, spec: PrefSpec<Int>, kept: Int): Int =
+    stated?.let { spec.clamped(max(1, it)) } ?: kept

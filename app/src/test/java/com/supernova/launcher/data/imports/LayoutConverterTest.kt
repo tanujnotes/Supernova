@@ -277,8 +277,10 @@ class LayoutConverterTest {
     @Test
     fun otherSettingsStayAsTheyWere() {
         val base = LauncherPrefs(iconScale = 1.3f, drawerColumns = 4, folderColumns = 3, showLabels = false)
-        val result = convert(listOf(app(1, "com.a/.A")), ForeignGrid(drawerCols = 6, drawerRows = 7), base)
-        assertEquals(base.copy(drawerColumns = 6, drawerRows = 7), result.prefs)
+        val grid = ForeignGrid(drawerCols = 6, drawerRows = 7, drawerColsLand = 10, drawerRowsLand = 4)
+        val result = convert(listOf(app(1, "com.a/.A")), grid, base)
+        val expected = base.copy(drawerColumns = 6, drawerRows = 7, drawerColumnsLand = 10, drawerRowsLand = 4)
+        assertEquals(expected, result.prefs)
     }
 
     @Test

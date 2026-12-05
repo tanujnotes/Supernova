@@ -56,6 +56,9 @@ internal data class ForeignGrid(
     val pageCount: Int? = null,
     val drawerCols: Int? = null,
     val drawerRows: Int? = null,
+    // The drawer's own landscape grid, where the launcher keeps one (#472).
+    val drawerColsLand: Int? = null,
+    val drawerRowsLand: Int? = null,
     val folderCols: Int? = null,
     // Icons sit on half cells.
     val subgrid: Boolean = false

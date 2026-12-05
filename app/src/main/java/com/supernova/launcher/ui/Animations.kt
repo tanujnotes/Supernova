@@ -176,6 +176,14 @@ enum class WallpaperScrollMode {
         fun fromPrefs(prefs: LauncherPrefs): WallpaperScrollMode =
             entries.firstOrNull { it.name.equals(prefs.wallpaperScrollMode, ignoreCase = true) }
                 ?: if (prefs.wallpaperScroll) ON else OFF
+
+        // The scroll position offset() takes, from the pager's position. The
+        // infinite-scroll wrap (the last position of a copy sliding onto the next
+        // copy's first page) runs the position back from the last page to the
+        // first, so the wallpaper sweeps across in step with the swipe instead
+        // of jumping as it starts (#461).
+        fun scrollPosition(realPage: Int, positionOffset: Float, pages: Int, wrapping: Boolean): Float =
+            if (wrapping) (pages - 1) * (1f - positionOffset) else realPage + positionOffset
     }
 
     // Where across the wallpaper (0..1) the screen sits at this scroll

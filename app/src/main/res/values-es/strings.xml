@@ -1062,6 +1062,8 @@
     <string name="restart_supernova">Reiniciar Supernova</string>
     <string name="restart_link">Reiniciar</string>
     <string name="restart_supernova_subtitle">Cierra y vuelve a abrir el launcher</string>
+    <string name="app_language">Idioma</string>
+    <string name="app_language_system">Predeterminado del sistema</string>
     <string name="restart_launcher_q">¿Reiniciar Supernova?</string>
     <string name="restart_launcher_message">Los ajustes y la pantalla de inicio se cierran y se vuelven a abrir. No se pierde nada.</string>
     <string name="restart">Reiniciar</string>

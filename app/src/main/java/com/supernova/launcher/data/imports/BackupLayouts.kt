@@ -134,6 +134,7 @@ private object FavoritesLayout {
         // "rows x columns", then "subgrid" where icons sit on half cells.
         val desktop = BackupLayouts.size(prefs["desktop_grid"], 'x')
         val drawer = BackupLayouts.size(prefs["drawer_grid"], 'x')
+        val drawerLand = BackupLayouts.size(prefs["drawer_grid_land"], 'x')
         // "columns,rows" as the backup's own details state it, or as the
         // preferences remember it.
         val state = contents.info?.let(ProtoFields::parse)?.message(INFO_GRID)
@@ -147,6 +148,8 @@ private object FavoritesLayout {
             pageCount = prefs["workspace_screen_count"]?.toIntOrNull(),
             drawerCols = drawer?.second ?: settings["drawer_columns"],
             drawerRows = drawer?.first,
+            drawerColsLand = drawerLand?.second,
+            drawerRowsLand = drawerLand?.first,
             folderCols = settings["folder_columns"],
             subgrid = prefs["desktop_grid"]?.contains("subgrid") == true
         )

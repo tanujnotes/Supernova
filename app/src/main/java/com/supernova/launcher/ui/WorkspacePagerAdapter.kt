@@ -140,6 +140,10 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
 
     fun isAddPage(position: Int): Boolean = addSlot && realPage(position) == pageCount
 
+    // While looping, the last position of each copy scrolls onto the next
+    // copy's first page: the wrap from the last page round to the first.
+    fun wrapsAfter(position: Int): Boolean = looping && realPage(position) == span - 1
+
     // Target position for a programmatic jump to a real page: the middle copy
     // while looping, the page itself otherwise.
     fun centerPosition(realPage: Int): Int {

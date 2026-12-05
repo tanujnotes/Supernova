@@ -180,6 +180,10 @@
     <string name="drawer_grid">Drawer grid</string>
     <string name="drawer_grid_value">%1$s × %2$s</string>
     <string name="drawer_grid_rows_note">Rows share out the drawer\'s height; Auto keeps rows close together</string>
+    <string name="drawer_grid_value_land">%1$s, landscape %2$s</string>
+    <string name="drawer_grid_land_note">Landscape at Auto uses the portrait grid, widened to fit</string>
+    <string name="grid_portrait">Portrait</string>
+    <string name="grid_landscape">Landscape</string>
     <string name="drawer_auto_keyboard">Show keyboard when opened</string>
     <string name="drawer_swipe_indicator">Swipe indicator</string>
     <string name="drawer_swipe_indicator_summary">Place a small arrow above the dock</string>
@@ -1176,6 +1180,9 @@
     <!-- The root list sits under the Supernova header (#360); Backup keeps the long form. -->
     <string name="restart_link">Restart</string>
     <string name="restart_supernova_subtitle">Close and reopen the launcher</string>
+    <!-- Settings > Language (#462): Supernova's own language, or the phone's. -->
+    <string name="app_language">Language</string>
+    <string name="app_language_system">System default</string>
     <string name="restart_launcher_q">Restart Supernova?</string>
     <string name="restart_launcher_message">Settings and the home screen close and open again. Nothing is lost.</string>
     <string name="restart">Restart</string>

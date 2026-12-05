@@ -784,11 +784,22 @@ object SettingsCatalogue {
                     R.string.drawer_grid,
                     subtitle = { prefs ->
                         val auto = context.getString(R.string.drawer_columns_auto)
-                        context.getString(
+                        fun grid(rows: Int, cols: Int) = context.getString(
                             R.string.drawer_grid_value,
-                            prefs.drawerRows.takeIf { it > 0 }?.toString() ?: auto,
-                            prefs.drawerColumns.takeIf { it > 0 }?.toString() ?: auto
+                            rows.takeIf { it > 0 }?.toString() ?: auto,
+                            cols.takeIf { it > 0 }?.toString() ?: auto
                         )
+                        val portrait = grid(prefs.drawerRows, prefs.drawerColumns)
+                        // The landscape grid (#472) shows once it is set.
+                        if (prefs.drawerRowsLand > 0 || prefs.drawerColumnsLand > 0) {
+                            context.getString(
+                                R.string.drawer_grid_value_land,
+                                portrait,
+                                grid(prefs.drawerRowsLand, prefs.drawerColumnsLand)
+                            )
+                        } else {
+                            portrait
+                        }
                     },
                     onClick = actions.pickDrawerGrid
                 ).hiddenWhen { dependsOn(R.string.drawer_style, it.drawerStyle == DrawerStyle.VERTICAL_LIST) },
