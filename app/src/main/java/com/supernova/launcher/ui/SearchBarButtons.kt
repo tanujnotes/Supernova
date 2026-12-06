@@ -106,8 +106,11 @@ object SearchBarButtons {
         return view
     }
 
-    fun dateText(context: Context): String =
-        com.supernova.launcher.AppFormat.date(context, System.currentTimeMillis(), com.supernova.launcher.AppFormat.MONTH_DAY)
+    fun dateText(context: Context): String = com.supernova.launcher.AppFormat.date(
+        context,
+        System.currentTimeMillis(),
+        com.supernova.launcher.AppFormat.MONTH_DAY
+    )
 
     // What a tap on [anchor] does. Each is blind-started: a missing handler
     // just no-ops. With [prefs] the store button can offer a menu of stores.

@@ -233,6 +233,8 @@ class SearchResultsAdapter(
         notifyRowsChanged()
     }
 
+    // The current prefs ride with every submit so the rows can't go stale (#484).
+    @Suppress("LongParameterList")
     fun submitZeroState(
         prefs: LauncherPrefs,
         shortcuts: List<SuggestedShortcuts.Pill>,
