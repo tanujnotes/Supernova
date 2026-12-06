@@ -2,11 +2,9 @@
 
 #### Infinitely Customizable Android Homescreen.
 
-All the features you love from other launchers, without the things you hate.
+All the features you love from other launchers, without the things you hate. No ads. No tracking. Free and open source.
 
-**No ads. No tracking. Free and open source, forever.**
-
-Import your settings from Lawnchair, Nova or Smart Launcher to get started quickly.
+You can import your settings from Lawnchair, Nova or Smart Launcher to get started quickly.
 
 [<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png"
     alt="Get it on F-Droid"
@@ -15,7 +13,7 @@ Import your settings from Lawnchair, Nova or Smart Launcher to get started quick
 ### Install
 * [F-Droid](https://f-droid.org/packages/com.supernova.launcher)
 * [Download APK](https://github.com/tanujnotes/Supernova/releases)
-* Play Store: Coming soon!
+* Play Store: Currently under testing. Releasing this month.
 
 ### Translate
 * Help translate Supernova: see [TRANSLATING.md](TRANSLATING.md).
