@@ -197,7 +197,7 @@ class FolderPopup(private val context: Context) {
         if (showTitle && showCount) {
             // Kept to the folder's contents as apps leave or are added.
             fun showCount() {
-                binding.folderCount.text = java.text.NumberFormat.getIntegerInstance().format(adapter.itemCount)
+                binding.folderCount.text = com.supernova.launcher.AppFormat.number(context, adapter.itemCount)
             }
             binding.folderCount.visibility = View.VISIBLE
             showCount()

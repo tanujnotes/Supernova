@@ -71,6 +71,8 @@ object ThemeEngine {
         if (night == appliedNight) return
         appliedNight = night
         AppCompatDelegate.setDefaultNightMode(night)
+        // AppCompat re-applies the app language with it (#485).
+        com.supernova.launcher.AppLanguage.keepPhoneDefault(app)
     }
 
     // Whether the launcher is dark under these prefs right now, from the

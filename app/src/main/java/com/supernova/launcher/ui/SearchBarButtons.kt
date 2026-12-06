@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.provider.CalendarContract
-import android.text.format.DateUtils
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -107,10 +106,8 @@ object SearchBarButtons {
         return view
     }
 
-    fun dateText(context: Context): String = DateUtils.formatDateTime(
-        context, System.currentTimeMillis(),
-        DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH or DateUtils.FORMAT_NO_YEAR
-    )
+    fun dateText(context: Context): String =
+        com.supernova.launcher.AppFormat.date(context, System.currentTimeMillis(), com.supernova.launcher.AppFormat.MONTH_DAY)
 
     // What a tap on [anchor] does. Each is blind-started: a missing handler
     // just no-ops. With [prefs] the store button can offer a menu of stores.

@@ -1990,10 +1990,9 @@ class SettingsActivity : AppCompatActivity() {
             Toast.makeText(this, R.string.no_auto_backups, Toast.LENGTH_SHORT).show()
             return
         }
-        val format = java.text.DateFormat.getDateTimeInstance()
         val labels = backups.map { file ->
             val stamp = file.name.removePrefix("layout-").removeSuffix(".json").substringBefore('-').toLongOrNull()
-            if (stamp != null) format.format(java.util.Date(stamp)) else file.name
+            if (stamp != null) AppFormat.dateTime(this, stamp) else file.name
         }.toTypedArray()
 
         showChoice(R.string.auto_backups, labels, -1) { which ->

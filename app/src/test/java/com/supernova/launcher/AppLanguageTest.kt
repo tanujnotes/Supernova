@@ -55,4 +55,12 @@ class AppLanguageTest {
         val names = AppLanguage.LANGUAGES.map { it.name }
         assertEquals(names.sortedWith(java.text.Collator.getInstance(java.util.Locale.ROOT)), names)
     }
+
+    @Test
+    fun `the process default goes back to the phone's only when it differs (#485)`() {
+        val phone = java.util.Locale.forLanguageTag("nl-NL")
+        assertEquals(true, AppLanguage.needsReset(java.util.Locale.GERMAN, phone))
+        assertEquals(false, AppLanguage.needsReset(java.util.Locale.forLanguageTag("nl-NL"), phone))
+        assertEquals(false, AppLanguage.needsReset(java.util.Locale.GERMAN, null))
+    }
 }

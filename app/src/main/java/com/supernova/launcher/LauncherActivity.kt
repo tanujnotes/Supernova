@@ -758,6 +758,8 @@ class LauncherActivity :
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
+        // AppCompat re-applied the app language as the process default (#485).
+        AppLanguage.keepPhoneDefault(this)
         val moved = newConfig.orientation != lastConfigOrientation ||
             newConfig.screenWidthDp != lastConfigWidthDp ||
             newConfig.screenHeightDp != lastConfigHeightDp
@@ -1037,6 +1039,9 @@ class LauncherActivity :
 
     override fun onStart() {
         super.onStart()
+        // Before the widgets start: AppCompat's onStart made the app
+        // language the process default (#485; Android 9 has no post-start).
+        AppLanguage.keepPhoneDefault(this)
         MainStallWatch.start()
         startedSinceResume = true
         widgets.startListening()

@@ -234,7 +234,7 @@ class PageDragController(
         val source = host.pageView(page)
         if (source == null || source.width <= 0 || source.height <= 0) {
             return TextView(context).apply {
-                text = java.text.NumberFormat.getInstance().format(page + 1)
+                text = com.supernova.launcher.AppFormat.number(context, page + 1)
                 gravity = Gravity.CENTER
                 setTextColor(android.graphics.Color.WHITE)
                 textSize = PLACEHOLDER_SP

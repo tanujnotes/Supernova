@@ -1870,7 +1870,7 @@ object SettingsCatalogue {
                             ?.let {
                                 context.getString(
                                     R.string.auto_backups_latest,
-                                    java.text.DateFormat.getDateTimeInstance().format(java.util.Date(it))
+                                    com.supernova.launcher.AppFormat.dateTime(context, it)
                                 )
                             }
                             ?: context.getString(R.string.no_auto_backups)
@@ -2081,7 +2081,7 @@ object SettingsCatalogue {
             set(java.util.Calendar.HOUR_OF_DAY, minute / 60)
             set(java.util.Calendar.MINUTE, minute % 60)
         }
-        return android.text.format.DateFormat.getTimeFormat(context).format(time.time)
+        return com.supernova.launcher.AppFormat.time(context, time.timeInMillis)
     }
 
     // The per-context label block (B3/B4): a customize toggle plus the four
