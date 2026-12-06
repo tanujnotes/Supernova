@@ -26,6 +26,8 @@
     <!-- View tag: the app a drawer icon view shows, or is waiting for while
          its icon renders off the main thread (AppDrawerAdapter.bindIcon). -->
     <item name="tag_icon_app" type="id" />
+    <!-- View tag: the hold-to-repeat a stepper button runs (Steppers). -->
+    <item name="tag_stepper_repeat" type="id" />
     <!-- View tag: the nudge an icon's swipe is playing (IconSwipeNudge). -->
     <item name="tag_swipe_nudge" type="id" />
     <!-- Accessibility actions on a home screen icon: a move without a drag
