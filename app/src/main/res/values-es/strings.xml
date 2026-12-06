@@ -835,6 +835,8 @@
     <string name="search_bar_chip_assistant">Asistente</string>
     <string name="search_bar_chip_date">Fecha</string>
     <string name="drawer_search_global">La búsqueda del cajón abre la búsqueda global</string>
+    <string name="drawer_keyboard_turns_off_global">Esto también desactiva «La búsqueda del cajón abre la búsqueda global», para que puedas escribir en la barra de búsqueda del propio cajón. Si vuelves a activarlo, el teclado dejará de abrirse con el cajón.</string>
+    <string name="turn_on">Activar</string>
     <string name="search_web_for">Buscar “%2$s” en %1$s</string>
     <string name="search_demo_calc">12 × 8 = 96</string>
     <string name="search_demo_shortcut">Acceso directo de la app</string>

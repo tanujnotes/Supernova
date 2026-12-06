@@ -817,6 +817,8 @@
     <string name="search_bar_chip_assistant">Assistent</string>
     <string name="search_bar_chip_date">Datum</string>
     <string name="drawer_search_global">Drawer-Suche öffnet die globale Suche</string>
+    <string name="drawer_keyboard_turns_off_global">Damit wird auch „Drawer-Suche öffnet die globale Suche“ ausgeschaltet, sodass du in der Suchleiste des Drawers tippen kannst. Schaltest du das wieder ein, öffnet sich die Tastatur nicht mehr mit dem Drawer.</string>
+    <string name="turn_on">Einschalten</string>
     <string name="search_web_for">„%2$s“ mit %1$s suchen</string>
     <string name="search_demo_calc">12 × 8 = 96</string>
     <string name="search_demo_shortcut">App-Verknüpfung</string>

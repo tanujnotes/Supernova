@@ -853,6 +853,8 @@
     <string name="search_bar_chip_assistant">Asystent</string>
     <string name="search_bar_chip_date">Data</string>
     <string name="drawer_search_global">Wyszukiwanie w menu otwiera wyszukiwanie globalne</string>
+    <string name="drawer_keyboard_turns_off_global">To wyłączy też „Wyszukiwanie w menu otwiera wyszukiwanie globalne”, aby można było pisać w pasku wyszukiwania menu. Po ponownym włączeniu tej opcji klawiatura przestanie otwierać się razem z menu.</string>
+    <string name="turn_on">Włącz</string>
     <string name="search_web_for">Szukaj w %1$s frazy „%2$s”</string>
     <string name="search_demo_calc">12 × 8 = 96</string>
     <string name="search_demo_shortcut">Skrót aplikacji</string>

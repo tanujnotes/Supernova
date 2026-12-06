@@ -85,6 +85,9 @@ object SettingsCatalogue {
         val editHiddenApps: () -> Unit = {},
         val editSearchChips: () -> Unit = {},
         val pickDrawerGrid: () -> Unit = {},
+        // Show keyboard turned on while the drawer field opens global
+        // search: asks to turn that off (#482).
+        val confirmDrawerKeyboard: () -> Unit = {},
         val editFolderIcon: () -> Unit = {},
         val editBadgedApps: () -> Unit = {},
         val postTestBadge: () -> Unit = {},
@@ -803,10 +806,21 @@ object SettingsCatalogue {
                     },
                     onClick = actions.pickDrawerGrid
                 ).hiddenWhen { dependsOn(R.string.drawer_style, it.drawerStyle == DrawerStyle.VERTICAL_LIST) },
+                // A field that hands its taps to global search takes no
+                // typing, so no keyboard comes with the drawer: the switch
+                // reads off then. Turning it on asks to make the field the
+                // drawer's own again (#482).
                 SettingItem.Toggle(
                     R.string.drawer_auto_keyboard,
-                    get = { it.drawerAutoKeyboard },
-                    set = { viewModel.set(Pref.drawerAutoKeyboard, it) }
+                    get = { it.drawerAutoKeyboard && !SearchBarPrefs.drawerBar(it).globalOnTap },
+                    set = { on ->
+                        val global = SearchBarPrefs.drawerBar(viewModel.state.value.prefs).globalOnTap
+                        if (on && global) {
+                            actions.confirmDrawerKeyboard()
+                        } else {
+                            viewModel.set(Pref.drawerAutoKeyboard, on)
+                        }
+                    }
                 ).blockedWhen {
                     R.string.needs_drawer_search_bar.takeUnless { _ ->
                         SearchBarConfig.decode(it.searchBarConfig).drawer.enabled
