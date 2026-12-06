@@ -65,6 +65,24 @@ class SourceRulesTest {
     }
 
     @Test
+    fun `lazy members come before the first init block`() {
+        // A delegate declared below init is still null while init runs, and
+        // so is it for a coroutine init starts on another thread: the startup
+        // scan crashed that way. Declare it above the first init.
+        val init = Regex("""^ {4}init \{""", RegexOption.MULTILINE)
+        val lazy = Regex("""^ {4}(?:private |internal |protected )?va[lr] (\w+)[^\n]* by lazy""", RegexOption.MULTILINE)
+        val late = kotlin.flatMap { file ->
+            val text = file.readText()
+            val firstInit = init.find(text)?.range?.first ?: return@flatMap emptyList()
+            lazy.findAll(text).filter { it.range.first > firstInit }
+                .map { "${file.rel()}: ${it.groupValues[1]}" }.toList()
+        }
+        // Reached only from runnables posted to the main thread, after construction.
+        val allowed = listOf("ui/DrawerController.kt: homeViews", "ui/DrawerController.kt: pagerAdapter")
+        assertEquals("declare lazy members above the first init block", allowed, late)
+    }
+
+    @Test
     fun `label sorts go through LabelOrder`() {
         // Lowercase code-point order puts accented names after Z; LabelOrder
         // uses the locale's collator.
