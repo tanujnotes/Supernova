@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Launcher-action icon, built as Supernova's own icons are: the icon paper
      behind a glyph split like the logo's spark, the whole glyph painted blue
-     and its top half laid over it in red. An adaptive icon, so it takes the
+     and its upper-right half, cut on the logo's diagonal, laid over it in red. An adaptive icon, so it takes the
      icon shape, glass and shadow as any other does. -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt">
@@ -22,7 +22,7 @@
                         android:fillColor="#3F72AF"
                         android:pathData="M10,20v-6h4v6h5v-8h3L12,3 2,12h3v8z" />
                     <group>
-                        <clip-path android:pathData="M0,0H24V12H0Z" />
+                        <clip-path android:pathData="M0,0H24V18.93L0,5.07Z" />
                         <path
                             android:fillColor="#D4574B"
                             android:pathData="M10,20v-6h4v6h5v-8h3L12,3 2,12h3v8z" />

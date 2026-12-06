@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Launcher-action icon for a position inside a folder: a folder glyph,
      built as the other action tiles are - the icon paper behind a glyph
-     painted blue, its top half laid over it in red. An adaptive icon, so it
+     painted blue, its diagonal upper-right half laid over it in red. An adaptive icon, so it
      takes the icon shape, glass and shadow as any other does. -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt">
@@ -22,7 +22,7 @@
                         android:fillColor="#3F72AF"
                         android:pathData="M10,4H4C2.9,4 2,4.9 2,6v12c0,1.1 0.9,2 2,2h16c1.1,0 2,-0.9 2,-2V8c0,-1.1 -0.9,-2 -2,-2h-8l-2,-2z" />
                     <group>
-                        <clip-path android:pathData="M0,0H24V12H0Z" />
+                        <clip-path android:pathData="M0,0H24V18.93L0,5.07Z" />
                         <path
                             android:fillColor="#D4574B"
                             android:pathData="M10,4H4C2.9,4 2,4.9 2,6v12c0,1.1 0.9,2 2,2h16c1.1,0 2,-0.9 2,-2V8c0,-1.1 -0.9,-2 -2,-2h-8l-2,-2z" />
