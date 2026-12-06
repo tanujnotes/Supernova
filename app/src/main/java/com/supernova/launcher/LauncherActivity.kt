@@ -1684,11 +1684,18 @@ class LauncherActivity :
             afterLaunch = {},
             dismiss = { hideDrawer() }
         )
-        // The home bar opens the drawer, not the search window: the drawer
+        // Immersive search (the default): the home bar opens the drawer, which
         // arrives with its own field focused and the keyboard up, whatever
-        // the drawer's keyboard setting. The bar's search chip and the
-        // gestures still reach the global overlay.
-        binding.desktopSearchBar.onTap = { openDrawer(forSearch = true) }
+        // the drawer's keyboard setting. Window search: the bar opens the
+        // search window over the home screen instead (#488). The bar's
+        // search chip and the gestures reach the search window either way.
+        binding.desktopSearchBar.onTap = {
+            if (viewModel.state.value.prefs.searchWindowMode == com.supernova.launcher.data.SearchWindowMode.WINDOW) {
+                search.open()
+            } else {
+                openDrawer(forSearch = true)
+            }
+        }
         binding.desktopSearchBar.prefs = { viewModel.state.value.prefs }
         binding.desktopSearchBar.onLongPress = { anchor -> showSearchBarMenu(anchor) }
     }
