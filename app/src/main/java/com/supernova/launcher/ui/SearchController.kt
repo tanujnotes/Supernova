@@ -458,9 +458,8 @@ class SearchController(
     }
 
     private fun submitResults(surface: Surface, query: String) {
-        surface.adapter.submitResults(
-            surface.lastResults, query, topHit(surface, query), viewModel.state.value.prefs.searchAppsOneRow
-        )
+        val prefs = viewModel.state.value.prefs
+        surface.adapter.submitResults(surface.lastResults, query, topHit(surface, query), prefs, prefs.searchAppsOneRow)
     }
 
     // The list's colors and column count, per surface and only when the
@@ -481,7 +480,7 @@ class SearchController(
         val plate = styles.of(SurfaceId.DRAWER)
         val cards = styles.of(SurfaceId.CARDS)
         surface.adapter.columns = columns
-        surface.adapter.setAppearance(prefs, plate.accent, plate.text, cards.surface, cards.text)
+        surface.adapter.setAppearance(plate.accent, plate.text, cards.surface, cards.text)
         surface.cards?.setAppearance(cards.surface, cards.text, cards.accent)
     }
 
@@ -653,7 +652,9 @@ class SearchController(
         }
         val surface = overlaySurface ?: return
         styleSurface(surface)
-        surface.adapter.submitZeroState(shortcuts, frequent, allApps, folders, recentQueries)
+        surface.adapter.submitZeroState(
+            viewModel.state.value.prefs, shortcuts, frequent, allApps, folders, recentQueries
+        )
     }
 
     private fun openContact(contact: SearchResult.Contact) {
