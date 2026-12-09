@@ -28,6 +28,14 @@ object WorkProfiles {
     fun <U> privateSpace(profiles: List<U>, self: U, isPrivate: (U) -> Boolean): U? =
         profiles.firstOrNull { it != self && isPrivate(it) }
 
+    // Whether a private profile is a private space the launcher can show.
+    // Samsung builds its Secure Folder as one on One UI 8 but lists none of
+    // its apps to other launchers, so its section stayed empty with dead
+    // buttons (#499). A locked private space lists nothing either, so
+    // elsewhere a locked one still counts; on Samsung only one with apps.
+    fun isShownSpace(listsApps: Boolean, locked: Boolean, samsung: Boolean): Boolean =
+        listsApps || (locked && !samsung)
+
     fun <U> workUsers(profiles: List<U>, self: U, privateSpace: U?, isWork: (U) -> Boolean): List<U> =
         profiles.filter { it != self && it != privateSpace && isWork(it) }
 
