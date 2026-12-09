@@ -840,12 +840,12 @@ class DrawerController(
             0,
             context.dp(12) + listInset + bottomPad
         )
-        // The 56dp field: 16dp over it, 10dp under it.
+        // The 56dp field: 16dp over it, 12dp under it.
         binding.drawerSearchRow.setPadding(
             context.dp(16),
             context.dp(16),
             context.dp(16),
-            context.dp(10) + if (rowOnNavBar) barInsets.bottom else 0
+            context.dp(12) + if (rowOnNavBar) barInsets.bottom else 0
         )
         val tabsAtBottom = sheet.indexOfChild(binding.drawerTabs) == sheet.childCount - 1
         binding.drawerTabs.setPadding(0, 0, 0, if (tabsAtBottom) barInsets.bottom else 0)
@@ -3334,8 +3334,8 @@ class DrawerController(
         // The search field's end inset alone, and beside its action buttons
         // (36dp, padded), which sit inside it.
         const val FIELD_END_DP = 16
-        // The row at rest away from the navigation bar: 16 + the 56dp field + 10.
-        const val SEARCH_ROW_HEIGHT_DP = 82
+        // The row at rest away from the navigation bar: 16 + the 56dp field + 12.
+        const val SEARCH_ROW_HEIGHT_DP = 84
         // How far in from the list's top and bottom edges its rows fade.
         const val LIST_FADE_DP = 32
         const val FIELD_END_WITH_BUTTONS_DP = 4
