@@ -415,7 +415,10 @@ class SearchController(
                 userForSerial = { viewModel.appCatalog().userForSerial(it) },
                 iconOf = { viewModel.appCatalog().shortcutIcon(it) },
                 searchableApps = { viewModel.searchableApps() },
-                nonDefaultApps = { com.supernova.launcher.search.NonDefaultApps.of(context.applicationContext) }
+                nonDefaultApps = { com.supernova.launcher.search.NonDefaultApps.of(context.applicationContext) },
+                homeShortcuts = {
+                    viewModel.state.value.model.items.mapNotNullTo(HashSet(), ShortcutSearchProvider::homeKey)
+                }
             ),
             ContactSearchProvider(context.applicationContext) {
                 viewModel.state.value.prefs.searchContactCards
