@@ -1202,7 +1202,10 @@ class LauncherActivity :
         // Gestures observe every event without consuming it, so drags, page
         // swipes and icon taps keep working underneath - until a swipe up or
         // down runs mid-stream: the views are cancelled and it takes the rest.
-        if (ev.actionMasked == MotionEvent.ACTION_DOWN) gestureDetector.moveSwipesAllowed = !inGestureStrip(ev)
+        if (ev.actionMasked == MotionEvent.ACTION_DOWN) {
+            gestureDetector.moveSwipesAllowed = !inGestureStrip(ev)
+            gestureDetector.moveSwipeDownAllowed = !inOneHandedZone(ev)
+        }
         gestureDetector.onTouchEvent(ev)
         if (gestureDetector.takeSwipedMidStream()) return takeStreamForSwipe(ev)
         trackDockSwipe(ev)
@@ -1400,6 +1403,19 @@ class LauncherActivity :
         val inset = ViewCompat.getRootWindowInsets(binding.root)
             ?.getInsets(WindowInsetsCompat.Type.mandatorySystemGestures())?.bottom ?: 0
         return inset > 0 && ev.y >= binding.root.height - inset
+    }
+
+    // A press low enough to start Android's one-handed mode, a swipe down
+    // to the bottom edge with gesture navigation. The system takes that swipe
+    // only once it has gone some way, from a band taller than the home bar's
+    // strip (AOSP's larger gesture height, 80dp), so a swipe down run
+    // mid-move from there beat it and both ran (#476).
+    private fun inOneHandedZone(ev: MotionEvent): Boolean {
+        val strip = ViewCompat.getRootWindowInsets(binding.root)
+            ?.getInsets(WindowInsetsCompat.Type.mandatorySystemGestures())?.bottom ?: 0
+        if (strip <= 0) return false
+        val zone = maxOf(strip, (ONE_HANDED_ZONE_DP * resources.displayMetrics.density).toInt())
+        return ev.y >= binding.root.height - zone
     }
 
     private fun drawerPullAllowed(ev: MotionEvent): Boolean {
@@ -5717,6 +5733,8 @@ class LauncherActivity :
 
         // Same vertical bias the gesture detector uses for swipe-up/down.
         private const val DRAWER_PULL_BIAS = 1.2f
+        // The band at the bottom where one-handed mode's swipe can start.
+        private const val ONE_HANDED_ZONE_DP = 80f
         // How long the Circle takes to fill the screen before the app opens.
         private const val CIRCLE_FILL_MS = 280L
         // How long a folder member action waits for its change to be saved.
