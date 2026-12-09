@@ -1,6 +1,8 @@
 package com.supernova.launcher.ui
 
 import android.appwidget.AppWidgetProviderInfo
+import android.content.Context
+import android.content.res.ColorStateList
 import android.os.Build
 import android.view.View
 import android.widget.FrameLayout
@@ -272,6 +274,7 @@ class HomeEditController(
         androidx.core.view.WindowInsetsControllerCompat(activity.window, binding.root)
             .isAppearanceLightNavigationBars =
             androidx.core.graphics.ColorUtils.calculateLuminance(surface) > LIGHT_SURFACE
+        paintSheetInk(WidgetPickerSheet.readableContext(activity, surface))
 
         binding.editWidgetSearch.setText("")
         behavior.state = BottomSheetBehavior.STATE_COLLAPSED
@@ -291,6 +294,30 @@ class HomeEditController(
                 WidgetPickerGroups.build(activity, cellWidth, cellHeight, cols, rows, icons = icons)
             }
             if (isOpen) adapter.submit(listOf(own) + apps, expandAll = false)
+        }
+    }
+
+    // The sheet's text and icons in the shade that reads on its color, as
+    // the standalone picker's (#498). Rows made for another shade are made
+    // again.
+    private fun paintSheetInk(ink: Context) {
+        val primary = ink.getColor(R.color.textPrimary)
+        val secondary = ink.getColor(R.color.textSecondary)
+        androidx.core.widget.ImageViewCompat.setImageTintList(binding.editWidgetIcon, ColorStateList.valueOf(primary))
+        binding.editWidgetTitle.setTextColor(primary)
+        binding.editWidgetSearch.setTextColor(primary)
+        binding.editWidgetSearch.setHintTextColor(secondary)
+        androidx.core.widget.TextViewCompat.setCompoundDrawableTintList(
+            binding.editWidgetSearch, ColorStateList.valueOf(secondary)
+        )
+        binding.editWidgetNoMatches.setTextColor(secondary)
+        val uiMode = ink.resources.configuration.uiMode
+        if (adapter.inflationContext?.resources?.configuration?.uiMode != uiMode) {
+            adapter.inflationContext = ink
+            val list = binding.editWidgetRecycler
+            list.adapter = null
+            list.recycledViewPool.clear()
+            list.adapter = adapter
         }
     }
 
