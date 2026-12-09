@@ -3374,8 +3374,8 @@ class LauncherActivity :
     // The configurable extra rows (popupItemsHome/popupItemsDrawer). HIDE is
     // added by the drawer menu itself so it keeps its historical position.
     private fun addExtraRows(menu: SupernovaPopupMenu, extras: Set<PopupExtraRow>, app: LaunchableApp) {
-        // Opens the app's market:// page, which any installed store can
-        // take, so the row names no store.
+        // Opens the app's page in the store that installed it, or a
+        // market:// page any store can take, so the row names no store.
         if (PopupExtraRow.PLAY_STORE in extras) {
             menu.addRow(getString(R.string.popup_row_store), R.drawable.ic_menu_store) {
                 openPlayStore(app.packageName)
@@ -4201,11 +4201,7 @@ class LauncherActivity :
     }
 
     private fun openPlayStore(packageName: String) {
-        runCatching {
-            startActivity(
-                Intent(Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=$packageName"))
-            )
-        }.onFailure {
+        if (!com.supernova.launcher.ui.AppStores.showApp(this, packageName)) {
             openUri("https://play.google.com/store/apps/details?id=$packageName")
         }
     }

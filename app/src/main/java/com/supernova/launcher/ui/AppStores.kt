@@ -33,6 +33,43 @@ object AppStores {
         )
     }
 
+    // Show in store: the app's page in the store that installed it (#497),
+    // so an F-Droid or Aurora app opens there rather than in the Play Store.
+    // A store without market:// pages (Obtainium) is opened as itself. An
+    // app the system installer put on (a downloaded APK) or adb did keeps
+    // the market:// link any store may take. False when nothing opened.
+    fun showApp(context: Context, packageName: String): Boolean {
+        val details = "market://details?id=$packageName".toUri()
+        val installer = installerOf(context, packageName)
+        val attempts = listOfNotNull(
+            installer?.let { Intent(Intent.ACTION_VIEW, details).setPackage(it) },
+            installer?.let(context.packageManager::getLaunchIntentForPackage),
+            Intent(Intent.ACTION_VIEW, details)
+        )
+        return attempts.any { intent ->
+            runCatching { context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
+        }
+    }
+
+    // The installing package rather than the initiating one: a downloaded
+    // APK is initiated by the file manager that opened it.
+    private fun installerOf(context: Context, packageName: String): String? {
+        val pm = context.packageManager
+        val installer = runCatching {
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+                pm.getInstallSourceInfo(packageName).installingPackageName
+            } else {
+                @Suppress("DEPRECATION")
+                pm.getInstallerPackageName(packageName)
+            }
+        }.getOrNull()
+        return installer?.takeUnless {
+            it in NOT_STORES || it.endsWith(".packageinstaller") || it == context.packageName
+        }
+    }
+
+    private val NOT_STORES = setOf("com.android.shell", "android")
+
     // The store button: opens the only store installed, or a menu of them
     // when there are several. Without prefs to style the menu, the first.
     fun open(anchor: View, prefs: LauncherPrefs?) {
