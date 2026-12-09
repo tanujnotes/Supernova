@@ -1,0 +1,9 @@
+A new logo, widget taps fixed on Android 17, and lower battery use.
+
+- New six-point logo
+- Widget taps open their app again on Android 17
+- Less battery and CPU: home stops redrawing on unchanged wallpaper colours
+- Two-finger swipes no longer misread as pinches, even over widgets
+- Status bar icons adapt to light and dark wallpapers
+- Icon shapes draw adaptive icons full size; labels keep their size
+- Supernova Settings no longer appears in other launchers
