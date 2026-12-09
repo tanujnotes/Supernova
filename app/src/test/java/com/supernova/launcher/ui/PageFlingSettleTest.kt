@@ -24,9 +24,21 @@ class PageFlingSettleTest {
     }
 
     @Test
-    fun aSlowReleaseNeverTakesLongerThanBefore() {
-        assertEquals(300, duration(480, 800f))
-        assertEquals(300, duration(1080, 0f))
+    fun aSlowFlingSettlesAtTheClassicPace() {
+        // 800px/s is ~300dp/s here: over the old 300ms ceiling, under the snap.
+        val ms = duration(480, 800f)
+        assertTrue("was $ms", ms in 450..650)
+    }
+
+    @Test
+    fun aReleaseUnderTheFlingSpeedTakesThePageSnap() {
+        assertEquals(750, duration(480, 300f))
+        assertEquals(750, duration(1080, 0f))
+    }
+
+    @Test
+    fun noSettleOutlastsThePageSnap() {
+        assertTrue(duration(1080, 700f) <= 750)
     }
 
     @Test

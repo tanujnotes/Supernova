@@ -10,11 +10,13 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-// Home page flings settle in a time that shrinks with the fling's speed, as
-// the classic launcher pager does (#188). ViewPager2's PagerSnapHelper settles
-// every fling in about 300ms however fast it was, so a quick flick sat ~100ms
-// behind; a slow release keeps that 300ms ceiling. The snap helper still
-// picks the target page and the distance; only the settle's timing changes.
+// Home page flings settle in the classic launcher pager's time.
+// A fling settles sooner the faster it was (#188): ViewPager2's
+// PagerSnapHelper settles every fling in about 300ms however fast it was, so
+// a quick flick sat ~100ms behind. A slow release takes the classic pager's
+// longer settle too, where that 300ms ceiling had the page race off from
+// under a slow finger (#501). The snap helper still picks the target page
+// and the distance; only the settle's timing changes.
 internal object PageFlingSettle {
     fun attach(recycler: RecyclerView) {
         val snap = recycler.onFlingListener as? SnapHelper ?: return
@@ -49,16 +51,21 @@ internal object PageFlingSettle {
         return true
     }
 
-    // The classic pager's snap time: the remaining distance, weighted toward
-    // half a page, over the fling's speed (never under a floor), times four;
-    // capped at PagerSnapHelper's own ~300ms so no settle gets slower.
+    // The classic pager's snap time: under its fling speed, a fixed page
+    // snap; otherwise the remaining distance, weighted toward half a page,
+    // over the fling's speed (never under a floor), times four.
     fun durationMs(distancePx: Int, pageSizePx: Int, velocityPxPerS: Float, density: Float): Int {
         if (distancePx <= 0 || pageSizePx <= 0) return 0
         val half = pageSizePx / 2f
         val ratio = (distancePx / (2f * half)).coerceAtMost(1f)
         val weighted = half + half * distanceInfluence(ratio)
         val speed = velocityPxPerS.coerceAtLeast(MIN_SNAP_VELOCITY_DP * density)
-        return (SNAP_FACTOR * (MS_PER_S * weighted / speed).roundToInt()).coerceAtMost(MAX_SETTLE_MS)
+        val flung = velocityPxPerS >= MIN_FLING_VELOCITY_DP * density
+        return if (flung) {
+            (SNAP_FACTOR * (MS_PER_S * weighted / speed).roundToInt()).coerceAtMost(PAGE_SNAP_MS)
+        } else {
+            PAGE_SNAP_MS
+        }
     }
 
     private fun distanceInfluence(ratio: Float): Float =
@@ -73,7 +80,8 @@ internal object PageFlingSettle {
     private const val MS_PER_S = 1000f
     private const val SNAP_FACTOR = 4
     private const val MIN_SNAP_VELOCITY_DP = 1500f
-    private const val MAX_SETTLE_MS = 300
+    private const val MIN_FLING_VELOCITY_DP = 250f
+    private const val PAGE_SNAP_MS = 750
     private const val HALF = 0.5f
     private const val INFLUENCE = 0.3f
 }
