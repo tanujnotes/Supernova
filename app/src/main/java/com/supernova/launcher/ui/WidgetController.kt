@@ -944,11 +944,12 @@ class WidgetController(
         else -> false
     }
 
-    fun isReconfigurable(item: LauncherItem): Boolean =
-        item.appWidgetId?.let(appWidgetManager::getAppWidgetInfo)?.let(WidgetFeatures::reconfigurable) == true
+    // Takes the widget id, so a feed widget card's menu offers it too (#417).
+    fun isReconfigurable(widgetId: Int?): Boolean =
+        widgetId?.let(appWidgetManager::getAppWidgetInfo)?.let(WidgetFeatures::reconfigurable) == true
 
-    fun openWidgetSettings(item: LauncherItem) {
-        val widgetId = item.appWidgetId ?: return
+    fun openWidgetSettings(widgetId: Int?) {
+        widgetId ?: return
         val opened = runCatching {
             appWidgetHost.startAppWidgetConfigureActivityForResult(
                 activity, widgetId, 0, REQUEST_RECONFIGURE_WIDGET, PendingStarts.options()

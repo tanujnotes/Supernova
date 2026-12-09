@@ -3772,9 +3772,9 @@ class LauncherActivity :
                 }
                 // The widget's own settings screen, for widgets that offer it
                 // after they are placed.
-                if (widgets.isReconfigurable(item)) {
+                if (widgets.isReconfigurable(item.appWidgetId)) {
                     menu.addRow(getString(R.string.widget_settings), R.drawable.ic_menu_edit) {
-                        widgets.openWidgetSettings(item)
+                        widgets.openWidgetSettings(item.appWidgetId)
                     }
                 }
                 val widgetLabel = item.appWidgetId?.let(widgets::label)
