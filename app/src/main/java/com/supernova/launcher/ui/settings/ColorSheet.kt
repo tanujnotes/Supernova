@@ -22,7 +22,10 @@ import java.util.Locale
 class ColorSheet(
     private val context: Context,
     private val palette: TonalPalette,
-    private val defaultColor: Int
+    private val defaultColor: Int,
+    // The opacity moves in steps of this many percent: the slider snaps to
+    // them and the minus and plus go one step.
+    private val opacityStep: Int = 1
 ) {
     private val binding = SheetStylePickerBinding.inflate(LayoutInflater.from(context))
     private val defaultOpacity = percent(defaultColor)
@@ -61,12 +64,13 @@ class ColorSheet(
             opacityMoved = false
             pick(ColorSpec())
         }
+        binding.opacitySeek.max = FULL / opacityStep
         binding.opacitySeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
                 if (!fromUser) return
-                opacity = progress
+                opacity = progress * opacityStep
                 opacityMoved = true
-                binding.opacityValue.text = context.getString(R.string.opacity_percent, progress)
+                binding.opacityValue.text = context.getString(R.string.opacity_percent, opacity)
                 renderStrip()
             }
 
@@ -88,11 +92,17 @@ class ColorSheet(
     // The opacity bar's minus and plus: a percent a tap, more while held,
     // and the pick goes out when the press ends.
     private fun stepOpacity(delta: Int): Boolean {
-        val target = (opacity + delta).coerceIn(0, FULL)
+        // From between two steps (a custom color's alpha), the next one.
+        val below = opacity / opacityStep * opacityStep
+        val target = when {
+            delta > 0 -> below + opacityStep
+            below < opacity -> below
+            else -> below - opacityStep
+        }.coerceIn(0, FULL)
         if (target == opacity) return false
         opacity = target
         opacityMoved = true
-        binding.opacitySeek.progress = target
+        binding.opacitySeek.progress = seekProgress()
         binding.opacityValue.text = context.getString(R.string.opacity_percent, target)
         renderStrip()
         return true
@@ -124,13 +134,15 @@ class ColorSheet(
         custom.show(rgb ?: defaultColor)
     }
 
+    private fun seekProgress() = Math.round(opacity / opacityStep.toFloat())
+
     private fun renderStrip() {
         binding.stripSurface.background = SurfaceShapes.background(color(), null, context.dp(STRIP_RADIUS_DP).toFloat())
     }
 
     private fun render() {
         renderStrip()
-        binding.opacitySeek.progress = opacity
+        binding.opacitySeek.progress = seekProgress()
         binding.opacityValue.text = context.getString(R.string.opacity_percent, opacity)
         StylePickerSheet.fillSwatches(context, binding, palette, { rgb != null && specColor(it) == rgb }, ::pick)
     }

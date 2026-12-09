@@ -960,6 +960,8 @@
     <string name="feed_card_colors">Цвета карточек</string>
     <string name="feed_edge_swipe">Открывать свайпом от левого края</string>
     <string name="feed_show_search">Строка поиска</string>
+    <string name="feed_bg_blur">Размытие фона</string>
+    <string name="feed_shade_color">Цвет затемнения</string>
     <string name="feed_show_media">Показывать во время воспроизведения</string>
     <string name="cards_media_title">Управление мультимедиа</string>
     <string name="feed_show_calendar">Показывать предстоящие события</string>

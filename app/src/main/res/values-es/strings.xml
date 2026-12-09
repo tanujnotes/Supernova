@@ -942,6 +942,8 @@
     <string name="feed_card_colors">Colores de las tarjetas</string>
     <string name="feed_edge_swipe">Abrir deslizando desde el borde izquierdo</string>
     <string name="feed_show_search">Barra de búsqueda</string>
+    <string name="feed_bg_blur">Desenfoque del fondo</string>
+    <string name="feed_shade_color">Color del sombreado</string>
     <string name="feed_show_media">Mostrar durante la reproducción multimedia</string>
     <string name="cards_media_title">Controles multimedia</string>
     <string name="feed_show_calendar">Mostrar los próximos eventos</string>

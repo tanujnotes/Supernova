@@ -942,6 +942,8 @@
     <string name="feed_card_colors">Couleurs des cartes</string>
     <string name="feed_edge_swipe">Ouvrir par un balayage depuis le bord gauche</string>
     <string name="feed_show_search">Barre de recherche</string>
+    <string name="feed_bg_blur">Flou de l\'arrière-plan</string>
+    <string name="feed_shade_color">Couleur de l\'ombrage</string>
     <string name="feed_show_media">Afficher pendant la lecture multimédia</string>
     <string name="cards_media_title">Commandes multimédia</string>
     <string name="feed_show_calendar">Afficher les événements à venir</string>

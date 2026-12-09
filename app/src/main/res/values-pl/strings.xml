@@ -960,6 +960,8 @@
     <string name="feed_card_colors">Kolory kart</string>
     <string name="feed_edge_swipe">Otwieraj przesunięciem od lewej krawędzi</string>
     <string name="feed_show_search">Pasek wyszukiwania</string>
+    <string name="feed_bg_blur">Rozmycie tła</string>
+    <string name="feed_shade_color">Kolor przyciemnienia</string>
     <string name="feed_show_media">Pokazuj, gdy odtwarzane są multimedia</string>
     <string name="cards_media_title">Sterowanie multimediami</string>
     <string name="feed_show_calendar">Pokazuj nadchodzące wydarzenia</string>

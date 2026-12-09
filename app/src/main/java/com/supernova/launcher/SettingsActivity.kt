@@ -56,11 +56,11 @@ import com.supernova.launcher.gesture.HomeButtonAction
 import com.supernova.launcher.notification.SupernovaNotificationListener
 import com.supernova.launcher.ui.Animations
 import com.supernova.launcher.ui.ChoiceMenu
-import com.supernova.launcher.ui.DrawerBlur
 import com.supernova.launcher.ui.FolderPreviewStyle
 import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.Steppers
+import com.supernova.launcher.ui.WindowBlur
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.followLauncherAnimations
 import com.supernova.launcher.ui.reason
@@ -147,7 +147,7 @@ class SettingsActivity : AppCompatActivity() {
     private var paneView: com.supernova.launcher.ui.settings.preview.SettingsPreviewView? = null
     // The drawer's Background blur on the preview: the window blurs the
     // wallpaper under it, which only the pane's hole lets through.
-    private val previewBlur by lazy { DrawerBlur(window) }
+    private val previewBlur by lazy { WindowBlur(window).source() }
     // The accent colour this activity was themed with (ThemeEngine.
     // applySettingsAccent); a different one recreates it, but not while a
     // style sheet is open, which the recreate would close mid-pick.
@@ -513,13 +513,13 @@ class SettingsActivity : AppCompatActivity() {
         adapter.onShowRow = ::showRow
 
         val actions = SettingsCatalogue.Actions(
-            pickColor = { title, current, default, onPick ->
+            pickColor = { title, current, default, opacityStep, onPick ->
                 val prefs = viewModel.state.value.prefs
                 val palette = com.supernova.launcher.ui.theme.PaletteFactory.resolve(
                     this, prefs.paletteSource, prefs.paletteSeed,
                     com.supernova.launcher.ui.theme.ThemeEngine.accentColor(this, prefs.accentColor)
                 )
-                ColorSheet(this, palette, default).show(title, current, onPick)
+                ColorSheet(this, palette, default, opacityStep).show(title, current, onPick)
             },
             pickChoice = {
                 if (it.preview != null) {

@@ -906,6 +906,8 @@
     <string name="feed_card_colors">卡片颜色</string>
     <string name="feed_edge_swipe">从左边缘滑动打开</string>
     <string name="feed_show_search">搜索栏</string>
+    <string name="feed_bg_blur">背景模糊</string>
+    <string name="feed_shade_color">遮罩颜色</string>
     <string name="feed_show_media">播放媒体时显示</string>
     <string name="cards_media_title">媒体控件</string>
     <string name="feed_show_calendar">显示即将到来的日程</string>

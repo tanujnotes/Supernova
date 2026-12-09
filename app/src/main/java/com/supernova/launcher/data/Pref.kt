@@ -139,8 +139,12 @@ object Pref {
     // Dock pages; the settings slider reads it too.
     const val DOCK_PAGES_MAX = 5
 
-    // Background blur is a percent; the settings slider and DrawerBlur read it.
-    const val DRAWER_BLUR_MAX = 100
+    // Background blur is a percent; the settings sliders and WindowBlur read it.
+    const val BG_BLUR_MAX = 100
+    // The feed page's shade while feedShadeColor is Default: black at half.
+    const val FEED_SHADE_DEFAULT = 0x80000000.toInt()
+    // Its opacity moves in fives, as the setting sliders do.
+    const val FEED_SHADE_STEP = 5
 
     private val specs = mutableListOf<PrefSpec<*>>()
     val all: List<PrefSpec<*>> get() = specs
@@ -224,7 +228,7 @@ object Pref {
     val drawerPaddingV = int("drawer_padding_v", 0..DESKTOP_PADDING_MAX)
     val drawerMatchDesktop = bool("drawer_match_desktop")
     val drawerBgOpacity = float("drawer_bg_opacity", 0f..1f)
-    val drawerBgBlur = int("drawer_bg_blur", 0..DRAWER_BLUR_MAX)
+    val drawerBgBlur = int("drawer_bg_blur", 0..BG_BLUR_MAX)
     val drawerFastScroller = bool("drawer_fast_scroller")
     val drawerPullToSearch = bool("drawer_pull_to_search")
     val drawerSwipeIndicator = bool("drawer_swipe_indicator")
@@ -347,6 +351,8 @@ object Pref {
     val feedEnabled = bool("feed_enabled")
     val feedEdgeSwipe = bool("feed_edge_swipe")
     val feedShowSearch = bool("feed_show_search")
+    val feedBgBlur = int("feed_bg_blur", 0..BG_BLUR_MAX)
+    val feedShadeColor = text("feed_shade_color")
     val feedBarButtons = text("feed_bar_buttons")
     val feedShowFrequent = bool("feed_show_frequent")
     val feedShowShortcuts = bool("feed_show_shortcuts")

@@ -1051,6 +1051,8 @@
     <string name="feed_card_colors">Card colors</string>
     <string name="feed_edge_swipe">Open with a left-edge swipe</string>
     <string name="feed_show_search">Search bar</string>
+    <string name="feed_bg_blur">Background blur</string>
+    <string name="feed_shade_color">Shade color</string>
     <string name="feed_show_media">Show when media is playing</string>
     <string name="cards_media_title">Media controls</string>
     <string name="feed_show_calendar">Show upcoming events</string>

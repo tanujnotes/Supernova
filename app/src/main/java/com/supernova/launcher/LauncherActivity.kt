@@ -177,6 +177,9 @@ class LauncherActivity :
     private var drawerKeptBehindLaunch = false
     // Circle's and Adaptive icon's launcher-side part (launchWithAnimation).
     private val launchPrelude by lazy { com.supernova.launcher.ui.LaunchPrelude(binding.root) }
+    // The wallpaper's blur behind the drawer and the feed: one per window,
+    // each page holding a source of its own.
+    private val windowBlur by lazy { com.supernova.launcher.ui.WindowBlur(window) }
     // Custom cards on every surface that shows them: one look, one way to
     // launch, edit and pin.
     private val cards by lazy {
@@ -1616,7 +1619,7 @@ class LauncherActivity :
         drawer = DrawerController(
             binding = binding,
             viewModel = viewModel,
-            window = window,
+            wallpaperBlur = windowBlur.source(),
             decorateIcon = { icon, app -> itemIcons.withBadge(icon, app.packageName, app.className, app.userSerial) },
             onAppClick = { view, app -> launchApp(app, view) },
             onAppLongPress = ::longPressNewApp,
@@ -1884,6 +1887,7 @@ class LauncherActivity :
 
             }
         )
+        feed.wallpaperBlur = windowBlur.source()
         feed.setStatusBarHidden = { hidden ->
             if (feedHidesStatusBar != hidden) {
                 feedHidesStatusBar = hidden

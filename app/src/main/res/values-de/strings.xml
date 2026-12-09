@@ -924,6 +924,8 @@
     <string name="feed_card_colors">Kartenfarben</string>
     <string name="feed_edge_swipe">Durch Wischen vom linken Rand öffnen</string>
     <string name="feed_show_search">Suchleiste</string>
+    <string name="feed_bg_blur">Unschärfe des Hintergrunds</string>
+    <string name="feed_shade_color">Farbe der Abdunklung</string>
     <string name="feed_show_media">Bei Medienwiedergabe anzeigen</string>
     <string name="cards_media_title">Mediensteuerung</string>
     <string name="feed_show_calendar">Anstehende Termine anzeigen</string>

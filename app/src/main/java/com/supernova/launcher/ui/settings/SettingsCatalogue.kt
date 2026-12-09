@@ -66,8 +66,9 @@ object SettingsCatalogue {
         // (its values, labels and setter) and the activity only shows it.
         val pickChoice: (Choice) -> Unit = {},
         // Any color and its opacity (ColorSheet): the setting's title, its
-        // stored value ("" = Default), Default's color, and the write.
-        val pickColor: (Int, String, Int, (String) -> Unit) -> Unit = { _, _, _, _ -> },
+        // stored value ("" = Default), Default's color, the opacity's step in
+        // percent, and the write.
+        val pickColor: (Int, String, Int, Int, (String) -> Unit) -> Unit = { _, _, _, _, _ -> },
         val pickIconPack: () -> Unit = {},
         val pickIconShape: () -> Unit = {},
         val resetCustomIcons: () -> Unit = {},
@@ -195,7 +196,7 @@ object SettingsCatalogue {
         ): SettingItem.Row = SettingItem.Row(
             title,
             subtitle = subtitle,
-            onClick = { actions.pickColor(title, current(viewModel.state.value.prefs), default, onPick) },
+            onClick = { actions.pickColor(title, current(viewModel.state.value.prefs), default, 1, onPick) },
             look = SettingItem.RowLook(swatch = { swatchOf(current(it)) })
         )
 
@@ -914,7 +915,7 @@ object SettingsCatalogue {
                 // drawer would hide the blur, so it waits on the opacity.
                 SettingItem.Slider(
                     R.string.drawer_bg_blur,
-                    min = 0, max = Pref.DRAWER_BLUR_MAX,
+                    min = 0, max = Pref.BG_BLUR_MAX,
                     step = 5,
                     get = { it.drawerBgBlur },
                     set = { viewModel.set(Pref.drawerBgBlur, it) },
@@ -923,7 +924,7 @@ object SettingsCatalogue {
                         else context.getString(R.string.opacity_percent, it)
                     },
                     preview = { p, v -> p.copy(drawerBgBlur = v) },
-                    visibleIf = { com.supernova.launcher.ui.DrawerBlur.isSupported(context) }
+                    visibleIf = { com.supernova.launcher.ui.WindowBlur.isSupported(context) }
                 ).waitsOn(R.string.drawer_bg_opacity) { SurfaceOpacity.isOpaque(it, SurfaceId.DRAWER) },
                 SettingItem.Toggle(
                     R.string.drawer_labels,
@@ -1340,6 +1341,39 @@ object SettingsCatalogue {
                         R.string.feed_show_search,
                         get = { it.feedShowSearch },
                         set = { viewModel.set(Pref.feedShowSearch, it) }
+                    ).waitsOn(R.string.feed_enabled, feedOff)
+                )
+                // As the drawer's: only where the phone blurs behind a window.
+                // The page is always a see-through dim, so nothing else gates it.
+                add(
+                    SettingItem.Slider(
+                        R.string.feed_bg_blur,
+                        min = 0, max = Pref.BG_BLUR_MAX,
+                        step = 5,
+                        get = { it.feedBgBlur },
+                        set = { viewModel.set(Pref.feedBgBlur, it) },
+                        display = {
+                            if (it == 0) context.getString(R.string.mode_off)
+                            else context.getString(R.string.opacity_percent, it)
+                        },
+                        visibleIf = { com.supernova.launcher.ui.WindowBlur.isSupported(context) }
+                    ).waitsOn(R.string.feed_enabled, feedOff)
+                )
+                // The shade over the wallpaper, its opacity in the same sheet,
+                // in fives as the drawer's Background opacity.
+                add(
+                    SettingItem.Row(
+                        R.string.feed_shade_color,
+                        subtitle = { colorLabel(context, it.feedShadeColor, Pref.FEED_SHADE_DEFAULT) },
+                        onClick = {
+                            actions.pickColor(
+                                R.string.feed_shade_color,
+                                viewModel.state.value.prefs.feedShadeColor,
+                                Pref.FEED_SHADE_DEFAULT,
+                                Pref.FEED_SHADE_STEP
+                            ) { viewModel.set(Pref.feedShadeColor, it) }
+                        },
+                        look = SettingItem.RowLook(swatch = { swatchOf(it.feedShadeColor) })
                     ).waitsOn(R.string.feed_enabled, feedOff)
                 )
                 // The feed bar's own buttons; gone with the bar.

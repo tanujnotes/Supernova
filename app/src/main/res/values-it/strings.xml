@@ -942,6 +942,8 @@
     <string name="feed_card_colors">Colori delle card</string>
     <string name="feed_edge_swipe">Apri scorrendo dal bordo sinistro</string>
     <string name="feed_show_search">Barra di ricerca</string>
+    <string name="feed_bg_blur">Sfocatura dello sfondo</string>
+    <string name="feed_shade_color">Colore dell\'ombreggiatura</string>
     <string name="feed_show_media">Mostra quando è in corso una riproduzione</string>
     <string name="cards_media_title">Controlli multimediali</string>
     <string name="feed_show_calendar">Mostra i prossimi eventi</string>
