@@ -28,23 +28,30 @@ class DrawerGroupsPick(
         binding.drawerGroupsRow.visibility = View.VISIBLE
         render(binding)
         binding.drawerGroupsRow.setOnClickListener {
-            val labels = groups.map { group ->
-                val type = context.getString(
-                    if (group.type == DrawerGroupType.TAB) R.string.group_type_tab else R.string.folder
-                )
-                "${group.name} · $type"
-            }.toTypedArray()
-            val pending = ticks.copyOf()
-            MaterialAlertDialogBuilder(context)
-                .setTitle(R.string.drawer_groups)
-                .setMultiChoiceItems(labels, pending) { _, which, checked -> pending[which] = checked }
-                .setPositiveButton(android.R.string.ok) { _, _ ->
-                    pending.copyInto(ticks)
-                    render(binding)
-                }
-                .setNegativeButton(android.R.string.cancel, null)
-                .show()
+            showTicks { pending ->
+                pending.copyInto(ticks)
+                render(binding)
+            }
         }
+    }
+
+    // The tick list, one row per drawer tab and folder. OK hands back the
+    // ticks; Cancel leaves everything as it was. No message under the
+    // title: an AlertDialog with one shows it instead of the list.
+    private fun showTicks(onOk: (BooleanArray) -> Unit) {
+        val labels = groups.map { group ->
+            val type = context.getString(
+                if (group.type == DrawerGroupType.TAB) R.string.group_type_tab else R.string.folder
+            )
+            "${group.name} · $type"
+        }.toTypedArray()
+        val pending = ticks.copyOf()
+        MaterialAlertDialogBuilder(context)
+            .setTitle(R.string.drawer_groups)
+            .setMultiChoiceItems(labels, pending) { _, which, checked -> pending[which] = checked }
+            .setPositiveButton(android.R.string.ok) { _, _ -> onOk(pending) }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     companion object {
@@ -59,6 +66,17 @@ class DrawerGroupsPick(
         ): DrawerGroupsPick? =
             if (!fromDrawer || app.privateSpace) null
             else DrawerGroupsPick(context, viewModel, app).also { it.bind(binding) }
+
+        // The drawer menu's Drawer groups row (#533): the same tick list,
+        // saved on OK, with no Edit sheet in between.
+        fun pickNow(context: Context, viewModel: LauncherViewModel, app: LaunchableApp) {
+            val pick = DrawerGroupsPick(context, viewModel, app)
+            if (pick.groups.isEmpty()) return
+            pick.showTicks { pending ->
+                pending.copyInto(pick.ticks)
+                pick.save()
+            }
+        }
     }
 
     fun save() {

@@ -138,6 +138,7 @@ object EnumLabels {
         PopupExtraRow.CLOSE_APP -> R.string.popup_row_close_app
         PopupExtraRow.RELAUNCH -> R.string.popup_row_relaunch
         PopupExtraRow.SAVE_APK -> R.string.popup_row_save_apk
+        PopupExtraRow.DRAWER_GROUPS -> R.string.drawer_groups
     }
 
     @StringRes

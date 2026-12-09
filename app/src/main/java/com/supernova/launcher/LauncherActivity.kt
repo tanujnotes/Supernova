@@ -3374,6 +3374,16 @@ class LauncherActivity :
         }
     }
 
+    // Opt-in: the Edit sheet's tick list of drawer tabs and folders, one tap
+    // from the drawer menu (#533). A private space app has none, and with no
+    // groups yet there is nothing to tick.
+    private fun addDrawerGroupsRow(menu: SupernovaPopupMenu, extras: Set<PopupExtraRow>, app: LaunchableApp) {
+        if (PopupExtraRow.DRAWER_GROUPS !in extras || app.privateSpace || viewModel.drawerGroups().isEmpty()) return
+        menu.addRow(getString(R.string.drawer_groups), R.drawable.ic_menu_drawer_groups) {
+            com.supernova.launcher.ui.DrawerGroupsPick.pickNow(this, viewModel, app)
+        }
+    }
+
     // The configurable extra rows (popupItemsHome/popupItemsDrawer). HIDE is
     // added by the drawer menu itself so it keeps its historical position.
     private fun addExtraRows(menu: SupernovaPopupMenu, extras: Set<PopupExtraRow>, app: LaunchableApp) {
@@ -3540,6 +3550,7 @@ class LauncherActivity :
             source?.dismiss()
             AppEditSheet.show(this, lifecycleScope, viewModel, app, ::pickPhoto, fromDrawer = true)
         }
+        addDrawerGroupsRow(menu, extras, app)
         // A hidden app only gets here through search or Show hidden apps,
         // whatever the row setting.
         if (viewModel.isAppHidden(app)) {

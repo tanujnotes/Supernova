@@ -38,7 +38,10 @@ enum class PopupExtraRow {
     PLAY_STORE,
     CLOSE_APP,
     RELAUNCH,
-    SAVE_APK;
+    SAVE_APK,
+
+    // The drawer menu's tick list of drawer tabs and folders (#533).
+    DRAWER_GROUPS;
 
     companion object {
         fun fromName(name: String): PopupExtraRow? =
@@ -60,7 +63,7 @@ object PopupRows {
     )
     // UNINSTALL is drawer-only too: the workspace menu removes the item, it
     // never uninstalls the app.
-    val drawerChoices = listOf(PopupExtraRow.HIDE, PopupExtraRow.UNINSTALL) + homeChoices
+    val drawerChoices = listOf(PopupExtraRow.HIDE, PopupExtraRow.UNINSTALL) + homeChoices + PopupExtraRow.DRAWER_GROUPS
 
     // Defaults reproduce the pre-phase-6 menus: the drawer had a Hide row,
     // the workspace menu had no extras.
