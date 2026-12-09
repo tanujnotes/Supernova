@@ -583,8 +583,13 @@ class WidgetController(
     fun showResizeFrame(item: LauncherItem, widgetView: View) {
         dismissResizeFrame()
         // Subgrid positioning resizes in half cells; the frame counts in
-        // those steps.
-        val units = if (viewModel.state.value.prefs.subgrid) 2 else 1
+        // those steps. So does a widget that sits on half cells with it off
+        // (placed while it was on, or imported): a frame in whole cells was
+        // rounded off the widget, half a cell into its neighbour, and found
+        // no room to grow (#536).
+        val shown = viewModel.state.value
+        val onHalfCells = shown.model.items.firstOrNull { it.id == item.id }?.halfCells ?: item.halfCells
+        val units = WidgetResizeUnits.of(shown.prefs.subgrid, onHalfCells)
         fun rect(cellX: Int, cellY: Int, spanX: Int, spanY: Int) = WorkspaceGeometry.CellRect(
             cellX / units.toFloat(), cellY / units.toFloat(),
             (cellX + spanX) / units.toFloat(), (cellY + spanY) / units.toFloat()
