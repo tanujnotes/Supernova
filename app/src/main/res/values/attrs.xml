@@ -9,4 +9,8 @@
             <enum name="outline" value="1" />
         </attr>
     </declare-styleable>
+
+    <!-- Set on a dialog theme whose window asks Android for no dim
+         because the activity draws it instead (ui/DialogDims). -->
+    <attr name="drawnDialogDim" format="boolean" />
 </resources>

@@ -29,6 +29,9 @@ class WindowBlur(private val window: Window) {
 
     fun source(): Source = Source().also(sources::add)
 
+    // Whether the window blurs what lies behind it right now.
+    val isBlurring: Boolean get() = applied > 0
+
     inner class Source internal constructor() {
         // The radius at full progress, in px; 0 = off.
         private var maxRadius = 0
