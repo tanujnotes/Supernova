@@ -627,7 +627,13 @@ class SearchController(
     // drawer, and it stays the size of what it shows (#456).
     private fun showZeroState() {
         val frequent = viewModel.recentApps(gridColumns())
-        val shortcuts = SuggestedShortcuts.pills(viewModel)
+        // Suggested shortcuts are app shortcuts too: "Search app shortcuts"
+        // off leaves them out (#510).
+        val shortcuts = if (viewModel.state.value.prefs.searchShortcuts) {
+            SuggestedShortcuts.pills(viewModel)
+        } else {
+            emptyList()
+        }
         // Folder members live inside their folder, as in the drawer.
         // A folder inside another (#229) lives inside it too.
         val groups = if (windowMode()) {
