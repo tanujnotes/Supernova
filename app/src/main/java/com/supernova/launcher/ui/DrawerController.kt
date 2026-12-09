@@ -919,11 +919,16 @@ class DrawerController(
         watchGridHeight()
         // Pages are cut to the pager's height (syncPages), which can change
         // after the cut; posted, so the re-cut isn't made inside a layout.
-        binding.drawerPager.addOnLayoutChangeListener { pager, _, top, _, bottom, _, oldTop, _, oldBottom ->
-            if (bottom - top == oldBottom - oldTop) return@addOnLayoutChangeListener
+        // Their rows share out the height inside its padding, so any change
+        // to that (a padding setting, an inset) re-cuts them too.
+        binding.drawerPager.addOnLayoutChangeListener { pager, _, _, _, _, _, _, _, _ ->
+            val inner = pager.height - pager.paddingTop - pager.paddingBottom
+            if (currentStyle != DrawerStyle.PAGED_GRID || inner <= 0 || inner == cutHeight) {
+                return@addOnLayoutChangeListener
+            }
             pager.post {
-                val prefs = viewModel.state.value.prefs
-                if (currentStyle == DrawerStyle.PAGED_GRID && pageRows(prefs) != cutRows) syncPages()
+                val now = pager.height - pager.paddingTop - pager.paddingBottom
+                if (currentStyle == DrawerStyle.PAGED_GRID && now != cutHeight) syncPages()
             }
         }
         // The top row takes one app per grid column, counted from the sheet's
@@ -3004,6 +3009,9 @@ class DrawerController(
             if (recycler.paddingLeft != side || recycler.paddingRight != side) recycler.setPadding(side, 0, side, 0)
             pageAdapter.displayMode = AppDrawerAdapter.DisplayMode.TILE
             pageAdapter.tileWidthPx = gridWidthPx() / columns
+            pageAdapter.tileHeightPx = pageTileHeightPx
+            pageAdapter.tileContentPx = pageTileContentPx
+            pageAdapter.tileCompactPx = pageTileCompactPx
             lastDisplay?.let { pageAdapter.setDisplay(it.first, it.second, it.third) }
             pageAdapter.submitPage(items)
         }
@@ -3092,6 +3100,16 @@ class DrawerController(
     // it (the header above it fills in on the first open, the tab bar comes
     // and goes), and a pager that now fits a different count is cut again.
     private var cutRows = 0
+    // A page's rows share out its height, as the vertical grid's rows share
+    // out the list's (refreshGridRows): the row height and the tile it fits
+    // (DrawerTileFit), 0 before the pager has a height. The rows sat at the
+    // tiles' own height before, bunched at the top of the page (#505).
+    private var pageTileHeightPx = 0
+    private var pageTileContentPx = 0
+    private var pageTileCompactPx = 0
+    // The pager height and what else the tile was measured for last.
+    private var cutHeight = 0
+    private var pageTileKey: List<Any?>? = null
     // The setDisplay arguments the flat adapter last got, replayed onto every
     // page adapter as it binds.
     private var lastDisplay: Triple<Float, Boolean, LauncherPrefs>? = null
@@ -3113,6 +3131,7 @@ class DrawerController(
         val columns = columnCount(prefs)
         val rows = pageRows(prefs)
         cutRows = rows
+        fitPageRows(rows, columns)
         val perPage = (rows * columns).coerceAtLeast(1)
         val pages = adapter.items().chunked(perPage)
         val wasEmpty = pagerAdapter.pages.isEmpty()
@@ -3218,6 +3237,27 @@ class DrawerController(
         return prefs.drawerRows.takeIf { it > 0 }
             ?.let { if (isLandscape()) minOf(it, fits) else it }
             ?: fits.coerceAtLeast(3)
+    }
+
+    // The row height a page of `rows` shares out of the pager's height, and
+    // the tile measured into it, as refreshGridRows does for the vertical
+    // grid. A row too short for its tile fits the tile into it.
+    private fun fitPageRows(rows: Int, columns: Int) {
+        val pager = binding.drawerPager
+        val inner = pager.height - pager.paddingTop - pager.paddingBottom
+        cutHeight = inner
+        val width = gridWidthPx() / columns
+        val key = listOf(inner, rows, width, lastDisplay)
+        if (key == pageTileKey && pageTileContentPx > 0) return
+        // The flat list's tiles take the page's column width to be measured;
+        // in this style it only shows full-width rows.
+        adapter.tileWidthPx = width
+        val measured = if (inner > 0 && rows > 0) adapter.measureTile(binding.drawerRecycler) else null
+        pageTileKey = key.takeIf { measured != null }
+        pageTileContentPx = measured?.get(0) ?: 0
+        pageTileCompactPx = measured?.get(1) ?: 0
+        // pageRows holds a landscape cut to the rows that fit already.
+        pageTileHeightPx = if (measured == null) 0 else DrawerTileFit.rowHeight(inner, rows, pageTileCompactPx, false)
     }
 
 
