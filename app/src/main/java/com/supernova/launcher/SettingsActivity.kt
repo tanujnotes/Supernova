@@ -147,14 +147,7 @@ class SettingsActivity : AppCompatActivity() {
     private var paneView: com.supernova.launcher.ui.settings.preview.SettingsPreviewView? = null
     // The drawer's Background blur on the preview: the window blurs the
     // wallpaper under it, which only the pane's hole lets through.
-    private val windowBlur by lazy { WindowBlur(window) }
-    private val previewBlur by lazy { windowBlur.source() }
-
-    // A picker sheet over the blurred preview keeps the blur under it.
-    override fun onWindowFocusChanged(hasFocus: Boolean) {
-        super.onWindowFocusChanged(hasFocus)
-        if (!hasFocus) windowBlur.lendToDialogs()
-    }
+    private val previewBlur by lazy { WindowBlur(window).source() }
     // The accent colour this activity was themed with (ThemeEngine.
     // applySettingsAccent); a different one recreates it, but not while a
     // style sheet is open, which the recreate would close mid-pick.

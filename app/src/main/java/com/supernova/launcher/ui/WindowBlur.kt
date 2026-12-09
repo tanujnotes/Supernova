@@ -29,37 +29,6 @@ class WindowBlur(private val window: Window) {
 
     fun source(): Source = Source().also(sources::add)
 
-    // Hands the blur on to this activity's dialogs, called as one takes
-    // focus. A dialog dims what is behind it, and Android draws one dim
-    // layer for the task, the topmost dimming window's: a dialog opened over
-    // the blurred drawer (a folder's menu, an app's Edit sheet) took it over
-    // at its own radius of 0, and the blur cleared behind it. Dialogs come
-    // from too many places to set each, so they are found among the
-    // process's windows.
-    fun lendToDialogs() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || applied == 0) return
-        val token = window.attributes.token ?: return
-        android.view.inspector.WindowInspector.getGlobalWindowViews()
-            .filter { root -> (root.layoutParams as? WindowManager.LayoutParams)?.let { needsBlur(it, token) } == true }
-            .forEach { root ->
-                val params = root.layoutParams as WindowManager.LayoutParams
-                params.flags = params.flags or WindowManager.LayoutParams.FLAG_BLUR_BEHIND
-                params.blurBehindRadius = applied
-                window.windowManager.updateViewLayout(root, params)
-            }
-    }
-
-    // One of this activity's dimming dialogs, not yet blurring at this radius.
-    @androidx.annotation.RequiresApi(Build.VERSION_CODES.S)
-    private fun needsBlur(params: WindowManager.LayoutParams, token: android.os.IBinder): Boolean {
-        val dialog = params.token == token &&
-            params.type == WindowManager.LayoutParams.TYPE_APPLICATION &&
-            params.flags and WindowManager.LayoutParams.FLAG_DIM_BEHIND != 0
-        val lent = params.flags and WindowManager.LayoutParams.FLAG_BLUR_BEHIND != 0 &&
-            params.blurBehindRadius == applied
-        return dialog && !lent
-    }
-
     inner class Source internal constructor() {
         // The radius at full progress, in px; 0 = off.
         private var maxRadius = 0
