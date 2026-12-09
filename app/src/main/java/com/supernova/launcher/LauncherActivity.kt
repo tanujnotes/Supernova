@@ -3834,7 +3834,7 @@ class LauncherActivity :
         }
 
         if (!menu.hasRows) {
-            Toast.makeText(this, R.string.desktop_locked_toast, Toast.LENGTH_SHORT).show()
+            com.supernova.launcher.ui.DesktopLock.tellLocked(this, viewModel)
             return menu
         }
 
