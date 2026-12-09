@@ -48,12 +48,11 @@ object PendingStarts {
             ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED
         }
         val marked = ActivityOptions.makeBasic().setPendingIntentBackgroundActivityStartMode(mode).toBundle()
-        if (base == null) return marked
         val bare = ActivityOptions.makeBasic().toBundle()
         val added = Bundle(marked).apply {
             @Suppress("DEPRECATION")
             for (key in marked.keySet()) if (bare.containsKey(key) && bare.get(key) == marked.get(key)) remove(key)
         }
-        return Bundle(base).apply { putAll(added) }
+        return base?.let { Bundle(it).apply { putAll(added) } } ?: marked
     }
 }
