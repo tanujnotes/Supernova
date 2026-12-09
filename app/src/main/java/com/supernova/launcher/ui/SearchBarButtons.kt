@@ -118,13 +118,8 @@ object SearchBarButtons {
         val context = anchor.context
         when (chip) {
             SearchBarChip.VOICE -> VoiceSearch.start(context)
-            // Same ladder as the ASSISTANT gesture action, with the
-            // voice-command front door first.
-            SearchBarChip.ASSISTANT -> {
-                if (runCatching { context.startActivity(Intent(Intent.ACTION_VOICE_COMMAND)) }.isFailure) {
-                    runLogged("open assistant") { context.startActivity(Intent(Intent.ACTION_ASSIST)) }
-                }
-            }
+            // Same as the ASSISTANT gesture action.
+            SearchBarChip.ASSISTANT -> AssistantLaunch.start(context)
             // The documented "open calendar at a day" deep link.
             SearchBarChip.DATE -> {
                 val uri = CalendarContract.CONTENT_URI.buildUpon()

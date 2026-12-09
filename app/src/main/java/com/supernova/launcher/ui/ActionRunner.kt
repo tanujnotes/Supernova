@@ -105,8 +105,9 @@ class ActionRunner(
             GestureAction.RECENTS -> globalAction(SupernovaAccessibilityService.showRecents())
             GestureAction.QUICK_SETTINGS -> globalAction(SupernovaAccessibilityService.showQuickSettings())
             GestureAction.ASSISTANT -> {
-                runLogged("open assistant") { activity.startActivity(Intent(Intent.ACTION_ASSIST)) }
-                    .onFailure { Toast.makeText(activity, R.string.assistant_unavailable, Toast.LENGTH_SHORT).show() }
+                if (!AssistantLaunch.start(activity)) {
+                    Toast.makeText(activity, R.string.assistant_unavailable, Toast.LENGTH_SHORT).show()
+                }
                 true
             }
             GestureAction.LAUNCH_APP -> {
