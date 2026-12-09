@@ -107,9 +107,8 @@ class GlassPainter {
 
     // The foreground less its own tile, and what was cleared, when it has
     // one; null for a foreground that is a logo. What Android shows of the
-    // layers is their middle two thirds (72 of 108dp). A chosen shape draws
-    // them larger than that, so the box sits inside the icon; with System it
-    // is the whole icon. A foreground tile is drawn to fill it, where a logo
+    // layers is their middle two thirds (72 of 108dp): the whole icon, at
+    // the platform's bleed. A foreground tile is drawn to fill it, where a logo
     // keeps to the safe zone inside it, so a backing that reaches its sides
     // and fills half of it is the icon's background.
     private fun frontTile(front: IntArray, size: Int, bleed: Int): Pair<IntArray, BakedBacking.Cleared>? {
