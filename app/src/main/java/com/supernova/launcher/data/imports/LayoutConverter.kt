@@ -103,7 +103,8 @@ internal object LayoutConverter {
         private fun prefs(dockPages: Int): LauncherPrefs {
             val grid = layout.grid
             val groups = layout.groups
-            return base.copy(
+            val looked = layout.folderLook?.appliedTo(base) ?: base
+            return looked.copy(
                 gridCols = cols,
                 gridRows = rows,
                 dockCount = dockCount,

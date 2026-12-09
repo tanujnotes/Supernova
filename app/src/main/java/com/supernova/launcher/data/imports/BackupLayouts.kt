@@ -85,7 +85,13 @@ private object FavoritesLayout {
         // Rows on the home screen; a drawer folder's are no part of it.
         val placed = rows.filter { place(it) != null }
         val items = placed.mapNotNull { item(it, paged) }
-        return ForeignLayout(items, grid(contents), literalPages = paged, unread = placed.size - items.size)
+        return ForeignLayout(
+            items,
+            grid(contents),
+            literalPages = paged,
+            unread = placed.size - items.size,
+            folderLook = FolderLookPrefs.read(contents.prefs)
+        )
     }
 
     private fun place(row: Row): ForeignPlace? {
