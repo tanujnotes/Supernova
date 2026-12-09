@@ -157,7 +157,8 @@ internal object BottomChrome {
             bareDockUnder -> dockTop - s.dockIconInset + dp(INDICATOR_OVER_ICONS_DP)
             barOnTop -> chromeTop + maxOf(0, clearance - bandAbove)
             visibleTop > 0 -> visibleTop + arrowSpace + clearance
-            else -> dp(INDICATOR_BARE_CENTER_DP) + s.navInset
+            // Nothing under it: it rests on the navigation bar.
+            else -> (PageIndicatorView.HEIGHT_DP * s.density / 2).toInt() + s.navInset
         }
 
         // The grid sits on what is under it and moves up for the indicator
@@ -166,7 +167,10 @@ internal object BottomChrome {
         // an indicator to go in it, which with the page padding and the
         // dock's own made the gap between them far too wide. Over an
         // overlay dock it stays put: the workspace runs under that dock.
-        val pagerFloor = if (chromeTop > 0) chromeTop + arrowStrip else dp(10) + s.navInset
+        // With nothing at the bottom the grid runs down to the navigation
+        // bar: a 10dp band kept over it put the bottom row out of reach of a
+        // drop there (#492).
+        val pagerFloor = if (chromeTop > 0) chromeTop + arrowStrip else s.navInset
         val pagerBottom = if (s.indicatorOn && !overlayDock) {
             maxOf(pagerFloor, indicatorCenter + markHalf - s.pagePadding)
         } else {
@@ -206,10 +210,8 @@ internal object BottomChrome {
     private const val OVERLAY_ARROW_BAND_DP = 12
     private const val OVERLAY_ARROW_BAND_LAND_DP = 6
     // Where the page indicator's centre goes: this far over a bare dock's
-    // icons, this far plus half its tallest mark clear of a dock
-    // background, a bar or the arrow's strip, and here with nothing at the
-    // bottom at all.
+    // icons, and this far plus half its tallest mark clear of a dock
+    // background, a bar or the arrow's strip.
     private const val INDICATOR_OVER_ICONS_DP = 12
     private const val INDICATOR_CLEARANCE_DP = 4
-    private const val INDICATOR_BARE_CENTER_DP = 22
 }

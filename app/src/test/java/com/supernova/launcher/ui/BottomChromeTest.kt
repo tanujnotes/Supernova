@@ -130,7 +130,7 @@ class BottomChromeTest {
         assertEquals(none.pagerBottom, top.pagerBottom)
         assertEquals(none.indicatorBottom, top.indicatorBottom)
         val bare = layout(dockEnabled = false, slot = BarSlot.TOP)
-        assertEquals(10 + NAV, bare.pagerBottom)
+        assertEquals(NAV, bare.pagerBottom)
     }
 
     @Test
@@ -141,18 +141,22 @@ class BottomChromeTest {
     }
 
     @Test
-    fun withNothingAtTheBottomTheGridKeepsClearOfTheNavigationBar() {
+    fun withNothingAtTheBottomTheGridRunsDownToTheNavigationBar() {
         val chrome = layout(dockEnabled = false, slot = null)
-        assertEquals(10 + NAV, chrome.pagerBottom)
+        assertEquals(NAV, chrome.pagerBottom)
+        // The indicator rests on the bar and the grid clears its tallest
+        // mark, less the page padding under the bottom row (#492).
         val withIndicator = layout(dockEnabled = false, slot = null, indicatorOn = true)
-        assertEquals(22 + NAV, withIndicator.indicatorCenter())
-        assertEquals(22 + NAV + 6 - 12, withIndicator.pagerBottom)
+        assertEquals(NAV, withIndicator.indicatorBottom)
+        assertEquals(12 + NAV + 6 - 12, withIndicator.pagerBottom)
+        val unpadded = layout(dockEnabled = false, slot = null, indicatorOn = true, pagePadding = 0)
+        assertEquals(NAV + 18, unpadded.pagerBottom)
     }
 
     @Test
     fun anOverlayDockReservesNothingButTheIndicatorStaysAboveIt() {
         val chrome = layout(dockOverlay = true, slot = null, indicatorOn = true)
-        assertEquals(10 + NAV, chrome.pagerBottom)
+        assertEquals(NAV, chrome.pagerBottom)
         val dockTop = chrome.dockBottom + 80
         assertEquals(dockTop - 6 + 12, chrome.indicatorCenter())
     }

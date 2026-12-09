@@ -1030,6 +1030,12 @@ class LiveDragController(
         binding.workspacePager.currentWorkspaceCanvas()?.let { canvas ->
             val page = canvas.getTag(R.id.tag_page) as? Int ?: return@let
             val rect = canvas.screenRect().apply { offset(-pageSlideX(canvas), 0) }
+            // With no dock under the grid, what is below it - the page
+            // indicator, the navigation bar - is the grid's: an icon carried
+            // down into the bottom row has its finger under it, and a finger
+            // let go there was a drop on nothing, so the icon flew back
+            // (#492). The drop point is held to the grid (workspacePlacement).
+            if (!binding.dockBar.isVisible) rect.bottom = Int.MAX_VALUE
             if (rect.contains(x, y)) return DragTarget.Workspace(canvas, page)
         }
         return DragTarget.None
