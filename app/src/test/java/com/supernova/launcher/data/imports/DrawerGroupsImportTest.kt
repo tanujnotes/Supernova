@@ -168,6 +168,42 @@ class DrawerGroupsImportTest {
         assertEquals(listOf(ForeignApp("com.notes", "com.notes.N", 0)), read[1].apps)
     }
 
+    // #537: a drawer folder is a row with no app, its apps name it as
+    // their parent; it sits in the tab of its category.
+    @Test
+    fun aCategoryTabHoldsItsDrawerFolder() {
+        val read = groups(
+            mapOf(
+                "category" to listOf(
+                    row("id" to "social", "customLabel" to null, "enabled" to 1L, "position" to 0L),
+                    row("id" to "utility", "customLabel" to null, "enabled" to 1L, "position" to 1L)
+                ),
+                "draweritem" to listOf(
+                    row("id" to 1L, "categoryId" to "social", "packageName" to "com.chat",
+                        "activityName" to "com.chat.C", "userId" to 0L, "position" to 0L),
+                    row("id" to 5L, "categoryId" to "social", "label" to "Friends", "position" to 1L),
+                    row("id" to 6L, "parentId" to 5L, "categoryId" to "social", "packageName" to "com.b",
+                        "activityName" to "com.b.B", "userId" to 0L, "position" to 1L),
+                    row("id" to 7L, "parentId" to 5L, "categoryId" to "social", "packageName" to "com.a",
+                        "activityName" to "com.a.A", "userId" to 0L, "position" to 0L),
+                    row("id" to 8L, "categoryId" to "utility", "packageName" to "com.notes",
+                        "activityName" to "com.notes.N", "userId" to 0L, "position" to 0L)
+                )
+            )
+        )
+        val social = read.single { it.category == "social" }
+        assertEquals(listOf("com.chat"), social.apps.map { it.packageName })
+        val folder = read.single { it.folder }
+        assertEquals("Friends", folder.title)
+        assertEquals(listOf("com.a", "com.b"), folder.apps.map { it.packageName })
+        assertEquals(listOf(folder.id), social.folders)
+        assertTrue(read.single { it.category == "utility" }.folders.isEmpty())
+        val made = DrawerGroupConverter.convert(read, phone)
+        val friends = made.single { it.name == "Friends" }
+        assertEquals(2, friends.members.size)
+        assertTrue(made.single { it.members.any { key -> key.contains("com.chat") } }.members.size == 2)
+    }
+
     @Test
     fun layoutCarriesItsDrawerGroups() {
         val layout = BackupLayouts.layout(
