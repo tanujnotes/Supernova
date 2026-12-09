@@ -4599,7 +4599,10 @@ class LauncherActivity :
                     label = app.label,
                     packageName = app.packageName,
                     className = app.className,
-                    userSerial = app.userSerial
+                    userSerial = app.userSerial,
+                    // The drawer entry's Hide label, which its tile in the
+                    // drawer honours, as the member's own (#493).
+                    appEdit = com.supernova.launcher.data.AppOverride(hideLabel = true).takeIf { app.hideLabel }
                 )
             }
             is com.supernova.launcher.data.GroupPick.Folder -> {
