@@ -143,7 +143,7 @@
             </FrameLayout>
 
             <!-- The search pill is the search field itself: type
-                 into it and the list below turns into results. 48dp tall
+                 into it and the list below turns into results. 56dp tall
                  like every bar in the app; its magnifier sits over the
                  cards' icon tiles, 16dp in. -->
             <FrameLayout
@@ -158,7 +158,7 @@
                 <LinearLayout
                     android:id="@+id/rootSearchPill"
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
+                    android:layout_height="56dp"
                     android:background="@drawable/bg_settings_pill"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"

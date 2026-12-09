@@ -4,7 +4,7 @@ import com.supernova.launcher.ui.BottomChrome.BarSlot
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-// At density 1 a dp is a pixel: the navigation bar is 48, the search bar 48,
+// At density 1 a dp is a pixel: the navigation bar is 48, the search bar 56,
 // the band it centres in 90, the tallest indicator mark 12 in a 24 view.
 class BottomChromeTest {
 
@@ -49,16 +49,16 @@ class BottomChromeTest {
     fun sideBySideTheBarSitsBesideTheDockAndTheGridClearsOneRow() {
         val chrome = layout(landscape = true, sideBySide = true)
         assertEquals(NAV + 10, chrome.dockBottom)
-        // Centred on the dock's 80: (80 - 48) / 2 over its bottom.
-        assertEquals(chrome.dockBottom + 16, chrome.barBottom)
+        // Centred on the dock's 80: (80 - 56) / 2 over its bottom.
+        assertEquals(chrome.dockBottom + 12, chrome.barBottom)
         assertEquals(chrome.dockBottom + 80, chrome.pagerBottom)
     }
 
     @Test
     fun aBarUnderTheDockCentresInItsBand() {
         val chrome = layout()
-        // (90 - 48) / 2 under the bar, as over it.
-        assertEquals(NAV + 21, chrome.barBottom)
+        // (90 - 56) / 2 under the bar, as over it.
+        assertEquals(NAV + 17, chrome.barBottom)
         // The band, then 6 more: the dock's icons clear it by 12.
         assertEquals(NAV + 90 + 6, chrome.dockBottom)
     }
@@ -108,8 +108,8 @@ class BottomChromeTest {
         val chrome = layout(slot = BarSlot.ABOVE_DOCK, indicatorOn = true)
         assertEquals(10 + NAV, chrome.dockBottom)
         val dockTop = chrome.dockBottom + 80
-        assertEquals(dockTop + 6 + 21, chrome.barBottom)
-        val bandTop = chrome.barBottom + 48 + 21
+        assertEquals(dockTop + 6 + 17, chrome.barBottom)
+        val bandTop = chrome.barBottom + 56 + 17
         assertEquals(bandTop, chrome.pagerBottom)
         // The hotseat top: the band's top line.
         assertEquals(bandTop, chrome.indicatorCenter())
@@ -118,8 +118,8 @@ class BottomChromeTest {
     @Test
     fun aBarWithTheDockOffSitsInTheBandAtTheBottom() {
         val chrome = layout(dockEnabled = false, slot = BarSlot.BOTTOM)
-        assertEquals(NAV + 21, chrome.barBottom)
-        assertEquals(chrome.barBottom + 48 + 21, chrome.pagerBottom)
+        assertEquals(NAV + 17, chrome.barBottom)
+        assertEquals(chrome.barBottom + 56 + 17, chrome.pagerBottom)
     }
 
     @Test
@@ -137,7 +137,7 @@ class BottomChromeTest {
     fun aTopBarSitsUnderTheStatusBarAndTheGridUnderIt() {
         val top = BottomChrome.topBar(density = 1f, statusInset = 30)
         assertEquals(36, top.barTop)
-        assertEquals(36 + 48 + 6, top.pagerTop)
+        assertEquals(36 + 56 + 6, top.pagerTop)
     }
 
     @Test
@@ -183,10 +183,10 @@ class BottomChromeTest {
     fun landscapeKeepsItsTightStack() {
         val below = layout(landscape = true)
         assertEquals(8 + NAV, below.barBottom)
-        assertEquals(8 + 48 + 6 + NAV, below.dockBottom)
+        assertEquals(8 + 56 + 6 + NAV, below.dockBottom)
         val above = layout(landscape = true, slot = BarSlot.ABOVE_DOCK)
         assertEquals(above.dockBottom + 80 + 4, above.barBottom)
-        assertEquals(above.barBottom + 48, above.pagerBottom)
+        assertEquals(above.barBottom + 56, above.pagerBottom)
         val bottom = layout(landscape = true, dockEnabled = false, slot = BarSlot.BOTTOM)
         assertEquals(16 + NAV, bottom.barBottom)
     }
@@ -195,7 +195,7 @@ class BottomChromeTest {
     fun aBehindNavDockRestsOnTheWindowEdge() {
         val chrome = layout(dockBehindNav = true, dockBare = false, slot = BarSlot.ABOVE_DOCK)
         assertEquals(0, chrome.dockBottom)
-        assertEquals(80 + 6 + 21, chrome.barBottom)
+        assertEquals(80 + 6 + 17, chrome.barBottom)
     }
 
     private companion object {

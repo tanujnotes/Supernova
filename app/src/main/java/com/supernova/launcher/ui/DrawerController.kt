@@ -840,7 +840,7 @@ class DrawerController(
             0,
             context.dp(12) + listInset + bottomPad
         )
-        // A 44dp field, on the line the old 52dp one was centred on.
+        // The 56dp field: 16dp over it, 10dp under it.
         binding.drawerSearchRow.setPadding(
             context.dp(16),
             context.dp(16),
@@ -1044,7 +1044,7 @@ class DrawerController(
         binding.drawerSearch.setOnClickListener {
             if (searchGlobalOnTap) onGlobalSearch()
         }
-        // The field is one text line tall inside the 48dp pill, so a tap on
+        // The field is one text line tall inside the 56dp pill, so a tap on
         // the pill around it, or on the magnifier, landed on nothing and
         // brought no keyboard (#169). The whole pill answers like the field.
         // The pill's buttons take their own taps.
@@ -3334,8 +3334,8 @@ class DrawerController(
         // The search field's end inset alone, and beside its action buttons
         // (36dp, padded), which sit inside it.
         const val FIELD_END_DP = 16
-        // The row at rest away from the navigation bar: 16 + the 48dp field + 10.
-        const val SEARCH_ROW_HEIGHT_DP = 74
+        // The row at rest away from the navigation bar: 16 + the 56dp field + 10.
+        const val SEARCH_ROW_HEIGHT_DP = 82
         // How far in from the list's top and bottom edges its rows fade.
         const val LIST_FADE_DP = 32
         const val FIELD_END_WITH_BUTTONS_DP = 4

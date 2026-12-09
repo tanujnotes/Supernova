@@ -844,7 +844,7 @@ class SearchController(
         // the keyboard.
         const val WINDOW_TOP_DP = 48f
         const val WINDOW_BOTTOM_DP = 160f
-        const val WINDOW_PILL_DP = 60f
+        const val WINDOW_PILL_DP = 68f
         const val WINDOW_IME_GAP_DP = 8f
         const val WINDOW_FOOT_DP = 8f
         const val RESULTS_FOOT_DP = 24f

@@ -35,8 +35,8 @@ enum class SearchBarChip {
 data class DesktopSearchBarConfig(
     // SearchBarPlacement name; tolerated free-form, unknown decodes as NONE.
     val placement: String = "NONE",
-    // Pill corner radius in dp (0..24; 24 on the 48dp bar = full pill).
-    val radius: Int = 24,
+    // Pill corner radius in dp (0..28; 28 on the 56dp bar = full pill).
+    val radius: Int = 28,
     // Background opacity 0..1.
     val alpha: Float = 1f,
     // Outline-only rendering: transparent fill, text-colored stroke.
@@ -58,9 +58,8 @@ data class DesktopSearchBarConfig(
     // always meant, so a bar set up before a field existed keeps its look. A
     // fresh install starts on FRESH instead.
     companion object {
-        // Half the bar's height: rounder than this is the same pill. A
-        // radius saved when the bar was 52dp tall (up to 26) draws as it.
-        const val MAX_RADIUS = 24
+        // Half the bar's height: rounder than this is the same pill.
+        const val MAX_RADIUS = 28
 
         // The bar as a fresh install shows it: under the dock, with a
         // shadow, Voice search on the right and no text.
@@ -84,8 +83,8 @@ data class DrawerSearchBarConfig(
     // DrawerBarPlacement name; "" derives from enabled (TOP or HIDDEN).
     val placement: String = "",
     // Box corner radius in dp; null keeps the stock outlined-box radius.
-    // 24 on the 48dp field is a full pill, which is the default look.
-    val radius: Int? = 24,
+    // 28 on the 56dp field is a full pill, which is the default look.
+    val radius: Int? = 28,
     // Solid filled box instead of the stock outline.
     val filled: Boolean = true,
     // Formerly the start icon's choice and tint; the field always shows the
@@ -99,9 +98,8 @@ data class DrawerSearchBarConfig(
     val glass: String = "OFF"
 ) {
     companion object {
-        // Half the field's height; a radius saved against the 52dp field
-        // draws as the same pill.
-        const val MAX_RADIUS = 24
+        // Half the field's height: rounder than this is the same pill.
+        const val MAX_RADIUS = 28
     }
 }
 
