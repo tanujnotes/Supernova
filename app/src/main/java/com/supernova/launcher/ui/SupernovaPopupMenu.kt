@@ -12,6 +12,7 @@ import android.text.style.StyleSpan
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.PopupWindow
@@ -22,6 +23,8 @@ import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.children
+import androidx.core.view.isEmpty
+import androidx.core.view.isNotEmpty
 import com.supernova.launcher.R
 import com.supernova.launcher.data.SettingEnumSerializer
 import com.supernova.launcher.ui.theme.ResolvedSurface
@@ -257,8 +260,12 @@ class SupernovaPopupMenu(
     }
 
     // One "Title — text" line; tapping fires onClick (the notification's
-    // contentIntent) and dismisses.
-    fun addNotification(title: String, text: String, onClick: () -> Unit) {
+    // contentIntent) and dismisses. With onSwipeAway, a sideways swipe
+    // clears it and takes the line out of the open menu (#424).
+    // SwipeAwayTouch hands every touch that isn't a swipe to the row's own
+    // onTouchEvent, so a tap still clicks it, accessibility included.
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
+    fun addNotification(title: String, text: String, onSwipeAway: (() -> Unit)? = null, onClick: () -> Unit) {
         beginGroup(Group.NOTIFICATION)
         val label = SpannableStringBuilder().apply {
             if (title.isNotBlank()) {
@@ -269,8 +276,56 @@ class SupernovaPopupMenu(
             if (text.isNotBlank()) append(text)
         }
         val icon = MenuIcon.Glyph(R.drawable.ic_menu_notification, NOTIFICATION_ICON_DP)
-        addGroupRow(buildRow(label, icon, sub = true, onClick), content)
+        val row = buildRow(label, icon, sub = true, onClick)
+        addGroupRow(row, content)
+        notificationRows.add(row)
+        if (onSwipeAway != null) {
+            row.setOnTouchListener(
+                SwipeAwayTouch {
+                    onSwipeAway()
+                    removeNotificationRow(row)
+                }
+            )
+        }
         rowCount++
+    }
+
+    private val notificationRows = ArrayList<View>()
+
+    // A cleared notification's line leaves the open menu. The last one takes
+    // its group's tile slab or the rule under the group along, and the card
+    // shrinks toward its anchor.
+    private fun removeNotificationRow(row: View) {
+        val parent = row.parent as? ViewGroup ?: return
+        parent.removeView(row)
+        notificationRows.remove(row)
+        rowCount--
+        if (notificationRows.isEmpty()) {
+            if (parent !== content && parent.isEmpty()) content.removeView(parent)
+            while (content.childCount > 0 && content.getChildAt(0).tag == SEPARATOR) content.removeViewAt(0)
+        }
+        if (!hasRows) dismiss() else refit()
+    }
+
+    // Where show() put the card, so a row taken out can shrink it in place.
+    private data class Placement(val left: Int, val top: Int, val height: Int, val above: Boolean, val maxHeight: Int)
+
+    private var placed: Placement? = null
+
+    private fun refit() {
+        val at = placed ?: return
+        if (!popup.isShowing) return
+        val pad = context.dp(SHADOW_PAD_DP)
+        val root = popup.contentView
+        root.measure(
+            View.MeasureSpec.makeMeasureSpec(popup.width, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(at.maxHeight, View.MeasureSpec.AT_MOST)
+        )
+        val height = root.measuredHeight - pad * 2
+        val top = if (at.above) at.top + at.height - height else at.top
+        placed = at.copy(top = top, height = height)
+        popup.height = height + pad * 2
+        popup.update(at.left - pad, top - pad, popup.width, popup.height)
     }
 
     // dimmed: greyed, for an action this item can't have. It still takes a
@@ -449,7 +504,7 @@ class SupernovaPopupMenu(
             return
         }
         row.background = GradientDrawable().apply { setColor((0x1F shl 24) or (textColor and 0xFFFFFF)) }
-        (row.layoutParams as LinearLayout.LayoutParams).topMargin = if (tiles.childCount > 0) context.dp(2) else 0
+        (row.layoutParams as LinearLayout.LayoutParams).topMargin = if (tiles.isNotEmpty()) context.dp(2) else 0
         tiles.addView(row)
     }
 
@@ -551,6 +606,7 @@ class SupernovaPopupMenu(
         ) {
             popup.showAtLocation(appWindow, Gravity.NO_GRAVITY, cardLeft - pad, cardTop - pad)
         }
+        placed = Placement(cardLeft, cardTop, cardHeight, above, window.height)
         return this
     }
 
@@ -580,11 +636,11 @@ class SupernovaPopupMenu(
             // Android 12 spaces groups instead of ruling them apart.
             if (style == PopupMenuStyle.ANDROID12) {
                 content.addView(
-                    View(context),
+                    View(context).apply { tag = SEPARATOR },
                     LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, context.dp(6))
                 )
             } else {
-                content.addView(divider())
+                content.addView(divider().apply { tag = SEPARATOR })
             }
         }
         lastGroup = group
@@ -682,5 +738,7 @@ class SupernovaPopupMenu(
         private const val DIMMED_ALPHA = 0.38f
         // How far the shortcut card and tile groups sit in from the edge.
         private const val GROUP_INSET_DP = 8
+        // Marks the rule or gap between groups, for removeNotificationRow.
+        private const val SEPARATOR = "popup-separator"
     }
 }
