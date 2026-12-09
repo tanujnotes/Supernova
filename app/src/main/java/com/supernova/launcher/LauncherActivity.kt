@@ -1689,8 +1689,16 @@ class LauncherActivity :
         // the drawer's keyboard setting. Window search: the bar opens the
         // search window over the home screen instead (#488). The bar's
         // search chip and the gestures reach the search window either way.
+        // A drawer field that is hidden, or hands its taps to the search
+        // window, would leave a plain drawer with nothing to type in: the
+        // bar opens the search window then too (#520).
         binding.desktopSearchBar.onTap = {
-            if (viewModel.state.value.prefs.searchWindowMode == com.supernova.launcher.data.SearchWindowMode.WINDOW) {
+            val prefs = viewModel.state.value.prefs
+            val drawerBar = SearchBarConfig.decode(prefs.searchBarConfig).drawer
+            val drawerTypable = !drawerBar.globalOnTap &&
+                com.supernova.launcher.ui.DrawerBarPlacement.fromConfig(drawerBar) !=
+                com.supernova.launcher.ui.DrawerBarPlacement.HIDDEN
+            if (prefs.searchWindowMode == com.supernova.launcher.data.SearchWindowMode.WINDOW || !drawerTypable) {
                 search.open()
             } else {
                 openDrawer(forSearch = true)
