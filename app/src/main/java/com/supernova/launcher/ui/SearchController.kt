@@ -458,9 +458,8 @@ class SearchController(
     }
 
     private fun submitResults(surface: Surface, query: String) {
-        surface.adapter.submitResults(
-            surface.lastResults, query, topHit(surface, query), viewModel.state.value.prefs.searchAppsOneRow
-        )
+        val prefs = viewModel.state.value.prefs
+        surface.adapter.submitResults(surface.lastResults, query, topHit(surface, query), prefs, prefs.searchAppsOneRow)
     }
 
     // The list's colors and column count, per surface and only when the
@@ -481,7 +480,7 @@ class SearchController(
         val plate = styles.of(SurfaceId.DRAWER)
         val cards = styles.of(SurfaceId.CARDS)
         surface.adapter.columns = columns
-        surface.adapter.setAppearance(prefs, plate.accent, plate.text, cards.surface, cards.text)
+        surface.adapter.setAppearance(plate.accent, plate.text, cards.surface, cards.text)
         surface.cards?.setAppearance(cards.surface, cards.text, cards.accent)
     }
 
@@ -628,7 +627,13 @@ class SearchController(
     // drawer, and it stays the size of what it shows (#456).
     private fun showZeroState() {
         val frequent = viewModel.recentApps(gridColumns())
-        val shortcuts = SuggestedShortcuts.pills(viewModel)
+        // Suggested shortcuts are app shortcuts too: "Search app shortcuts"
+        // off leaves them out (#510).
+        val shortcuts = if (viewModel.state.value.prefs.searchShortcuts) {
+            SuggestedShortcuts.pills(viewModel)
+        } else {
+            emptyList()
+        }
         // Folder members live inside their folder, as in the drawer.
         // A folder inside another (#229) lives inside it too.
         val groups = if (windowMode()) {
@@ -653,7 +658,9 @@ class SearchController(
         }
         val surface = overlaySurface ?: return
         styleSurface(surface)
-        surface.adapter.submitZeroState(shortcuts, frequent, allApps, folders, recentQueries)
+        surface.adapter.submitZeroState(
+            viewModel.state.value.prefs, shortcuts, frequent, allApps, folders, recentQueries
+        )
     }
 
     private fun openContact(contact: SearchResult.Contact) {

@@ -36,9 +36,13 @@ class HomeGestureDetector(
     // How far a finger travels before a press reads as a swipe.
     val minSwipeDistance = ViewConfiguration.get(context).scaledTouchSlop * SWIPE_SLOP_FACTOR
 
-    private var twoFingerStartY = 0f
     private var twoFingerTracking = false
     private var pinchHandled = false
+    // Where the two fingers were as the second landed, and the event the
+    // scale detector is reading, for TwoFingerClassifier to tell a pinch
+    // from a two-finger swipe whose fingers drifted (#524).
+    private var twoFingerStart = TwoFingerClassifier.Pointers(0f, 0f, 0f, 0f)
+    private var scaleEvent: MotionEvent? = null
 
     // Single-finger swipe state. Tracking starts at a down THIS detector saw:
     // the activity's dispatch can hand us a lift whose down went elsewhere (a
@@ -132,19 +136,24 @@ class HomeGestureDetector(
 
     private val scaleDetector = ScaleGestureDetector(context, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
         override fun onScale(detector: ScaleGestureDetector): Boolean {
-            if (pinchHandled || rotateHandled) return false
             val factor = detector.scaleFactor
-            return when {
-                factor < PINCH_IN_THRESHOLD -> {
-                    pinchHandled = true
-                    onGesture(Gesture.PINCH_IN)
-                }
-                factor > PINCH_OUT_THRESHOLD -> {
-                    pinchHandled = true
-                    onGesture(Gesture.PINCH_OUT)
-                }
-                else -> false
+            val gesture = when {
+                pinchHandled || rotateHandled -> null
+                factor < PINCH_IN_THRESHOLD -> Gesture.PINCH_IN
+                factor > PINCH_OUT_THRESHOLD -> Gesture.PINCH_OUT
+                else -> null
             }
+            // Not handled, so asked again on the next move: a pinch that
+            // starts out looking like the pair moving still fires.
+            val event = scaleEvent?.takeIf { twoFingerTracking && it.pointerCount >= 2 }
+            val min = minSwipeDistance.toFloat()
+            if (gesture == null || event == null ||
+                !TwoFingerClassifier.isPinch(twoFingerStart, pointers(event), min, DIRECTION_BIAS)
+            ) {
+                return false
+            }
+            pinchHandled = true
+            return onGesture(gesture)
         }
     }).apply {
         // The platform's "quick scale" reads a double tap held and dragged as
@@ -157,7 +166,9 @@ class HomeGestureDetector(
     }
 
     fun onTouchEvent(event: MotionEvent): Boolean {
+        scaleEvent = event
         scaleDetector.onTouchEvent(event)
+        scaleEvent = null
 
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
@@ -185,7 +196,7 @@ class HomeGestureDetector(
                 // single-finger swipe.
                 swipeTracking = false
                 if (event.pointerCount == 2) {
-                    twoFingerStartY = midpointY(event)
+                    twoFingerStart = pointers(event)
                     twoFingerTracking = true
                     rotateStartAngle = pointerAngle(event)
                     rotateStartDistance = pointerDistance(event)
@@ -221,7 +232,7 @@ class HomeGestureDetector(
                 if (twoFingerTracking && event.pointerCount >= 2 &&
                     !scaleDetector.isInProgress && !rotateHandled && !pinchHandled
                 ) {
-                    val dy = midpointY(event) - twoFingerStartY
+                    val dy = pointers(event).midY - twoFingerStart.midY
                     twoFingerTracking = false
                     if (abs(dy) >= minSwipeDistance) {
                         val gesture = if (dy < 0) Gesture.TWO_FINGER_SWIPE_UP else Gesture.TWO_FINGER_SWIPE_DOWN
@@ -307,8 +318,8 @@ class HomeGestureDetector(
     private fun pageOwnsLift(dx: Float): Boolean =
         pageTookSwipe() && HomeSwipeClassifier.pageOwnsSwipe(dx, canScroll)
 
-    private fun midpointY(event: MotionEvent): Float =
-        (event.getY(0) + event.getY(1)) / 2f
+    private fun pointers(event: MotionEvent) =
+        TwoFingerClassifier.Pointers(event.getX(0), event.getY(0), event.getX(1), event.getY(1))
 
     private fun pointerAngle(event: MotionEvent): Float =
         Math.toDegrees(

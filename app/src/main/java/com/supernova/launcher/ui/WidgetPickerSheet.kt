@@ -1,6 +1,10 @@
 package com.supernova.launcher.ui
 
 import android.appwidget.AppWidgetProviderInfo
+import android.content.Context
+import android.content.res.Configuration
+import android.graphics.Color
+import android.view.ContextThemeWrapper
 import android.view.LayoutInflater
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
@@ -38,10 +42,6 @@ object WidgetPickerSheet {
         // How the sheet draws its icons; the launcher's own customizations.
         icons: WidgetPickerIcons = WidgetPickerIcons()
     ) {
-        val binding = SheetWidgetPickerBinding.inflate(LayoutInflater.from(activity))
-        val dialog = BottomSheetDialog(activity)
-        OpenDialogs.track(dialog)
-        dialog.setContentView(binding.root)
         // Drawer surface on the sheet, and the dialog's nav bar painted to
         // match so the sheet appears to run under it. Opaque, whatever the
         // drawer's transparency: the home screen showing through made the
@@ -51,6 +51,10 @@ object WidgetPickerSheet {
                 .of(com.supernova.launcher.ui.theme.SurfaceId.DRAWER).surface,
             OPAQUE
         )
+        val binding = SheetWidgetPickerBinding.inflate(LayoutInflater.from(readableContext(activity, surface)))
+        val dialog = BottomSheetDialog(activity)
+        OpenDialogs.track(dialog)
+        dialog.setContentView(binding.root)
         (binding.root.background?.mutate() as? android.graphics.drawable.GradientDrawable)?.setColor(surface)
         dialog.window?.let { window ->
             // Contrast scrim control is Android 10+; Android 9 keeps its default.
@@ -121,6 +125,25 @@ object WidgetPickerSheet {
                 binding.widgetPickerEmpty.visibility = if (none) View.VISIBLE else View.GONE
             }
         }
+    }
+
+    // The picker wears the drawer's color, but its text and icons are the
+    // theme's: a black drawer in light mode got dark grey text on black
+    // (#498). Views made from this context take them from the day or the
+    // night resources, whichever reads on the sheet's own color - the
+    // choice the drawer's own text makes. The theme is applied afresh (not
+    // the activity's own), so what layouts read through it comes from the
+    // chosen resources too.
+    fun readableContext(context: Context, surface: Int): Context {
+        val dark = com.supernova.launcher.ui.theme.Styles.DARK_TEXT
+        val night = com.supernova.launcher.ui.theme.Contrast.readableOn(surface, dark, Color.WHITE) != dark
+        // The whole configuration, so the app's own language (an override
+        // of the activity's on Android 12 and older) carries over.
+        val config = Configuration(context.resources.configuration).apply {
+            uiMode = (uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or
+                if (night) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
+        }
+        return ContextThemeWrapper(context, R.style.Theme_Supernova).apply { applyOverrideConfiguration(config) }
     }
 
     private const val OPAQUE = 0xFF

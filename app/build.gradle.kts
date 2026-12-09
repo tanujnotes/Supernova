@@ -144,6 +144,37 @@ androidComponents {
     }
 }
 
+// Gradle uninstalls the app after connected tests, which wipes a launcher's
+// home screen. They run only on CI's throwaway emulator, which passes
+// supernovaDisposable; on a phone, install both APKs and use `am instrument`.
+val disposableDevice = providers
+    .gradleProperty("android.testInstrumentationRunnerArguments.supernovaDisposable")
+    .orNull == "true"
+tasks.matching { it.name.startsWith("connected") && it.name.endsWith("AndroidTest") }.configureEach {
+    doFirst {
+        if (!disposableDevice) {
+            throw GradleException(
+                "Connected tests uninstall the app afterwards. On a phone, install the APKs and run " +
+                    "am instrument; on a throwaway emulator pass " +
+                    "-Pandroid.testInstrumentationRunnerArguments.supernovaDisposable=true"
+            )
+        }
+    }
+}
+
+// Unit tests bring detekt along, so a change that passes its tests can't
+// skip the static checks CI runs.
+tasks.matching { it.name == "testDebugUnitTest" }.configureEach { finalizedBy("detekt") }
+
+// Release APKs carry the git revision, which AGP can't read in a git worktree
+// (.git is a file there): the APK then differs from F-Droid's build of the tag.
+val inGitWorktree = rootProject.file(".git").isFile
+tasks.matching { it.name == "packageRelease" || it.name == "packageReleaseBundle" }.configureEach {
+    doFirst {
+        if (inGitWorktree) throw GradleException("Build release APKs from a normal clone, not a git worktree")
+    }
+}
+
 detekt {
     // Static analysis alongside lint: the default rule set, with everything it
     // found on 2026-09-24 parked in the baseline so only new findings fail.

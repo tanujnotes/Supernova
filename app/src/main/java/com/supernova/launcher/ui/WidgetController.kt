@@ -403,6 +403,19 @@ class WidgetController(
         return scrollingWidget != null
     }
 
+    // For a second finger on a widget handling the stream (#523): the
+    // launcher's two-finger gestures take it from the widget. Returns null
+    // when no widget had it, else whether trackWidgetScroll had been keeping
+    // the stream from the gesture detector.
+    fun releaseWidgetScroll(): Boolean? {
+        val owned = scrollingWidget != null || touchedWidget?.contentOwnsTouch == true
+        if (!owned) return null
+        val keptFromDetector = scrollingWidget != null
+        scrollingWidget = null
+        touchedWidget = null
+        return keptFromDetector
+    }
+
     // Widget host views are laid out inside the pager pages, so a plain
     // screen-rect test is enough - and it skips the pages parked off-screen.
     private fun widgetHostUnder(rawX: Float, rawY: Float): SupernovaWidgetHostView? {

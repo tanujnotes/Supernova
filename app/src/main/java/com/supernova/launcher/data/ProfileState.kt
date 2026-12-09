@@ -17,6 +17,16 @@ internal fun LauncherApps.isPrivateProfile(user: UserHandle): Boolean =
 
 // The profiles beside the main one: the private space (Android 15+) and work
 // profiles, their state and their switches.
+// Not Samsung's Secure Folder (WorkProfiles.isShownSpace). The lock is
+// asked first: a locked space elsewhere needs no listing of its apps.
+private fun LauncherApps.isShownSpace(user: UserHandle, userManager: UserManager): Boolean {
+    val samsung = Build.MANUFACTURER.equals("samsung", ignoreCase = true)
+    val locked = runCatching { userManager.isQuietModeEnabled(user) }.getOrDefault(true)
+    if (WorkProfiles.isShownSpace(listsApps = false, locked = locked, samsung = samsung)) return true
+    val listsApps = runCatching { getActivityList(null, user).isNotEmpty() }.getOrDefault(false)
+    return WorkProfiles.isShownSpace(listsApps, locked, samsung)
+}
+
 class ProfileState(
     private val launcherApps: LauncherApps,
     private val userManager: UserManager,
@@ -27,9 +37,9 @@ class ProfileState(
     fun privateSpaceUser(): UserHandle? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return null
         return runCatching {
-            WorkProfiles.privateSpace(
-                launcherApps.profiles, android.os.Process.myUserHandle(), launcherApps::isPrivateProfile
-            )
+            WorkProfiles.privateSpace(launcherApps.profiles, android.os.Process.myUserHandle()) {
+                launcherApps.isPrivateProfile(it) && launcherApps.isShownSpace(it, userManager)
+            }
         }.getOrNull()
     }
 

@@ -27,6 +27,17 @@ class WorkProfilesTest {
     }
 
     @Test
+    fun aPrivateProfileThatListsNoAppsIsShownOnlyWhileLockedAndNotOnSamsung() {
+        assertTrue(WorkProfiles.isShownSpace(listsApps = true, locked = false, samsung = false))
+        assertTrue(WorkProfiles.isShownSpace(listsApps = false, locked = true, samsung = false))
+        assertFalse(WorkProfiles.isShownSpace(listsApps = false, locked = false, samsung = false))
+        // Secure Folder (#499): a private profile on One UI 8 that lists nothing.
+        assertTrue(WorkProfiles.isShownSpace(listsApps = true, locked = false, samsung = true))
+        assertFalse(WorkProfiles.isShownSpace(listsApps = false, locked = true, samsung = true))
+        assertFalse(WorkProfiles.isShownSpace(listsApps = false, locked = false, samsung = true))
+    }
+
+    @Test
     fun withoutAPrivateSpaceEveryOtherProfileIsWork() {
         val profiles = listOf("owner", "work")
         assertEquals(listOf("work"), WorkProfiles.workUsers(profiles, "owner", privateSpace = null) { true })

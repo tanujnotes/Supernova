@@ -835,6 +835,8 @@
     <string name="search_bar_chip_assistant">Assistente</string>
     <string name="search_bar_chip_date">Data</string>
     <string name="drawer_search_global">La ricerca nel cassetto apre la ricerca globale</string>
+    <string name="drawer_keyboard_turns_off_global">Disattiva anche “La ricerca nel cassetto apre la ricerca globale”, così puoi scrivere nella barra di ricerca del cassetto. Se la riattivi, la tastiera non si aprirà più con il cassetto.</string>
+    <string name="turn_on">Attiva</string>
     <string name="search_web_for">Cerca “%2$s” su %1$s</string>
     <string name="search_demo_calc">12 × 8 = 96</string>
     <string name="search_demo_shortcut">Scorciatoia dell’app</string>

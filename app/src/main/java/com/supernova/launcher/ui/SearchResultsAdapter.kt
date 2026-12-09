@@ -114,6 +114,10 @@ class SearchResultsAdapter(
     // still fires, and one already long-pressed keeps its place on screen.
     private val rowIds = mutableListOf<Long>()
     private val stableIds = mutableMapOf<String, Long>()
+    // The prefs of the latest submit, read by the rows it built. Taken on
+    // every submit, never kept from setAppearance: that runs only when the
+    // colours change, so a provider-chip or label change waited for a
+    // restart (#484).
     private var prefs: LauncherPrefs? = null
     private var accentColor: Int = 0
     private var textColor: Int = 0
@@ -171,8 +175,7 @@ class SearchResultsAdapter(
 
     // Plate text/accent and the card plate follow the active style; called
     // by the controller when it (re)applies the surface style.
-    fun setAppearance(prefs: LauncherPrefs, accent: Int, text: Int, cardSurface: Int, cardText: Int) {
-        this.prefs = prefs
+    fun setAppearance(accent: Int, text: Int, cardSurface: Int, cardText: Int) {
         accentColor = accent
         textColor = text
         cardColor = cardSurface
@@ -188,8 +191,10 @@ class SearchResultsAdapter(
         results: List<SearchResult>,
         query: String,
         topHit: TopHit?,
+        prefs: LauncherPrefs,
         oneRowApps: Boolean = false
     ) {
+        this.prefs = prefs
         rows.clear()
         results.filterIsInstance<SearchResult.Calculation>().mapTo(rows) { Row.Result(it) }
         if (topHit != null) rows.add(Row.Top(topHit))
@@ -211,7 +216,7 @@ class SearchResultsAdapter(
         // Only Google has a mark among them, so another engine keeps its row.
         val webRows = results.filterIsInstance<SearchResult.Web>().map { Row.Result(it) }
         if (SearchMarks.hasProviders(prefs)) {
-            val engine = prefs?.searchWebProvider ?: com.supernova.launcher.search.WebProvider.GOOGLE
+            val engine = prefs.searchWebProvider
             if (engine != com.supernova.launcher.search.WebProvider.GOOGLE) rows.addAll(webRows)
             rows.add(Row.Header(R.string.search_with))
             rows.add(Row.ProviderIcons(query))
@@ -228,13 +233,17 @@ class SearchResultsAdapter(
         notifyRowsChanged()
     }
 
+    // The current prefs ride with every submit so the rows can't go stale (#484).
+    @Suppress("LongParameterList")
     fun submitZeroState(
+        prefs: LauncherPrefs,
         shortcuts: List<SuggestedShortcuts.Pill>,
         frequentApps: List<LaunchableApp>,
         allApps: List<LaunchableApp>,
         folders: List<SearchResult.Folder> = emptyList(),
         recents: List<String> = emptyList()
     ) {
+        this.prefs = prefs
         rows.clear()
         if (recents.isNotEmpty()) {
             rows.add(Row.RecentHeader)

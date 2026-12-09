@@ -161,14 +161,22 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         )
             ?.let { return it }
         val late = onLate?.let { LateIcons() }
-        val memberIcons = previewMembers(viewModel.folderMembers(folder.id)).mapNotNull { member ->
-            if (member.itemType == ItemType.FOLDER) {
-                return@mapNotNull innerFolderIcon(member, onLate, late)
-            }
-            pausedMember(member, previewMemberIcon(member, onLate, late))
+        val first = if (folder.swipeToOpen) viewModel.folderFirstMember(folder.id) else null
+        val icon = if (first != null) {
+            firstItemCover(first, onLate, late)
+        } else {
+            composedFolderIcon(
+                previewMembers(viewModel.folderMembers(folder.id)).mapNotNull { member ->
+                    if (member.itemType == ItemType.FOLDER) {
+                        innerFolderIcon(member, onLate, late)
+                    } else {
+                        pausedMember(member, previewMemberIcon(member, onLate, late))
+                    }
+                }
+            )
         }
         val pending = onLate != null && late?.start(viewModel.appCatalog(), onLate) == true
-        return if (pending && pendingAsNull) null else composedFolderIcon(memberIcons)
+        return if (pending && pendingAsNull) null else icon
     }
 
     // A folder inside the previewed one (#369) takes its place as its own
@@ -186,6 +194,19 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
                 }
             }
         )
+
+    // A swipe-to-open folder's tap opens its first item, so with no icon of
+    // its own it looks like that item: its icon as it would show on home
+    // (pack, mask and its own Edit), with no folder plate (#474). A copy,
+    // since a caller may size it and the cache's instance is shared.
+    private fun firstItemCover(first: LauncherItem, onLate: (() -> Unit)?, late: LateIcons?): Drawable? {
+        val icon = if (first.itemType == ItemType.FOLDER) {
+            innerFolderIcon(first, onLate, late)
+        } else {
+            pausedMember(first, previewMemberIcon(first, onLate, late))
+        }
+        return icon?.let { it.constantState?.newDrawable(context.resources)?.mutate() ?: it }
+    }
 
     private fun pausedMember(member: LauncherItem, icon: Drawable?): Drawable? =
         PausedIcon.of(icon, viewModel.state.value, member.userSerial, member.packageName)

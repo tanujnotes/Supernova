@@ -85,6 +85,9 @@ object SettingsCatalogue {
         val editHiddenApps: () -> Unit = {},
         val editSearchChips: () -> Unit = {},
         val pickDrawerGrid: () -> Unit = {},
+        // Show keyboard turned on while the drawer field opens global
+        // search: asks to turn that off (#482).
+        val confirmDrawerKeyboard: () -> Unit = {},
         val editFolderIcon: () -> Unit = {},
         val editBadgedApps: () -> Unit = {},
         val postTestBadge: () -> Unit = {},
@@ -803,10 +806,21 @@ object SettingsCatalogue {
                     },
                     onClick = actions.pickDrawerGrid
                 ).hiddenWhen { dependsOn(R.string.drawer_style, it.drawerStyle == DrawerStyle.VERTICAL_LIST) },
+                // A field that hands its taps to global search takes no
+                // typing, so no keyboard comes with the drawer: the switch
+                // reads off then. Turning it on asks to make the field the
+                // drawer's own again (#482).
                 SettingItem.Toggle(
                     R.string.drawer_auto_keyboard,
-                    get = { it.drawerAutoKeyboard },
-                    set = { viewModel.set(Pref.drawerAutoKeyboard, it) }
+                    get = { it.drawerAutoKeyboard && !SearchBarPrefs.drawerBar(it).globalOnTap },
+                    set = { on ->
+                        val global = SearchBarPrefs.drawerBar(viewModel.state.value.prefs).globalOnTap
+                        if (on && global) {
+                            actions.confirmDrawerKeyboard()
+                        } else {
+                            viewModel.set(Pref.drawerAutoKeyboard, on)
+                        }
+                    }
                 ).blockedWhen {
                     R.string.needs_drawer_search_bar.takeUnless { _ ->
                         SearchBarConfig.decode(it.searchBarConfig).drawer.enabled
@@ -1870,7 +1884,7 @@ object SettingsCatalogue {
                             ?.let {
                                 context.getString(
                                     R.string.auto_backups_latest,
-                                    java.text.DateFormat.getDateTimeInstance().format(java.util.Date(it))
+                                    com.supernova.launcher.AppFormat.dateTime(context, it)
                                 )
                             }
                             ?: context.getString(R.string.no_auto_backups)
@@ -2039,6 +2053,10 @@ object SettingsCatalogue {
             SettingItem.StyleTarget(
                 R.string.settings_section_home, SurfaceId.HOME, { actions.openStylePicker(SurfaceId.HOME) }
             ),
+            // Home labels sit on the wallpaper, not on the Home surface, so
+            // their colour is Label color (Icons & labels): the same setting,
+            // here beside the other surfaces' text colours (#473).
+            rows.color(R.string.style_home_label_color, { it.labelColor }) { viewModel.set(Pref.labelColor, it) },
             SettingItem.StyleTarget(R.string.settings_section_drawer, SurfaceId.DRAWER, { actions.openStylePicker(SurfaceId.DRAWER) }),
             SettingItem.StyleTarget(R.string.settings_section_dock, SurfaceId.DOCK, { actions.openStylePicker(SurfaceId.DOCK) }),
             SettingItem.StyleTarget(R.string.settings_section_folders, SurfaceId.FOLDER, { actions.openStylePicker(SurfaceId.FOLDER) }),
@@ -2081,7 +2099,7 @@ object SettingsCatalogue {
             set(java.util.Calendar.HOUR_OF_DAY, minute / 60)
             set(java.util.Calendar.MINUTE, minute % 60)
         }
-        return android.text.format.DateFormat.getTimeFormat(context).format(time.time)
+        return com.supernova.launcher.AppFormat.time(context, time.timeInMillis)
     }
 
     // The per-context label block (B3/B4): a customize toggle plus the four

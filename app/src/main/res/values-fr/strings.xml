@@ -835,6 +835,8 @@
     <string name="search_bar_chip_assistant">Assistant</string>
     <string name="search_bar_chip_date">Date</string>
     <string name="drawer_search_global">La recherche du tiroir ouvre la recherche globale</string>
+    <string name="drawer_keyboard_turns_off_global">Cela désactive aussi « La recherche du tiroir ouvre la recherche globale », pour que vous puissiez taper dans la barre de recherche du tiroir. Si vous la réactivez, le clavier ne s’ouvrira plus avec le tiroir.</string>
+    <string name="turn_on">Activer</string>
     <string name="search_web_for">Rechercher « %2$s » sur %1$s</string>
     <string name="search_demo_calc">12 × 8 = 96</string>
     <string name="search_demo_shortcut">Raccourci d’appli</string>

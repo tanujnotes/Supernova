@@ -321,6 +321,7 @@
     <string name="label_size">Label size</string>
     <string name="label_size_value">%1$d sp</string>
     <string name="label_color">Label color</string>
+    <string name="style_home_label_color">Home screen label color</string>
     <string name="label_shadow">Label shadow</string>
     <string name="icon_shadow">Icon shadow</string>
     <string name="icon_glass">Glass background</string>
@@ -906,6 +907,8 @@
     <string name="search_bar_chip_assistant">Assistant</string>
     <string name="search_bar_chip_date">Date</string>
     <string name="drawer_search_global">Drawer search opens global search</string>
+    <string name="drawer_keyboard_turns_off_global">This also turns off “Drawer search opens global search”, so you can type in the drawer’s own search bar. Turning that back on stops the keyboard from opening with the drawer.</string>
+    <string name="turn_on">Turn on</string>
     <!-- %1$s is the search engine, %2$s what to search for. -->
     <string name="search_web_for">Search %1$s for “%2$s”</string>
     <string name="search_demo_calc">12 × 8 = 96</string>

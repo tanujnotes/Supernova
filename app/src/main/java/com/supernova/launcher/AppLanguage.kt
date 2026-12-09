@@ -73,7 +73,30 @@ object AppLanguage {
         // (app list, smart folders) in the new language too.
         (context.applicationContext as? SupernovaApp)?.useLanguage(locales.toLanguageTags())
         AppCompatDelegate.setApplicationLocales(locales)
+        keepPhoneDefault(context)
     }
+
+    // Supernova's own language, for what it formats itself (dates, numbers):
+    // the process default stays the phone's (keepPhoneDefault).
+    fun locale(context: Context): Locale = context.resources.configuration.locales[0]
+
+    // Android 12 and older: AppCompat makes the language picked the process
+    // default (Locale.getDefault) on every activity create, start and
+    // configuration change. That default is shared with other apps' code
+    // the launcher runs: their widgets format dates with it (a clock
+    // widget's TextClock showed its date in Supernova's language, #485).
+    // Puts the phone's back right after AppCompat, in the same main-thread
+    // step, so no widget formats in between. Supernova's own strings come
+    // from its resources and stay in its language.
+    fun keepPhoneDefault(context: Context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return
+        val app = context.applicationContext as? SupernovaApp ?: return
+        val phone = app.phoneLocales
+        if (needsReset(Locale.getDefault(), phone[0])) LocaleList.setDefault(phone)
+    }
+
+    // Whether the process default has to go back to the phone's.
+    internal fun needsReset(current: Locale, phone: Locale?): Boolean = phone != null && current != phone
 
     // Android 12 and older: AppCompat's language reaches its activities
     // only, never the Application, which the view model, the app list and
@@ -85,7 +108,15 @@ object AppLanguage {
         app.registerActivityLifecycleCallbacks(object : ActivityEvents() {
             override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
                 app.useLanguage(AppCompatDelegate.getApplicationLocales().toLanguageTags())
+                // After AppCompat's onCreate, before the activity's own.
+                keepPhoneDefault(app)
             }
+
+            // After AppCompat's onStart (Android 10 and later); on 9 the
+            // launcher does it in its own onStart, and resume catches the rest.
+            override fun onActivityPostStarted(activity: Activity) = keepPhoneDefault(app)
+
+            override fun onActivityResumed(activity: Activity) = keepPhoneDefault(app)
         })
     }
 

@@ -4,13 +4,18 @@ import android.appwidget.AppWidgetHost
 import android.appwidget.AppWidgetHostView
 import android.appwidget.AppWidgetProviderInfo
 import android.content.Context
+import android.content.ContextWrapper
+import android.content.Intent
+import android.content.IntentSender
 import android.graphics.Outline
+import android.os.Bundle
 import android.text.TextUtils
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
+import com.supernova.launcher.ui.PendingStarts
 import android.widget.TextView
 import java.util.Collections
 import java.util.WeakHashMap
@@ -30,7 +35,35 @@ class SupernovaWidgetHost(context: Context, hostId: Int) : AppWidgetHost(context
         context: Context,
         appWidgetId: Int,
         appWidget: AppWidgetProviderInfo?
-    ): AppWidgetHostView = SupernovaWidgetHostView(context)
+    ): AppWidgetHostView = SupernovaWidgetHostView(WidgetClickContext(context))
+}
+
+// The context every hosted widget's content sees. A widget click - a plain
+// button, or a list row's fill-in on its template - is started by the
+// framework through the clicked view's context, which wraps this one, with
+// options that no longer pass the launcher's right to start activities on
+// Android 17: the tap then did nothing, though scrolling still worked (#519).
+// The public API has no click handler for a host to set, so the options are
+// completed here instead.
+private class WidgetClickContext(base: Context) : ContextWrapper(base) {
+    override fun startIntentSender(
+        intent: IntentSender,
+        fillInIntent: Intent?,
+        flagsMask: Int,
+        flagsValues: Int,
+        extraFlags: Int
+    ) = startIntentSender(intent, fillInIntent, flagsMask, flagsValues, extraFlags, null)
+
+    override fun startIntentSender(
+        intent: IntentSender,
+        fillInIntent: Intent?,
+        flagsMask: Int,
+        flagsValues: Int,
+        extraFlags: Int,
+        options: Bundle?
+    ) = super.startIntentSender(
+        intent, fillInIntent, flagsMask, flagsValues, extraFlags, PendingStarts.widgetOptions(options)
+    )
 }
 
 // Jobs the stock AppWidgetHostView can't do:

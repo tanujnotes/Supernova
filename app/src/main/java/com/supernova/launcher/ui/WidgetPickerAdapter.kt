@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui
 
 import android.appwidget.AppWidgetProviderInfo
+import android.content.Context
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
@@ -33,6 +34,10 @@ class WidgetPickerAdapter(
     // for the cell it is dropped on.
     private val onDragShortcut: ((ShortcutTarget, View) -> Boolean)? = null
 ): RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+
+    // What rows are made from, when not the list's own context: the
+    // in-activity sheet's (WidgetPickerSheet.readableContext).
+    var inflationContext: Context? = null
 
     private var groups: List<WidgetPickerGroup> = emptyList()
     private var query: String = ""
@@ -200,7 +205,7 @@ class WidgetPickerAdapter(
     override fun getItemCount(): Int = flat.size
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
-        val inflater = LayoutInflater.from(parent.context)
+        val inflater = LayoutInflater.from(inflationContext ?: parent.context)
         return when (viewType) {
             TYPE_HEADER -> HeaderViewHolder(ItemWidgetPickerHeaderBinding.inflate(inflater, parent, false))
             TYPE_SHORTCUT -> ShortcutViewHolder(ItemWidgetPickerShortcutBinding.inflate(inflater, parent, false))

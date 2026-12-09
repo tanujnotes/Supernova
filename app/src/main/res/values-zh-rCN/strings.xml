@@ -799,6 +799,8 @@
     <string name="search_bar_chip_assistant">数字助理</string>
     <string name="search_bar_chip_date">日期</string>
     <string name="drawer_search_global">在抽屉中搜索时打开全局搜索</string>
+    <string name="drawer_keyboard_turns_off_global">这也会关闭“在抽屉中搜索时打开全局搜索”，以便在抽屉自己的搜索栏中输入。重新开启该选项后，打开抽屉时将不再显示键盘。</string>
+    <string name="turn_on">开启</string>
     <string name="search_web_for">通过 %1$s 搜索“%2$s”</string>
     <string name="search_demo_calc">12 × 8 = 96</string>
     <string name="search_demo_shortcut">应用快捷方式</string>

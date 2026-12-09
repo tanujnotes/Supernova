@@ -853,6 +853,8 @@
     <string name="search_bar_chip_assistant">Ассистент</string>
     <string name="search_bar_chip_date">Дата</string>
     <string name="drawer_search_global">Поиск в меню приложений открывает общий поиск</string>
+    <string name="drawer_keyboard_turns_off_global">Это также отключит «Поиск в меню приложений открывает общий поиск», чтобы можно было печатать в строке поиска меню. Если снова включить эту настройку, клавиатура перестанет открываться вместе с меню.</string>
+    <string name="turn_on">Включить</string>
     <string name="search_web_for">%1$s: искать «%2$s»</string>
     <string name="search_demo_calc">12 × 8 = 96</string>
     <string name="search_demo_shortcut">Ярлык приложения</string>

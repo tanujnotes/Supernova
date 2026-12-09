@@ -990,7 +990,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         folderTitleView = title
         // The app count beside it, when asked for (popup_folder.xml).
         val count = TextView(context).apply {
-            text = java.text.NumberFormat.getIntegerInstance().format(FOLDER_SAMPLE_APPS)
+            text = com.supernova.launcher.AppFormat.number(context, FOLDER_SAMPLE_APPS)
             maxLines = 1
             textSizeOf(R.dimen.text_secondary)
             setTextColor((FOLDER_COUNT_ALPHA shl 24) or (resolved.text and 0xFFFFFF))

@@ -12,15 +12,21 @@ import androidx.core.graphics.ColorUtils
 // Android 12 the hints are hidden API, read by reflection; if that is
 // refused, the wallpaper's main colour decides.
 // Null when the wallpaper gives no colours (some live wallpapers); the caller
-// falls back to the theme.
+// then reads it as it reads one with no hints (SystemBarIcons).
 object WallpaperStatusIcons {
     // Android's WallpaperColors.HINT_SUPPORTS_DARK_TEXT, public from API 31.
     private const val HINT_SUPPORTS_DARK_TEXT = 1
 
+    // The colours the system last announced for the home wallpaper
+    // (LauncherActivity's colours listener). A read can come back empty
+    // where the announcement carried them (#502), so it stands in for one.
+    @Volatile
+    var announced: WallpaperColors? = null
+
     fun darkIcons(context: Context): Boolean? {
         val colors = runCatching {
             WallpaperManager.getInstance(context).getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
-        }.getOrNull() ?: return null
+        }.getOrNull() ?: announced ?: return null
         return darkIcons(colors)
     }
 
