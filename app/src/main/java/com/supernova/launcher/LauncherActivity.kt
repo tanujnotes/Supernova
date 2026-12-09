@@ -1118,6 +1118,9 @@ class LauncherActivity :
         // An active drawer pull owns the stream until the finger lifts; it
         // runs before the visibility gate below, which the pull itself trips.
         if (drawerPullActive) return continueDrawerPull(ev)
+        // Two fingers that took the stream from a widget keep it to the lift.
+        if (ev.actionMasked == MotionEvent.ACTION_DOWN) twoFingersOwnStream = false
+        if (twoFingersOwnStream) return continueTwoFingerStream(ev)
         // Edit mode offers Resize too: a drag on that frame's edge is the frame's,
         // unless the press is on what edit mode puts over the page.
         val framedInEditMode = ::editMode.isInitialized && editMode.isOpen && !editMode.pressOnChrome(ev)
@@ -1163,6 +1166,9 @@ class LauncherActivity :
         }
         if (heldBySwipe(ev)) return true
         if (indicatorTaps.onTouch(ev)) return true
+        // A second finger on a widget handling the stream: the two-finger
+        // home gestures take it (#523). One finger still scrolls the widget.
+        if (ev.pointerCount >= 2) widgets.releaseWidgetScroll()?.let { return takeStreamFromWidget(ev, it) }
         // A widget scrolling its own content owns the vertical stream. The
         // detector observes without consuming, so otherwise a drag inside a
         // list widget also read as the home swipe-up/down binding and fired
@@ -1214,6 +1220,39 @@ class LauncherActivity :
         cancel.recycle()
         return true
     }
+
+    // A second finger landed on a widget handling the stream: the widget is
+    // cancelled and the rest of the stream goes to the gesture detector
+    // alone. A detector the widget kept the stream from (since the press, or
+    // since it claimed it) starts afresh at the second finger: reset by a
+    // one-finger cancel, which no two-finger state left from an earlier
+    // stream can read as a swipe's lift.
+    private fun takeStreamFromWidget(ev: MotionEvent, detectorMissedStream: Boolean): Boolean {
+        twoFingersOwnStream = true
+        drawerPullArmed = false
+        val cancel = MotionEvent.obtain(ev)
+        cancel.action = MotionEvent.ACTION_CANCEL
+        super.dispatchTouchEvent(cancel)
+        cancel.recycle()
+        if (detectorMissedStream) {
+            val reset = MotionEvent.obtain(ev.downTime, ev.eventTime, MotionEvent.ACTION_CANCEL, ev.x, ev.y, 0)
+            gestureDetector.onTouchEvent(reset)
+            reset.recycle()
+        }
+        gestureDetector.onTouchEvent(ev)
+        return true
+    }
+
+    private fun continueTwoFingerStream(ev: MotionEvent): Boolean {
+        gestureDetector.onTouchEvent(ev)
+        if (ev.actionMasked == MotionEvent.ACTION_UP || ev.actionMasked == MotionEvent.ACTION_CANCEL) {
+            twoFingersOwnStream = false
+        }
+        return true
+    }
+
+    // Set while two fingers that took the stream from a widget own it.
+    private var twoFingersOwnStream = false
 
     // Set while a home swipe that ran mid-stream owns the rest of it.
     private var swipeOwnsStream = false
