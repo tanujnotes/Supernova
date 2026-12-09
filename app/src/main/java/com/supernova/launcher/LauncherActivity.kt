@@ -5124,20 +5124,30 @@ class LauncherActivity :
         val lines = iconBinding.label.maxLines
         val pad = iconBinding.root.paddingTop
         val gap = resources.getDimensionPixelSize(R.dimen.icon_label_gap)
-        return WorkspaceCanvas.IconFit(desktopIconBoxPx(prefs), pad) { size, room ->
+        val box = desktopIconBoxPx(prefs)
+        return WorkspaceCanvas.IconFit(box, pad) { size, cellIcon, room ->
             iconBinding.icon.updateLayoutParams { width = size; height = size }
-            fitDesktopLabel(iconBinding.label, textPx, linePx, lines, (room - gap).coerceAtLeast(0))
+            val scale = cellIcon / box.toFloat()
+            fitDesktopLabel(iconBinding.label, textPx, linePx, lines, (room - gap).coerceAtLeast(0), scale)
         }
     }
 
     // The label under a fitted desktop icon. The icon has taken its size
-    // from the Icon size bar alone (#383), so the label takes what it left
-    // of the cell: its own size while a line fits, wrapping only where two
-    // do, and squeezed down to LABEL_FIT_MIN of its size where one does not.
-    private fun fitDesktopLabel(label: android.widget.TextView, textPx: Float, linePx: Int, lines: Int, roomPx: Int) {
+    // from the Icon size bar alone (#383), and the label keeps its own size
+    // beside it, shrinking only by the `scale` a cell too small for the icon
+    // shrank the grid's icons by, as the Settings preview draws it. Squeezed
+    // into what the icon left of a short cell, it went down to 60% under big
+    // icons (#494). It wraps only where two lines fit.
+    private fun fitDesktopLabel(
+        label: android.widget.TextView,
+        textPx: Float,
+        linePx: Int,
+        lines: Int,
+        roomPx: Int,
+        scale: Float
+    ) {
         if (label.isGone || linePx <= 0) return
-        val fit = (roomPx.toFloat() / linePx).coerceAtMost(1f)
-        val size = if (fit >= 1f) textPx else textPx * fit.coerceAtLeast(LABEL_FIT_MIN)
+        val size = textPx * scale.coerceAtMost(1f)
         if (label.textSize != size) label.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size)
         val wanted = if (roomPx >= linePx * 2) lines else 1
         if (label.maxLines != wanted) label.maxLines = wanted
@@ -5667,9 +5677,6 @@ class LauncherActivity :
         private const val ICON_ITEM_PADDING_DP = IconFitRoom.PADDING_DP
         private const val DOCK_ITEM_PADDING_H_DP = IconFitRoom.PADDING_DP
         private const val DOCK_ITEM_PADDING_V_DP = IconFitRoom.PADDING_DP
-        // The smallest a desktop label is squeezed to when the icon leaves
-        // it less than a line of the cell.
-        private const val LABEL_FIT_MIN = 0.6f
         private const val DOCK_SLOT_PADDING_V_DP = 2
         // A dock page turn; Launcher3 settles a flicked page in about this.
         private const val DOCK_SLIDE_MS = 300L

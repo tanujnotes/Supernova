@@ -133,14 +133,15 @@ class WorkspaceCanvas @JvmOverloads constructor(
 
     // A one-cell icon's box at the size its bar asks for, the padding it
     // keeps to its cell, and how it sets its parts: the icon to `iconPx`
-    // (its own size unless the cell is too small for it) and the label into
+    // (its own size unless the cell is too small for it) and the label by
+    // `cellIconPx`, the grid's one-cell icon in this cell, into
     // `labelRoomPx`, what the icon leaves of the cell. A large icon shrinks
     // as the grid's one-cell icons do and grows its icon to fill its block
     // (largeIconBoxPx).
     class IconFit(
         val boxPx: Int,
         val padPx: Int,
-        val apply: (iconPx: Int, labelRoomPx: Int) -> Unit
+        val apply: (iconPx: Int, cellIconPx: Int, labelRoomPx: Int) -> Unit
     )
 
     // `cols` x `rows` is the grid, which sets the cell an icon widens to and,
@@ -255,7 +256,7 @@ class WorkspaceCanvas @JvmOverloads constructor(
         if (iconPx == params.fitIconPx && labelRoom == params.fitLabelRoomPx) return
         params.fitIconPx = iconPx
         params.fitLabelRoomPx = labelRoom
-        fit.apply(iconPx, labelRoom)
+        fit.apply(iconPx, fitted, labelRoom)
     }
 
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
