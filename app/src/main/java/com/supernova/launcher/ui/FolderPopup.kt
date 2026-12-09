@@ -21,6 +21,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import com.supernova.launcher.data.LauncherItem
 import kotlin.math.ceil
 import kotlin.math.min
+import kotlin.math.sqrt
 
 // Opens a folder in place over the workspace instead of in a modal dialog.
 // WINDOW mode is the classic anchored card; IMMERSIVE fills the screen over a
@@ -496,18 +497,15 @@ class FolderPopup(private val context: Context) {
         // asks too, to show the window's top-left corner.
         fun columnsFor(context: Context, count: Int, columnsOverride: Int, immersive: Boolean, iconScale: Float): Int {
             if (columnsOverride > 0) return columnsOverride
-            val portraitColumns = when {
-                immersive -> 4
-                count <= 4 -> 2
-                count <= 9 -> 3
-                else -> 4
-            }
+            val metrics = context.resources.displayMetrics
+            val narrowest = (context.dp(MIN_CELL_WIDTH_DP) * iconScale.coerceAtLeast(1f)).toInt()
+            val fits = (metrics.widthPixels - context.dp(48)) / narrowest
+            val portraitColumns = if (immersive) 4 else autoColumns(count, fits)
             // Landscape has width to spare and very little height: the same
             // column count there makes a tall card that has to scroll before
             // it has shown four apps, so the members lay out wider instead.
             // Capped by what the window can actually hold, and never wider
             // than the folder has members to fill.
-            val metrics = context.resources.displayMetrics
             return if (metrics.widthPixels <= metrics.heightPixels) {
                 portraitColumns
             } else {
@@ -519,12 +517,25 @@ class FolderPopup(private val context: Context) {
             }
         }
 
+        // Auto: the squarest grid for the folder's size, as the reference
+        // launcher's folders open (#517): 4 apps 2x2, 9 apps 3x3, 12 apps
+        // 4x3, 25 apps 5x5. Past what the screen fits, as many as fit.
+        fun autoColumns(count: Int, fits: Int): Int =
+            ceil(sqrt(count.toDouble())).toInt().coerceAtLeast(2).coerceAtMost(fits.coerceAtLeast(MIN_AUTO_COLUMNS))
+
         // 70%-black dim behind the immersive card (#B3000000).
         private const val IMMERSIVE_SCRIM = -0x4D000000
 
         // Member tile width at the base icon size: the 48dp icon plus room
         // for a one-line 12sp label.
         private const val CELL_WIDTH_DP = 76
+
+        // The narrowest cell Auto packs a big folder into, its label
+        // shortened to fit; gridWidthPx narrows the cells to the screen.
+        private const val MIN_CELL_WIDTH_DP = 64
+
+        // Auto's columns on the narrowest screen, as before #517.
+        private const val MIN_AUTO_COLUMNS = 4
 
         // Columns a landscape folder gains over its portrait count, trading
         // the height it does not have for the width it does.
