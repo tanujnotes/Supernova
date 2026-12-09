@@ -1522,7 +1522,8 @@ object SettingsCatalogue {
                     get = {
                         com.supernova.launcher.ui.theme.StyleConfig.decode(it.styleConfig)
                             .styleFor(com.supernova.launcher.ui.theme.SurfaceId.FOLDER)
-                            .cornerRadii?.firstOrNull()?.roundToInt() ?: 24
+                            .cornerRadii?.firstOrNull()?.roundToInt()
+                            ?: com.supernova.launcher.ui.FolderPopup.DEFAULT_WINDOW_RADIUS_DP
                     },
                     set = { v ->
                         val prefs = viewModel.state.value.prefs
@@ -1547,6 +1548,12 @@ object SettingsCatalogue {
                         )
                     }
                 ),
+                // As the search bars': it takes the place of the window's
+                // colour and shadow.
+                rows.choice(
+                    R.string.icon_glass, IconGlass.entries,
+                    { it.folderGlass }, { EnumLabels.of(it) }
+                ) { viewModel.set(Pref.folderGlass, it) },
                 rows.choice(
                     R.string.folder_mode, FolderMode.entries,
                     { it.folderMode }, { EnumLabels.of(it) }
@@ -1555,7 +1562,7 @@ object SettingsCatalogue {
                     R.string.folder_shadow,
                     get = { it.folderShadow },
                     set = { viewModel.set(Pref.folderShadow, it) }
-                ),
+                ).hiddenWhen { dependsOn(R.string.icon_glass, it.folderGlass != IconGlass.OFF) },
                 rows.choice(
                     R.string.folder_scroll, FolderScroll.entries,
                     { it.folderScroll }, { EnumLabels.of(it) }

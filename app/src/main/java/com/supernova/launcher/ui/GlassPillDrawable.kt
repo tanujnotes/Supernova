@@ -18,10 +18,18 @@ import com.supernova.launcher.data.IconGlass
 
 // The home search bar as a glass pill (DesktopSearchBarConfig.glass), the
 // same pane an icon with a white background gets, so bar and icons match.
+// The open folder's window wears it too (folderGlass), with its own corners.
 // Painted once per size into a bitmap, so a frame only draws that.
 class GlassPillDrawable(
-    private val glass: IconGlass,
-    private val radius: Float
+    val glass: IconGlass,
+    val radius: Float,
+    // Each corner's radius in px, [TL, TR, BR, BL] as SurfaceShapes takes
+    // them; null rounds all four by radius.
+    private val radii: FloatArray? = null,
+    // The rim's width in px; null scales it with the pill's height, as an
+    // icon's. A folder window is far taller than a bar, and its rim was
+    // five times as thick.
+    private val edgePx: Float? = null
 ) : Drawable() {
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
@@ -41,18 +49,33 @@ class GlassPillDrawable(
     private fun render(width: Int, height: Int): Bitmap {
         val bitmap = createBitmap(width, height)
         val canvas = Canvas(bitmap)
+        val half = minOf(width, height) / 2f
         val path = Path().apply {
-            val corner = radius.coerceAtMost(minOf(width, height) / 2f)
-            addRoundRect(RectF(0f, 0f, width.toFloat(), height.toFloat()), corner, corner, Path.Direction.CW)
+            val rect = RectF(0f, 0f, width.toFloat(), height.toFloat())
+            val corners = radii
+            if (corners == null) {
+                val corner = radius.coerceAtMost(half)
+                addRoundRect(rect, corner, corner, Path.Direction.CW)
+            } else {
+                val r = FloatArray(CORNERS * 2) { corners[it / 2].coerceAtMost(half) }
+                addRoundRect(rect, r, Path.Direction.CW)
+            }
         }
         canvas.withClip(path) { painter.drawPane(this, glass, Color.WHITE, width, height) }
-        painter.drawEdge(canvas, path, glass, width, height)
+        val edge = edgePx
+        if (edge == null) {
+            painter.drawEdge(canvas, path, glass, width, height)
+        } else {
+            painter.drawEdge(canvas, path, glass, edge)
+        }
         return bitmap
     }
 
-    // The pill's outline, for the ripple and the view's clip.
+    // The pill's outline, for the ripple and the view's clip. Uneven corners
+    // take the smallest, which stays inside the pane.
     override fun getOutline(outline: Outline) {
-        outline.setRoundRect(bounds, radius.coerceAtMost(minOf(bounds.width(), bounds.height()) / 2f))
+        val corner = radii?.min() ?: radius
+        outline.setRoundRect(bounds, corner.coerceAtMost(minOf(bounds.width(), bounds.height()) / 2f))
     }
 
     override fun onBoundsChange(bounds: Rect) {
@@ -79,5 +102,6 @@ class GlassPillDrawable(
     private companion object {
         // Stateless apart from its grain tile, which every pill can share.
         val painter = GlassPainter()
+        const val CORNERS = 4
     }
 }

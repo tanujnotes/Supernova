@@ -167,9 +167,23 @@ class GlassPainter {
     // bottom right. Stroked twice its width inside the clip, so all of it
     // falls on the pane. Its width follows the shorter side.
     fun drawEdge(canvas: Canvas, mask: Path, glass: IconGlass, width: Int, height: Int) {
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        val paint = edgePaint(glass, width, height, minOf(width, height) * EDGE_WIDTH_FRACTION)
+        canvas.withClip(mask) { drawPath(mask, paint) }
+    }
+
+    // The same rim at a set width in px, for a pane far bigger than an icon
+    // (a folder window), where a share of its size came out thick.
+    fun drawEdge(canvas: Canvas, mask: Path, glass: IconGlass, edgePx: Float) {
+        val bounds = android.graphics.RectF().also { mask.computeBounds(it, true) }
+        val paint = edgePaint(glass, bounds.width().roundToInt(), bounds.height().roundToInt(), edgePx)
+        canvas.withClip(mask) { drawPath(mask, paint) }
+    }
+
+    private fun edgePaint(glass: IconGlass, width: Int, height: Int, edgePx: Float): Paint =
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
-            strokeWidth = minOf(width, height) * EDGE_WIDTH_FRACTION * 2f
+            // Doubled: the stroke is centred on the mask, which clips the outer half.
+            strokeWidth = edgePx * 2f
             shader = LinearGradient(
                 0f, 0f, width * EDGE_SLANT, height.toFloat(),
                 intArrayOf(white(glass.edge), white(glass.edge * EDGE_MID), white(glass.edge * EDGE_END)),
@@ -177,11 +191,6 @@ class GlassPainter {
                 Shader.TileMode.CLAMP
             )
         }
-        canvas.withClip(mask) { drawPath(mask, paint) }
-    }
-
-    private fun white(alpha: Float): Int =
-        ColorUtils.setAlphaComponent(Color.WHITE, (alpha.coerceIn(0f, 1f) * OPAQUE).roundToInt())
 
     // Light and dark specks at a few percent: a frosted pane's texture. One
     // tile, made once and repeated.
@@ -223,3 +232,9 @@ internal fun drawPixels(canvas: Canvas, pixels: IntArray, size: Int) {
     canvas.drawBitmap(bitmap, 0f, 0f, null)
     bitmap.recycle()
 }
+
+// White at a share of full alpha, 0 to 1.
+private fun white(alpha: Float): Int =
+    ColorUtils.setAlphaComponent(Color.WHITE, (alpha.coerceIn(0f, 1f) * WHITE_MAX_ALPHA).roundToInt())
+
+private const val WHITE_MAX_ALPHA = 255

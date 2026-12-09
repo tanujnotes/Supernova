@@ -363,13 +363,25 @@ class SettingsPreviewView @JvmOverloads constructor(
         styleLabels(prefs, visible = prefs.folderLabels, context = LabelContext.FOLDER)
         folderNameRow?.visibility = if (prefs.folderShowName) VISIBLE else GONE
         folderCountView?.visibility = if (prefs.folderShowCount) VISIBLE else GONE
-        folderCard?.elevation = if (prefs.folderShadow) dp(FOLDER_ELEVATION_DP).toFloat() else 0f
+        val glass = prefs.folderGlass != com.supernova.launcher.data.IconGlass.OFF
+        folderCard?.elevation = if (prefs.folderShadow && !glass) dp(FOLDER_ELEVATION_DP).toFloat() else 0f
         // Radius rides the style config, so the slider lands here too.
         val radius = StyleConfig.decode(prefs.styleConfig)
             .styleFor(SurfaceId.FOLDER).cornerRadii?.firstOrNull()
             ?: DEFAULT_FOLDER_RADIUS_DP
-        (folderCardBg as? GradientDrawable)?.cornerRadius =
-            radius * resources.displayMetrics.density
+        val radiusPx = radius * resources.displayMetrics.density
+        (folderCardBg as? GradientDrawable)?.cornerRadius = radiusPx
+        // Glass in place of the colour, as the window wears it.
+        val card = folderCard ?: return
+        val current = card.background as? com.supernova.launcher.ui.GlassPillDrawable
+        when {
+            !glass -> if (card.background !== folderCardBg) card.background = folderCardBg
+            current?.glass != prefs.folderGlass || current.radius != radiusPx ->
+                card.background = com.supernova.launcher.ui.GlassPillDrawable(
+                    prefs.folderGlass, radiusPx,
+                    edgePx = com.supernova.launcher.ui.FolderPopup.GLASS_EDGE_DP * resources.displayMetrics.density
+                )
+        }
     }
 
     private fun tickSearch(prefs: LauncherPrefs) {
@@ -1759,8 +1771,8 @@ class SettingsPreviewView @JvmOverloads constructor(
         const val FOLDER_CARD_PAD_DP = 12
         const val FOLDER_TITLE_PAD_DP = 8
         const val FOLDER_ELEVATION_DP = 8
-        // bg_folder's built-in radius, the fallback the real window uses.
-        const val DEFAULT_FOLDER_RADIUS_DP = 24f
+        // The real window's fallback radius.
+        const val DEFAULT_FOLDER_RADIUS_DP = com.supernova.launcher.ui.FolderPopup.DEFAULT_WINDOW_RADIUS_DP.toFloat()
         const val IMMERSIVE_STAGE_SCRIM = -0x4D000000
         const val SEARCH_DEMO_COLS = 5
         // The Home strip's height and the range of

@@ -390,6 +390,9 @@ data class LauncherPrefs(
     // Drop shadow under the folder card. Off flattens it onto the wallpaper,
     // which is what a translucent folder surface usually wants.
     val folderShadow: Boolean = true,
+    // The open folder's window as glass, the panes icons and the search
+    // bars have; it takes the place of the window's colour and shadow.
+    val folderGlass: IconGlass = IconGlass.OFF,
     // VERTICAL scrolls the folder grid; HORIZONTAL, the default, pages it
     // (FolderScroll).
     val folderScroll: FolderScroll = FolderScroll.HORIZONTAL,

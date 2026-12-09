@@ -65,6 +65,9 @@ class FolderPopup(private val context: Context) {
         // so the only thing that could cut this shadow off is the card sitting
         // too close to the window's edge, which the margin below covers.
         shadow: Boolean = true,
+        // folderGlass pref: the card as a glass pane in place of its colour,
+        // with no shadow, which would show through it.
+        glass: com.supernova.launcher.data.IconGlass = com.supernova.launcher.data.IconGlass.OFF,
         // Animations.enabled: false skips the open/close transition.
         animate: Boolean = true,
         // Duration multiplier from the animation-speed pref.
@@ -100,7 +103,7 @@ class FolderPopup(private val context: Context) {
             binding.folderCard.background = com.supernova.launcher.ui.theme.SurfaceShapes.background(
                 surfaceColor ?: context.getColor(com.supernova.launcher.R.color.drawerBackground),
                 FloatArray(4) { cornerRadiiDp[it] * density },
-                context.dp(24).toFloat()
+                context.dp(DEFAULT_WINDOW_RADIUS_DP).toFloat()
             )
         } else {
             surfaceColor?.let { color ->
@@ -108,6 +111,15 @@ class FolderPopup(private val context: Context) {
                 // sheet; mutate before recoloring so the sheet keeps its color.
                 (binding.folderCard.background?.mutate() as? GradientDrawable)?.setColor(color)
             }
+        }
+        if (glass != com.supernova.launcher.data.IconGlass.OFF) {
+            val density = context.resources.displayMetrics.density
+            binding.folderCard.background = GlassPillDrawable(
+                glass,
+                context.dp(DEFAULT_WINDOW_RADIUS_DP).toFloat(),
+                cornerRadiiDp?.let { dp -> FloatArray(dp.size) { dp[it] * density } },
+                edgePx = GLASS_EDGE_DP * density
+            )
         }
         // The title row reads on the card's own color: a fixed hint was white
         // on the light theme's white card. The hint only shows while the name
@@ -191,7 +203,7 @@ class FolderPopup(private val context: Context) {
             }
         }
 
-        if (!shadow) binding.folderCard.elevation = 0f
+        if (!shadow || glass != com.supernova.launcher.data.IconGlass.OFF) binding.folderCard.elevation = 0f
 
         binding.folderGrid.adapter = adapter
         adapter.submit(members)
@@ -342,7 +354,7 @@ class FolderPopup(private val context: Context) {
                 binding.root.alpha = 1f
                 return
             }
-            val corner = (cornerRadiiDp?.min() ?: DEFAULT_CORNER_DP).coerceAtLeast(0f)
+            val corner = (cornerRadiiDp?.min() ?: DEFAULT_WINDOW_RADIUS_DP.toFloat()).coerceAtLeast(0f)
             val opening = FolderReveal(binding.folderCard, anchor, context.dp(corner))
             reveal = opening
             opening.prepare()
@@ -358,9 +370,11 @@ class FolderPopup(private val context: Context) {
 
         binding.folderCard.doOnLayout { card ->
             if (!immersive) {
-                // The folder expands in place: the card sits centred
-                // over its own icon, clamped inside the screen with a small
-                // margin. Positioned via translation - a margin change here
+                // The card opens beside its own icon, not over it: above it,
+                // or below where there's no room above, centred on it
+                // across, clamped inside the screen with a small margin.
+                // Where it fits neither way it sits centred over the icon.
+                // Positioned via translation - a margin change here
                 // would need a second layout pass, and requestLayout from
                 // inside a layout listener is unreliable.
                 val anchorAt = IntArray(2).also(anchor::getLocationOnScreen)
@@ -374,8 +388,16 @@ class FolderPopup(private val context: Context) {
                 // Its bottom stays above the dock, when there is one.
                 val bottom = keepAboveScreenY?.let { y -> y - rootAt[1] - context.dp(DOCK_GAP_DP) }
                     ?.coerceAtMost(binding.root.height - margin) ?: (binding.root.height - margin)
-                val top = (anchorAt[1] - rootAt[1] + (anchor.height - card.height) / 2)
-                    .coerceIn(margin, (bottom - card.height).coerceAtLeast(margin))
+                val anchorTop = anchorAt[1] - rootAt[1]
+                val gap = context.dp(ICON_GAP_DP)
+                val above = anchorTop - gap - card.height
+                val below = anchorTop + anchor.height + gap
+                val top = when {
+                    above >= margin -> above
+                    below + card.height <= bottom -> below
+                    else -> (anchorTop + (anchor.height - card.height) / 2)
+                        .coerceIn(margin, (bottom - card.height).coerceAtLeast(margin))
+                }
                 card.translationX = left.toFloat()
                 restingY = top.toFloat()
                 card.translationY = restingY
@@ -474,6 +496,13 @@ class FolderPopup(private val context: Context) {
     }
 
     companion object {
+        // The window's corners while the style config sets none, as round as
+        // the Window corner radius slider goes; bg_folder's too.
+        const val DEFAULT_WINDOW_RADIUS_DP = 32
+        // Between the card and the icon it opened from.
+        private const val ICON_GAP_DP = 8
+        // The glass rim, about the search bar's.
+        const val GLASS_EDGE_DP = 1.25f
         private const val HINT_ALPHA = 0x80
         private const val COUNT_ALPHA = 0xB3
 
@@ -548,8 +577,6 @@ class FolderPopup(private val context: Context) {
         // How far into the close the card starts to fade.
         private const val FADE_AFTER = 0.45f
 
-        // bg_folder's corners.
-        private const val DEFAULT_CORNER_DP = 24f
         private const val LIFT_MS = 200L
 
         // Room left between the card's title row and the keyboard's top.

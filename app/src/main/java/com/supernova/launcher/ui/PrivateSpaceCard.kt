@@ -167,6 +167,7 @@ class PrivateSpaceCard(
             showTitle = true,
             showCount = prefs.folderShowCount,
             shadow = prefs.folderShadow,
+            glass = prefs.folderGlass,
             animate = Animations.enabled(prefs),
             speed = Animations.factor(prefs),
             titleEditable = false,
