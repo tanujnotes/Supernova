@@ -902,6 +902,9 @@
     <string name="search_bar_hint_text">Show “Search” text</string>
     <string name="drawer_bar_hint_text">Show “Search” text</string>
     <string name="search_window_hint_text">Show “Search” text</string>
+    <string name="search_recent_searches">Recent searches</string>
+    <string name="search_recent_searches_summary">Kept only while Private keyboard is off</string>
+    <string name="search_recent_apps">Recent apps</string>
     <string name="search_bar_chips">Buttons</string>
     <string name="search_bar_chip_voice">Voice search</string>
     <string name="search_bar_chip_assistant">Assistant</string>

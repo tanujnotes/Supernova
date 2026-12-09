@@ -309,6 +309,7 @@ object Pref {
     val searchCalculator = bool("search_calculator")
     val searchHiddenApps = bool("search_hidden_apps")
     val searchHistory = bool("search_history")
+    val searchRecentApps = bool("search_recent_apps")
     val searchPrivateKeyboard = bool("search_private_keyboard")
     val searchWindowHint = bool("search_window_hint")
     val searchQueryShortcuts = bool("search_query_shortcuts")

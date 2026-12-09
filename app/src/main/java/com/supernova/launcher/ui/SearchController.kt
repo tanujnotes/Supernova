@@ -174,7 +174,8 @@ class SearchController(
     // Not while the keyboard is in private mode: nothing typed is kept then.
     private fun rememberQuery(query: String) {
         val trimmed = query.trim()
-        if (trimmed.isEmpty() || viewModel.state.value.prefs.searchPrivateKeyboard) return
+        val prefs = viewModel.state.value.prefs
+        if (trimmed.isEmpty() || prefs.searchPrivateKeyboard || !prefs.searchHistory) return
         viewModel.recordSearch(trimmed)
         recentQueries = (listOf(trimmed) + recentQueries.filterNot { it.equals(trimmed, ignoreCase = true) })
             .take(com.supernova.launcher.data.LauncherPreferences.MAX_RECENT_SEARCHES)
@@ -626,10 +627,14 @@ class SearchController(
     // the recent apps, as the reference's window does: it is not a second
     // drawer, and it stays the size of what it shows (#456).
     private fun showZeroState() {
-        val frequent = viewModel.recentApps(gridColumns())
+        val prefs = viewModel.state.value.prefs
+        // Each list has its own switch (#368, #509); the store keeps the
+        // queries, so turning Recent searches back on brings them back.
+        val frequent = if (prefs.searchRecentApps) viewModel.recentApps(gridColumns()) else emptyList()
+        val queries = if (prefs.searchHistory) recentQueries else emptyList()
         // Suggested shortcuts are app shortcuts too: "Search app shortcuts"
         // off leaves them out (#510).
-        val shortcuts = if (viewModel.state.value.prefs.searchShortcuts) {
+        val shortcuts = if (prefs.searchShortcuts) {
             SuggestedShortcuts.pills(viewModel)
         } else {
             emptyList()
@@ -659,7 +664,7 @@ class SearchController(
         val surface = overlaySurface ?: return
         styleSurface(surface)
         surface.adapter.submitZeroState(
-            viewModel.state.value.prefs, shortcuts, frequent, allApps, folders, recentQueries
+            prefs, shortcuts, frequent, allApps, folders, queries
         )
     }
 

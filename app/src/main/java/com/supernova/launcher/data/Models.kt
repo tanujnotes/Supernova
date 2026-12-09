@@ -470,7 +470,10 @@ data class LauncherPrefs(
     val searchCalculator: Boolean = true,
     // Apps hidden from the drawer still turn up in search. Off by default.
     val searchHiddenApps: Boolean = false,
+    // Recent searches: kept and shown in the empty search window (#368).
     val searchHistory: Boolean = true,
+    // The recently opened apps in the empty search window (#509).
+    val searchRecentApps: Boolean = true,
     // Sets IME_FLAG_NO_PERSONALIZED_LEARNING on the search field. On by
     // default.
     val searchPrivateKeyboard: Boolean = true,

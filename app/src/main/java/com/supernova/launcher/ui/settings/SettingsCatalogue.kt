@@ -1179,6 +1179,17 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.searchWindowHint, it) }
                 ),
                 SettingItem.Toggle(
+                    R.string.search_recent_searches,
+                    get = { it.searchHistory },
+                    set = { viewModel.set(Pref.searchHistory, it) },
+                    subtitle = R.string.search_recent_searches_summary
+                ),
+                SettingItem.Toggle(
+                    R.string.search_recent_apps,
+                    get = { it.searchRecentApps },
+                    set = { viewModel.set(Pref.searchRecentApps, it) }
+                ),
+                SettingItem.Toggle(
                     R.string.search_contact_cards,
                     get = { it.searchContactCards },
                     set = { viewModel.set(Pref.searchContactCards, it) }
