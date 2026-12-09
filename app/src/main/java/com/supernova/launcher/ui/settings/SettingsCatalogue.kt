@@ -2053,6 +2053,10 @@ object SettingsCatalogue {
             SettingItem.StyleTarget(
                 R.string.settings_section_home, SurfaceId.HOME, { actions.openStylePicker(SurfaceId.HOME) }
             ),
+            // Home labels sit on the wallpaper, not on the Home surface, so
+            // their colour is Label color (Icons & labels): the same setting,
+            // here beside the other surfaces' text colours (#473).
+            rows.color(R.string.style_home_label_color, { it.labelColor }) { viewModel.set(Pref.labelColor, it) },
             SettingItem.StyleTarget(R.string.settings_section_drawer, SurfaceId.DRAWER, { actions.openStylePicker(SurfaceId.DRAWER) }),
             SettingItem.StyleTarget(R.string.settings_section_dock, SurfaceId.DOCK, { actions.openStylePicker(SurfaceId.DOCK) }),
             SettingItem.StyleTarget(R.string.settings_section_folders, SurfaceId.FOLDER, { actions.openStylePicker(SurfaceId.FOLDER) }),

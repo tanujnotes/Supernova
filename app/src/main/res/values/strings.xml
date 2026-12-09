@@ -321,6 +321,7 @@
     <string name="label_size">Label size</string>
     <string name="label_size_value">%1$d sp</string>
     <string name="label_color">Label color</string>
+    <string name="style_home_label_color">Home screen label color</string>
     <string name="label_shadow">Label shadow</string>
     <string name="icon_shadow">Icon shadow</string>
     <string name="icon_glass">Glass background</string>
