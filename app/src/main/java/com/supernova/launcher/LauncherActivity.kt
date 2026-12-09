@@ -2259,6 +2259,8 @@ class LauncherActivity :
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) focusGainedAt = SystemClock.uptimeMillis()
+        // A dialog over the blurred drawer or feed keeps the blur under it.
+        if (!hasFocus) windowBlur.lendToDialogs()
         // A launched app can restore the status bar; re-hide on return.
         if (hasFocus && (viewModel.state.value.prefs.hideStatusBar || feedHidesStatusBar)) {
             applyStatusBarVisibility(true)
