@@ -404,6 +404,10 @@ class LauncherActivity :
 
     // Guard so system-chrome window calls run only when the prefs change.
     private var appliedSystemChrome: List<Any>? = null
+    // The bars' icon tints as last set (applyBarIcons), and whether the
+    // drawer covers the bars now: Automatic reads its surface then.
+    private var appliedBarIcons: Pair<Boolean, Boolean>? = null
+    private var drawerOverBars = false
 
     // Save-APK flow: the SAF launcher is registered up front; the popup row
     // parks the source path here until the document is picked.
@@ -806,6 +810,7 @@ class LauncherActivity :
         appliedDockChrome = null
         renderedDock = null
         appliedSystemChrome = null
+        appliedBarIcons = null
         widgets.clearReportedSizes()
 
         val state = viewModel.state.value
@@ -973,6 +978,7 @@ class LauncherActivity :
             if (which and WallpaperManager.FLAG_SYSTEM != 0) {
                 if (colors != null && colors == handledWallpaperColors) return@OnColorsChangedListener
                 handledWallpaperColors = colors
+                if (colors != null) com.supernova.launcher.ui.WallpaperStatusIcons.announced = colors
                 com.supernova.launcher.ui.theme.Styles.onWallpaperChanged()
                 // A Wallpaper palette's themed icons: nothing recreates the
                 // activity for that one.
@@ -1090,6 +1096,12 @@ class LauncherActivity :
         // open is one they came back to, not one parked behind an app.
         drawerKeptBehindLaunch = false
         reopenDockIfAutoClosed()
+        // The bars' tints again, set or not: the wallpaper may have changed
+        // with nothing announced while an app was in front, and the window
+        // may not have kept what was set before it was shown (#502). Edit
+        // mode's sheet sets the navigation bar's own.
+        val editing = ::editMode.isInitialized && editMode.isOpen
+        if (::binding.isInitialized && !editing) applyBarIcons(viewModel.state.value.prefs, force = true)
     }
 
     override fun onPause() {
@@ -1622,6 +1634,8 @@ class LauncherActivity :
         drawer.onFolderTouched = folderPopup::onFolderTouched
         drawer.onOpenStateChanged = { open ->
             animateWallpaperZoom(if (open) 1f else 0f)
+            drawerOverBars = open
+            applyBarIcons(viewModel.state.value.prefs)
         }
     }
 
@@ -2133,10 +2147,9 @@ class LauncherActivity :
     // Status bar visibility/icon tint, nav bar transparency and rotation
     // (Part E). Guarded so repeat emissions don't touch the window.
     private fun applySystemChrome(prefs: LauncherPrefs) {
-        val lightBars = com.supernova.launcher.ui.SystemBarIcons.lightStatusBar(this, prefs)
-        val lightNav = com.supernova.launcher.ui.SystemBarIcons.lightNavBar(this, prefs)
+        applyBarIcons(prefs)
         val key = listOf(
-            prefs.hideStatusBar, lightBars, lightNav, prefs.transparentNav,
+            prefs.hideStatusBar, prefs.transparentNav,
             prefs.transparentStatus, prefs.homeRotation,
             prefs.homeOrientation
         )
@@ -2144,11 +2157,6 @@ class LauncherActivity :
         appliedSystemChrome = key
 
         applyStatusBarVisibility(prefs.hideStatusBar || feedHidesStatusBar)
-
-        WindowInsetsControllerCompat(window, binding.root).apply {
-            isAppearanceLightStatusBars = lightBars
-            isAppearanceLightNavigationBars = lightNav
-        }
 
         window.statusBarColor =
             if (prefs.transparentStatus) android.graphics.Color.TRANSPARENT else android.graphics.Color.BLACK
@@ -2171,6 +2179,26 @@ class LauncherActivity :
         binding.navBarBand.isVisible = !prefs.transparentNav
 
         requestedOrientation = homeOrientationRequest(prefs)
+    }
+
+    // The status and navigation bar icon tints, from what is under the bars:
+    // the open drawer, or the home screen. Guarded, as every wallpaper read
+    // and prefs emission asks; force sets them again whatever was set.
+    private fun applyBarIcons(prefs: LauncherPrefs, force: Boolean = false) {
+        val surface = if (drawerOverBars) {
+            com.supernova.launcher.ui.theme.Styles.resolve(this, prefs)
+                .of(com.supernova.launcher.ui.theme.SurfaceId.DRAWER).surface
+        } else {
+            null
+        }
+        val icons = com.supernova.launcher.ui.SystemBarIcons.lightStatusBar(this, prefs, surface) to
+            com.supernova.launcher.ui.SystemBarIcons.lightNavBar(this, prefs, surface)
+        if (!force && icons == appliedBarIcons) return
+        appliedBarIcons = icons
+        WindowInsetsControllerCompat(window, binding.root).apply {
+            isAppearanceLightStatusBars = icons.first
+            isAppearanceLightNavigationBars = icons.second
+        }
     }
 
     // Landscape keeps the portrait grid: every icon stays in its cell,
