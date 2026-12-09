@@ -20,6 +20,9 @@ object SurfaceOpacity {
     fun effective(prefs: LauncherPrefs, id: SurfaceId): Int =
         ((StyleConfig.decode(prefs.styleConfig).styleFor(id).alpha ?: pref(prefs, id)) * PERCENT).roundToInt()
 
+    // At 100%: nothing behind the surface shows through.
+    fun isOpaque(prefs: LauncherPrefs, id: SurfaceId): Boolean = effective(prefs, id) >= PERCENT
+
     // The page's slider before anything was set: Default in the sheet.
     fun defaultPercent(id: SurfaceId): Int = (pref(LauncherPrefs(), id) * PERCENT).roundToInt()
 

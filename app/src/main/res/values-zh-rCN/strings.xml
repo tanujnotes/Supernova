@@ -187,6 +187,7 @@
     <string name="category_finance">财务</string>
     <string name="drawer_icon_scale">图标大小</string>
     <string name="drawer_bg_opacity">背景不透明度</string>
+    <string name="drawer_bg_blur">背景模糊</string>
     <string name="drawer_fast_scroller">快速滚动条</string>
     <string name="drawer_labels">图标名称</string>
     <string name="drawer_sort">排序方式</string>

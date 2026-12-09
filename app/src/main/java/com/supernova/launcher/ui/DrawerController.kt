@@ -9,6 +9,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
+import android.view.Window
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.LinearLayout
@@ -40,6 +41,8 @@ import kotlin.math.roundToInt
 class DrawerController(
     private val binding: ActivityLauncherBinding,
     private val viewModel: LauncherViewModel,
+    // The launcher's window, which Background blur asks to blur behind.
+    window: Window,
     private val decorateIcon: (Drawable?, LaunchableApp) -> Drawable?,
     private val onAppClick: (View?, LaunchableApp) -> Unit,
     private val onAppLongPress: (View, LaunchableApp) -> Unit,
@@ -165,6 +168,8 @@ class DrawerController(
     private var drawerHomeProgress = 0f
     private var searchHold = 0f
     private var searchHoldAnimator: android.animation.ValueAnimator? = null
+    // The wallpaper's blur rides the same progress as its scrim.
+    private val wallpaperBlur = DrawerBlur(window)
     // ZOOM/FADE park the sheet at STATE_EXPANDED and toggle its visibility
     // instead of sliding, so the settle we trigger to re-park must not read
     // as the drawer opening.
@@ -1607,6 +1612,7 @@ class DrawerController(
         scrim.forceHasOverlappingRendering(false)
         scrim.alpha = DrawerOpenCurve.scrimAlpha(p)
         scrim.visibility = if (p > 0f) View.VISIBLE else View.GONE
+        wallpaperBlur.setProgress(p)
     }
 
     // Everything on the sheet but the search row: the row rides the sheet's
@@ -2844,6 +2850,7 @@ class DrawerController(
         // Elevation shadow under a translucent sheet reads as muddy.
         binding.drawerSheet.elevation =
             if (resolvedDrawer.surface ushr 24 < 250) 0f else 12f * context.resources.displayMetrics.density
+        wallpaperBlur.setStrength(prefs.drawerBgBlur, opaque = resolvedDrawer.surface ushr 24 == 0xFF)
 
         updateFastScrollerVisibility()
     }

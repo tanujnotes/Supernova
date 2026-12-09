@@ -56,6 +56,7 @@ import com.supernova.launcher.gesture.HomeButtonAction
 import com.supernova.launcher.notification.SupernovaNotificationListener
 import com.supernova.launcher.ui.Animations
 import com.supernova.launcher.ui.ChoiceMenu
+import com.supernova.launcher.ui.DrawerBlur
 import com.supernova.launcher.ui.FolderPreviewStyle
 import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.LauncherViewModel
@@ -73,6 +74,7 @@ import com.supernova.launcher.ui.settings.SettingsCatalogue
 import com.supernova.launcher.ui.settings.SettingsSearchIndex
 import com.supernova.launcher.ui.settings.SettingsSection
 import com.supernova.launcher.ui.settings.StylePickerSheet
+import com.supernova.launcher.ui.settings.SurfaceOpacity
 import com.supernova.launcher.ui.textSizeOf
 import com.supernova.launcher.ui.theme.PaletteSourceMode
 import com.supernova.launcher.ui.theme.Styles
@@ -143,6 +145,9 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var previews: PreviewController
     // The one view living in previewPane; created on first use.
     private var paneView: com.supernova.launcher.ui.settings.preview.SettingsPreviewView? = null
+    // The drawer's Background blur on the preview: the window blurs the
+    // wallpaper under it, which only the pane's hole lets through.
+    private val previewBlur by lazy { DrawerBlur(window) }
     // The accent colour this activity was themed with (ThemeEngine.
     // applySettingsAccent); a different one recreates it, but not while a
     // style sheet is open, which the recreate would close mid-pick.
@@ -502,6 +507,7 @@ class SettingsActivity : AppCompatActivity() {
             }
         })
         previews = PreviewController(viewModel)
+        previews.onShown = ::showPreviewBlur
         adapter = SettingsAdapter(previews)
         adapter.onRowTapped = { menuAnchor = it }
         adapter.onShowRow = ::showRow
@@ -1208,6 +1214,13 @@ class SettingsActivity : AppCompatActivity() {
     private fun sectionIcon(@androidx.annotation.StringRes sectionTitle: Int): Int =
         ROOT_SECTIONS[sectionTitle]?.first ?: 0
 
+    // Blur where the preview shows the drawer's surface on the wallpaper:
+    // the drawer itself, and the search window that wears it.
+    private fun showPreviewBlur(kind: PreviewKind, prefs: LauncherPrefs) {
+        previewBlur.setStrength(prefs.drawerBgBlur, opaque = SurfaceOpacity.isOpaque(prefs, SurfaceId.DRAWER))
+        previewBlur.setProgress(if (kind == PreviewKind.DRAWER || kind == PreviewKind.SEARCH) 1f else 0f)
+    }
+
     // Parks the section's first visible Preview in the pinned pane. Returns
     // whether the pane took it; false hides the pane (root, search, Style).
     private fun bindPreviewPane(section: SettingsSection?): Boolean {
@@ -1218,6 +1231,7 @@ class SettingsActivity : AppCompatActivity() {
         if (preview == null || searchActive || currentTab != Tab.SETTINGS) {
             binding.previewFrame.visibility = View.GONE
             binding.previewPane.showsWallpaper = false
+            previewBlur.setProgress(0f)
             return false
         }
         binding.previewFrame.visibility = View.VISIBLE

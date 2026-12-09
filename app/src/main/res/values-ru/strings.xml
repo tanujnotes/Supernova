@@ -214,6 +214,7 @@
     <string name="category_finance">Финансы</string>
     <string name="drawer_icon_scale">Размер иконок</string>
     <string name="drawer_bg_opacity">Непрозрачность фона</string>
+    <string name="drawer_bg_blur">Размытие фона</string>
     <string name="drawer_fast_scroller">Быстрая прокрутка</string>
     <string name="drawer_labels">Подписи иконок</string>
     <string name="drawer_sort">Порядок сортировки</string>

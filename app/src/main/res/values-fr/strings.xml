@@ -205,6 +205,7 @@
     <string name="category_finance">Finance</string>
     <string name="drawer_icon_scale">Taille des icônes</string>
     <string name="drawer_bg_opacity">Opacité de l’arrière-plan</string>
+    <string name="drawer_bg_blur">Flou de l\'arrière-plan</string>
     <string name="drawer_fast_scroller">Défilement rapide</string>
     <string name="drawer_labels">Libellés des icônes</string>
     <string name="drawer_sort">Ordre de tri</string>

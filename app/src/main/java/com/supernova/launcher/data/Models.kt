@@ -290,6 +290,10 @@ data class LauncherPrefs(
     // by default.
     val drawerMatchDesktop: Boolean = true,
     val drawerBgOpacity: Float = 1f,
+    // How strongly the wallpaper blurs behind the open drawer, 0-100; 0 is
+    // off, the default. Only offered where the phone can blur behind a
+    // window (DrawerBlur.isSupported).
+    val drawerBgBlur: Int = 0,
     // On by default.
     val drawerFastScroller: Boolean = true,
     // Overscrolling past the bottom of the drawer list opens global search.

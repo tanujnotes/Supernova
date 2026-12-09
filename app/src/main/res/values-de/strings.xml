@@ -196,6 +196,7 @@
     <string name="category_finance">Finanzen</string>
     <string name="drawer_icon_scale">Icon-Größe</string>
     <string name="drawer_bg_opacity">Deckkraft des Hintergrunds</string>
+    <string name="drawer_bg_blur">Unschärfe des Hintergrunds</string>
     <string name="drawer_fast_scroller">Schnellbildlauf</string>
     <string name="drawer_labels">Icon-Beschriftungen</string>
     <string name="drawer_sort">Sortierung</string>

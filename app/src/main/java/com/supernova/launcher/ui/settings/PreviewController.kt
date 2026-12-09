@@ -18,10 +18,17 @@ class PreviewController(private val viewModel: LauncherViewModel) {
     var latestPrefs = LauncherPrefs()
 
     private var attached: SettingsPreviewView? = null
+    private var attachedKind: PreviewKind? = null
+
+    // The prefs the attached preview now shows, committed or mid-drag, for
+    // what the window draws around it (the drawer's Background blur).
+    var onShown: ((PreviewKind, LauncherPrefs) -> Unit)? = null
 
     fun attach(view: SettingsPreviewView, kind: PreviewKind) {
         attached = view
+        attachedKind = kind
         view.bind(kind, latestPrefs, viewModel)
+        onShown?.invoke(kind, latestPrefs)
     }
 
     fun onTick(item: SettingItem.Slider, value: Int) = onTick(item.preview, value)
@@ -29,6 +36,8 @@ class PreviewController(private val viewModel: LauncherViewModel) {
     // For a bar that isn't a Slider row of its own (the Label card's size).
     fun onTick(transform: ((LauncherPrefs, Int) -> LauncherPrefs)?, value: Int) {
         if (transform == null) return
-        attached?.tick(transform(latestPrefs, value))
+        val prefs = transform(latestPrefs, value)
+        attached?.tick(prefs)
+        attachedKind?.let { onShown?.invoke(it, prefs) }
     }
 }

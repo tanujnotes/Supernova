@@ -214,6 +214,7 @@
     <string name="category_finance">Finanse</string>
     <string name="drawer_icon_scale">Rozmiar ikon</string>
     <string name="drawer_bg_opacity">Krycie tła</string>
+    <string name="drawer_bg_blur">Rozmycie tła</string>
     <string name="drawer_fast_scroller">Szybki przewijacz</string>
     <string name="drawer_labels">Etykiety ikon</string>
     <string name="drawer_sort">Kolejność sortowania</string>

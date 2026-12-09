@@ -139,6 +139,9 @@ object Pref {
     // Dock pages; the settings slider reads it too.
     const val DOCK_PAGES_MAX = 5
 
+    // Background blur is a percent; the settings slider and DrawerBlur read it.
+    const val DRAWER_BLUR_MAX = 100
+
     private val specs = mutableListOf<PrefSpec<*>>()
     val all: List<PrefSpec<*>> get() = specs
 
@@ -221,6 +224,7 @@ object Pref {
     val drawerPaddingV = int("drawer_padding_v", 0..DESKTOP_PADDING_MAX)
     val drawerMatchDesktop = bool("drawer_match_desktop")
     val drawerBgOpacity = float("drawer_bg_opacity", 0f..1f)
+    val drawerBgBlur = int("drawer_bg_blur", 0..DRAWER_BLUR_MAX)
     val drawerFastScroller = bool("drawer_fast_scroller")
     val drawerPullToSearch = bool("drawer_pull_to_search")
     val drawerSwipeIndicator = bool("drawer_swipe_indicator")

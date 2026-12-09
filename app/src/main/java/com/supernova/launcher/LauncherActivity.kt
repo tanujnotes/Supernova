@@ -1616,6 +1616,7 @@ class LauncherActivity :
         drawer = DrawerController(
             binding = binding,
             viewModel = viewModel,
+            window = window,
             decorateIcon = { icon, app -> itemIcons.withBadge(icon, app.packageName, app.className, app.userSerial) },
             onAppClick = { view, app -> launchApp(app, view) },
             onAppLongPress = ::longPressNewApp,
