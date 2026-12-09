@@ -963,9 +963,16 @@ class LauncherActivity :
         }
     }
 
+    // The colors last acted on. A live wallpaper can report its colors over
+    // and over unchanged, and each report rebound every page, in the
+    // background too (#500); all that follows reads only these colors.
+    private var handledWallpaperColors: android.app.WallpaperColors? = null
+
     private val wallpaperColorsListener =
-        WallpaperManager.OnColorsChangedListener { _, which ->
+        WallpaperManager.OnColorsChangedListener { colors, which ->
             if (which and WallpaperManager.FLAG_SYSTEM != 0) {
+                if (colors != null && colors == handledWallpaperColors) return@OnColorsChangedListener
+                handledWallpaperColors = colors
                 com.supernova.launcher.ui.theme.Styles.onWallpaperChanged()
                 // A Wallpaper palette's themed icons: nothing recreates the
                 // activity for that one.
