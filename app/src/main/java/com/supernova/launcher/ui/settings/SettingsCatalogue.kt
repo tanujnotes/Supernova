@@ -1566,7 +1566,11 @@ object SettingsCatalogue {
                 glassRows.rows(
                     GlassRows.Pane(
                         stored = GlassPrefs::folderStored,
-                        write = { viewModel.setAll(GlassPrefs.folderWrites(it)) },
+                        write = {
+                            val prefs = viewModel.state.value.prefs
+                            val blurs = com.supernova.launcher.ui.WindowBlur.isSupported(context)
+                            viewModel.setAll(GlassPrefs.folderEditWrites(prefs, it, blurs))
+                        },
                         prefs = { viewModel.state.value.prefs },
                         preview = { p, glass -> LauncherPreferences.applied(p, GlassPrefs.folderWrites(glass)) }
                     ),
@@ -1665,14 +1669,12 @@ object SettingsCatalogue {
                     onClick = actions.pickIconShape
                 )
             ) +
-                // Each icon's background as glass, tinted with the icon's
-                // own colour until another tint is picked.
+                // Each icon's background as glass.
                 glassRows.rows(
                     GlassRows.Pane(
                         stored = GlassPrefs::iconStored,
                         write = { viewModel.setAll(GlassPrefs.iconWrites(it)) },
-                        prefs = { viewModel.state.value.prefs },
-                        appColors = true
+                        prefs = { viewModel.state.value.prefs }
                     )
                 ) + listOf(
                 // Bulk undo for per-app and per-folder icon picks.

@@ -15,19 +15,17 @@ internal class GlassRows(private val context: Context, private val actions: Sett
 
     // One pane's setting: what it stores, how a change is written, the
     // prefs now, and (for a Preview row that draws it) a drag's prefs.
-    // appColors: its default tint is each icon's own colour.
     class Pane(
         val stored: (LauncherPrefs) -> PaneGlass.Stored,
         val write: (PaneGlass.Stored) -> Unit,
         val prefs: () -> LauncherPrefs,
-        val appColors: Boolean = false,
         val preview: ((LauncherPrefs, PaneGlass.Stored) -> LauncherPrefs)? = null
     )
 
     fun rows(pane: Pane, between: List<SettingItem> = emptyList()): List<SettingItem> {
         fun edit(on: Boolean? = null, frost: Int? = null, tint: String? = null) =
-            pane.write(PaneGlass.edit(pane.stored(pane.prefs()), pane.appColors, on, frost, tint))
-        fun tintOf(prefs: LauncherPrefs) = PaneGlass.tintText(pane.stored(prefs), pane.appColors)
+            pane.write(PaneGlass.edit(pane.stored(pane.prefs()), on, frost, tint))
+        fun tintOf(prefs: LauncherPrefs) = PaneGlass.tintText(pane.stored(prefs))
         val off: (LauncherPrefs) -> SettingItem.HiddenBy? = { prefs ->
             SettingItem.HiddenBy(R.string.icon_glass, SettingItem.HiddenBy.Needs.ON)
                 .takeIf { pane.stored(prefs).style == IconGlass.OFF }
@@ -41,25 +39,24 @@ internal class GlassRows(private val context: Context, private val actions: Sett
             R.string.glass_frost,
             min = 0, max = PaneGlass.FROST_MAX,
             step = PaneGlass.FROST_STEP,
-            get = { PaneGlass.of(pane.stored(it), pane.appColors)?.frost ?: pane.stored(it).frost },
+            get = { PaneGlass.of(pane.stored(it))?.frost ?: pane.stored(it).frost },
             set = { edit(frost = it) },
             display = { frostLabel(it) },
             preview = pane.preview?.let { drawn ->
-                { prefs, v -> drawn(prefs, PaneGlass.edit(pane.stored(prefs), pane.appColors, frost = v)) }
+                { prefs, v -> drawn(prefs, PaneGlass.edit(pane.stored(prefs), frost = v)) }
             }
         )
         val tint = SettingItem.Row(
             R.string.glass_tint,
-            subtitle = { tintLabel(tintOf(it), pane.appColors) },
+            subtitle = { tintLabel(tintOf(it)) },
             onClick = {
                 val pick = ColorPick(
                     R.string.glass_tint,
                     tintOf(pane.prefs()),
-                    // Its opacity is the default's: App colors' 30%, or none.
-                    if (pane.appColors) PaneGlass.APP_TINT else Color.TRANSPARENT,
+                    Color.TRANSPARENT,
                     PaneGlass.TINT_STEP,
-                    if (pane.appColors) PaneGlass.APP_TINT_OPACITY else PaneGlass.TINT_PICK_OPACITY,
-                    if (pane.appColors) R.string.glass_tint_app_colors else R.string.option_none
+                    PaneGlass.TINT_PICK_OPACITY,
+                    R.string.option_none
                 )
                 actions.pickColor(pick) { edit(tint = it) }
             },
@@ -76,10 +73,8 @@ internal class GlassRows(private val context: Context, private val actions: Sett
         else -> context.getString(R.string.opacity_percent, frost)
     }
 
-    // A tint's name: the default's (None, or App colors) while there's none.
-    private fun tintLabel(stored: String, appColors: Boolean): String = when {
-        stored.isNotEmpty() -> SettingsCatalogue.colorLabel(context, stored, Color.TRANSPARENT)
-        appColors -> context.getString(R.string.glass_tint_app_colors)
-        else -> context.getString(R.string.option_none)
-    }
+    // A tint's name, or None.
+    private fun tintLabel(stored: String): String =
+        if (stored.isNotEmpty()) SettingsCatalogue.colorLabel(context, stored, Color.TRANSPARENT)
+        else context.getString(R.string.option_none)
 }

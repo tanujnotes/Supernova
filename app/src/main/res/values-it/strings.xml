@@ -308,7 +308,6 @@
     <string name="icon_glass_smoked">Fumé</string>
     <string name="glass_frost">Satinatura</string>
     <string name="glass_tint">Colore della tinta</string>
-    <string name="glass_tint_app_colors">Colori dell\'app</string>
     <string name="folder_glass_blur">Sfocatura dello sfondo</string>
     <string name="folder_glass_blur_note">Sfoca lo sfondo e le icone dietro la finestra</string>
     <string name="icon_swipe_indicator">Segnala icone con azioni di scorrimento</string>
@@ -1041,6 +1040,7 @@
     <string name="onboarding_finish_summary">Il vetro lascia intravedere lo sfondo.</string>
     <string name="onboarding_finish_original">Originale</string>
     <string name="onboarding_finish_tinted">In tinta</string>
+    <string name="onboarding_finish_glass">Vetro</string>
     <string name="onboarding_density_title">Quante icone in una pagina?</string>
     <string name="onboarding_density_summary">Poche e grandi oppure tante e piccole.</string>
     <string name="onboarding_density_roomy">Ampia</string>

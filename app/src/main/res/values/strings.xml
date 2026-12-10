@@ -332,7 +332,6 @@
     <string name="icon_glass_smoked">Smoked</string>
     <string name="glass_frost">Frost</string>
     <string name="glass_tint">Tint color</string>
-    <string name="glass_tint_app_colors">App colors</string>
     <string name="folder_glass_blur">Background blur</string>
     <string name="folder_glass_blur_note">Blurs the wallpaper and icons behind the window</string>
     <string name="icon_swipe_indicator">Mark icons with swipe actions</string>
@@ -1158,6 +1157,7 @@
     <!-- How icons are finished: their own colors, or tinted in one. -->
     <string name="onboarding_finish_original">Original</string>
     <string name="onboarding_finish_tinted">Tinted</string>
+    <string name="onboarding_finish_glass">Glass</string>
     <string name="onboarding_density_title">How much fits on a page?</string>
     <string name="onboarding_density_summary">Fewer, bigger icons or more, smaller ones.</string>
     <!-- How many icons fit on a page, fewest first. -->

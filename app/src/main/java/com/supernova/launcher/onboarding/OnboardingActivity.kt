@@ -176,10 +176,10 @@ class OnboardingActivity : AppCompatActivity() {
             seedJob = lifecycleScope.launch {
                 withContext(NonCancellable) { viewModel.seedDefaultLayout() }
             }
-            // The first run starts on the wallpaper's colours, so that is the
-            // colour step's pick until another is tapped. Once per run: a
-            // rotation keeps whatever was picked since.
-            if (savedInstanceState == null) choose(OnboardingChoices.wallpaperWrites(wallpaperColors?.first, accents))
+            // The first run starts on the wallpaper's colours and on Roomy, so
+            // those are the colour and density steps' picks until another is
+            // tapped. Once per run: a rotation keeps whatever was picked since.
+            if (savedInstanceState == null) choose(OnboardingChoices.start(wallpaperColors?.first, accents, profile))
         }
         // The preview and the chosen tiles follow the settings and the layout
         // as they change.
@@ -484,7 +484,8 @@ class OnboardingActivity : AppCompatActivity() {
         val current = prefs
         val gridMoves = writes.any {
             it.spec == Pref.gridCols && it.value != current.gridCols ||
-                it.spec == Pref.gridRows && it.value != current.gridRows
+                it.spec == Pref.gridRows && it.value != current.gridRows ||
+                it.spec == Pref.dockCount && it.value != current.dockCount
         }
         viewModel.setAll(writes, replant = gridMoves && !isRerun)
         // Shown now: the chosen tile, and the preview with the icons it has
@@ -640,9 +641,7 @@ class OnboardingActivity : AppCompatActivity() {
             val image = ImageView(this)
             if (source != null) {
                 val icon = runCatching {
-                    val glass = com.supernova.launcher.data.PaneGlass.of(
-                        com.supernova.launcher.data.PaneGlass.Stored(finish.glass, 0, ""), appColors = true
-                    )
+                    val glass = FinishSamples.glass(finish, current)
                     renderer.render(source, shape = current.iconShape, customShape = custom, glass = glass)
                 }.getOrNull()
                 image.setImageDrawable(icon)
@@ -873,7 +872,7 @@ class OnboardingActivity : AppCompatActivity() {
         private const val SHAPE_IDLE = 0x9EFFFFFF.toInt()
         private const val ACCENT_LIFT = 0.25f
 
-        private const val FINISH_COLUMNS = 5
+        private const val FINISH_COLUMNS = 3
         private const val FINISH_TILE_DP = 104
         private const val FINISH_PLATE_DP = 50
         private const val FINISH_ICON_DP = 36

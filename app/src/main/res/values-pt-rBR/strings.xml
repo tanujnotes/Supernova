@@ -308,7 +308,6 @@
     <string name="icon_glass_smoked">Fumê</string>
     <string name="glass_frost">Fosqueamento</string>
     <string name="glass_tint">Cor da tonalidade</string>
-    <string name="glass_tint_app_colors">Cores do app</string>
     <string name="folder_glass_blur">Desfoque do fundo</string>
     <string name="folder_glass_blur_note">Desfoca o plano de fundo e os ícones atrás da janela</string>
     <string name="icon_swipe_indicator">Marcar ícones com ações de deslizar</string>
@@ -1041,6 +1040,7 @@
     <string name="onboarding_finish_summary">O vidro deixa o papel de parede aparecer.</string>
     <string name="onboarding_finish_original">Original</string>
     <string name="onboarding_finish_tinted">Tonalizado</string>
+    <string name="onboarding_finish_glass">Vidro</string>
     <string name="onboarding_density_title">Quanto cabe em uma página?</string>
     <string name="onboarding_density_summary">Menos ícones e maiores, ou mais ícones e menores.</string>
     <string name="onboarding_density_roomy">Espaçosa</string>

@@ -75,9 +75,6 @@ class FolderIconDrawable(
     private val platePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = plateColor
     }
-    // The plate's pane takes the colour without its alpha; the glass sets
-    // how much of it shows.
-    private val paneColor = plateColor or OPAQUE_ALPHA
 
     // The plate, its shadow and rim, painted once per size and drawn from
     // here every frame: a blur and a pane are too slow for draw(). It runs
@@ -181,7 +178,7 @@ class FolderIconDrawable(
             if (glass == null) {
                 drawPath(local, platePaint)
             } else {
-                withClip(local) { painter.drawPane(this, glass, paneColor, size, bounds.height()) }
+                withClip(local) { painter.drawPane(this, glass, size, bounds.height()) }
                 painter.drawEdge(this, local, glass, size, bounds.height())
             }
         }
@@ -367,7 +364,6 @@ class FolderIconDrawable(
 
         fun glassFor(prefs: LauncherPrefs): PaneGlass? = GlassPrefs.icons(prefs)
 
-        private const val OPAQUE_ALPHA = 0xFF000000.toInt()
         private const val SHADOW_COLOR = 0x4D000000
         private const val BASE_SIZE = 48f
         private const val SHADOW_BLUR = 2f

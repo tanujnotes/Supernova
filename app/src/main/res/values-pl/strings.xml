@@ -320,7 +320,6 @@
     <string name="icon_glass_smoked">Przyciemniane</string>
     <string name="glass_frost">Zmatowienie</string>
     <string name="glass_tint">Kolor zabarwienia</string>
-    <string name="glass_tint_app_colors">Kolory aplikacji</string>
     <string name="folder_glass_blur">Rozmycie tła</string>
     <string name="folder_glass_blur_note">Rozmywa tapetę i ikony za oknem</string>
     <string name="icon_swipe_indicator">Oznacz ikony z akcjami przesunięcia</string>
@@ -1060,6 +1059,7 @@
     <string name="onboarding_finish_summary">Przez szkło prześwituje tapeta.</string>
     <string name="onboarding_finish_original">Oryginalne</string>
     <string name="onboarding_finish_tinted">Barwione</string>
+    <string name="onboarding_finish_glass">Szklane</string>
     <string name="onboarding_density_title">Ile ma się mieścić na stronie?</string>
     <string name="onboarding_density_summary">Mniej większych ikon albo więcej mniejszych.</string>
     <string name="onboarding_density_roomy">Luźno</string>

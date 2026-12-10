@@ -28,7 +28,7 @@ internal class LegacyGlass(private val painter: GlassPainter) {
         val size = canvas.width
         val tile = tiled(icon, mask, size)
         if (tile == null) {
-            canvas.withClip(mask) { painter.drawPane(this, glass, Color.WHITE, size, size) }
+            canvas.withClip(mask) { painter.drawPane(this, glass, size, size) }
             drawFreeStanding(canvas, icon, size)
             return
         }
@@ -43,7 +43,7 @@ internal class LegacyGlass(private val painter: GlassPainter) {
         val whole = cleared == null ||
             BakedBacking.clearedAway(original, pixels) || BakedBacking.ranFar(original, cleared)
         canvas.withClip(mask) {
-            painter.drawPane(this, glass, cleared?.color ?: Color.WHITE, size, size)
+            painter.drawPane(this, glass, size, size)
             drawPixels(this, if (whole) original else pixels, size)
         }
     }

@@ -355,7 +355,7 @@ data class LauncherPrefs(
     // How frosted the icons' glass is, 0 (clear) to 100 (frosted).
     val iconGlassFrost: Int = 0,
     // The colour over the icons' glass as ARGB hex, its opacity in it;
-    // "" = App colors, each icon's own colour at 30%.
+    // "" = none.
     val iconGlassTint: String = "",
     // A short bar under any icon that has a swipe action bound. An icon swipe
     // is invisible without it, so it stays on by default; it only ever draws

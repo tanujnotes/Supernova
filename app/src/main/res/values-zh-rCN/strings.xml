@@ -284,7 +284,6 @@
     <string name="icon_glass_smoked">烟灰</string>
     <string name="glass_frost">磨砂程度</string>
     <string name="glass_tint">着色颜色</string>
-    <string name="glass_tint_app_colors">应用颜色</string>
     <string name="folder_glass_blur">背景模糊</string>
     <string name="folder_glass_blur_note">模糊窗口后面的壁纸和图标</string>
     <string name="icon_swipe_indicator">标记带滑动操作的图标</string>
@@ -1003,6 +1002,7 @@
     <string name="onboarding_finish_summary">玻璃质感会透出你的壁纸。</string>
     <string name="onboarding_finish_original">原色</string>
     <string name="onboarding_finish_tinted">着色</string>
+    <string name="onboarding_finish_glass">玻璃</string>
     <string name="onboarding_density_title">每页放多少图标？</string>
     <string name="onboarding_density_summary">图标少而大，或多而小。</string>
     <string name="onboarding_density_roomy">宽松</string>

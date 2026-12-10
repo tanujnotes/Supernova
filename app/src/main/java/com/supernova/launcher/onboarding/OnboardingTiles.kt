@@ -20,7 +20,9 @@ import android.widget.Space
 import android.widget.TextView
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.graphics.ColorUtils
+import com.supernova.launcher.data.GlassPrefs
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.PaneGlass
 import kotlin.math.roundToInt
 
 // The first run's choice tiles and the grids they sit in. Each tile it
@@ -190,22 +192,21 @@ internal object FinishSamples {
         return ColorMatrixColorFilter(ColorMatrix(row(RED_SHIFT) + row(GREEN_SHIFT) + row(0) + alpha))
     }
 
+    // The glass picking a finish gives its sample: the icons' Frost and
+    // Tint, or none.
+    fun glass(finish: OnboardingChoices.Finish, prefs: LauncherPrefs) =
+        if (!finish.glass) null else PaneGlass.of(PaneGlass.edit(GlassPrefs.iconStored(prefs), on = true))
+
     // The look tiles' sample icons in a finish: the app colours as they
-    // are, one tint for themed icons, or panes of glass.
+    // are, one tint for themed icons, or clear panes of glass.
     fun color(finish: OnboardingChoices.Finish, color: Int): Int = when (finish) {
         OnboardingChoices.Finish.ORIGINAL -> color
         OnboardingChoices.Finish.TINTED -> TINTED_SAMPLE
-        OnboardingChoices.Finish.FROSTED ->
-            ColorUtils.setAlphaComponent(ColorUtils.blendARGB(color, Color.WHITE, FROST_MIX), FROST_ALPHA)
-        OnboardingChoices.Finish.CLEAR -> ColorUtils.setAlphaComponent(Color.WHITE, CLEAR_ALPHA)
-        OnboardingChoices.Finish.SMOKED -> ColorUtils.setAlphaComponent(Color.BLACK, SMOKE_ALPHA)
+        OnboardingChoices.Finish.GLASS -> ColorUtils.setAlphaComponent(Color.WHITE, GLASS_ALPHA)
     }
 
     private const val TINTED_SAMPLE = 0xFF3A4458.toInt()
-    private const val FROST_MIX = 0.18f
-    private const val FROST_ALPHA = 0x99
-    private const val CLEAR_ALPHA = 0x38
-    private const val SMOKE_ALPHA = 0x80
+    private const val GLASS_ALPHA = 0x38
     private const val DUOTONE_DARK = 0.72f
     private const val DUOTONE_LIGHT = 0.55f
     private const val LUMA_R = 0.299f

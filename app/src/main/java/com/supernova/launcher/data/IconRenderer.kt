@@ -277,7 +277,7 @@ class IconRenderer(context: Context) {
             ?: glassPainter.systemMask(AdaptiveIconDrawable(Color.BLACK.toDrawable(), null), size)
         val bitmap = createBitmap(size, size)
         val canvas = Canvas(bitmap)
-        canvas.withClip(mask) { glassPainter.drawPane(this, glass, Color.WHITE, size, size) }
+        canvas.withClip(mask) { glassPainter.drawPane(this, glass, size, size) }
         glassPainter.drawEdge(canvas, mask, glass, size, size)
         canvas.drawBitmap(picture, 0f, 0f, null)
         return if (shadow) withShadow(bitmap, mask) else bitmap.toDrawable(resources)
@@ -455,10 +455,7 @@ class IconRenderer(context: Context) {
                 scale(scale, scale)
                 drawBitmap(picture, 0f, 0f, Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
             }
-            if (glass != null) {
-                val tint = picture.scale(1, 1)[0, 0]
-                glassPainter.drawPane(this, glass, tint or Color.BLACK, size, size)
-            }
+            if (glass != null) glassPainter.drawPane(this, glass, size, size)
         }
         if (glass != null) glassPainter.drawEdge(Canvas(bitmap), mask, glass, size, size)
         return if (shadow) withShadow(bitmap) else bitmap.toDrawable(resources)

@@ -26,9 +26,8 @@ class PanePainter internal constructor(private val painter: GlassPainter) {
     }
 
     // The pane's body across bounds, inside whatever clip the canvas has:
-    // the veil, the grain and the tint. App colors tint with appColor (an
-    // icon's backing).
-    fun fill(canvas: Canvas, bounds: RectF, glass: PaneGlass, appColor: Int = Color.WHITE) {
+    // the veil, the grain and the tint.
+    fun fill(canvas: Canvas, bounds: RectF, glass: PaneGlass) {
         val frost = glass.frostFraction
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         paint.color = white(VEIL_CLEAR + VEIL_FROST * frost)
@@ -40,7 +39,7 @@ class PanePainter internal constructor(private val painter: GlassPainter) {
             canvas.drawRect(bounds, paint)
             paint.shader = null
         }
-        val tint = glass.tintOver(appColor)
+        val tint = glass.tint
         if (Color.alpha(tint) != 0) {
             paint.color = tint
             canvas.drawRect(bounds, paint)

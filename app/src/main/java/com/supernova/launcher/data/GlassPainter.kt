@@ -14,8 +14,7 @@ import androidx.core.graphics.withClip
 import kotlin.math.roundToInt
 
 // Puts icons on glass (IconRenderer): their art over a pane the Glass
-// settings make (PaneGlass, painted by PanePainter), tinted with the icon's
-// own colour for App colors.
+// settings make (PaneGlass, painted by PanePainter).
 class GlassPainter {
 
     private val legacy = LegacyGlass(this)
@@ -64,29 +63,25 @@ class GlassPainter {
         val back = icon.background?.let { layerPixels(it, bounds, mask, size) }
         var front = icon.foreground?.let { layerPixels(it, bounds, mask, size) }
         val frontTile = front?.let { frontTile(it, size, bleed) }
-        val tint: Int
         if (frontTile != null) {
             front = frontTile.first
-            tint = frontTile.second.color
         } else {
             val backOriginal = back?.copyOf()
             val cleared = back?.let { layer ->
                 BakedBacking.clear(layer, size)?.also { BakedBacking.clearTexture(layer, it.backing) }
             }
-            tint = cleared?.color ?: Color.WHITE
             if (front != null && cleared != null && backOriginal != null) {
                 BakedBacking.clearMatching(front, size, backOriginal, cleared.taken)
             }
         }
         canvas.withClip(mask) {
-            drawPane(this, glass, tint, size, size)
+            drawPane(this, glass, size, size)
             if (frontTile == null) back?.let { drawPixels(this, it, size) }
             front?.let { drawPixels(this, it, size) }
         }
     }
 
-    // A themed icon: its plate is the backing, so the pane takes the plate's
-    // colour, and the glyph on it - a generated one may span the icon, like a
+    // A themed icon: its plate is the backing, and the glyph on it - a generated one may span the icon, like a
     // tinted copy of a whole picture - is drawn whole, never read for a tile.
     private fun drawThemed(
         canvas: Canvas,
@@ -96,12 +91,11 @@ class GlassPainter {
         bleedFraction: Float
     ) {
         val size = canvas.width
-        val plate = (icon.background as? ThemedPlate)?.color ?: Color.WHITE
         val bleed = (size * bleedFraction).roundToInt()
         val bounds = Rect(-bleed, -bleed, size + bleed, size + bleed)
         val front = icon.foreground?.let { layerPixels(it, bounds, mask, size) }
         canvas.withClip(mask) {
-            drawPane(this, glass, plate, size, size)
+            drawPane(this, glass, size, size)
             front?.let { drawPixels(this, it, size) }
         }
     }
@@ -135,10 +129,9 @@ class GlassPainter {
         return pixels
     }
 
-    // Fills the clip with the pane's body (PanePainter.fill), App colors
-    // in color, the icon's backing.
-    fun drawPane(canvas: Canvas, glass: PaneGlass, color: Int, width: Int, height: Int) =
-        pane.fill(canvas, RectF(0f, 0f, width.toFloat(), height.toFloat()), glass, color)
+    // Fills the clip with the pane's body (PanePainter.fill).
+    fun drawPane(canvas: Canvas, glass: PaneGlass, width: Int, height: Int) =
+        pane.fill(canvas, RectF(0f, 0f, width.toFloat(), height.toFloat()), glass)
 
     // The rim and top line over the icon, about 1dp wide at the base icon
     // size: the width follows the shorter side.

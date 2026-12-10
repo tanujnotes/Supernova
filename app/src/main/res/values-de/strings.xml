@@ -296,7 +296,6 @@
     <string name="icon_glass_smoked">Rauchglas</string>
     <string name="glass_frost">Mattierung</string>
     <string name="glass_tint">Tönungsfarbe</string>
-    <string name="glass_tint_app_colors">App-Farben</string>
     <string name="folder_glass_blur">Unschärfe des Hintergrunds</string>
     <string name="folder_glass_blur_note">Zeichnet Hintergrundbild und Symbole hinter dem Fenster weich</string>
     <string name="icon_swipe_indicator">Icons mit Wischaktionen markieren</string>
@@ -1022,6 +1021,7 @@
     <string name="onboarding_finish_summary">Glas lässt dein Hintergrundbild durchscheinen.</string>
     <string name="onboarding_finish_original">Original</string>
     <string name="onboarding_finish_tinted">Getönt</string>
+    <string name="onboarding_finish_glass">Glas</string>
     <string name="onboarding_density_title">Wie viel soll auf eine Seite passen?</string>
     <string name="onboarding_density_summary">Weniger große Icons oder mehr kleine.</string>
     <string name="onboarding_density_roomy">Luftig</string>
