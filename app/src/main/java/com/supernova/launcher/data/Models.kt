@@ -268,9 +268,9 @@ data class LauncherPrefs(
     val drawerFrequentRow: Boolean = true,
     // Keep the scroll position across close/reopen instead of resetting to top.
     val drawerRememberPosition: Boolean = false,
-    // Hide the drawer when an app is launched from it; false keeps it open
-    // behind the launched app, which is the default.
-    val drawerAutoClose: Boolean = false,
+    // Hide the drawer when an app is launched from it, which is the default;
+    // false keeps it open behind the launched app.
+    val drawerAutoClose: Boolean = true,
     // FOLDER-type groups render before apps in the drawer grid; false merges
     // them into the list alphabetically.
     val drawerFoldersFirst: Boolean = true,
