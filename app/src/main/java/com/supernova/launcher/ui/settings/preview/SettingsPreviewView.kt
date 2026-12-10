@@ -363,8 +363,8 @@ class SettingsPreviewView @JvmOverloads constructor(
         styleLabels(prefs, visible = prefs.folderLabels, context = LabelContext.FOLDER)
         folderNameRow?.visibility = if (prefs.folderShowName) VISIBLE else GONE
         folderCountView?.visibility = if (prefs.folderShowCount) VISIBLE else GONE
-        val glass = prefs.folderGlass != com.supernova.launcher.data.IconGlass.OFF
-        folderCard?.elevation = if (prefs.folderShadow && !glass) dp(FOLDER_ELEVATION_DP).toFloat() else 0f
+        val glass = com.supernova.launcher.data.PaneGlass.folder(prefs)
+        folderCard?.elevation = if (prefs.folderShadow && glass == null) dp(FOLDER_ELEVATION_DP).toFloat() else 0f
         // Radius rides the style config, so the slider lands here too.
         val radius = StyleConfig.decode(prefs.styleConfig)
             .styleFor(SurfaceId.FOLDER).cornerRadii?.firstOrNull()
@@ -375,11 +375,12 @@ class SettingsPreviewView @JvmOverloads constructor(
         val card = folderCard ?: return
         val current = card.background as? com.supernova.launcher.ui.GlassPillDrawable
         when {
-            !glass -> if (card.background !== folderCardBg) card.background = folderCardBg
-            current?.glass != prefs.folderGlass || current.radius != radiusPx ->
+            glass == null -> if (card.background !== folderCardBg) card.background = folderCardBg
+            current?.pane != glass || current.radius != radiusPx ->
                 card.background = com.supernova.launcher.ui.GlassPillDrawable(
-                    prefs.folderGlass, radiusPx,
-                    edgePx = com.supernova.launcher.ui.FolderPopup.GLASS_EDGE_DP * resources.displayMetrics.density
+                    com.supernova.launcher.data.IconGlass.CLEAR, radiusPx,
+                    edgePx = com.supernova.launcher.ui.FolderPopup.GLASS_EDGE_DP * resources.displayMetrics.density,
+                    pane = glass
                 )
         }
     }

@@ -4,7 +4,10 @@ import androidx.core.graphics.toColorInt
 import android.content.Context
 import com.supernova.launcher.R
 import com.supernova.launcher.SupernovaApp
+import android.graphics.Color
 import com.supernova.launcher.data.IconGlass
+import com.supernova.launcher.data.LauncherPreferences
+import com.supernova.launcher.data.PaneGlass
 import com.supernova.launcher.data.IconShape
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.LockMethod
@@ -65,10 +68,9 @@ object SettingsCatalogue {
         // Every plain single-choice setting: the catalogue builds the Choice
         // (its values, labels and setter) and the activity only shows it.
         val pickChoice: (Choice) -> Unit = {},
-        // Any color and its opacity (ColorSheet): the setting's title, its
-        // stored value ("" = Default), Default's color, the opacity's step in
-        // percent, and the write.
-        val pickColor: (Int, String, Int, Int, (String) -> Unit) -> Unit = { _, _, _, _, _ -> },
+        // Any color and its opacity (ColorSheet): the setting as the sheet
+        // opens on it, and the write.
+        val pickColor: (ColorPick, (String) -> Unit) -> Unit = { _, _ -> },
         val pickIconPack: () -> Unit = {},
         val pickIconShape: () -> Unit = {},
         val resetCustomIcons: () -> Unit = {},
@@ -196,7 +198,7 @@ object SettingsCatalogue {
         ): SettingItem.Row = SettingItem.Row(
             title,
             subtitle = subtitle,
-            onClick = { actions.pickColor(title, current(viewModel.state.value.prefs), default, 1, onPick) },
+            onClick = { actions.pickColor(ColorPick(title, current(viewModel.state.value.prefs), default), onPick) },
             look = SettingItem.RowLook(swatch = { swatchOf(current(it)) })
         )
 
@@ -1367,10 +1369,12 @@ object SettingsCatalogue {
                         subtitle = { colorLabel(context, it.feedShadeColor, Pref.FEED_SHADE_DEFAULT) },
                         onClick = {
                             actions.pickColor(
-                                R.string.feed_shade_color,
-                                viewModel.state.value.prefs.feedShadeColor,
-                                Pref.FEED_SHADE_DEFAULT,
-                                Pref.FEED_SHADE_STEP
+                                ColorPick(
+                                    R.string.feed_shade_color,
+                                    viewModel.state.value.prefs.feedShadeColor,
+                                    Pref.FEED_SHADE_DEFAULT,
+                                    Pref.FEED_SHADE_STEP
+                                )
                             ) { viewModel.set(Pref.feedShadeColor, it) }
                         },
                         look = SettingItem.RowLook(swatch = { swatchOf(it.feedShadeColor) })
@@ -1548,12 +1552,55 @@ object SettingsCatalogue {
                         )
                     }
                 ),
-                // As the search bars': it takes the place of the window's
-                // colour and shadow.
-                rows.choice(
-                    R.string.icon_glass, IconGlass.entries,
-                    { it.folderGlass }, { EnumLabels.of(it) }
-                ) { viewModel.set(Pref.folderGlass, it) },
+                // The window as glass in place of its colour and shadow: how
+                // frosted, and a colour over it. Every write goes through
+                // PaneGlass, which turns an old Frosted or Smoked into its
+                // Frost and Tint.
+                SettingItem.Toggle(
+                    R.string.icon_glass,
+                    get = { it.folderGlass != IconGlass.OFF },
+                    set = { on -> viewModel.setAll(PaneGlass.folderWrites(viewModel.state.value.prefs, on = on)) }
+                ),
+                SettingItem.Slider(
+                    R.string.glass_frost,
+                    min = 0, max = PaneGlass.FROST_MAX,
+                    step = PaneGlass.FROST_STEP,
+                    get = { PaneGlass.folder(it)?.frost ?: it.folderGlassFrost },
+                    set = { v -> viewModel.setAll(PaneGlass.folderWrites(viewModel.state.value.prefs, frost = v)) },
+                    display = { GlassLabels.frost(context, it) },
+                    preview = { p, v -> LauncherPreferences.applied(p, PaneGlass.folderWrites(p, frost = v)) }
+                ).hiddenWhen { needsOn(R.string.icon_glass, it.folderGlass == IconGlass.OFF) }.nested(),
+                // Only where the phone blurs behind a window, as the drawer's.
+                SettingItem.Slider(
+                    R.string.folder_glass_blur,
+                    min = 0, max = Pref.BG_BLUR_MAX,
+                    step = 5,
+                    get = { it.folderGlassBlur },
+                    set = { viewModel.set(Pref.folderGlassBlur, it) },
+                    display = {
+                        if (it == 0) context.getString(R.string.mode_off)
+                        else context.getString(R.string.opacity_percent, it)
+                    },
+                    visibleIf = { com.supernova.launcher.ui.WindowBlur.isSupported(context) },
+                    note = { context.getString(R.string.folder_glass_blur_note) }
+                ).hiddenWhen { needsOn(R.string.icon_glass, it.folderGlass == IconGlass.OFF) }.nested(),
+                SettingItem.Row(
+                    R.string.glass_tint,
+                    subtitle = { GlassLabels.tint(context, PaneGlass.folderTint(it)) },
+                    onClick = {
+                        actions.pickColor(
+                            ColorPick(
+                                R.string.glass_tint,
+                                PaneGlass.folderTint(viewModel.state.value.prefs),
+                                Color.TRANSPARENT,
+                                PaneGlass.TINT_STEP,
+                                PaneGlass.TINT_PICK_OPACITY,
+                                R.string.option_none
+                            )
+                        ) { viewModel.setAll(PaneGlass.folderWrites(viewModel.state.value.prefs, tint = it)) }
+                    },
+                    look = SettingItem.RowLook(swatch = { swatchOf(PaneGlass.folderTint(it)) })
+                ).hiddenWhen { needsOn(R.string.icon_glass, it.folderGlass == IconGlass.OFF) }.nested(),
                 rows.choice(
                     R.string.folder_mode, FolderMode.entries,
                     { it.folderMode }, { EnumLabels.of(it) }
@@ -1562,7 +1609,7 @@ object SettingsCatalogue {
                     R.string.folder_shadow,
                     get = { it.folderShadow },
                     set = { viewModel.set(Pref.folderShadow, it) }
-                ).hiddenWhen { dependsOn(R.string.icon_glass, it.folderGlass != IconGlass.OFF) },
+                ).hiddenWhen { needsOff(R.string.icon_glass, it.folderGlass != IconGlass.OFF) },
                 rows.choice(
                     R.string.folder_scroll, FolderScroll.entries,
                     { it.folderScroll }, { EnumLabels.of(it) }

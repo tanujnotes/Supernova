@@ -318,6 +318,10 @@
     <string name="icon_glass_frosted">Матовое</string>
     <string name="icon_glass_clear">Чистое</string>
     <string name="icon_glass_smoked">Тёмное</string>
+    <string name="glass_frost">Матовость</string>
+    <string name="glass_tint">Цвет тонировки</string>
+    <string name="folder_glass_blur">Размытие фона</string>
+    <string name="folder_glass_blur_note">Размывает обои и значки за окном</string>
     <string name="icon_swipe_indicator">Отмечать иконки с действиями по свайпу</string>
     <string name="badge_style">Стиль бейджей</string>
     <string name="badge_style_dots">Точки</string>

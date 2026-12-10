@@ -38,6 +38,10 @@ class FolderReveal(private val card: ViewGroup, anchor: View, private val corner
     // The card moves on its own until it is open.
     val isRunning: Boolean get() = running != null
 
+    // After each frame's move, in the same frame: the folder's blur follows
+    // the card with it.
+    var onFrame: (() -> Unit)? = null
+
     init {
         // The icon alone, not its label or the rest of its cell. A folder
         // opened from somewhere else (a search result) comes out of the
@@ -134,6 +138,7 @@ class FolderReveal(private val card: ViewGroup, anchor: View, private val corner
         val contents = ((value - CONTENTS_FROM) / (CONTENTS_TO - CONTENTS_FROM)).coerceIn(0f, 1f)
         card.children.forEach { it.alpha = contents }
         card.invalidateOutline()
+        onFrame?.invoke()
     }
 
     companion object {

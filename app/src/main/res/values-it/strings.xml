@@ -306,6 +306,10 @@
     <string name="icon_glass_frosted">Satinato</string>
     <string name="icon_glass_clear">Limpido</string>
     <string name="icon_glass_smoked">Fumé</string>
+    <string name="glass_frost">Satinatura</string>
+    <string name="glass_tint">Colore della tinta</string>
+    <string name="folder_glass_blur">Sfocatura dello sfondo</string>
+    <string name="folder_glass_blur_note">Sfoca lo sfondo e le icone dietro la finestra</string>
     <string name="icon_swipe_indicator">Segnala icone con azioni di scorrimento</string>
     <string name="badge_style">Stile dei badge</string>
     <string name="badge_style_dots">Punti</string>

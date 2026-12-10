@@ -56,6 +56,7 @@ import com.supernova.launcher.gesture.HomeButtonAction
 import com.supernova.launcher.notification.SupernovaNotificationListener
 import com.supernova.launcher.ui.Animations
 import com.supernova.launcher.ui.ChoiceMenu
+import com.supernova.launcher.ui.FolderIconDrawable
 import com.supernova.launcher.ui.FolderPreviewStyle
 import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.LauncherViewModel
@@ -64,6 +65,7 @@ import com.supernova.launcher.ui.WindowBlur
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.followLauncherAnimations
 import com.supernova.launcher.ui.reason
+import com.supernova.launcher.ui.settings.ColorPick
 import com.supernova.launcher.ui.settings.ColorSheet
 import com.supernova.launcher.ui.settings.EnumLabels
 import com.supernova.launcher.ui.settings.PreviewController
@@ -523,13 +525,13 @@ class SettingsActivity : AppCompatActivity() {
         adapter.onShowRow = ::showRow
 
         val actions = SettingsCatalogue.Actions(
-            pickColor = { title, current, default, opacityStep, onPick ->
+            pickColor = { pick, onPick ->
                 val prefs = viewModel.state.value.prefs
                 val palette = com.supernova.launcher.ui.theme.PaletteFactory.resolve(
                     this, prefs.paletteSource, prefs.paletteSeed,
                     com.supernova.launcher.ui.theme.ThemeEngine.accentColor(this, prefs.accentColor)
                 )
-                ColorSheet(this, palette, default, opacityStep).show(title, current, onPick)
+                ColorSheet(this, palette, pick).show(onPick)
             },
             pickChoice = {
                 if (it.preview != null) {
@@ -1940,8 +1942,8 @@ class SettingsActivity : AppCompatActivity() {
                 this, prefs.paletteSource, prefs.paletteSeed,
                 com.supernova.launcher.ui.theme.ThemeEngine.accentColor(this, prefs.accentColor)
             )
-            ColorSheet(this, palette, com.supernova.launcher.ui.FolderIconDrawable.DEFAULT_PLATE_COLOR)
-                .show(R.string.folder_plate_color, plateColor) { plateColor = it; refresh() }
+            val pick = ColorPick(R.string.folder_plate_color, plateColor, FolderIconDrawable.DEFAULT_PLATE_COLOR)
+            ColorSheet(this, palette, pick).show { plateColor = it; refresh() }
         }
         listOf(
             dialogBinding.outlineRow to dialogBinding.outlineCheck,

@@ -22,6 +22,9 @@ class GlassPainter {
 
     private val legacy = LegacyGlass(this)
 
+    // Panes as the Glass settings make them (PaneGlass).
+    val pane = PanePainter(this)
+
     // The platform's own mask at the render size, for the System shape.
     fun systemMask(icon: AdaptiveIconDrawable, size: Int): Path {
         icon.setBounds(0, 0, size, size)
@@ -194,7 +197,8 @@ class GlassPainter {
 
     // Light and dark specks at a few percent: a frosted pane's texture. One
     // tile, made once and repeated.
-    private val grainTile: Bitmap by lazy {
+    // The grain, a tile repeated across a pane; PanePainter's too.
+    internal val grainTile: Bitmap by lazy {
         val random = java.util.Random(GRAIN_SEED)
         val pixels = IntArray(GRAIN_TILE_PX * GRAIN_TILE_PX) {
             val alpha = random.nextInt(GRAIN_MAX_ALPHA)
@@ -234,7 +238,7 @@ internal fun drawPixels(canvas: Canvas, pixels: IntArray, size: Int) {
 }
 
 // White at a share of full alpha, 0 to 1.
-private fun white(alpha: Float): Int =
+internal fun white(alpha: Float): Int =
     ColorUtils.setAlphaComponent(Color.WHITE, (alpha.coerceIn(0f, 1f) * WHITE_MAX_ALPHA).roundToInt())
 
 private const val WHITE_MAX_ALPHA = 255

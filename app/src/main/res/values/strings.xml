@@ -330,6 +330,10 @@
     <string name="icon_glass_frosted">Frosted</string>
     <string name="icon_glass_clear">Clear</string>
     <string name="icon_glass_smoked">Smoked</string>
+    <string name="glass_frost">Frost</string>
+    <string name="glass_tint">Tint color</string>
+    <string name="folder_glass_blur">Background blur</string>
+    <string name="folder_glass_blur_note">Blurs the wallpaper and icons behind the window</string>
     <string name="icon_swipe_indicator">Mark icons with swipe actions</string>
     <string name="badge_style">Badge style</string>
     <!-- A badge is the mark on an icon whose app has notifications. Dots has no number,

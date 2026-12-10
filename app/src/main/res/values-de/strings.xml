@@ -294,6 +294,10 @@
     <string name="icon_glass_frosted">Milchglas</string>
     <string name="icon_glass_clear">Klarglas</string>
     <string name="icon_glass_smoked">Rauchglas</string>
+    <string name="glass_frost">Mattierung</string>
+    <string name="glass_tint">Tönungsfarbe</string>
+    <string name="folder_glass_blur">Unschärfe des Hintergrunds</string>
+    <string name="folder_glass_blur_note">Zeichnet Hintergrundbild und Symbole hinter dem Fenster weich</string>
     <string name="icon_swipe_indicator">Icons mit Wischaktionen markieren</string>
     <string name="badge_style">Badge-Stil</string>
     <string name="badge_style_dots">Punkte</string>
