@@ -308,6 +308,7 @@
     <string name="icon_glass_smoked">Ahumado</string>
     <string name="glass_frost">Escarchado</string>
     <string name="glass_tint">Color del tinte</string>
+    <string name="glass_tint_app_colors">Colores de la app</string>
     <string name="folder_glass_blur">Desenfoque del fondo</string>
     <string name="folder_glass_blur_note">Desenfoca el fondo de pantalla y los iconos detrás de la ventana</string>
     <string name="icon_swipe_indicator">Marcar los iconos con acciones al deslizar</string>

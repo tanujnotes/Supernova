@@ -308,6 +308,7 @@
     <string name="icon_glass_smoked">Fumé</string>
     <string name="glass_frost">Givrage</string>
     <string name="glass_tint">Couleur de teinte</string>
+    <string name="glass_tint_app_colors">Couleurs de l\'app</string>
     <string name="folder_glass_blur">Flou de l\'arrière-plan</string>
     <string name="folder_glass_blur_note">Floute le fond d’écran et les icônes derrière la fenêtre</string>
     <string name="icon_swipe_indicator">Marquer les icônes avec des actions de balayage</string>

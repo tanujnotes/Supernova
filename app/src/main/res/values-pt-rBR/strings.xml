@@ -308,6 +308,7 @@
     <string name="icon_glass_smoked">Fumê</string>
     <string name="glass_frost">Fosqueamento</string>
     <string name="glass_tint">Cor da tonalidade</string>
+    <string name="glass_tint_app_colors">Cores do app</string>
     <string name="folder_glass_blur">Desfoque do fundo</string>
     <string name="folder_glass_blur_note">Desfoca o plano de fundo e os ícones atrás da janela</string>
     <string name="icon_swipe_indicator">Marcar ícones com ações de deslizar</string>

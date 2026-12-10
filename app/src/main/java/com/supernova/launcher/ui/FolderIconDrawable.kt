@@ -20,9 +20,10 @@ import androidx.core.graphics.withClip
 import androidx.core.graphics.withTranslation
 import com.supernova.launcher.data.CustomShapeSpec
 import com.supernova.launcher.data.GlassPainter
-import com.supernova.launcher.data.IconGlass
+import com.supernova.launcher.data.GlassPrefs
 import com.supernova.launcher.data.IconShape
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.PaneGlass
 import com.supernova.launcher.data.SettingEnumSerializer
 import kotlin.math.ceil
 import kotlin.math.cos
@@ -66,7 +67,7 @@ class FolderIconDrawable(
     private val prioritizeFirst: Boolean = false,
     // The plate as glass, the pane an icon with this colour's background
     // gets; OFF fills it with plateColor.
-    private val glass: IconGlass = IconGlass.OFF,
+    private val glass: PaneGlass? = null,
     // The icons' drop shadow, cast by the plate's outline.
     private val shadow: Boolean = false
 ) : Drawable() {
@@ -177,7 +178,7 @@ class FolderIconDrawable(
                 withTranslation(0f, drop) { drawPath(local, shadowPaint) }
                 drawPath(local, Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = CLEAR })
             }
-            if (glass == IconGlass.OFF) {
+            if (glass == null) {
                 drawPath(local, platePaint)
             } else {
                 withClip(local) { painter.drawPane(this, glass, paneColor, size, bounds.height()) }
@@ -364,7 +365,7 @@ class FolderIconDrawable(
         fun plateShape(folderIconShape: String, prefs: LauncherPrefs): IconShape =
             if (folderIconShape.isEmpty()) prefs.iconShape else IconShape.fromName(folderIconShape)
 
-        fun glassFor(prefs: LauncherPrefs): IconGlass = prefs.iconGlass
+        fun glassFor(prefs: LauncherPrefs): PaneGlass? = GlassPrefs.icons(prefs)
 
         private const val OPAQUE_ALPHA = 0xFF000000.toInt()
         private const val SHADOW_COLOR = 0x4D000000

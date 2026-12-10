@@ -363,7 +363,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         styleLabels(prefs, visible = prefs.folderLabels, context = LabelContext.FOLDER)
         folderNameRow?.visibility = if (prefs.folderShowName) VISIBLE else GONE
         folderCountView?.visibility = if (prefs.folderShowCount) VISIBLE else GONE
-        val glass = com.supernova.launcher.data.PaneGlass.folder(prefs)
+        val glass = com.supernova.launcher.data.GlassPrefs.folder(prefs)
         folderCard?.elevation = if (prefs.folderShadow && glass == null) dp(FOLDER_ELEVATION_DP).toFloat() else 0f
         // Radius rides the style config, so the slider lands here too.
         val radius = StyleConfig.decode(prefs.styleConfig)
@@ -378,9 +378,8 @@ class SettingsPreviewView @JvmOverloads constructor(
             glass == null -> if (card.background !== folderCardBg) card.background = folderCardBg
             current?.pane != glass || current.radius != radiusPx ->
                 card.background = com.supernova.launcher.ui.GlassPillDrawable(
-                    com.supernova.launcher.data.IconGlass.CLEAR, radiusPx,
-                    edgePx = com.supernova.launcher.ui.FolderPopup.GLASS_EDGE_DP * resources.displayMetrics.density,
-                    pane = glass
+                    glass, radiusPx,
+                    edgePx = com.supernova.launcher.ui.FolderPopup.GLASS_EDGE_DP * resources.displayMetrics.density
                 )
         }
     }
@@ -597,8 +596,8 @@ class SettingsPreviewView @JvmOverloads constructor(
             ) INVISIBLE else VISIBLE
         val density = resources.displayMetrics.density
         val max = com.supernova.launcher.ui.DrawerSearchBarConfig.MAX_RADIUS
-        val glass = com.supernova.launcher.data.IconGlass.fromName(config.glass)
-        drawerField?.background = if (glass == com.supernova.launcher.data.IconGlass.OFF) {
+        val glass = config.pane
+        drawerField?.background = if (glass == null) {
             drawerFieldPill
         } else {
             com.supernova.launcher.ui.GlassPillDrawable(glass, (config.radius ?: max).coerceIn(0, max) * density)

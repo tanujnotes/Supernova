@@ -320,6 +320,7 @@
     <string name="icon_glass_smoked">Przyciemniane</string>
     <string name="glass_frost">Zmatowienie</string>
     <string name="glass_tint">Kolor zabarwienia</string>
+    <string name="glass_tint_app_colors">Kolory aplikacji</string>
     <string name="folder_glass_blur">Rozmycie tła</string>
     <string name="folder_glass_blur_note">Rozmywa tapetę i ikony za oknem</string>
     <string name="icon_swipe_indicator">Oznacz ikony z akcjami przesunięcia</string>

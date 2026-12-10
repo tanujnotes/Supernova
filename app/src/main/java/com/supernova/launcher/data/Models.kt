@@ -347,8 +347,16 @@ data class LauncherPrefs(
     // On by default. The shadow falls outside the icon, which keeps
     // its size (ShadowedIconDrawable).
     val iconShadow: Boolean = true,
-    // IconGlass name (OFF/FROSTED/CLEAR/SMOKED): icon backgrounds as glass.
+    // Icon backgrounds as glass: OFF, or CLEAR for glass as iconGlassFrost
+    // and iconGlassTint set it. FROSTED and SMOKED are the styles from before
+    // those two, read as their Frost and Tint until one changes
+    // (GlassPrefs.icons).
     val iconGlass: IconGlass = IconGlass.OFF,
+    // How frosted the icons' glass is, 0 (clear) to 100 (frosted).
+    val iconGlassFrost: Int = 0,
+    // The colour over the icons' glass as ARGB hex, its opacity in it;
+    // "" = App colors, each icon's own colour at 30%.
+    val iconGlassTint: String = "",
     // A short bar under any icon that has a swipe action bound. An icon swipe
     // is invisible without it, so it stays on by default; it only ever draws
     // on icons that actually carry one.
@@ -393,7 +401,7 @@ data class LauncherPrefs(
     // The open folder's window as glass in place of its colour and shadow:
     // OFF, or CLEAR for glass as folderGlassFrost and folderGlassTint set it.
     // FROSTED and SMOKED are the styles it had before those two, read as
-    // their Frost and Tint until one changes (PaneGlass.folder).
+    // their Frost and Tint until one changes (GlassPrefs.folder).
     val folderGlass: IconGlass = IconGlass.OFF,
     // How frosted the window's glass is, 0 (clear) to 100 (frosted).
     val folderGlassFrost: Int = 0,

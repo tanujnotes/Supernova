@@ -24,7 +24,7 @@ internal class LegacyGlass(private val painter: GlassPainter) {
 
     // A legacy icon is one picture: its tile is cleared from that, with the
     // outline unmixed; one without a tile sits whole on a white pane.
-    fun draw(canvas: Canvas, icon: Drawable, mask: Path, glass: IconGlass) {
+    fun draw(canvas: Canvas, icon: Drawable, mask: Path, glass: PaneGlass) {
         val size = canvas.width
         val tile = tiled(icon, mask, size)
         if (tile == null) {

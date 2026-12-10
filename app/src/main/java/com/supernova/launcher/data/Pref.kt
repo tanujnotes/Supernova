@@ -253,6 +253,8 @@ object Pref {
     val iconNormalization = bool("icon_normalization")
     val iconShadow = bool("icon_shadow")
     val iconGlass = choice("icon_glass", IconGlass.entries)
+    val iconGlassFrost = int("icon_glass_frost", 0..PaneGlass.FROST_MAX)
+    val iconGlassTint = text("icon_glass_tint")
     val iconSwipeIndicator = bool("icon_swipe_indicator")
     val themedIcons = bool("themed_icons")
     val themedIconsAutogen = bool("themed_icons_autogen")

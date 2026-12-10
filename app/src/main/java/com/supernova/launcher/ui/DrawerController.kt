@@ -2667,8 +2667,8 @@ class DrawerController(
         val density = context.resources.displayMetrics.density
         searchPill.cornerRadius =
             (searchConfig.radius ?: DrawerSearchBarConfig.MAX_RADIUS).coerceIn(0, DrawerSearchBarConfig.MAX_RADIUS) * density
-        val glass = com.supernova.launcher.data.IconGlass.fromName(searchConfig.glass)
-        binding.drawerSearchField.background = if (glass == com.supernova.launcher.data.IconGlass.OFF) {
+        val glass = searchConfig.pane
+        binding.drawerSearchField.background = if (glass == null) {
             searchPill
         } else {
             GlassPillDrawable(glass, searchPill.cornerRadius)

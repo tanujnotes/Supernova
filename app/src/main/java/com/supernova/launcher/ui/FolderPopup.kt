@@ -65,11 +65,11 @@ class FolderPopup(private val context: Context) {
         // so the only thing that could cut this shadow off is the card sitting
         // too close to the window's edge, which the margin below covers.
         shadow: Boolean = true,
-        // The folder glass settings (PaneGlass.folder): the card as a glass
+        // The folder glass settings (GlassPrefs.folder): the card as a glass
         // pane in place of its colour, with no shadow, which would show
         // through it. Null keeps the colour.
         glass: com.supernova.launcher.data.PaneGlass? = null,
-        // The glass's Background blur in percent (PaneGlass.folderBlur): what
+        // The glass's Background blur in percent (GlassPrefs.folderBlur): what
         // lies behind the card, blurred, where the phone blurs. 0 = none.
         blurPercent: Int = 0,
         // Animations.enabled: false skips the open/close transition.
@@ -119,11 +119,10 @@ class FolderPopup(private val context: Context) {
         if (glass != null) {
             val density = context.resources.displayMetrics.density
             binding.folderCard.background = GlassPillDrawable(
-                com.supernova.launcher.data.IconGlass.CLEAR,
+                glass,
                 context.dp(DEFAULT_WINDOW_RADIUS_DP).toFloat(),
                 cornerRadiiDp?.let { dp -> FloatArray(dp.size) { dp[it] * density } },
-                edgePx = GLASS_EDGE_DP * density,
-                pane = glass
+                edgePx = GLASS_EDGE_DP * density
             )
         }
         // The title row reads on the card's own color: a fixed hint was white

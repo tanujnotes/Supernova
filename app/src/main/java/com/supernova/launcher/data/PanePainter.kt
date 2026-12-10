@@ -11,37 +11,53 @@ import android.graphics.Shader
 import androidx.core.graphics.withClip
 import kotlin.math.roundToInt
 
-// Paints a pane as the Glass settings make it (PaneGlass), filling a mask:
-// a white veil that thickens with frost, grain coming in with it, the tint
-// over both, then a rim lit from the top left, catching a little light
-// again bottom right, and a line along the top in the same light. Nothing
-// behind it is blurred here. The grain is GlassPainter's.
+// Paints a pane as the Glass settings make it (PaneGlass): a white veil
+// that thickens with frost, grain coming in with it, the tint over both,
+// then a rim lit from the top left, catching a little light again bottom
+// right, and a line along the top in the same light. Nothing behind it is
+// blurred here. The grain is GlassPainter's.
 class PanePainter internal constructor(private val painter: GlassPainter) {
 
-    // Rim and top line edgePx wide.
+    // The whole pane across mask, its rim and top line edgePx wide.
     fun draw(canvas: Canvas, mask: Path, glass: PaneGlass, edgePx: Float) {
+        val bounds = RectF().also { mask.computeBounds(it, true) }
+        canvas.withClip(mask) { fill(this, bounds, glass) }
+        light(canvas, mask, glass, edgePx)
+    }
+
+    // The pane's body across bounds, inside whatever clip the canvas has:
+    // the veil, the grain and the tint. App colors tint with appColor (an
+    // icon's backing).
+    fun fill(canvas: Canvas, bounds: RectF, glass: PaneGlass, appColor: Int = Color.WHITE) {
         val frost = glass.frostFraction
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        paint.color = white(VEIL_CLEAR + VEIL_FROST * frost)
+        canvas.drawRect(bounds, paint)
+        if (frost > GRAIN_FROM) {
+            paint.color = Color.BLACK
+            paint.alpha = (PANE_GRAIN * frost * OPAQUE).roundToInt()
+            paint.shader = BitmapShader(painter.grainTile, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT)
+            canvas.drawRect(bounds, paint)
+            paint.shader = null
+        }
+        val tint = glass.tintOver(appColor)
+        if (Color.alpha(tint) != 0) {
+            paint.color = tint
+            canvas.drawRect(bounds, paint)
+        }
+    }
+
+    // The rim and the top line, edgePx wide, inside mask: drawn last, over
+    // whatever lies on the pane (an icon's art).
+    fun light(canvas: Canvas, mask: Path, glass: PaneGlass, edgePx: Float) {
         val bounds = RectF().also { mask.computeBounds(it, true) }
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         canvas.withClip(mask) {
-            paint.color = white(VEIL_CLEAR + VEIL_FROST * frost)
-            drawRect(bounds, paint)
-            if (frost > GRAIN_FROM) {
-                paint.color = Color.BLACK
-                paint.alpha = (PANE_GRAIN * frost * OPAQUE).roundToInt()
-                paint.shader = BitmapShader(painter.grainTile, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT)
-                drawRect(bounds, paint)
-                paint.shader = null
-            }
-            if (glass.tint != 0) {
-                paint.color = glass.tint
-                drawRect(bounds, paint)
-            }
             paint.style = Paint.Style.STROKE
             // Doubled: the stroke is centred on the mask, which clips the outer half.
             paint.strokeWidth = edgePx * 2f
             paint.color = Color.BLACK
-            paint.shader = topLeftLight(bounds, RIM_CLEAR - RIM_FROST * frost)
+            paint.shader = topLeftLight(bounds, RIM_CLEAR - RIM_FROST * glass.frostFraction)
             drawPath(mask, paint)
             // The top line: what of the pane lies above itself moved down.
             clipOutPath(Path(mask).apply { offset(0f, edgePx) })

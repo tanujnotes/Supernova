@@ -2,7 +2,6 @@ package com.supernova.launcher.ui
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.ColorFilter
 import android.graphics.Outline
 import android.graphics.Paint
@@ -12,18 +11,14 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import androidx.core.graphics.createBitmap
-import androidx.core.graphics.withClip
 import com.supernova.launcher.data.GlassPainter
-import com.supernova.launcher.data.IconGlass
 import com.supernova.launcher.data.PaneGlass
 
-// The home search bar as a glass pill (DesktopSearchBarConfig.glass), the
-// same pane an icon with a white background gets, so bar and icons match.
-// The open folder's window wears glass too, as its Frost and Tint make it
-// (pane), with its own corners.
-// Painted once per size into a bitmap, so a frame only draws that.
+// A pane as the Glass settings make it (PaneGlass), in a rounded rect: the
+// search bars as glass pills, and the open folder's window with its own
+// corners. Painted once per size into a bitmap, so a frame only draws that.
 class GlassPillDrawable(
-    val glass: IconGlass,
+    val pane: PaneGlass,
     val radius: Float,
     // Each corner's radius in px, [TL, TR, BR, BL] as SurfaceShapes takes
     // them; null rounds all four by radius.
@@ -31,10 +26,7 @@ class GlassPillDrawable(
     // The rim's width in px; null scales it with the pill's height, as an
     // icon's. A folder window is far taller than a bar, and its rim was
     // five times as thick.
-    private val edgePx: Float? = null,
-    // A pane as the Glass settings make it (the folder window's), painted in
-    // place of glass's style.
-    val pane: PaneGlass? = null
+    private val edgePx: Float? = null
 ) : Drawable() {
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
@@ -66,17 +58,7 @@ class GlassPillDrawable(
                 addRoundRect(rect, r, Path.Direction.CW)
             }
         }
-        val edge = edgePx
-        if (pane != null) {
-            painter.pane.draw(canvas, path, pane, edge ?: minOf(width, height) * PANE_EDGE_FRACTION)
-            return bitmap
-        }
-        canvas.withClip(path) { painter.drawPane(this, glass, Color.WHITE, width, height) }
-        if (edge == null) {
-            painter.drawEdge(canvas, path, glass, width, height)
-        } else {
-            painter.drawEdge(canvas, path, glass, edge)
-        }
+        painter.pane.draw(canvas, path, pane, edgePx ?: (minOf(width, height) * PANE_EDGE_FRACTION))
         return bitmap
     }
 
@@ -112,7 +94,7 @@ class GlassPillDrawable(
         // Stateless apart from its grain tile, which every pill can share.
         val painter = GlassPainter()
         const val CORNERS = 4
-        // A Glass-settings pane given no rim width: about an icon's.
+        // A pane given no rim width: about an icon's.
         const val PANE_EDGE_FRACTION = 0.022f
     }
 }

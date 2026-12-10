@@ -1,5 +1,7 @@
 package com.supernova.launcher.ui
 
+import com.supernova.launcher.data.IconGlass
+import com.supernova.launcher.data.PaneGlass
 import com.supernova.launcher.runLogged
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -50,10 +52,24 @@ data class DesktopSearchBarConfig(
     val logoMonochrome: Boolean = true,
     // The "Search" text beside the magnifier. The fresh bar has none.
     val hint: Boolean = true,
-    // IconGlass name: the pill as the same glass the icons get - white
-    // frost, or dark for Smoked. It takes the place of wireframe and shadow.
-    val glass: String = "OFF"
+    // IconGlass name: the pill as glass, OFF or CLEAR with glassFrost and
+    // glassTint beside it (an old FROSTED or SMOKED reads as those two). It
+    // takes the place of wireframe and shadow.
+    val glass: String = "OFF",
+    // How frosted, 0 (clear) to 100 (frosted).
+    val glassFrost: Int = 0,
+    // The colour over the glass as ARGB hex, its opacity in it; "" = none.
+    val glassTint: String = ""
 ) {
+    // Its Glass setting, as PaneGlass reads and edits it.
+    val glassStored: PaneGlass.Stored get() = PaneGlass.Stored(IconGlass.fromName(glass), glassFrost, glassTint)
+
+    // The pill's glass, or null while it is off.
+    val pane: PaneGlass? get() = PaneGlass.of(glassStored)
+
+    fun withGlass(stored: PaneGlass.Stored) =
+        copy(glass = stored.style.name, glassFrost = stored.frost, glassTint = stored.tint)
+
     // These field defaults are what a config that leaves a field out has
     // always meant, so a bar set up before a field existed keeps its look. A
     // fresh install starts on FRESH instead.
@@ -93,10 +109,19 @@ data class DrawerSearchBarConfig(
     val logoMonochrome: Boolean = true,
     // The "Search" text in the empty field, as the home bar's hint.
     val hint: Boolean = true,
-    // IconGlass name: the field as the icons' glass, as the home bar's
-    // glass. It takes the place of the filled box and the outline.
-    val glass: String = "OFF"
+    // IconGlass name: the field as glass, as the home bar's, with its own
+    // Frost and Tint. It takes the place of the filled box and the outline.
+    val glass: String = "OFF",
+    val glassFrost: Int = 0,
+    val glassTint: String = ""
 ) {
+    val glassStored: PaneGlass.Stored get() = PaneGlass.Stored(IconGlass.fromName(glass), glassFrost, glassTint)
+
+    val pane: PaneGlass? get() = PaneGlass.of(glassStored)
+
+    fun withGlass(stored: PaneGlass.Stored) =
+        copy(glass = stored.style.name, glassFrost = stored.frost, glassTint = stored.tint)
+
     companion object {
         // Half the field's height: rounder than this is the same pill.
         const val MAX_RADIUS = 28

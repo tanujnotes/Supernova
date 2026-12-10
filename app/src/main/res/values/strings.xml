@@ -332,6 +332,7 @@
     <string name="icon_glass_smoked">Smoked</string>
     <string name="glass_frost">Frost</string>
     <string name="glass_tint">Tint color</string>
+    <string name="glass_tint_app_colors">App colors</string>
     <string name="folder_glass_blur">Background blur</string>
     <string name="folder_glass_blur_note">Blurs the wallpaper and icons behind the window</string>
     <string name="icon_swipe_indicator">Mark icons with swipe actions</string>

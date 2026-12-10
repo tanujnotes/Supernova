@@ -320,6 +320,7 @@
     <string name="icon_glass_smoked">Тёмное</string>
     <string name="glass_frost">Матовость</string>
     <string name="glass_tint">Цвет тонировки</string>
+    <string name="glass_tint_app_colors">Цвета приложений</string>
     <string name="folder_glass_blur">Размытие фона</string>
     <string name="folder_glass_blur_note">Размывает обои и значки за окном</string>
     <string name="icon_swipe_indicator">Отмечать иконки с действиями по свайпу</string>

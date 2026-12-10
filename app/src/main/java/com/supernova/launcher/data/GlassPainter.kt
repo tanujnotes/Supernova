@@ -1,14 +1,11 @@
 package com.supernova.launcher.data
 
 import android.graphics.Bitmap
-import android.graphics.BitmapShader
 import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.LinearGradient
-import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Rect
-import android.graphics.Shader
+import android.graphics.RectF
 import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.Drawable
 import androidx.core.graphics.ColorUtils
@@ -16,8 +13,9 @@ import androidx.core.graphics.createBitmap
 import androidx.core.graphics.withClip
 import kotlin.math.roundToInt
 
-// Paints IconGlass panes: IconRenderer's icons, and the home search bar's
-// pill (GlassPillDrawable). A pane fills width x height from the origin.
+// Puts icons on glass (IconRenderer): their art over a pane the Glass
+// settings make (PaneGlass, painted by PanePainter), tinted with the icon's
+// own colour for App colors.
 class GlassPainter {
 
     private val legacy = LegacyGlass(this)
@@ -34,7 +32,7 @@ class GlassPainter {
     // The icon on glass, over a pane in its backing's colour, then the rim.
     // An adaptive icon's layers reach bleedFraction of the size past each
     // side, as the plain render's do.
-    fun drawIcon(canvas: Canvas, source: Drawable, mask: Path, glass: IconGlass, bleedFraction: Float) {
+    fun drawIcon(canvas: Canvas, source: Drawable, mask: Path, glass: PaneGlass, bleedFraction: Float) {
         val size = canvas.width
         if (source is AdaptiveIconDrawable && source.background is ThemedPlate) {
             drawThemed(canvas, source, mask, glass, bleedFraction)
@@ -57,7 +55,7 @@ class GlassPainter {
         canvas: Canvas,
         icon: AdaptiveIconDrawable,
         mask: Path,
-        glass: IconGlass,
+        glass: PaneGlass,
         bleedFraction: Float
     ) {
         val size = canvas.width
@@ -94,7 +92,7 @@ class GlassPainter {
         canvas: Canvas,
         icon: AdaptiveIconDrawable,
         mask: Path,
-        glass: IconGlass,
+        glass: PaneGlass,
         bleedFraction: Float
     ) {
         val size = canvas.width
@@ -137,67 +135,18 @@ class GlassPainter {
         return pixels
     }
 
-    // Fills the clip with the pane: the tint, the grain, then the light.
-    fun drawPane(canvas: Canvas, glass: IconGlass, color: Int, width: Int, height: Int) {
-        val right = width.toFloat()
-        val bottom = height.toFloat()
-        val base = if (glass == IconGlass.SMOKED) IconGlass.SMOKE_COLOR else color
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        paint.color = ColorUtils.setAlphaComponent(
-            ColorUtils.blendARGB(base, Color.WHITE, glass.haze),
-            (glass.tintAlpha * OPAQUE).roundToInt()
-        )
-        canvas.drawRect(0f, 0f, right, bottom, paint)
-        // Shaders draw at the paint's alpha: keep it opaque from here.
-        paint.color = Color.BLACK
-        if (glass.grain) {
-            paint.shader = BitmapShader(grainTile, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT)
-            canvas.drawRect(0f, 0f, right, bottom, paint)
-        }
-        val sheenEnd = bottom * SHEEN_DEPTH
-        paint.shader = LinearGradient(
-            0f, 0f, 0f, sheenEnd, white(glass.sheen), Color.TRANSPARENT, Shader.TileMode.CLAMP
-        )
-        canvas.drawRect(0f, 0f, right, sheenEnd, paint)
-        val glowStart = bottom * (1f - GLOW_DEPTH)
-        paint.shader = LinearGradient(
-            0f, bottom, 0f, glowStart, white(glass.glow), Color.TRANSPARENT, Shader.TileMode.CLAMP
-        )
-        canvas.drawRect(0f, glowStart, right, bottom, paint)
-    }
+    // Fills the clip with the pane's body (PanePainter.fill), App colors
+    // in color, the icon's backing.
+    fun drawPane(canvas: Canvas, glass: PaneGlass, color: Int, width: Int, height: Int) =
+        pane.fill(canvas, RectF(0f, 0f, width.toFloat(), height.toFloat()), glass, color)
 
-    // The rim: brightest top left, dim along the sides, catching light again
-    // bottom right. Stroked twice its width inside the clip, so all of it
-    // falls on the pane. Its width follows the shorter side.
-    fun drawEdge(canvas: Canvas, mask: Path, glass: IconGlass, width: Int, height: Int) {
-        val paint = edgePaint(glass, width, height, minOf(width, height) * EDGE_WIDTH_FRACTION)
-        canvas.withClip(mask) { drawPath(mask, paint) }
-    }
-
-    // The same rim at a set width in px, for a pane far bigger than an icon
-    // (a folder window), where a share of its size came out thick.
-    fun drawEdge(canvas: Canvas, mask: Path, glass: IconGlass, edgePx: Float) {
-        val bounds = android.graphics.RectF().also { mask.computeBounds(it, true) }
-        val paint = edgePaint(glass, bounds.width().roundToInt(), bounds.height().roundToInt(), edgePx)
-        canvas.withClip(mask) { drawPath(mask, paint) }
-    }
-
-    private fun edgePaint(glass: IconGlass, width: Int, height: Int, edgePx: Float): Paint =
-        Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE
-            // Doubled: the stroke is centred on the mask, which clips the outer half.
-            strokeWidth = edgePx * 2f
-            shader = LinearGradient(
-                0f, 0f, width * EDGE_SLANT, height.toFloat(),
-                intArrayOf(white(glass.edge), white(glass.edge * EDGE_MID), white(glass.edge * EDGE_END)),
-                floatArrayOf(0f, EDGE_MID_STOP, 1f),
-                Shader.TileMode.CLAMP
-            )
-        }
+    // The rim and top line over the icon, about 1dp wide at the base icon
+    // size: the width follows the shorter side.
+    fun drawEdge(canvas: Canvas, mask: Path, glass: PaneGlass, width: Int, height: Int) =
+        pane.light(canvas, mask, glass, minOf(width, height) * EDGE_WIDTH_FRACTION)
 
     // Light and dark specks at a few percent: a frosted pane's texture. One
-    // tile, made once and repeated.
-    // The grain, a tile repeated across a pane; PanePainter's too.
+    // tile, made once and repeated (PanePainter).
     internal val grainTile: Bitmap by lazy {
         val random = java.util.Random(GRAIN_SEED)
         val pixels = IntArray(GRAIN_TILE_PX * GRAIN_TILE_PX) {
@@ -213,17 +162,8 @@ class GlassPainter {
         const val VIEWPORT = 2f / 3f
         const val MIN_TILE_COVER = 0.5f
         const val OPAQUE = 255
-        // The sheen covers the top 55%, the glow the bottom 35%.
-        const val SHEEN_DEPTH = 0.55f
-        const val GLOW_DEPTH = 0.35f
-        // The rim is about 1dp at the base icon size; its gradient runs to
-        // the bottom, a little right of centre, fading to 18% midway and
-        // back to 70%.
+        // The rim's width at a share of the icon's size.
         const val EDGE_WIDTH_FRACTION = 0.022f
-        const val EDGE_SLANT = 0.55f
-        const val EDGE_MID = 0.18f
-        const val EDGE_MID_STOP = 0.5f
-        const val EDGE_END = 0.7f
         const val GRAIN_TILE_PX = 64
         const val GRAIN_MAX_ALPHA = 14
         const val GRAIN_SEED = 0x5EEDL

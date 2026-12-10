@@ -640,7 +640,10 @@ class OnboardingActivity : AppCompatActivity() {
             val image = ImageView(this)
             if (source != null) {
                 val icon = runCatching {
-                    renderer.render(source, shape = current.iconShape, customShape = custom, glass = finish.glass)
+                    val glass = com.supernova.launcher.data.PaneGlass.of(
+                        com.supernova.launcher.data.PaneGlass.Stored(finish.glass, 0, ""), appColors = true
+                    )
+                    renderer.render(source, shape = current.iconShape, customShape = custom, glass = glass)
                 }.getOrNull()
                 image.setImageDrawable(icon)
                 if (finish.themed) image.colorFilter = FinishSamples.duotone(accent)
