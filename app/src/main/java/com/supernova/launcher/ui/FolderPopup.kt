@@ -419,10 +419,9 @@ class FolderPopup(private val context: Context) {
 
         binding.folderCard.doOnLayout { card ->
             if (!immersive) {
-                // The card opens beside its own icon, not over it: above it,
-                // or below where there's no room above, centred on it
-                // across, clamped inside the screen with a small margin.
-                // Where it fits neither way it sits centred over the icon.
+                // The card opens centred over its own icon, clamped inside
+                // the screen with a small margin. A folder in the dock opens
+                // above it instead, its card clear of the dock.
                 // Positioned via translation - a margin change here
                 // would need a second layout pass, and requestLayout from
                 // inside a layout listener is unreliable.
@@ -438,15 +437,14 @@ class FolderPopup(private val context: Context) {
                 val bottom = keepAboveScreenY?.let { y -> y - rootAt[1] - context.dp(DOCK_GAP_DP) }
                     ?.coerceAtMost(binding.root.height - margin) ?: (binding.root.height - margin)
                 val anchorTop = anchorAt[1] - rootAt[1]
-                val gap = context.dp(ICON_GAP_DP)
-                val above = anchorTop - gap - card.height
-                val below = anchorTop + anchor.height + gap
-                val top = when {
-                    above >= margin -> above
-                    below + card.height <= bottom -> below
-                    else -> (anchorTop + (anchor.height - card.height) / 2)
-                        .coerceIn(margin, (bottom - card.height).coerceAtLeast(margin))
-                }
+                val inDock = keepAboveScreenY != null && anchorAt[1] >= keepAboveScreenY
+                val top = (
+                    if (inDock) {
+                        anchorTop - context.dp(ICON_GAP_DP) - card.height
+                    } else {
+                        anchorTop + (anchor.height - card.height) / 2
+                    }
+                    ).coerceIn(margin, (bottom - card.height).coerceAtLeast(margin))
                 card.translationX = left.toFloat()
                 restingY = top.toFloat()
                 card.translationY = restingY
@@ -569,7 +567,7 @@ class FolderPopup(private val context: Context) {
         // The window's corners while the style config sets none, as round as
         // the Window corner radius slider goes; bg_folder's too.
         const val DEFAULT_WINDOW_RADIUS_DP = 32
-        // Between the card and the icon it opened from.
+        // Between a dock folder's card and its icon.
         private const val ICON_GAP_DP = 8
         // The glass rim, about the search bar's.
         const val GLASS_EDGE_DP = 1.25f
