@@ -31,4 +31,12 @@ class DensityTest {
         assertEquals(1.25f, prefs.iconScale, 0.001f)
         assertEquals(1.25f, prefs.dockIconScale, 0.001f)
     }
+
+    @Test
+    fun aPageThatHoldsMoreStartsWithSmallerIcons() {
+        val scales = OnboardingChoices.Density.entries.map {
+            LauncherPreferences.applied(LauncherPrefs(), it.writes(DeviceProfile.PHONE)).iconScale
+        }
+        assertEquals(listOf(1.25f, 1.2f, 1.15f), scales)
+    }
 }
