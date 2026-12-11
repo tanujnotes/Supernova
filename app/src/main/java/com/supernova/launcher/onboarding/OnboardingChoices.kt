@@ -82,19 +82,19 @@ internal object OnboardingChoices {
 
     // How much a page holds: the screen's own grid, one row and column
     // fewer with bigger icons, or one more of each, with as many dock slots
-    // and drawer columns as the grid has columns. Icons start at 125% of the screen's own size
-    // (Roomy's a fifth bigger again). The first run starts on Roomy.
-    enum class Density(val labelRes: Int, val step: Int, val iconScale: Float) {
-        ROOMY(R.string.onboarding_density_roomy, step = -1, iconScale = ROOMY_ICON_SCALE),
-        BALANCED(R.string.onboarding_density_balanced, step = 0, iconScale = 1f),
-        PACKED(R.string.onboarding_density_packed, step = 1, iconScale = 1f);
+    // and drawer columns as the grid has columns. Icons start at 125% of the
+    // screen's own size whatever the density. The first run starts on Roomy.
+    enum class Density(val labelRes: Int, val step: Int) {
+        ROOMY(R.string.onboarding_density_roomy, step = -1),
+        BALANCED(R.string.onboarding_density_balanced, step = 0),
+        PACKED(R.string.onboarding_density_packed, step = 1);
 
         fun cols(profile: DeviceProfile): Int = profile.gridCols + step
 
         fun rows(profile: DeviceProfile): Int = profile.gridRows + step
 
         fun writes(profile: DeviceProfile): List<PrefWrite<*>> {
-            val scale = profile.iconScale * BASE_ICON_SCALE * iconScale
+            val scale = profile.iconScale * BASE_ICON_SCALE
             return listOf(
                 PrefWrite(Pref.gridCols, cols(profile)),
                 PrefWrite(Pref.gridRows, rows(profile)),
@@ -246,7 +246,6 @@ internal object OnboardingChoices {
     private fun hex(color: Int): String = String.format(java.util.Locale.ROOT, "#%06X", color and RGB)
 
     private const val BASE_ICON_SCALE = 1.25f
-    private const val ROOMY_ICON_SCALE = 1.2f
     private const val HSV = 3
     private const val GREY_SATURATION = 0.15f
     private const val FULL_TURN = 360f

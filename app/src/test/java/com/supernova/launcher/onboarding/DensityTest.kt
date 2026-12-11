@@ -21,14 +21,14 @@ class DensityTest {
     }
 
     @Test
-    fun roomyOnAPhoneIsFourByFiveAtOneHundredFiftyPercent() {
+    fun roomyOnAPhoneIsFourByFiveAtOneHundredTwentyFivePercent() {
         val writes = OnboardingChoices.Density.ROOMY.writes(DeviceProfile.PHONE)
         val prefs = LauncherPreferences.applied(LauncherPrefs(), writes)
         assertEquals(4, prefs.gridCols)
         assertEquals(5, prefs.gridRows)
         assertEquals(4, prefs.dockCount)
         assertEquals(4, prefs.drawerColumns)
-        assertEquals(1.5f, prefs.iconScale, 0.001f)
-        assertEquals(1.5f, prefs.dockIconScale, 0.001f)
+        assertEquals(1.25f, prefs.iconScale, 0.001f)
+        assertEquals(1.25f, prefs.dockIconScale, 0.001f)
     }
 }
