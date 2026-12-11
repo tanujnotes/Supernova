@@ -4453,6 +4453,8 @@ class LauncherActivity :
                 }
                 is com.supernova.launcher.ui.ActionPick.Shortcut ->
                     save("${pick.app.packageName}|${pick.shortcutId}@${pick.app.userSerial}", pick.label)
+                // Launched as a shortcut screen's intent is (launchSwipeAction).
+                is com.supernova.launcher.ui.ActionPick.Activity -> save(pick.intentUri, pick.label)
                 is com.supernova.launcher.ui.ActionPick.Legacy -> {
                     pendingSwipeShortcut = PendingSwipeShortcut(item.id, down, onPicked)
                     val create = Intent(Intent.ACTION_CREATE_SHORTCUT).setComponent(pick.component)

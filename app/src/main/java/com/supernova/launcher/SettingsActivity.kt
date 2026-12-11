@@ -1572,6 +1572,8 @@ class SettingsActivity : AppCompatActivity() {
                     payload = "${pick.app.packageName}|${pick.shortcutId}@${pick.app.userSerial}",
                     label = pick.label
                 )
+                is com.supernova.launcher.ui.ActionPick.Activity ->
+                    GestureBinding(GestureAction.LAUNCH_INTENT, payload = pick.intentUri, label = pick.label)
                 // Only a folder's own swipe rows offer this: there is no
                 // folder for a gesture to open an item of.
                 is com.supernova.launcher.ui.ActionPick.FolderItem -> return@show
