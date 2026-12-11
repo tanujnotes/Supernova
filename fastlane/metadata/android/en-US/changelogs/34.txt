@@ -1,0 +1,9 @@
+Background blur and glass, a padlock for the layout, and more import fixes.
+
+- Background blur behind the drawer, feed and folders where the phone can blur
+- Glass switch with Frost and Tint for icons, search bars and folders
+- Unlock the layout from edit mode; it can relock itself
+- Swipe away notifications in the app popup
+- Drawer closes behind a launched app by default
+- Animations follow the phone's Remove animations again
+- Backups bring folder looks and drawer folders in tabs
