@@ -25,6 +25,7 @@ import com.supernova.launcher.ui.followLauncherAnimations
 // Nothing here keeps a copy of a group. Every edit is written at once and
 // the page is drawn again from what was stored (refresh, on each state the
 // activity collects), so it cannot drift from the drawer.
+@Suppress("LongParameterList")
 class DrawerGroupsPane(
     private val activity: AppCompatActivity,
     private val container: ViewGroup,
@@ -35,7 +36,10 @@ class DrawerGroupsPane(
     // A group's icon: a drawer folder's Edit sheet, or a tab's icon picker.
     // The folder sheet can rename the folder too; the page follows the
     // name from the state.
-    private val editFolderIcon: (DrawerGroup) -> Unit
+    private val editFolderIcon: (DrawerGroup) -> Unit,
+    // The App drawer page's Tab bar position, from the preview's notice
+    // that the bar is hidden (#556).
+    private val openTabBarSetting: () -> Unit
 ) : GroupListAdapter.Listener {
 
     private val binding = PaneDrawerGroupsBinding.inflate(activity.layoutInflater, container, true)
@@ -171,6 +175,8 @@ class DrawerGroupsPane(
     override fun startDrag(holder: RecyclerView.ViewHolder) = touchHelper.startDrag(holder)
 
     override fun step(group: DrawerGroup, delta: Int) = viewModel.moveGroup(group.id, delta)
+
+    override fun showTabBarSetting() = openTabBarSetting()
 
     private fun editActions() = GroupEditPage.Actions(
         renamed = ::followRename,

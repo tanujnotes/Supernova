@@ -965,7 +965,9 @@ class SettingsActivity : AppCompatActivity() {
                     com.supernova.launcher.ui.FolderEditSheet
                         .showDrawerFolder(this, lifecycleScope, viewModel, group, ::pickPhoto)
                 }
-            }
+            },
+            // Up to the page above, on the row, flashed as a search landing is.
+            openTabBarSetting = { navigateTo(R.string.settings_section_drawer, R.string.drawer_tab_bar) }
         ).also {
             groupsPane = it
             it.cardColor = groupCards.cardColor

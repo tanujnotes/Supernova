@@ -6,9 +6,12 @@ import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.supernova.launcher.R
@@ -24,14 +27,35 @@ import com.supernova.launcher.databinding.ItemSettingGroupLabelBinding
 // The Drawer groups list's rows.
 
 // The tab bar preview: a chip per tab, the one the drawer opens on picked
-// out, over that tab's first apps in equal cells.
+// out, over that tab's first apps in equal cells. With the bar hidden, a
+// notice saying so, and a tap goes to the setting that shows it (#556).
 internal class GroupPreviewHolder(
     private val binding: ItemGroupPreviewBinding,
-    private val icons: GroupIcons
+    private val icons: GroupIcons,
+    private val listener: GroupListAdapter.Listener
 ) : RecyclerView.ViewHolder(binding.root) {
+
+    init {
+        // Read out as a button while it is one.
+        ViewCompat.setAccessibilityDelegate(binding.root, object : AccessibilityDelegateCompat() {
+            override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
+                super.onInitializeAccessibilityNodeInfo(host, info)
+                if (host.isClickable) info.className = Button::class.java.name
+            }
+        })
+    }
 
     fun bind(row: GroupListRow.Preview) {
         binding.previewNotice.isVisible = row.barHidden
+        if (row.barHidden) {
+            binding.root.setOnClickListener { listener.showTabBarSetting() }
+        } else {
+            binding.root.setOnClickListener(null)
+            binding.root.isClickable = false
+        }
+        // The ripple keeps to the card's rounded corners; the chips, which
+        // scroll out to its edges, aren't clipped.
+        binding.root.clipToOutline = row.barHidden
         binding.previewScroll.isVisible = !row.barHidden
         binding.previewApps.isVisible = !row.barHidden && row.apps.isNotEmpty()
         if (row.barHidden) return

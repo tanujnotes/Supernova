@@ -1,11 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The Drawer groups page's preview: the drawer's tab bar as the groups
      below make it, the tab it opens on picked out, over a few of that tab's
-     apps. With the tab bar hidden it says so instead. -->
+     apps. With the tab bar hidden it says so instead, and a tap goes to
+     the setting that brings it back. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_settings_preview"
+    android:foreground="?attr/selectableItemBackground"
     android:orientation="vertical"
     android:paddingVertical="@dimen/space_md">
 
@@ -34,14 +37,22 @@
         android:orientation="horizontal"
         android:paddingHorizontal="@dimen/space_sm" />
 
+    <!-- With the tab bar hidden the whole card links to Tab bar position,
+         and wears the chevron every settings link does (#556), centred
+         where a settings row's sits: 28dp in from the card's edge, its text
+         ending 60dp in. -->
     <TextView
         android:id="@+id/previewNotice"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:drawablePadding="22dp"
         android:lineSpacingExtra="2sp"
-        android:paddingHorizontal="@dimen/space_md"
+        android:paddingStart="@dimen/space_md"
+        android:paddingEnd="18dp"
         android:text="@string/group_tab_bar_hidden"
         android:textColor="@color/settingsWarn"
         android:textSize="@dimen/text_secondary"
-        android:visibility="gone" />
+        android:visibility="gone"
+        app:drawableEndCompat="@drawable/ic_settings_chevron"
+        app:drawableTint="@color/settingsTextSecondary" />
 </LinearLayout>
