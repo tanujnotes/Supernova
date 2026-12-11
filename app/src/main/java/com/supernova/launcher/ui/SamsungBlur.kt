@@ -26,8 +26,10 @@ import kotlin.math.roundToInt
 // Window mode swaps the view's background for Android's own
 // BackgroundBlurDrawable, filled with the colour given, and clearing it
 // leaves the view with no background: it goes on a view whose background is
-// its to replace. Each apply makes a new drawable, so a changing radius
-// goes through setRadius instead.
+// its to replace. A changing radius is a new apply: that keeps the view's
+// drawable and moves its radius, while One UI's semSetBlurRadius puts back
+// the radius of the info already set (One UI 8.5). One UI logs each apply,
+// so a radius that follows a gesture moves in steps (stepped).
 // One UI's own classes, reached on purpose and only where they are found.
 @SuppressLint("PrivateApi")
 object SamsungBlur {
@@ -41,8 +43,9 @@ object SamsungBlur {
     private const val TOP_RIGHT = 1
     private const val BOTTOM_RIGHT = 2
     private const val BOTTOM_LEFT = 3
+    private const val RADIUS_STEP_PX = 8
 
-    // SemBlurInfo.Builder's calls, and the view's two.
+    // SemBlurInfo.Builder's calls.
     private class Builder(
         val new: Constructor<*>,
         val setRadius: Method,
@@ -51,7 +54,7 @@ object SamsungBlur {
         val build: Method
     )
 
-    private class Api(val builder: Builder, val setInfo: Method, val setViewRadius: Method)
+    private class Api(val builder: Builder, val setInfo: Method)
 
     // Set once a call throws: the rest of the session goes without.
     @Volatile
@@ -71,8 +74,7 @@ object SamsungBlur {
                     setCorners = builder.getMethod("setBackgroundCornerRadius", float, float, float, float),
                     build = builder.getMethod("build")
                 ),
-                setInfo = View::class.java.getMethod("semSetBlurInfo", info),
-                setViewRadius = View::class.java.getMethod("semSetBlurRadius", int)
+                setInfo = View::class.java.getMethod("semSetBlurInfo", info)
             )
         }.onFailure { Log.i(TAG, "No SemBlurInfo: $it") }.getOrNull()
     }
@@ -111,11 +113,9 @@ object SamsungBlur {
         }
     }
 
-    // A view already blurred, at a new radius: the same drawable.
-    fun setRadius(view: View, radiusPx: Int) {
-        val api = api?.takeUnless { broken } ?: return
-        call { api.setViewRadius.invoke(view, radiusPx) }
-    }
+    // radiusPx to the step below it, but never to 0 from above 0.
+    fun stepped(radiusPx: Int): Int =
+        if (radiusPx <= 0) 0 else (radiusPx / RADIUS_STEP_PX * RADIUS_STEP_PX).coerceAtLeast(1)
 
     // Takes the blur, and with it the view's background, off.
     fun clear(view: View) {
@@ -132,10 +132,14 @@ object SamsungBlur {
     // A blur on one view that keeps the view's alpha: Android's blur draws
     // at full strength under a view fading out (the dock, as the drawer or
     // the feed comes in) and only goes when the view stops drawing. So
-    // before each frame its radius follows the view's alpha.
+    // before each frame its radius follows the view's alpha, and at none
+    // the blur is off, the view's background with it.
     class Follow(private val view: View) {
 
         private var radiusPx = 0
+        private var color = 0
+        private var radiiPx = FloatArray(0)
+        // What the view was last given; -1 before anything was.
         private var shown = -1
         private val listener = ViewTreeObserver.OnPreDrawListener {
             sync()
@@ -145,13 +149,15 @@ object SamsungBlur {
 
         // radiusPx 0 takes it off, background and all.
         fun set(radiusPx: Int, color: Int, radiiPx: FloatArray) {
-            this.radiusPx = radiusPx
             if (radiusPx <= 0) {
                 stop()
                 return
             }
-            shown = scaled()
-            if (!apply(view, shown, color, radiiPx)) return
+            this.radiusPx = radiusPx
+            this.color = color
+            this.radiiPx = radiiPx
+            shown = -1
+            sync()
             if (!listening) {
                 view.viewTreeObserver.addOnPreDrawListener(listener)
                 listening = true
@@ -162,17 +168,16 @@ object SamsungBlur {
             val observer = view.viewTreeObserver
             if (listening && observer.isAlive) observer.removeOnPreDrawListener(listener)
             listening = false
-            if (shown >= 0) clear(view)
+            if (shown > 0) clear(view)
             shown = -1
+            radiusPx = 0
         }
 
-        private fun scaled(): Int = (radiusPx * view.alpha.coerceIn(0f, 1f)).roundToInt()
-
         private fun sync() {
-            val radius = scaled()
+            val radius = stepped((radiusPx * view.alpha.coerceIn(0f, 1f)).roundToInt())
             if (radius == shown) return
             shown = radius
-            setRadius(view, radius)
+            if (radius == 0) clear(view) else apply(view, radius, color, radiiPx)
         }
     }
 }

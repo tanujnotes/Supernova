@@ -39,11 +39,7 @@ import kotlin.math.roundToInt
 // down, as it does on any card that isn't the screen's shape.
 //
 // Made only from Android 12 (S), where windows blur what lies behind them.
-class FolderBlur @RequiresApi(Build.VERSION_CODES.S) constructor(
-    context: Context,
-    percent: Int,
-    private val cornerPx: Float
-) {
+class FolderBlur @RequiresApi(Build.VERSION_CODES.S) constructor(context: Context, percent: Int, cornerPx: Float) {
 
     private val dialog = Dialog(context, android.R.style.Theme_Panel)
     private val window = checkNotNull(dialog.window)
@@ -54,8 +50,9 @@ class FolderBlur @RequiresApi(Build.VERSION_CODES.S) constructor(
     // Always past the SDK check: it is only made from S on.
     private val samsung = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
         !window.windowManager.isCrossWindowBlurEnabled && SamsungBlur.isSupported(context)
-    // Whether Samsung's blur is on the root yet.
-    private var samsungOn = false
+    // What Samsung's blur on the root was last given.
+    private var samsungRadius = 0
+    private val samsungCorners = FloatArray(CORNERS) { cornerPx }
     private var ramp: ValueAnimator? = null
     private var level = 0f
     private var gone = false
@@ -185,10 +182,17 @@ class FolderBlur @RequiresApi(Build.VERSION_CODES.S) constructor(
         // Always so: it is only made from S on.
         if (gone || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
         val radius = (radiusPx * value).roundToInt()
-        when {
-            !samsung -> window.setBackgroundBlurRadius(radius)
-            samsungOn -> SamsungBlur.setRadius(root, radius)
-            else -> samsungOn = SamsungBlur.apply(root, radius, Color.TRANSPARENT, FloatArray(CORNERS) { cornerPx })
+        if (samsung) applySamsung(radius) else window.setBackgroundBlurRadius(radius)
+    }
+
+    private fun applySamsung(radius: Int) {
+        val stepped = SamsungBlur.stepped(radius)
+        if (stepped == samsungRadius) return
+        samsungRadius = stepped
+        if (stepped == 0) {
+            SamsungBlur.clear(root)
+        } else {
+            SamsungBlur.apply(root, stepped, Color.TRANSPARENT, samsungCorners)
         }
     }
 

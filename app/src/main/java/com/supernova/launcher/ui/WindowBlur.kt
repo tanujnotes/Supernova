@@ -78,7 +78,7 @@ class WindowBlur(private val window: Window) {
             window.windowManager.isCrossWindowBlurEnabled
         // One UI is asked only once there is a radius to give or take back.
         val samsung = !crossWindow && (wanted > 0 || appliedSamsung > 0) && SamsungBlur.isSupported(window.context)
-        applySamsung(if (samsung) wanted else 0)
+        applySamsung(if (samsung) SamsungBlur.stepped(wanted) else 0)
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
         val radius = if (crossWindow) wanted else 0
         if (radius == applied) return
@@ -94,16 +94,14 @@ class WindowBlur(private val window: Window) {
         window.attributes = attrs
     }
 
-    // A changing radius only moves the one drawable's radius (setRadius).
     private fun applySamsung(radius: Int) {
         if (radius == appliedSamsung) return
-        val was = appliedSamsung
         appliedSamsung = radius
         val view = samsungView ?: if (radius > 0) newSamsungView() else return
-        when {
-            radius == 0 -> SamsungBlur.clear(view)
-            was == 0 -> SamsungBlur.apply(view, radius, Color.TRANSPARENT, FloatArray(CORNERS))
-            else -> SamsungBlur.setRadius(view, radius)
+        if (radius == 0) {
+            SamsungBlur.clear(view)
+        } else {
+            SamsungBlur.apply(view, radius, Color.TRANSPARENT, SQUARE)
         }
     }
 
@@ -129,7 +127,8 @@ class WindowBlur(private val window: Window) {
         private const val BLUR_START = 0.5f
         private const val BLUR_FLAGS =
             WindowManager.LayoutParams.FLAG_BLUR_BEHIND or WindowManager.LayoutParams.FLAG_DIM_BEHIND
-        private const val CORNERS = 4
+        // The window's view fills the screen: no corners of its own.
+        private val SQUARE = FloatArray(4)
 
         // False on Android 11 and older, and wherever the phone turns
         // window blur off: a device that doesn't offer it (the Galaxy A32),

@@ -1110,6 +1110,10 @@ class LauncherActivity :
         // mode's sheet sets the navigation bar's own.
         val editing = ::editMode.isInitialized && editMode.isOpen
         if (::binding.isInitialized && !editing) applyBarIcons(viewModel.state.value.prefs, force = true)
+        // The dock's blur again if the phone's Reduce transparency changed
+        // while the launcher was away; its key skips it otherwise. Only once
+        // the dock has been set up from the saved settings.
+        if (appliedDockChrome != null) applyDockChrome(viewModel.state.value.prefs)
     }
 
     override fun onPause() {
@@ -2583,6 +2587,8 @@ class LauncherActivity :
     private fun applyDockChrome(prefs: LauncherPrefs) {
         val key = listOf(
             prefs.dockEnabled, prefs.dockBgStyle, prefs.dockBgOpacity, prefs.dockBgRadius, prefs.dockBgBlur,
+            // Whether the phone blurs now: Reduce transparency turns it off.
+            prefs.dockBgBlur > 0 && com.supernova.launcher.ui.SamsungBlur.isSupported(this),
             prefs.dockOverlay, prefs.showScrims,
             prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.themedIcons,
             prefs.searchBarConfig, prefs.searchBarWidgetId,
