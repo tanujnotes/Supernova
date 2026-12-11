@@ -709,9 +709,9 @@ class LauncherRepository(private val context: Context) {
         mutate { current -> PageRemoval.restored(current, removed) }
     }
 
-    // Every page with nothing on it goes, but the home page, the pages in
-    // keep and always one page. The pages after each one move down. Returns
-    // the pages removed, by their old numbers, in order.
+    // Empty pages past the one allowed go (emptyPagesToRemove). The pages
+    // after each one move down. Returns the pages removed, by their old
+    // numbers, in order.
     suspend fun removeEmptyPages(keep: Set<Int>): List<Int> {
         var removed = emptyList<Int>()
         mutate { current ->
@@ -1354,12 +1354,19 @@ class LauncherRepository(private val context: Context) {
         // write has to see the others' writes or one of them is lost.
         private val lock = Mutex()
 
+        // One empty page may stay, never more: a page kept clear on purpose
+        // (wallpaper, room to drop onto). The home page and the pages in keep
+        // (the one in view, being filled) are never taken; when one of them is
+        // empty it is the one, and every other empty page goes. Otherwise the
+        // last empty page stays and the ones before it go.
         internal fun emptyPagesToRemove(model: LauncherModel, keep: Set<Int>): List<Int> {
             val occupied = model.items.filter { it.container == ContainerType.WORKSPACE }.map { it.page }.toSet()
             // The pager shows a page for every item, whatever pageCount says.
             val count = maxOf(model.pageCount, (occupied.maxOrNull() ?: -1) + 1)
-            val empty = (0 until count).filter { it !in occupied && it !in keep && it != model.defaultPage }
-            return if (empty.size >= count) empty.drop(1) else empty
+            val empty = (0 until count).filter { it !in occupied }
+            val spared = keep + model.defaultPage
+            val removable = empty.filter { it !in spared }
+            return if (empty.any { it in spared }) removable else removable.dropLast(1)
         }
 
         internal fun withoutPages(model: LauncherModel, pages: List<Int>): LauncherModel {

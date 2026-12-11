@@ -579,7 +579,7 @@ object SettingsCatalogue {
                     R.string.remove_empty_pages,
                     get = { it.removeEmptyPages },
                     set = { viewModel.set(Pref.removeEmptyPages, it) },
-                    subtitle = R.string.remove_empty_pages_summary
+                    subtitle = R.string.remove_empty_pages_one_summary
                 ),
                 SettingItem.Slider(
                     R.string.desktop_padding_h,

@@ -622,7 +622,6 @@
     <string name="page_indicator_color">指示器颜色</string>
     <string name="infinite_scroll">循环滑动</string>
     <string name="remove_empty_pages">移除空白页面</string>
-    <string name="remove_empty_pages_summary">离开没有任何内容的页面时，自动移除该页面</string>
     <string name="indicator_none">无</string>
     <string name="indicator_dots">圆点</string>
     <string name="indicator_line">线条</string>

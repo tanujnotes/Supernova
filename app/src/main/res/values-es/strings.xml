@@ -656,7 +656,6 @@
     <string name="page_indicator_color">Color del indicador</string>
     <string name="infinite_scroll">Desplazamiento infinito</string>
     <string name="remove_empty_pages">Eliminar las páginas vacías</string>
-    <string name="remove_empty_pages_summary">Una página que se queda vacía desaparece cuando sales de ella</string>
     <string name="indicator_none">Ninguno</string>
     <string name="indicator_dots">Puntos</string>
     <string name="indicator_line">Línea</string>

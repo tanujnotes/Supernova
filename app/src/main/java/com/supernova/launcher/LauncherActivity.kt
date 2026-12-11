@@ -4330,15 +4330,17 @@ class LauncherActivity :
 
     private fun LauncherItem.desktopPage(): Int? = page.takeIf { container == ContainerType.WORKSPACE }
 
-    // Remove empty pages: every page left with nothing on it goes, but the
-    // home page and the one in view - so a page being filled (edit mode's
-    // "+", a widget's setup screen) is never taken from under it. Runs when
-    // a drag ends, when the pager comes to rest and when an Undo times out;
-    // not while anything is still moving items or pages about.
+    // Remove empty pages: one empty page may stay, the rest go, but never
+    // the home page or the one in view - so a page being filled (edit mode's
+    // "+", a widget's setup screen) is never taken from under it
+    // (LauncherRepository.emptyPagesToRemove). Runs when a drag ends, when
+    // the pager comes to rest and when an Undo times out; not while anything
+    // is still moving items or pages about.
     //
     // emptied: a page the user just emptied (its last item removed or
-    // dragged away). That one goes even while in view - it is not a page
-    // being filled - and the pager steps back onto the page before it.
+    // dragged away). It isn't spared for being in view - it is not a page
+    // being filled - so it goes if another page is the empty one, and the
+    // pager steps back onto the page before it.
     private fun removeEmptyPages(emptied: Int? = null) {
         if (!emptyPagesRemovable()) return
         val inView = workspaceAdapter.realPage(binding.workspacePager.currentItem)
