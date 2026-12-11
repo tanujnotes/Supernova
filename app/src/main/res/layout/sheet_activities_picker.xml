@@ -19,7 +19,7 @@
     <EditText
         android:id="@+id/activitiesSearch"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="56dp"
         android:layout_marginHorizontal="@dimen/space_md"
         android:layout_marginBottom="@dimen/space_ms"
         android:background="@drawable/bg_search_card"
@@ -32,7 +32,7 @@
         android:inputType="text"
         android:maxLines="1"
         android:paddingHorizontal="@dimen/space_ml"
-        android:paddingVertical="@dimen/space_md"
+        android:paddingVertical="0dp"
         android:saveEnabled="false"
         android:textColor="@color/textPrimary"
         android:textColorHint="@color/textSecondary"

@@ -86,7 +86,14 @@ internal class TabSwipeDrag(
             host.holdSheet(value)
         }
     private var tracker: VelocityTracker? = null
-    private var settle: ValueAnimator? = null
+    // The list on its way to a landing or back in place, while it is. A
+    // press meanwhile (#542) finds the list most of a width over, so it
+    // lands on the neighbour beside it, which only shows, or off the list
+    // altogether, and a quick second swipe did nothing: the caller ends this
+    // before the press finds its view. A landing lands, a spring back is
+    // back in place, and the press reaches the list as the next swipe.
+    var settle: ValueAnimator? = null
+        private set
 
     override fun onInterceptTouchEvent(rv: RecyclerView, e: MotionEvent): Boolean {
         when (e.actionMasked) {

@@ -354,9 +354,20 @@ class SearchResultsAdapter(
         // long-press, out from under the finger.
         private var pillsKey: List<Any>? = null
 
+        // The colour the card's ripple was made in: a re-bind with the same
+        // colour keeps a ripple under way.
+        private var rippleColor: Int? = null
+
         fun bind(hit: TopHit) {
             val context = binding.root.context
-            (binding.root.background?.mutate() as? android.graphics.drawable.GradientDrawable)?.setColor(cardColor)
+            val plate = binding.root.background?.mutate() as? android.graphics.drawable.GradientDrawable
+            plate?.setColor(cardColor)
+            // The whole card ripples, to its own corners: on the inner row
+            // the ripple stopped short of the card's padding and the pills.
+            if (rippleColor != cardTextColor) {
+                rippleColor = cardTextColor
+                binding.root.foreground = PressScale.ripple(cardTextColor, plate?.cornerRadius ?: 0f)
+            }
             binding.topHitIcon.setImageDrawable(iconFor(hit.app))
             // Hidden while it was dragged; the holder comes back for the next
             // query.
@@ -365,11 +376,13 @@ class SearchResultsAdapter(
             binding.topHitLabel.setTextColor(cardTextColor)
             binding.topHitInfo.imageTintList = ColorStateList.valueOf(cardTextColor)
             binding.topHitInfo.setOnClickListener { callbacks.onAppInfo(hit.app) }
-            binding.topHitRow.contentDescription = hit.app.label
-            binding.topHitRow.setOnClickListener { callbacks.onApp(it, hit.app) }
+            binding.root.contentDescription = hit.app.label
+            // The launch still grows from the app's row, as it did when the
+            // row was the target.
+            binding.root.setOnClickListener { callbacks.onApp(binding.topHitRow, hit.app) }
             // Long-press lifts the icon, not the card: the menu opens under it and
             // the icon alone leaves the row while it is dragged.
-            binding.topHitRow.setOnLongClickListener {
+            binding.root.setOnLongClickListener {
                 callbacks.onAppLongPress(binding.topHitIcon, hit.app)
                 true
             }

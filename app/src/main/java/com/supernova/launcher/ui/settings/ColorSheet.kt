@@ -16,43 +16,62 @@ import com.supernova.launcher.ui.theme.SurfaceShapes
 import com.supernova.launcher.ui.theme.TonalPalette
 import java.util.Locale
 
+// A color setting as its sheet opens: the title, the stored value
+// ("" = Default), Default's color, and how the opacity moves.
+class ColorPick(
+    @StringRes val title: Int,
+    val current: String,
+    val defaultColor: Int,
+    // The opacity moves in steps of this many percent: the slider snaps to
+    // them and the minus and plus go one step.
+    val opacityStep: Int = 1,
+    // The opacity a color starts at when it's picked, until the slider moves.
+    val pickOpacity: Int = 100,
+    // The Default button's name: None where Default is no color at all.
+    @StringRes val defaultLabel: Int = R.string.option_default
+)
+
 // One color and its opacity for a setting stored as an ARGB string
 // ("" = Default), with the style sheet's swatches and opacity slider.
 // Every change goes to onPick at once; the caller decides when it is saved.
 class ColorSheet(
     private val context: Context,
     private val palette: TonalPalette,
-    private val defaultColor: Int
+    private val setting: ColorPick
 ) {
     private val binding = SheetStylePickerBinding.inflate(LayoutInflater.from(context))
+    private val defaultColor = setting.defaultColor
+    private val opacityStep = setting.opacityStep
     private val defaultOpacity = percent(defaultColor)
 
     // The picked color, opaque (null = Default), and the opacity in percent.
     private var rgb: Int? = null
     private var opacity = defaultOpacity
 
-    // Picking a color shows it solid, as the fixed list did, until the slider moves.
+    // Picking a color shows it at pickOpacity (solid, as the fixed list did,
+    // unless the setting says otherwise) until the slider moves.
     private var opacityMoved = false
     private var onPick: (String) -> Unit = {}
     private val custom = CustomColorRows(context, binding.customRows) { picked, alpha ->
         rgb = picked
         when {
             alpha != null -> { opacity = percent(alpha shl ALPHA_SHIFT); opacityMoved = true }
-            !opacityMoved -> opacity = FULL
+            !opacityMoved -> opacity = setting.pickOpacity
         }
         onPick(value())
         render()
     }
 
-    fun show(@StringRes title: Int, current: String, onPick: (String) -> Unit) {
+    fun show(onPick: (String) -> Unit) {
         this.onPick = onPick
-        val stored = current.takeIf { it.isNotEmpty() }?.let { runCatching { it.toColorInt() }.getOrNull() }
+        val stored = setting.current.takeIf { it.isNotEmpty() }?.let { runCatching { it.toColorInt() }.getOrNull() }
         if (stored != null) {
             rgb = stored or OPAQUE
             opacity = percent(stored)
-            opacityMoved = opacity != FULL
+            opacityMoved = opacity != setting.pickOpacity
         }
-        binding.styleTitle.setText(title)
+        binding.styleTitle.setText(setting.title)
+        binding.styleDefault.setText(setting.defaultLabel)
         listOf(binding.slotGroup, binding.stripText, binding.stripAccent, binding.contrastRow)
             .forEach { it.visibility = View.GONE }
         // Default is the whole default, its opacity included (#298, #349).
@@ -61,12 +80,13 @@ class ColorSheet(
             opacityMoved = false
             pick(ColorSpec())
         }
+        binding.opacitySeek.max = FULL / opacityStep
         binding.opacitySeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
                 if (!fromUser) return
-                opacity = progress
+                opacity = progress * opacityStep
                 opacityMoved = true
-                binding.opacityValue.text = context.getString(R.string.opacity_percent, progress)
+                binding.opacityValue.text = context.getString(R.string.opacity_percent, opacity)
                 renderStrip()
             }
 
@@ -88,11 +108,17 @@ class ColorSheet(
     // The opacity bar's minus and plus: a percent a tap, more while held,
     // and the pick goes out when the press ends.
     private fun stepOpacity(delta: Int): Boolean {
-        val target = (opacity + delta).coerceIn(0, FULL)
+        // From between two steps (a custom color's alpha), the next one.
+        val below = opacity / opacityStep * opacityStep
+        val target = when {
+            delta > 0 -> below + opacityStep
+            below < opacity -> below
+            else -> below - opacityStep
+        }.coerceIn(0, FULL)
         if (target == opacity) return false
         opacity = target
         opacityMoved = true
-        binding.opacitySeek.progress = target
+        binding.opacitySeek.progress = seekProgress()
         binding.opacityValue.text = context.getString(R.string.opacity_percent, target)
         renderStrip()
         return true
@@ -118,11 +144,13 @@ class ColorSheet(
 
     private fun pick(spec: ColorSpec) {
         rgb = specColor(spec)
-        if (!opacityMoved) opacity = if (rgb == null) defaultOpacity else FULL
+        if (!opacityMoved) opacity = if (rgb == null) defaultOpacity else setting.pickOpacity
         onPick(value())
         render()
         custom.show(rgb ?: defaultColor)
     }
+
+    private fun seekProgress() = Math.round(opacity / opacityStep.toFloat())
 
     private fun renderStrip() {
         binding.stripSurface.background = SurfaceShapes.background(color(), null, context.dp(STRIP_RADIUS_DP).toFloat())
@@ -130,7 +158,7 @@ class ColorSheet(
 
     private fun render() {
         renderStrip()
-        binding.opacitySeek.progress = opacity
+        binding.opacitySeek.progress = seekProgress()
         binding.opacityValue.text = context.getString(R.string.opacity_percent, opacity)
         StylePickerSheet.fillSwatches(context, binding, palette, { rgb != null && specColor(it) == rgb }, ::pick)
     }

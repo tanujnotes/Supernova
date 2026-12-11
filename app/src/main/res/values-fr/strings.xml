@@ -205,6 +205,7 @@
     <string name="category_finance">Finance</string>
     <string name="drawer_icon_scale">Taille des icônes</string>
     <string name="drawer_bg_opacity">Opacité de l’arrière-plan</string>
+    <string name="drawer_bg_blur">Flou de l\'arrière-plan</string>
     <string name="drawer_fast_scroller">Défilement rapide</string>
     <string name="drawer_labels">Libellés des icônes</string>
     <string name="drawer_sort">Ordre de tri</string>
@@ -305,6 +306,10 @@
     <string name="icon_glass_frosted">Dépoli</string>
     <string name="icon_glass_clear">Clair</string>
     <string name="icon_glass_smoked">Fumé</string>
+    <string name="glass_frost">Givrage</string>
+    <string name="glass_tint">Couleur de teinte</string>
+    <string name="folder_glass_blur">Flou de l\'arrière-plan</string>
+    <string name="folder_glass_blur_note">Floute le fond d’écran et les icônes derrière la fenêtre</string>
     <string name="icon_swipe_indicator">Marquer les icônes avec des actions de balayage</string>
     <string name="badge_style">Style des pastilles</string>
     <string name="badge_style_dots">Points</string>
@@ -620,6 +625,7 @@
     <string name="dock_pages">Pages du dock</string>
     <string name="dock_bg_style">Arrière-plan du dock</string>
     <string name="dock_bg_opacity">Opacité de l’arrière-plan</string>
+    <string name="dock_bg_blur">Flou de l\'arrière-plan</string>
     <string name="dock_bg_radius">Rayon de l’arrière-plan</string>
     <string name="dock_labels">Libellés des icônes</string>
     <string name="dock_icon_scale">Taille des icônes</string>
@@ -859,6 +865,7 @@
     <string name="needs_badges">Nécessite les pastilles de notification, dans Icônes et libellés</string>
     <string name="needs_two_line_labels">« Libellés sur une seule ligne » est activé, dans Écran d’accueil</string>
     <string name="needs_animations">Les animations sont désactivées, dans Écran d’accueil</string>
+    <string name="needs_phone_animations">Les animations sont désactivées dans les paramètres du téléphone</string>
     <string name="infinite_scroll_summary">Balayez au-delà de la dernière page pour atteindre la première ; désactive les gestes de balayage gauche/droite</string>
     <string name="settings_search_no_matches">Aucun paramètre ne correspond à « %1$s »</string>
     <string name="settings_search_needs_on">Nécessite l’activation de %1$s</string>
@@ -941,6 +948,8 @@
     <string name="feed_card_colors">Couleurs des cartes</string>
     <string name="feed_edge_swipe">Ouvrir par un balayage depuis le bord gauche</string>
     <string name="feed_show_search">Barre de recherche</string>
+    <string name="feed_bg_blur">Flou de l\'arrière-plan</string>
+    <string name="feed_shade_color">Couleur de l\'ombrage</string>
     <string name="feed_show_media">Afficher pendant la lecture multimédia</string>
     <string name="cards_media_title">Commandes multimédia</string>
     <string name="feed_show_calendar">Afficher les événements à venir</string>
@@ -1013,10 +1022,6 @@
     <string name="onboarding_import_action"><u>Importer vos paramètres</u></string>
     <string name="onboarding_privacy_line">Supernova ne collecte aucune donnée. Rien ne quitte votre téléphone.</string>
     <string name="onboarding_privacy_link"><u>Politique de confidentialité</u></string>
-    <string name="onboarding_animations_title">Animations du lanceur</string>
-    <string name="onboarding_animations_message">Les animations de votre téléphone sont désactivées. Celles de Supernova ont leur propre réglage. Les conserver ? Vous pourrez modifier ce choix plus tard dans les paramètres.</string>
-    <string name="onboarding_animations_keep">Les conserver</string>
-    <string name="onboarding_animations_off">Les désactiver</string>
     <string name="onboarding_previous">Précédent</string>
     <string name="onboarding_skip">Ignorer</string>
     <string name="onboarding_look_title">Choisissez un point de départ</string>
@@ -1033,6 +1038,7 @@
     <string name="onboarding_finish_summary">Le verre laisse apparaître votre fond d’écran.</string>
     <string name="onboarding_finish_original">Originales</string>
     <string name="onboarding_finish_tinted">Teintées</string>
+    <string name="onboarding_finish_glass">Verre</string>
     <string name="onboarding_density_title">Quelle densité sur une page ?</string>
     <string name="onboarding_density_summary">Moins d’icônes, plus grandes, ou plus d’icônes, plus petites.</string>
     <string name="onboarding_density_roomy">Aérée</string>

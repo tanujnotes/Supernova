@@ -225,7 +225,7 @@ class PrefRegistryTest {
         subgrid:B badges:B badge_counts:B badge_style:S badge_apps:L hidden_apps:L
         gesture_bindings:L drawer_groups:L page_indicator_style:S page_indicator_auto_hide:B
         page_indicator_color:S infinite_scroll:B remove_empty_pages:B desktop_padding_h:I
-        desktop_padding_v:I desktop_locked:B dock_enabled:B dock_pages:I dock_bg_style:S
+        desktop_padding_v:I desktop_locked:B desktop_auto_relock:B dock_enabled:B dock_pages:I dock_bg_style:S
         dock_bg_opacity:F dock_bg_behind_nav:B dock_bg_padding:B dock_labels:B dock_icon_scale:F
         widget_overlap:B overlap_when_placing:B widget_padding:I drawer_style:S drawer_columns:I
         drawer_rows:I drawer_auto_keyboard:B drawer_infinite_scroll:B drawer_page_effect:S
@@ -251,7 +251,8 @@ class PrefRegistryTest {
         dock_padding_h:I dock_padding_v:I search_web_provider:S search_web_custom_url:S search_contacts:B
         search_shortcuts:B search_folders:B search_window_mode:S search_apps_one_row:B
         search_contact_cards:B search_cards:B search_calculator:B search_hidden_apps:B
-        search_history:B search_private_keyboard:B search_window_hint:B search_query_shortcuts:B search_bar_widget_id:I
+        search_history:B search_recent_apps:B search_private_keyboard:B search_window_hint:B search_query_shortcuts:B
+        search_bar_widget_id:I
         search_bar_widget_provider:S search_chips:S home_search:B home_button_action:S
         home_button_on_main_page:B home_return_to_default_page:B search_bar_config:S popup_notifications:B popup_card_bg:B
         popup_group_shortcuts:B popup_action_icons:B popup_style:S popup_items_home:S

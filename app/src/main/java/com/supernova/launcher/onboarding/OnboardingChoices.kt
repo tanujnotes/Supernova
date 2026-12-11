@@ -3,9 +3,10 @@ package com.supernova.launcher.onboarding
 import android.graphics.Color
 import com.supernova.launcher.R
 import com.supernova.launcher.data.DeviceProfile
-import com.supernova.launcher.data.IconGlass
+import com.supernova.launcher.data.GlassPrefs
 import com.supernova.launcher.data.IconShape
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.PaneGlass
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.ui.LabelFont
@@ -34,24 +35,26 @@ internal object OnboardingChoices {
 
     fun shapeWrites(shape: IconShape): List<PrefWrite<*>> = listOf(PrefWrite(Pref.iconShape, shape))
 
-    // The icon finish: themed icons, or one of the glass styles.
-    enum class Finish(val labelRes: Int, val themed: Boolean, val glass: IconGlass) {
-        ORIGINAL(R.string.onboarding_finish_original, themed = false, glass = IconGlass.OFF),
-        TINTED(R.string.onboarding_finish_tinted, themed = true, glass = IconGlass.OFF),
-        FROSTED(R.string.icon_glass_frosted, themed = false, glass = IconGlass.FROSTED),
-        CLEAR(R.string.icon_glass_clear, themed = false, glass = IconGlass.CLEAR),
-        SMOKED(R.string.icon_glass_smoked, themed = false, glass = IconGlass.SMOKED);
+    // The icon finish: the icons as they are, themed, or on glass. Glass
+    // switches on the Glass background setting with its Frost and Tint as
+    // they were (on a fresh install, clear and in each app's colours);
+    // Settings changes them after.
+    enum class Finish(val labelRes: Int, val themed: Boolean, val glass: Boolean) {
+        ORIGINAL(R.string.onboarding_finish_original, themed = false, glass = false),
+        TINTED(R.string.onboarding_finish_tinted, themed = true, glass = false),
+        GLASS(R.string.onboarding_finish_glass, themed = false, glass = true);
 
         // The icons, and both search bars - the home screen's and the
-        // drawer's - in the same finish: the same glass, or tinted from the
+        // drawer's - in the same finish: glass or not, or tinted from the
         // palette as the themed icons are, in the launcher's dark or light
         // as it is now.
         fun writes(prefs: LauncherPrefs, night: Boolean): List<PrefWrite<*>> {
             val bars = SearchBarConfig.decode(prefs.searchBarConfig)
             val glassed = bars.copy(
-                desktop = bars.desktop.copy(glass = glass.name),
-                drawer = bars.drawer.copy(glass = glass.name)
+                desktop = bars.desktop.withGlass(PaneGlass.edit(bars.desktop.glassStored, on = glass)),
+                drawer = bars.drawer.withGlass(PaneGlass.edit(bars.drawer.glassStored, on = glass))
             )
+            val icons = PaneGlass.edit(GlassPrefs.iconStored(prefs), on = glass)
             var styles = StyleConfig.decode(prefs.styleConfig)
             for (bar in BAR_SURFACES) {
                 styles = when {
@@ -64,26 +67,28 @@ internal object OnboardingChoices {
             }
             return listOf(
                 PrefWrite(Pref.themedIcons, themed),
-                PrefWrite(Pref.iconGlass, glass),
                 PrefWrite(Pref.searchBarConfig, glassed.encode()),
                 PrefWrite(Pref.styleConfig, styles.encode())
-            )
+            ) + GlassPrefs.iconWrites(icons)
         }
 
         companion object {
             fun of(prefs: LauncherPrefs): Finish? =
-                entries.firstOrNull { it.glass == prefs.iconGlass && it.themed == prefs.themedIcons }
+                entries.firstOrNull { it.glass == (GlassPrefs.icons(prefs) != null) && it.themed == prefs.themedIcons }
 
             private val BAR_SURFACES = listOf(SurfaceId.SEARCH_BAR, SurfaceId.DRAWER_SEARCH_BAR)
         }
     }
 
     // How much a page holds: the screen's own grid, one row and column
-    // fewer with bigger icons, or one more of each.
+    // fewer with bigger icons, or one more of each, with as many dock slots
+    // and drawer columns as the grid has columns. Icons start a little over
+    // the screen's own size, less so the more a page holds: 125%, 120% and
+    // 115%. The first run starts on Roomy.
     enum class Density(val labelRes: Int, val step: Int, val iconScale: Float) {
-        ROOMY(R.string.onboarding_density_roomy, step = -1, iconScale = ROOMY_ICON_SCALE),
-        BALANCED(R.string.onboarding_density_balanced, step = 0, iconScale = 1f),
-        PACKED(R.string.onboarding_density_packed, step = 1, iconScale = 1f);
+        ROOMY(R.string.onboarding_density_roomy, step = -1, iconScale = 1.25f),
+        BALANCED(R.string.onboarding_density_balanced, step = 0, iconScale = 1.2f),
+        PACKED(R.string.onboarding_density_packed, step = 1, iconScale = 1.15f);
 
         fun cols(profile: DeviceProfile): Int = profile.gridCols + step
 
@@ -94,6 +99,8 @@ internal object OnboardingChoices {
             return listOf(
                 PrefWrite(Pref.gridCols, cols(profile)),
                 PrefWrite(Pref.gridRows, rows(profile)),
+                PrefWrite(Pref.dockCount, cols(profile)),
+                PrefWrite(Pref.drawerColumns, cols(profile)),
                 PrefWrite(Pref.iconScale, scale),
                 PrefWrite(Pref.dockIconScale, scale)
             )
@@ -125,7 +132,8 @@ internal object OnboardingChoices {
         }
     }
 
-    // A starting point: one tap that sets every later step. None of them
+    // A starting point: one tap that sets every later step. Classic is the
+    // first run's own start (Roomy), so it shows as picked. None of them
     // moves the search bar or gives the dock a background: both stay as
     // they are (on a fresh install, the bar under the dock and no
     // background).
@@ -137,11 +145,11 @@ internal object OnboardingChoices {
         val names: Names
     ) {
         CLASSIC(
-            R.string.onboarding_look_classic, IconShape.SYSTEM, Finish.ORIGINAL, Density.BALANCED,
+            R.string.onboarding_look_classic, IconShape.SYSTEM, Finish.ORIGINAL, Density.ROOMY,
             Names.STANDARD
         ),
         GLASS(
-            R.string.onboarding_look_glass, IconShape.ROUNDED_SQUARE, Finish.CLEAR, Density.BALANCED,
+            R.string.onboarding_look_glass, IconShape.ROUNDED_SQUARE, Finish.GLASS, Density.BALANCED,
             Names.STANDARD
         ),
         QUIET(
@@ -149,7 +157,7 @@ internal object OnboardingChoices {
             Names.HIDDEN
         ),
         BOLD(
-            R.string.onboarding_look_bold, IconShape.TEARDROP, Finish.FROSTED, Density.ROOMY,
+            R.string.onboarding_look_bold, IconShape.TEARDROP, Finish.GLASS, Density.ROOMY,
             Names.SERIF
         );
 
@@ -204,6 +212,10 @@ internal object OnboardingChoices {
         PrefWrite(Pref.paletteSeed, hex(color))
     )
 
+    // Where the first run starts: the wallpaper's colours and Roomy.
+    fun start(wallpaperColor: Int?, accents: Map<AccentColor, Int>, profile: DeviceProfile): List<PrefWrite<*>> =
+        wallpaperWrites(wallpaperColor, accents) + Density.ROOMY.writes(profile)
+
     // The wallpaper's colours for the palette, and the accent closest to
     // them for the controls.
     fun wallpaperWrites(wallpaperColor: Int?, accents: Map<AccentColor, Int>): List<PrefWrite<*>> = listOf(
@@ -234,7 +246,6 @@ internal object OnboardingChoices {
 
     private fun hex(color: Int): String = String.format(java.util.Locale.ROOT, "#%06X", color and RGB)
 
-    private const val ROOMY_ICON_SCALE = 1.2f
     private const val HSV = 3
     private const val GREY_SATURATION = 0.15f
     private const val FULL_TURN = 360f

@@ -214,6 +214,7 @@
     <string name="category_finance">Finanse</string>
     <string name="drawer_icon_scale">Rozmiar ikon</string>
     <string name="drawer_bg_opacity">Krycie tła</string>
+    <string name="drawer_bg_blur">Rozmycie tła</string>
     <string name="drawer_fast_scroller">Szybki przewijacz</string>
     <string name="drawer_labels">Etykiety ikon</string>
     <string name="drawer_sort">Kolejność sortowania</string>
@@ -317,6 +318,10 @@
     <string name="icon_glass_frosted">Matowe</string>
     <string name="icon_glass_clear">Przezroczyste</string>
     <string name="icon_glass_smoked">Przyciemniane</string>
+    <string name="glass_frost">Zmatowienie</string>
+    <string name="glass_tint">Kolor zabarwienia</string>
+    <string name="folder_glass_blur">Rozmycie tła</string>
+    <string name="folder_glass_blur_note">Rozmywa tapetę i ikony za oknem</string>
     <string name="icon_swipe_indicator">Oznacz ikony z akcjami przesunięcia</string>
     <string name="badge_style">Styl plakietki</string>
     <string name="badge_style_dots">Kropki</string>
@@ -637,6 +642,7 @@
     <string name="dock_pages">Strony docku</string>
     <string name="dock_bg_style">Tło docku</string>
     <string name="dock_bg_opacity">Krycie tła</string>
+    <string name="dock_bg_blur">Rozmycie tła</string>
     <string name="dock_bg_radius">Promień zaokrąglenia tła</string>
     <string name="dock_labels">Etykiety ikon</string>
     <string name="dock_icon_scale">Rozmiar ikon</string>
@@ -877,6 +883,7 @@
     <string name="needs_badges">Wymaga plakietek powiadomień (strona Ikony i etykiety)</string>
     <string name="needs_two_line_labels">Włączono etykiety jednowierszowe (strona Ekran główny)</string>
     <string name="needs_animations">Animacje są wyłączone (strona Ekran główny)</string>
+    <string name="needs_phone_animations">Animacje są wyłączone w ustawieniach telefonu</string>
     <string name="infinite_scroll_summary">Przesuń za ostatnią stronę, aby wrócić na pierwszą; wyłącza gesty przesunięcia w lewo i w prawo</string>
     <string name="settings_search_no_matches">Brak ustawień pasujących do „%1$s”</string>
     <string name="settings_search_needs_on">Wymaga włączenia: %1$s</string>
@@ -959,6 +966,8 @@
     <string name="feed_card_colors">Kolory kart</string>
     <string name="feed_edge_swipe">Otwieraj przesunięciem od lewej krawędzi</string>
     <string name="feed_show_search">Pasek wyszukiwania</string>
+    <string name="feed_bg_blur">Rozmycie tła</string>
+    <string name="feed_shade_color">Kolor przyciemnienia</string>
     <string name="feed_show_media">Pokazuj, gdy odtwarzane są multimedia</string>
     <string name="cards_media_title">Sterowanie multimediami</string>
     <string name="feed_show_calendar">Pokazuj nadchodzące wydarzenia</string>
@@ -1032,10 +1041,6 @@
     <string name="onboarding_import_action"><u>Zaimportuj swoje ustawienia</u></string>
     <string name="onboarding_privacy_line">Supernova nie zbiera danych. Nic nie opuszcza Twojego telefonu.</string>
     <string name="onboarding_privacy_link"><u>Polityka prywatności</u></string>
-    <string name="onboarding_animations_title">Animacje launchera</string>
-    <string name="onboarding_animations_message">Animacje w Twoim telefonie są wyłączone. Animacje aplikacji Supernova mają osobny przełącznik. Zostawić je włączone? Możesz to później zmienić w Ustawieniach.</string>
-    <string name="onboarding_animations_keep">Zostaw włączone</string>
-    <string name="onboarding_animations_off">Wyłącz</string>
     <string name="onboarding_previous">Wstecz</string>
     <string name="onboarding_skip">Pomiń</string>
     <string name="onboarding_look_title">Wybierz punkt wyjścia</string>
@@ -1052,6 +1057,7 @@
     <string name="onboarding_finish_summary">Przez szkło prześwituje tapeta.</string>
     <string name="onboarding_finish_original">Oryginalne</string>
     <string name="onboarding_finish_tinted">Barwione</string>
+    <string name="onboarding_finish_glass">Szklane</string>
     <string name="onboarding_density_title">Ile ma się mieścić na stronie?</string>
     <string name="onboarding_density_summary">Mniej większych ikon albo więcej mniejszych.</string>
     <string name="onboarding_density_roomy">Luźno</string>

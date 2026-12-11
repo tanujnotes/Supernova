@@ -403,7 +403,7 @@ class AppCatalog(
         }
 
         // ORIGINAL is the app's own icon, glass and all left off.
-        val glass = if (variant == "ORIGINAL" || artPack != null) IconGlass.OFF else iconRenderer.glass
+        val glass = if (variant == "ORIGINAL" || artPack != null) null else iconRenderer.glass
         return runLogged("render icon") {
             when {
                 gallery != null -> pickedPicture(gallery.bitmap, effectiveShape)
@@ -486,7 +486,7 @@ class AppCatalog(
         dominantColors.clear()
     }
 
-    fun applyIconGlass(value: IconGlass) = synchronized(renderLock) {
+    fun applyIconGlass(value: PaneGlass?) = synchronized(renderLock) {
         if (iconRenderer.glass == value) return
         iconRenderer.glass = value
         iconCache.evictAll()
@@ -734,7 +734,7 @@ class AppCatalog(
     // Art picked for a folder, under the icons' glass when that is on.
     fun renderFolderPicture(picture: android.graphics.Bitmap): Drawable? = synchronized(renderLock) {
         runLogged("render shortcut picture") {
-            if (iconRenderer.glass == IconGlass.OFF) {
+            if (iconRenderer.glass == null) {
                 pickedPicture(picture, iconShape)
             } else {
                 iconRenderer.renderFolderArt(picture.toDrawable(context.resources), iconShape, customShapeSpec)
@@ -743,7 +743,7 @@ class AppCatalog(
     }
 
     fun renderFolderPack(packPackage: String, drawableName: String): Drawable? = synchronized(renderLock) {
-        if (iconRenderer.glass == IconGlass.OFF || AppIconSource.isAppIcon(packPackage)) {
+        if (iconRenderer.glass == null || AppIconSource.isAppIcon(packPackage)) {
             return renderPackDrawable(packPackage, drawableName)
         }
         val source = packDrawable(packPackage, drawableName) ?: return null
@@ -768,7 +768,7 @@ class AppCatalog(
     // One with a clear background goes through the shape pipeline like a pack's art.
     private fun pickedPicture(picture: android.graphics.Bitmap, shape: IconShape): Drawable =
         iconRenderer.renderPicture(picture, shape, customShapeSpec) ?: iconRenderer.render(
-            picture.toDrawable(context.resources), null, shape, customShapeSpec, IconGlass.OFF
+            picture.toDrawable(context.resources), null, shape, customShapeSpec, null
         )
 
     // A home item's app shortcut from its stored picture, in its app's icon

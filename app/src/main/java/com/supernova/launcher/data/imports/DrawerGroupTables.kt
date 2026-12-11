@@ -115,22 +115,31 @@ private object DrawerFolders {
 }
 
 // Categories the drawer sorts every app into, each shown as a tab. The
-// launcher's own categories have no label stored, only their id.
+// launcher's own categories have no label stored, only their id. A drawer
+// folder is a row of the same table with no app of its own, in the tab of
+// its category; its apps name it as their parent and share its category
+// (#537).
 private object Categories {
     const val TABLE = "category"
     const val APPS = "draweritem"
     val TABLES = listOf(TABLE, APPS)
 
     fun read(tables: Map<String, List<Row>>): List<ForeignGroup> {
-        // Apps only: an app's shortcut or anything inside another item is
-        // no member of a category's tab.
-        val apps = tables[APPS].orEmpty()
-            .filter { it.long("parentId") == null && it.text("deepShortcutId").isNullOrEmpty() }
-            .groupBy { it.text("categoryId") }
+        val rows = tables[APPS].orEmpty().filter { it.text("deepShortcutId").isNullOrEmpty() }
+        val folders = rows.filter { app(it) == null && it.text("intent").isNullOrEmpty() && it.long("id") != null }
+        val folderIds = folders.mapNotNull { it.long("id") }.toSet()
+        // Apps only, each in its category's tab or in one of its folders:
+        // an app's shortcut or anything inside an app is no member.
+        val loose = rows.filter { it.long("parentId") == null && app(it) != null }.groupBy { it.text("categoryId") }
+        val inFolders = rows.filter { it.long("parentId") in folderIds }.groupBy { it.long("parentId") }
+        val held = folders.groupBy { it.text("categoryId") }
         // A category the launcher made that no app is sorted into would be
         // an empty tab.
-        return tables[TABLE].orEmpty()
-            .filter { it.long("enabled") != 0L && (it.text("id") in apps || !it.text("customLabel").isNullOrBlank()) }
+        val tabs = tables[TABLE].orEmpty()
+            .filter {
+                it.long("enabled") != 0L &&
+                    (it.text("id") in loose || it.text("id") in held || !it.text("customLabel").isNullOrBlank())
+            }
             .mapIndexedNotNull { index, row ->
                 row.text("id")?.let { id ->
                     val title = row.text("customLabel").orEmpty()
@@ -142,12 +151,27 @@ private object Categories {
                         // Every app is in some category, so the main list
                         // keeps them all.
                         keepInMain = true,
-                        apps = apps[id].orEmpty().mapNotNull(::app),
+                        apps = loose[id].orEmpty().sortedBy { it.int("position") ?: 0 }.mapNotNull(::app),
+                        folders = held[id].orEmpty().mapNotNull { it.long("id")?.let(::folderId) },
                         category = id.takeIf { title.isBlank() }
                     )
                 }
             }
+        return tabs + folders.mapNotNull { row ->
+            row.long("id")?.let { id ->
+                ForeignGroup(
+                    id = folderId(id),
+                    title = row.text("label").orEmpty(),
+                    folder = true,
+                    order = row.int("position") ?: 0,
+                    apps = inFolders[id].orEmpty().sortedBy { it.int("position") ?: 0 }.mapNotNull(::app)
+                )
+            }
+        }
     }
+
+    // Folder ids kept apart from the tabs', which count up from 0.
+    private fun folderId(row: Long): Long = -1 - row
 
     private fun app(row: Row): ForeignApp? = row.text("packageName")?.takeIf { it.isNotEmpty() }?.let {
         val activity = row.text("activityName")?.takeIf(String::isNotEmpty)

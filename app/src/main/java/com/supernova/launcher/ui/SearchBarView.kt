@@ -12,7 +12,6 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.widget.ImageViewCompat
 import com.supernova.launcher.R
-import com.supernova.launcher.data.IconGlass
 import com.supernova.launcher.ui.theme.ResolvedSurface
 
 // The desktop/dock search bar pill: SEARCH_BAR surface colors plus per-config
@@ -116,8 +115,8 @@ class SearchBarView @JvmOverloads constructor(
             val radius = dp(config.radius.coerceIn(0, DesktopSearchBarConfig.MAX_RADIUS)).toFloat()
             val alpha = (config.alpha.coerceIn(0f, 1f) * 255).toInt()
             foreground = PressScale.ripple(resolved.text, radius)
-            val glass = IconGlass.fromName(config.glass)
-            if (glass != IconGlass.OFF) {
+            val glass = config.pane
+            if (glass != null) {
                 // A see-through bar would show its own shadow through it, and
                 // an outline-only one has no surface to be glass.
                 background = GlassPillDrawable(glass, radius).also { it.alpha = alpha }

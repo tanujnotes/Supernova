@@ -363,13 +363,25 @@ class SettingsPreviewView @JvmOverloads constructor(
         styleLabels(prefs, visible = prefs.folderLabels, context = LabelContext.FOLDER)
         folderNameRow?.visibility = if (prefs.folderShowName) VISIBLE else GONE
         folderCountView?.visibility = if (prefs.folderShowCount) VISIBLE else GONE
-        folderCard?.elevation = if (prefs.folderShadow) dp(FOLDER_ELEVATION_DP).toFloat() else 0f
+        val glass = com.supernova.launcher.data.GlassPrefs.folder(prefs)
+        folderCard?.elevation = if (prefs.folderShadow && glass == null) dp(FOLDER_ELEVATION_DP).toFloat() else 0f
         // Radius rides the style config, so the slider lands here too.
         val radius = StyleConfig.decode(prefs.styleConfig)
             .styleFor(SurfaceId.FOLDER).cornerRadii?.firstOrNull()
             ?: DEFAULT_FOLDER_RADIUS_DP
-        (folderCardBg as? GradientDrawable)?.cornerRadius =
-            radius * resources.displayMetrics.density
+        val radiusPx = radius * resources.displayMetrics.density
+        (folderCardBg as? GradientDrawable)?.cornerRadius = radiusPx
+        // Glass in place of the colour, as the window wears it.
+        val card = folderCard ?: return
+        val current = card.background as? com.supernova.launcher.ui.GlassPillDrawable
+        when {
+            glass == null -> if (card.background !== folderCardBg) card.background = folderCardBg
+            current?.pane != glass || current.radius != radiusPx ->
+                card.background = com.supernova.launcher.ui.GlassPillDrawable(
+                    glass, radiusPx,
+                    edgePx = com.supernova.launcher.ui.FolderPopup.GLASS_EDGE_DP * resources.displayMetrics.density
+                )
+        }
     }
 
     private fun tickSearch(prefs: LauncherPrefs) {
@@ -584,8 +596,8 @@ class SettingsPreviewView @JvmOverloads constructor(
             ) INVISIBLE else VISIBLE
         val density = resources.displayMetrics.density
         val max = com.supernova.launcher.ui.DrawerSearchBarConfig.MAX_RADIUS
-        val glass = com.supernova.launcher.data.IconGlass.fromName(config.glass)
-        drawerField?.background = if (glass == com.supernova.launcher.data.IconGlass.OFF) {
+        val glass = config.pane
+        drawerField?.background = if (glass == null) {
             drawerFieldPill
         } else {
             com.supernova.launcher.ui.GlassPillDrawable(glass, (config.radius ?: max).coerceIn(0, max) * density)
@@ -1710,7 +1722,7 @@ class SettingsPreviewView @JvmOverloads constructor(
 
     private companion object {
         // The home bar's height and side inset, with room above and below.
-        const val SEARCH_BAR_HEIGHT_DP = 48
+        const val SEARCH_BAR_HEIGHT_DP = 56
         const val SEARCH_BAR_INSET_DP = 16
         const val SEARCH_BAR_PAD_DP = 28
         // The drawer field's start icon, hint and box, as the drawer has them.
@@ -1759,8 +1771,8 @@ class SettingsPreviewView @JvmOverloads constructor(
         const val FOLDER_CARD_PAD_DP = 12
         const val FOLDER_TITLE_PAD_DP = 8
         const val FOLDER_ELEVATION_DP = 8
-        // bg_folder's built-in radius, the fallback the real window uses.
-        const val DEFAULT_FOLDER_RADIUS_DP = 24f
+        // The real window's fallback radius.
+        const val DEFAULT_FOLDER_RADIUS_DP = com.supernova.launcher.ui.FolderPopup.DEFAULT_WINDOW_RADIUS_DP.toFloat()
         const val IMMERSIVE_STAGE_SCRIM = -0x4D000000
         const val SEARCH_DEMO_COLS = 5
         // The Home strip's height and the range of

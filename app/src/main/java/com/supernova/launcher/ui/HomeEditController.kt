@@ -75,6 +75,16 @@ class HomeEditController(
             state = BottomSheetBehavior.STATE_HIDDEN
         }
 
+    // Locked, the sheet holds the padlock in place of the widgets. When the
+    // lock changes with edit mode open (the padlock, or Unlock on the
+    // "locked" message) the sheet turns at its peek, as if it had been
+    // that way when edit mode opened.
+    val lockedPanel = EditLockedPanel(binding, viewModel, isOpen = { isOpen }) {
+        fitSheetHeight()
+        val instant = !Animations.enabled(viewModel.state.value.prefs)
+        behavior.settle(binding.editWidgetSheet, BottomSheetBehavior.STATE_COLLAPSED, instant)
+    }
+
     private val adapter = WidgetPickerAdapter(
         onPickWidget = { info -> leaveFor { host.pickWidget(info) } },
         onPickShortcut = { target -> leaveFor { host.pickShortcut(target) } },
@@ -102,6 +112,7 @@ class HomeEditController(
             binding.editWidgetRecycler.setPadding(
                 0, 0, 0, (24 * density).toInt() + maxOf(barInsets.bottom, keyboard)
             )
+            lockedPanel.padBottom(barInsets.bottom)
             fitSheetHeight()
             overlay?.let(::applyOverlayInsets)
             insets
@@ -124,7 +135,10 @@ class HomeEditController(
         // Searching opens the sheet fully: at its peek the keyboard covered
         // both the field and the list.
         binding.editWidgetSearch.setOnFocusChangeListener { _, focused ->
-            if (focused && isOpen) behavior.state = BottomSheetBehavior.STATE_EXPANDED
+            if (focused && isOpen) {
+                val instant = !Animations.enabled(viewModel.state.value.prefs)
+                behavior.settle(binding.editWidgetSheet, BottomSheetBehavior.STATE_EXPANDED, instant)
+            }
         }
         behavior.addBottomSheetCallback(object : BottomSheetBehavior.BottomSheetCallback() {
             override fun onStateChanged(bottomSheet: View, newState: Int) {
@@ -164,7 +178,12 @@ class HomeEditController(
         val sheet = binding.editWidgetSheet
         val parentHeight = binding.root.height
         if (parentHeight <= 0) return
-        val height = parentHeight - barInsets.top
+        // The locked panel is short: the sheet rises only as far as it goes.
+        val height = if (lockedPanel.isShown) {
+            android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+        } else {
+            parentHeight - barInsets.top
+        }
         val params = sheet.layoutParams
         if (params.height != height) {
             params.height = height
@@ -274,10 +293,16 @@ class HomeEditController(
         androidx.core.view.WindowInsetsControllerCompat(activity.window, binding.root)
             .isAppearanceLightNavigationBars =
             androidx.core.graphics.ColorUtils.calculateLuminance(surface) > LIGHT_SURFACE
-        paintWidgetSheetInk(binding, adapter, WidgetPickerSheet.readableContext(activity, surface))
+        val ink = WidgetPickerSheet.readableContext(activity, surface)
+        paintWidgetSheetInk(binding, adapter, ink)
+        lockedPanel.paint(ink)
 
         binding.editWidgetSearch.setText("")
-        behavior.state = BottomSheetBehavior.STATE_COLLAPSED
+        // Locked, the sheet holds the padlock in place of the widgets, and
+        // is only as tall as that.
+        lockedPanel.show(prefs.desktopLocked)
+        fitSheetHeight()
+        behavior.settle(binding.editWidgetSheet, BottomSheetBehavior.STATE_COLLAPSED, !Animations.enabled(prefs))
 
         activity.lifecycleScope.launch {
             val (cellWidth, cellHeight) = host.cellSizePx()
@@ -334,7 +359,8 @@ class HomeEditController(
             activity.window.isNavigationBarContrastEnforced = !prefs.transparentNav
         }
         if (behavior.state != BottomSheetBehavior.STATE_HIDDEN) {
-            behavior.state = BottomSheetBehavior.STATE_HIDDEN
+            val instant = !animate || !Animations.enabled(prefs)
+            behavior.settle(binding.editWidgetSheet, BottomSheetBehavior.STATE_HIDDEN, instant)
         }
     }
 
@@ -424,4 +450,29 @@ private fun paintWidgetSheetInk(binding: ActivityLauncherBinding, adapter: Widge
         list.recycledViewPool.clear()
         list.adapter = adapter
     }
+}
+
+// The sheet settles on a scroller, which the system's animation scale
+// doesn't reach. With animations off (instant) it is put where the state
+// rests first, so the settle has nowhere to go and the state lands at once.
+// A layout pending puts the sheet back where its old state rests and the
+// behaviour settles after it, from a post: so the sheet is put in place
+// again from a post queued just ahead of that one.
+private fun BottomSheetBehavior<*>.settle(sheet: View, target: Int, instant: Boolean) {
+    if (instant && sheet.isLaidOut) {
+        placeSheet(sheet, target)
+        sheet.post { if (state != target) placeSheet(sheet, target) }
+    }
+    state = target
+}
+
+private fun BottomSheetBehavior<*>.placeSheet(sheet: View, target: Int) {
+    val parent = sheet.parent as? View ?: return
+    val top = when (target) {
+        BottomSheetBehavior.STATE_HIDDEN -> parent.height
+        BottomSheetBehavior.STATE_COLLAPSED -> parent.height - peekHeight
+        BottomSheetBehavior.STATE_EXPANDED -> expandedOffset
+        else -> return
+    }
+    androidx.core.view.ViewCompat.offsetTopAndBottom(sheet, top - sheet.top)
 }

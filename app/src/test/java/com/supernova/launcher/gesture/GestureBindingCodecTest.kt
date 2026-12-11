@@ -86,4 +86,17 @@ class GestureBindingCodecTest {
         assert(GestureAction.NONE !in GestureDefaults.pickerActions)
         assert(GestureAction.JUMP_TO_PAGE in GestureDefaults.pickerActions)
     }
+
+    // The home button offers the gestures' actions (#504), the old four first,
+    // less those that need the accessibility service.
+    @Test
+    fun homeButtonOffersTheGestureActions() {
+        val choices = HomeButtonAction.choices
+        assertEquals(GestureAction.OPEN_SEARCH, choices.first())
+        assert(GestureAction.OPEN_FEED in choices)
+        assert(GestureAction.JUMP_TO_PAGE in choices)
+        assert(GestureAction.RECENTS !in choices)
+        assert(GestureAction.LOCK_SCREEN !in choices)
+        assertEquals(choices.size, choices.toSet().size)
+    }
 }

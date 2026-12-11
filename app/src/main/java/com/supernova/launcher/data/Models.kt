@@ -206,6 +206,9 @@ data class LauncherPrefs(
     val desktopPaddingH: Int = 0,
     val desktopPaddingV: Int = 12,
     val desktopLocked: Boolean = false,
+    // Unlocked from edit mode's padlock or the "locked" message, the layout
+    // locks again after the next app launch or screen off (#539).
+    val desktopAutoRelock: Boolean = true,
     val dockEnabled: Boolean = true,
     // Dock rank space is page * dockCount + slot; extra pages swipe in place.
     val dockPages: Int = 1,
@@ -213,6 +216,10 @@ data class LauncherPrefs(
     val dockBgOpacity: Float = 0.3f,
     // The dock background's corner radius, in dp.
     val dockBgRadius: Int = 14,
+    // How strongly the wallpaper blurs behind the dock background, 0-100;
+    // 0 is off, the default. Only offered on a One UI model that blurs
+    // behind views (SamsungBlur).
+    val dockBgBlur: Int = 0,
     // Dock background runs flush to the window's bottom edge (no side or
     // bottom margins, square bottom corners), meeting the transparent nav
     // bar the way a draw-behind-navigation option reads. The window
@@ -268,9 +275,9 @@ data class LauncherPrefs(
     val drawerFrequentRow: Boolean = true,
     // Keep the scroll position across close/reopen instead of resetting to top.
     val drawerRememberPosition: Boolean = false,
-    // Hide the drawer when an app is launched from it; false keeps it open
-    // behind the launched app, which is the default.
-    val drawerAutoClose: Boolean = false,
+    // Hide the drawer when an app is launched from it, which is the default;
+    // false keeps it open behind the launched app.
+    val drawerAutoClose: Boolean = true,
     // FOLDER-type groups render before apps in the drawer grid; false merges
     // them into the list alphabetically.
     val drawerFoldersFirst: Boolean = true,
@@ -290,6 +297,10 @@ data class LauncherPrefs(
     // by default.
     val drawerMatchDesktop: Boolean = true,
     val drawerBgOpacity: Float = 1f,
+    // How strongly the wallpaper blurs behind the open drawer, 0-100; 0 is
+    // off, the default. Only offered where the phone can blur behind a
+    // window (WindowBlur.isSupported).
+    val drawerBgBlur: Int = 0,
     // On by default.
     val drawerFastScroller: Boolean = true,
     // Overscrolling past the bottom of the drawer list opens global search.
@@ -343,8 +354,16 @@ data class LauncherPrefs(
     // On by default. The shadow falls outside the icon, which keeps
     // its size (ShadowedIconDrawable).
     val iconShadow: Boolean = true,
-    // IconGlass name (OFF/FROSTED/CLEAR/SMOKED): icon backgrounds as glass.
+    // Icon backgrounds as glass: OFF, or CLEAR for glass as iconGlassFrost
+    // and iconGlassTint set it. FROSTED and SMOKED are the styles from before
+    // those two, read as their Frost and Tint until one changes
+    // (GlassPrefs.icons).
     val iconGlass: IconGlass = IconGlass.OFF,
+    // How frosted the icons' glass is, 0 (clear) to 100 (frosted).
+    val iconGlassFrost: Int = 0,
+    // The colour over the icons' glass as ARGB hex, its opacity in it;
+    // "" = none.
+    val iconGlassTint: String = "",
     // A short bar under any icon that has a swipe action bound. An icon swipe
     // is invisible without it, so it stays on by default; it only ever draws
     // on icons that actually carry one.
@@ -386,6 +405,19 @@ data class LauncherPrefs(
     // Drop shadow under the folder card. Off flattens it onto the wallpaper,
     // which is what a translucent folder surface usually wants.
     val folderShadow: Boolean = true,
+    // The open folder's window as glass in place of its colour and shadow:
+    // OFF, or CLEAR for glass as folderGlassFrost and folderGlassTint set it.
+    // FROSTED and SMOKED are the styles it had before those two, read as
+    // their Frost and Tint until one changes (GlassPrefs.folder).
+    val folderGlass: IconGlass = IconGlass.OFF,
+    // How frosted the window's glass is, 0 (clear) to 100 (frosted).
+    val folderGlassFrost: Int = 0,
+    // The colour over the window's glass as ARGB hex, its opacity in it;
+    // "" = none.
+    val folderGlassTint: String = "",
+    // How much the window's glass blurs what lies behind it, in percent,
+    // where the phone blurs (FolderBlur); 0 = none.
+    val folderGlassBlur: Int = 0,
     // VERTICAL scrolls the folder grid; HORIZONTAL, the default, pages it
     // (FolderScroll).
     val folderScroll: FolderScroll = FolderScroll.HORIZONTAL,
@@ -470,7 +502,10 @@ data class LauncherPrefs(
     val searchCalculator: Boolean = true,
     // Apps hidden from the drawer still turn up in search. Off by default.
     val searchHiddenApps: Boolean = false,
+    // Recent searches: kept and shown in the empty search window (#368).
     val searchHistory: Boolean = true,
+    // The recently opened apps in the empty search window (#509).
+    val searchRecentApps: Boolean = true,
     // Sets IME_FLAG_NO_PERSONALIZED_LEARNING on the search field. On by
     // default.
     val searchPrivateKeyboard: Boolean = true,
@@ -555,6 +590,12 @@ data class LauncherPrefs(
     val feedEnabled: Boolean = true,
     val feedEdgeSwipe: Boolean = true,
     val feedShowSearch: Boolean = true,
+    // The wallpaper's blur behind the feed page, as drawerBgBlur is the
+    // drawer's; 0 is off, the default.
+    val feedBgBlur: Int = 0,
+    // The shade over the wallpaper behind the feed, an ARGB string;
+    // "" is the default, half-opaque black (Pref.FEED_SHADE_DEFAULT).
+    val feedShadeColor: String = "",
     // The buttons at the feed bar's right end, as drawerActionButtons; the
     // date and Settings (the Feed page) until changed.
     val feedBarButtons: String = "DATE,SETTINGS",

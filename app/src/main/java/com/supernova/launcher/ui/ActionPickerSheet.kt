@@ -15,6 +15,7 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.activity.ComponentActivity
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.withStyledAttributes
 import androidx.core.view.updateLayoutParams
@@ -41,6 +42,9 @@ sealed class ActionPick {
     data class App(val app: LaunchableApp) : ActionPick()
     data class Shortcut(val app: LaunchableApp, val shortcutId: String, val label: String) : ActionPick()
     data class Legacy(val component: ComponentName, val label: String) : ActionPick()
+    // Any exported activity of any app, as the add sheet's Activities row
+    // places one: its launch intent, as an intent URI.
+    data class Activity(val intentUri: String, val label: String) : ActionPick()
 }
 
 // The action picker for gestures and icon swipes: three tabs, each a list
@@ -187,7 +191,7 @@ class ActionPickerSheet private constructor(
         val offered = com.supernova.launcher.gesture.ActionShortcut.offered(
             actions, viewModel.appCatalog().hasPrivateSpace()
         )
-        return listOf(none) + offered.map { action ->
+        val actionRows = offered.map { action ->
             // A folder's own swipe picks a position inside it (the first
             // app); the payload leaves room for others.
             val folderItem = action == GestureAction.LAUNCH_FOLDER_ITEM
@@ -204,6 +208,19 @@ class ActionPickerSheet private constructor(
                 }
             }
         }
+        // Last, as in the add sheet's launcher group: any app's exported
+        // activity, picked from the same Activities list.
+        val activities = (context as? ComponentActivity)?.let { host ->
+            val tile = AppCompatResources.getDrawable(context, ActionIcons.of(GestureAction.LAUNCH_INTENT))
+                ?.let { viewModel.appCatalog().renderActionTile(it) }
+            Row(tile, context.getString(R.string.add_category_activities)) {
+                ActivitiesPickerSheet.show(host, WidgetPickerIcons.of(viewModel.appCatalog())) { pick ->
+                    val intent = Intent().setComponent(pick.component).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    picked(ActionPick.Activity(intent.toUri(Intent.URI_INTENT_SCHEME), pick.label))
+                }
+            }
+        }
+        return listOf(none) + actionRows + listOfNotNull(activities)
     }
 
     private fun appRows(): List<Row> =

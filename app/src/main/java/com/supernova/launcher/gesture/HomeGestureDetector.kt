@@ -272,6 +272,11 @@ class HomeGestureDetector(
     // Its lift still decides as before. Set by the caller before each down.
     var moveSwipesAllowed = true
 
+    // Off for a press low enough to start the system's one-handed mode swipe
+    // (a swipe down to the bottom edge): a swipe down from there waits for
+    // the lift, which never comes when the system takes the stream (#476).
+    var moveSwipeDownAllowed = true
+
     // True once after a swipe up or down ran mid-stream: the caller cancels
     // the views under it and keeps the rest of the stream from them.
     fun takeSwipedMidStream(): Boolean = swipedMidStream.also { swipedMidStream = false }
@@ -284,7 +289,8 @@ class HomeGestureDetector(
         val dx = event.x - swipeDownX
         val dy = event.y - swipeDownY
         val up = dy < 0
-        val swiped = moveSwipesAllowed && swipeTracking && event.pointerCount == 1 && !doubleTapActive &&
+        val swiped = moveSwipesAllowed && (up || moveSwipeDownAllowed) &&
+            swipeTracking && event.pointerCount == 1 && !doubleTapActive &&
             abs(dy) >= minSwipeDistance && abs(dy) > abs(dx) * DIRECTION_BIAS &&
             !(if (up) suppressUp else suppressDown) && !pageOwnsLift(dx)
         if (!swiped) return false

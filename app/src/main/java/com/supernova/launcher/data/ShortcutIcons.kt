@@ -26,13 +26,13 @@ internal class ShortcutIcons(
         val original = edit.iconVariant == ORIGINAL
         // Original leaves the launcher's shape off; one picked in Edit stays.
         val shape = edit.iconShape?.let(IconShape::fromName) ?: if (original) IconShape.SYSTEM else defaultShape
-        val glass = if (original) IconGlass.OFF else renderer.glass
+        val glass = if (original) null else renderer.glass
         if (hasPickedIcon(edit)) return picked(edit, shape, glass)
         return own?.let { ownIcon(it, ownPhoto, edit, shape, glass) }
     }
 
     // A photo or pack icon picked in the Edit, as one picked for an app.
-    private fun picked(edit: AppOverride, shape: IconShape, glass: IconGlass): Drawable? {
+    private fun picked(edit: AppOverride, shape: IconShape, glass: PaneGlass?): Drawable? {
         val photo = edit.iconBase64?.let(GalleryIconCodec::decode)
         val pack = edit.iconPackPackage
         val icon = if (photo == null && pack != null) edit.iconDrawableName?.let { packDrawable(pack, it) } else null
@@ -44,9 +44,9 @@ internal class ShortcutIcons(
         }
     }
 
-    private fun ownIcon(own: Drawable, ownPhoto: Bitmap?, edit: AppOverride, shape: IconShape, glass: IconGlass) =
+    private fun ownIcon(own: Drawable, ownPhoto: Bitmap?, edit: AppOverride, shape: IconShape, glass: PaneGlass?) =
         when (edit.iconVariant) {
-            ORIGINAL -> renderer.render(own, null, shape, customShape, IconGlass.OFF)
+            ORIGINAL -> renderer.render(own, null, shape, customShape, null)
             THEMED -> renderer.render(themedLayer(own), null, shape, customShape, glass)
             else -> ownPhoto?.let { renderer.renderPicture(it, shape, customShape) }
                 ?: renderer.render(own, null, shape, customShape, glass)

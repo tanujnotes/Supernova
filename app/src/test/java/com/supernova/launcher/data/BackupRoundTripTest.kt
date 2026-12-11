@@ -106,6 +106,7 @@ class BackupRoundTripTest {
         searchCalculator = false,
         searchHiddenApps = true,
         searchHistory = false,
+        searchRecentApps = false,
         searchPrivateKeyboard = true,
         searchWindowHint = false,
         homeSearch = true,

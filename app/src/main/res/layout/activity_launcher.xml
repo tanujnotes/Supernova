@@ -82,7 +82,7 @@
     <com.supernova.launcher.ui.SearchBarView
         android:id="@+id/desktopSearchBar"
         android:layout_width="match_parent"
-        android:layout_height="48dp"
+        android:layout_height="56dp"
         android:layout_gravity="bottom"
         android:layout_marginHorizontal="@dimen/space_md"
         android:layout_marginBottom="@dimen/space_md"
@@ -93,7 +93,7 @@
     <FrameLayout
         android:id="@+id/desktopSearchWidget"
         android:layout_width="match_parent"
-        android:layout_height="44dp"
+        android:layout_height="56dp"
         android:layout_gravity="bottom"
         android:layout_marginHorizontal="@dimen/space_md"
         android:layout_marginBottom="@dimen/space_md"
@@ -149,7 +149,7 @@
             <LinearLayout
                 android:id="@+id/drawerSearchField"
                 android:layout_width="0dp"
-                android:layout_height="48dp"
+                android:layout_height="56dp"
                 android:layout_weight="1"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
@@ -499,7 +499,78 @@
             android:layout_gravity="center_horizontal"
             android:background="@drawable/bg_sheet_handle" />
 
+        <!-- With the layout locked the sheet holds this in place of the
+             widgets: a long-press on the padlock unlocks it, and the switch
+             says whether it locks again by itself (#539). A scroll view, so
+             the sheet has a scrolling child to drag by, as the widget list
+             is for it. -->
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/editLockedPanel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone">
+
         <LinearLayout
+            android:id="@+id/editLockedContent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/space_ml">
+
+            <TextView
+                android:id="@+id/editLockedTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_md"
+                android:text="@string/desktop_locked_toast"
+                android:textColor="@color/textPrimary"
+                android:textSize="@dimen/text_title" />
+
+            <ImageView
+                android:id="@+id/editLockedPadlock"
+                android:layout_width="72dp"
+                android:layout_height="72dp"
+                android:layout_marginTop="@dimen/space_sm"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/desktop_unlock"
+                android:padding="@dimen/space_md"
+                android:src="@drawable/ic_padlock"
+                app:tint="@color/textPrimary" />
+
+            <TextView
+                android:id="@+id/editLockedHint"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_md"
+                android:gravity="center_horizontal"
+                android:text="@string/desktop_unlock_hint"
+                android:textColor="@color/textSecondary"
+                android:textSize="@dimen/text_body" />
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/editLockedRelock"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_ml"
+                android:minHeight="48dp"
+                android:text="@string/desktop_auto_relock"
+                android:textColor="@color/textPrimary"
+                android:textSize="@dimen/text_body" />
+
+            <TextView
+                android:id="@+id/editLockedRelockSummary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/space_lg"
+                android:minLines="2"
+                android:textColor="@color/textSecondary"
+                android:textSize="@dimen/text_body" />
+        </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+
+        <LinearLayout
+            android:id="@+id/editWidgetHeader"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
@@ -529,7 +600,7 @@
         <EditText
             android:id="@+id/editWidgetSearch"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="56dp"
             android:layout_marginHorizontal="@dimen/space_md"
             android:layout_marginBottom="@dimen/space_ms"
             android:background="@drawable/bg_search_card"
@@ -542,7 +613,7 @@
             android:inputType="text"
             android:maxLines="1"
             android:paddingHorizontal="@dimen/space_ml"
-            android:paddingVertical="@dimen/space_md"
+            android:paddingVertical="0dp"
             android:saveEnabled="false"
             android:textColor="@color/textPrimary"
             android:textColorHint="@color/textSecondary"

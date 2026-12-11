@@ -179,7 +179,7 @@ class LauncherViewModel(
     private var appliedReshape: com.supernova.launcher.data.ReshapeLegacy? = null
     private var appliedSizeNormalize: Boolean? = null
     private var appliedShadow: Boolean? = null
-    private var appliedGlass: com.supernova.launcher.data.IconGlass? = null
+    private var appliedGlass: com.supernova.launcher.data.PaneGlass? = null
     // Themed-icon colors depend on the whole palette, so track a signature.
     private var appliedThemedSig: String? = null
     private var appliedNight: Boolean? = null
@@ -244,7 +244,8 @@ class LauncherViewModel(
                 val normalizeChanged = reshape != appliedReshape
                 val sizeNormalizeChanged = prefs.iconNormalization != appliedSizeNormalize
                 val shadowChanged = prefs.iconShadow != appliedShadow
-                val glassChanged = prefs.iconGlass != appliedGlass
+                val iconGlass = com.supernova.launcher.data.GlassPrefs.icons(prefs)
+                val glassChanged = iconGlass != appliedGlass
                 val themedSig = themedIconSignature(prefs)
                 val themedChanged = themedSig != appliedThemedSig
                 val resolution = iconResolution(prefs)
@@ -266,7 +267,7 @@ class LauncherViewModel(
                 appliedReshape = reshape
                 appliedSizeNormalize = prefs.iconNormalization
                 appliedShadow = prefs.iconShadow
-                appliedGlass = prefs.iconGlass
+                appliedGlass = iconGlass
                 appliedThemedSig = themedSig
                 appliedNight = night
                 // A themed-color change that dropped no icon (Themed icons
@@ -287,7 +288,7 @@ class LauncherViewModel(
                     }
                     if (shadowChanged) catalog.applyIconShadow(prefs.iconShadow)
                     if (glassChanged) {
-                        catalog.applyIconGlass(prefs.iconGlass)
+                        catalog.applyIconGlass(iconGlass)
                     }
                     if (resolutionChanged) catalog.applyIconResolution(resolution)
                     if (largeResolutionChanged) catalog.applyLargeIconResolution(largeResolution)
@@ -1830,7 +1831,7 @@ class LauncherViewModel(
                 picked.json, ::isInstalled, widgetBoundCheck(), preview = preview
             )
             is PickedBackup.Other -> repository.importLayout(
-                picked.layout,
+                com.supernova.launcher.data.imports.PhonePalette.applied(getApplication(), picked.layout),
                 preferences.snapshot(),
                 LayoutConverter.Phone(
                     activityFor = catalog::launchActivity,

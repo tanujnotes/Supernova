@@ -15,13 +15,9 @@ internal object OnboardingHomeHandover {
     // A run's Set as my home screen, waiting on the home-role answer.
     private class Waiting(val run: WeakReference<OnboardingActivity>, val then: () -> Unit)
 
-    // A run the home screen is finishing: its dialog goes on the home
-    // screen, which is told once the run is done.
-    private class Handed(
-        val run: WeakReference<OnboardingActivity>,
-        val home: WeakReference<Activity>,
-        val onFinished: () -> Unit
-    )
+    // A run the home screen is finishing: the home screen is told once the
+    // run is done.
+    private class Handed(val run: WeakReference<OnboardingActivity>, val onFinished: () -> Unit)
 
     private var waiting: Waiting? = null
     private var handed: Handed? = null
@@ -45,13 +41,10 @@ internal object OnboardingHomeHandover {
             run != null && !run.isFinishing && !run.isDestroyed && HomeRole.isHeld(home)
         } ?: return false
         waiting = null
-        handed = Handed(pending.run, WeakReference(home), onFinished)
+        handed = Handed(pending.run, onFinished)
         pending.then()
         return true
     }
-
-    fun dialogHost(run: OnboardingActivity): Activity? =
-        handed?.takeIf { it.run.get() === run }?.home?.get()
 
     fun finished(run: OnboardingActivity) {
         val mine = handed?.takeIf { it.run.get() === run } ?: return

@@ -284,6 +284,26 @@
         <item name="textInputStyle">@style/Widget.Supernova.TextInput</item>
     </style>
 
+    <!-- The launcher and Settings draw the dim behind their dialogs and
+         sheets themselves (ui/DialogDims), so these ask Android for none:
+         Android's dim would take the launcher window's wallpaper blur
+         over for a moment. Applied to those two activities only. -->
+    <style name="ThemeOverlay.Supernova.Dialog.DrawnDim">
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="drawnDialogDim">true</item>
+    </style>
+
+    <style name="ThemeOverlay.Supernova.BottomSheet.DrawnDim">
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="drawnDialogDim">true</item>
+    </style>
+
+    <style name="ThemeOverlay.Supernova.DrawnDialogDims" parent="">
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.Supernova.Dialog.DrawnDim</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.Supernova.Dialog.DrawnDim</item>
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.Supernova.BottomSheet.DrawnDim</item>
+    </style>
+
     <style name="Widget.Supernova.BottomSheet" parent="Widget.MaterialComponents.BottomSheet.Modal">
         <item name="backgroundTint">@color/raised</item>
         <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.Supernova.BottomSheet</item>

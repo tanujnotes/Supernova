@@ -100,6 +100,8 @@ class LayoutConverterTest {
         val second = result.items[1]
         assertTrue(second.halfCells)
         assertEquals(WorkspaceGeometry.CellRect(0.5f, 4f, 3f, 5f), WorkspaceGeometry.itemRect(second, 5, 6))
+        // It is resized in half cells, as Subgrid positioning does (#536).
+        assertTrue(result.prefs.subgrid)
     }
 
     @Test

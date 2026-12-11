@@ -151,6 +151,11 @@ class FeedCardRoutes(
         if (widget && onResize != null && !card.fillPage) {
             add(R.string.card_menu_resize, R.drawable.ic_menu_resize) { onResize(card, anchor) }
         }
+        // The widget's own settings screen, as its menu on the home screen
+        // offers (#417).
+        if (widget && widgets().isReconfigurable(card.appWidgetId)) {
+            add(R.string.widget_settings, R.drawable.ic_menu_edit) { widgets().openWidgetSettings(card.appWidgetId) }
+        }
         if (widget) {
             val label = if (card.fillPage) R.string.card_menu_fullscreen_off else R.string.card_menu_fullscreen
             val icon = if (card.fillPage) R.drawable.glyph_fullscreen_exit else R.drawable.glyph_fullscreen

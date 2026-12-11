@@ -205,6 +205,7 @@
     <string name="category_finance">Finanza</string>
     <string name="drawer_icon_scale">Dimensione delle icone</string>
     <string name="drawer_bg_opacity">Opacità dello sfondo</string>
+    <string name="drawer_bg_blur">Sfocatura dello sfondo</string>
     <string name="drawer_fast_scroller">Barra di scorrimento veloce</string>
     <string name="drawer_labels">Etichette delle icone</string>
     <string name="drawer_sort">Ordinamento</string>
@@ -305,6 +306,10 @@
     <string name="icon_glass_frosted">Satinato</string>
     <string name="icon_glass_clear">Limpido</string>
     <string name="icon_glass_smoked">Fumé</string>
+    <string name="glass_frost">Satinatura</string>
+    <string name="glass_tint">Colore della tinta</string>
+    <string name="folder_glass_blur">Sfocatura dello sfondo</string>
+    <string name="folder_glass_blur_note">Sfoca lo sfondo e le icone dietro la finestra</string>
     <string name="icon_swipe_indicator">Segnala icone con azioni di scorrimento</string>
     <string name="badge_style">Stile dei badge</string>
     <string name="badge_style_dots">Punti</string>
@@ -620,6 +625,7 @@
     <string name="dock_pages">Pagine del dock</string>
     <string name="dock_bg_style">Sfondo del dock</string>
     <string name="dock_bg_opacity">Opacità dello sfondo</string>
+    <string name="dock_bg_blur">Sfocatura dello sfondo</string>
     <string name="dock_bg_radius">Raggio dello sfondo</string>
     <string name="dock_labels">Etichette delle icone</string>
     <string name="dock_icon_scale">Dimensione delle icone</string>
@@ -859,6 +865,7 @@
     <string name="needs_badges">Richiede “Badge di notifica”, in “Icone ed etichette”</string>
     <string name="needs_two_line_labels">L’opzione “Etichette su una riga” è attiva, in “Schermata Home”</string>
     <string name="needs_animations">Le animazioni sono disattivate, in “Schermata Home”</string>
+    <string name="needs_phone_animations">Le animazioni sono disattivate nelle impostazioni del telefono</string>
     <string name="infinite_scroll_summary">Scorri oltre l’ultima pagina per raggiungere la prima; i gesti verso sinistra e destra vengono disattivati</string>
     <string name="settings_search_no_matches">Nessuna impostazione corrisponde a “%1$s”</string>
     <string name="settings_search_needs_on">Attiva prima “%1$s”</string>
@@ -941,6 +948,8 @@
     <string name="feed_card_colors">Colori delle card</string>
     <string name="feed_edge_swipe">Apri scorrendo dal bordo sinistro</string>
     <string name="feed_show_search">Barra di ricerca</string>
+    <string name="feed_bg_blur">Sfocatura dello sfondo</string>
+    <string name="feed_shade_color">Colore dell\'ombreggiatura</string>
     <string name="feed_show_media">Mostra quando è in corso una riproduzione</string>
     <string name="cards_media_title">Controlli multimediali</string>
     <string name="feed_show_calendar">Mostra i prossimi eventi</string>
@@ -1013,10 +1022,6 @@
     <string name="onboarding_import_action"><u>Importa le tue impostazioni</u></string>
     <string name="onboarding_privacy_line">Supernova non raccoglie alcun dato. Nulla lascia il tuo telefono.</string>
     <string name="onboarding_privacy_link"><u>Informativa sulla privacy</u></string>
-    <string name="onboarding_animations_title">Animazioni del launcher</string>
-    <string name="onboarding_animations_message">Le animazioni del telefono sono disattivate. Quelle di Supernova hanno un interruttore a parte. Vuoi lasciarle attive? Puoi cambiare questa scelta in seguito nelle Impostazioni.</string>
-    <string name="onboarding_animations_keep">Lascia attive</string>
-    <string name="onboarding_animations_off">Disattiva</string>
     <string name="onboarding_previous">Indietro</string>
     <string name="onboarding_skip">Salta</string>
     <string name="onboarding_look_title">Scegli un punto di partenza</string>
@@ -1033,6 +1038,7 @@
     <string name="onboarding_finish_summary">Il vetro lascia intravedere lo sfondo.</string>
     <string name="onboarding_finish_original">Originale</string>
     <string name="onboarding_finish_tinted">In tinta</string>
+    <string name="onboarding_finish_glass">Vetro</string>
     <string name="onboarding_density_title">Quante icone in una pagina?</string>
     <string name="onboarding_density_summary">Poche e grandi oppure tante e piccole.</string>
     <string name="onboarding_density_roomy">Ampia</string>

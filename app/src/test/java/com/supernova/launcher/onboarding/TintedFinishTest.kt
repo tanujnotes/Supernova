@@ -1,7 +1,11 @@
 package com.supernova.launcher.onboarding
 
+import com.supernova.launcher.data.GlassPrefs
+import com.supernova.launcher.data.IconGlass
+import com.supernova.launcher.data.LauncherPreferences
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
+import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.theme.ColorSpec
 import com.supernova.launcher.ui.theme.PaletteRole
 import com.supernova.launcher.ui.theme.StyleConfig
@@ -10,6 +14,7 @@ import com.supernova.launcher.ui.theme.SurfaceStyle
 import com.supernova.launcher.ui.theme.ThemedColors
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 class TintedFinishTest {
 
@@ -41,6 +46,36 @@ class TintedFinishTest {
         val own = SurfaceStyle(surface = ColorSpec(fixed = "#FF102030"))
         assertEquals(own, afterOriginal(own).styleFor(SurfaceId.SEARCH_BAR))
     }
+
+    @Test
+    fun glassTurnsTheGlassOnAsItWasSetAndOthersTurnItOff() {
+        val set = LauncherPrefs(iconGlass = IconGlass.OFF, iconGlassFrost = 40)
+        val glass = applied(OnboardingChoices.Finish.GLASS, set)
+        assertEquals(IconGlass.CLEAR, glass.iconGlass)
+        assertEquals(40, glass.iconGlassFrost)
+        assertEquals(IconGlass.CLEAR, bars(glass).desktop.glassStored.style)
+        assertEquals(IconGlass.CLEAR, bars(glass).drawer.glassStored.style)
+        assertEquals(OnboardingChoices.Finish.GLASS, OnboardingChoices.Finish.of(glass))
+
+        val original = applied(OnboardingChoices.Finish.ORIGINAL, glass)
+        assertNull(GlassPrefs.icons(original))
+        assertNull(bars(original).desktop.pane)
+        assertNull(bars(original).drawer.pane)
+        assertEquals(40, original.iconGlassFrost)
+        assertEquals(OnboardingChoices.Finish.ORIGINAL, OnboardingChoices.Finish.of(original))
+    }
+
+    @Test
+    fun anOldGlassStyleIsTheGlassFinish() {
+        for (style in listOf(IconGlass.FROSTED, IconGlass.CLEAR, IconGlass.SMOKED)) {
+            assertEquals(OnboardingChoices.Finish.GLASS, OnboardingChoices.Finish.of(LauncherPrefs(iconGlass = style)))
+        }
+    }
+
+    private fun applied(finish: OnboardingChoices.Finish, prefs: LauncherPrefs): LauncherPrefs =
+        LauncherPreferences.applied(prefs, finish.writes(prefs, night = false))
+
+    private fun bars(prefs: LauncherPrefs) = SearchBarConfig.decode(prefs.searchBarConfig)
 
     // The tint the Tinted finish gave the bars up to v0.3.0.
     private fun tint(plate: Int, ink: Int): SurfaceStyle {

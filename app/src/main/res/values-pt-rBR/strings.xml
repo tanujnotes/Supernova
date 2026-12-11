@@ -205,6 +205,7 @@
     <string name="category_finance">Finanças</string>
     <string name="drawer_icon_scale">Tamanho dos ícones</string>
     <string name="drawer_bg_opacity">Opacidade do fundo</string>
+    <string name="drawer_bg_blur">Desfoque do fundo</string>
     <string name="drawer_fast_scroller">Barra de rolagem rápida</string>
     <string name="drawer_labels">Rótulos dos ícones</string>
     <string name="drawer_sort">Ordem dos apps</string>
@@ -305,6 +306,10 @@
     <string name="icon_glass_frosted">Fosco</string>
     <string name="icon_glass_clear">Transparente</string>
     <string name="icon_glass_smoked">Fumê</string>
+    <string name="glass_frost">Fosqueamento</string>
+    <string name="glass_tint">Cor da tonalidade</string>
+    <string name="folder_glass_blur">Desfoque do fundo</string>
+    <string name="folder_glass_blur_note">Desfoca o plano de fundo e os ícones atrás da janela</string>
     <string name="icon_swipe_indicator">Marcar ícones com ações de deslizar</string>
     <string name="badge_style">Estilo dos emblemas</string>
     <string name="badge_style_dots">Pontos</string>
@@ -620,6 +625,7 @@
     <string name="dock_pages">Páginas do dock</string>
     <string name="dock_bg_style">Fundo do dock</string>
     <string name="dock_bg_opacity">Opacidade do fundo</string>
+    <string name="dock_bg_blur">Desfoque do fundo</string>
     <string name="dock_bg_radius">Raio dos cantos do fundo</string>
     <string name="dock_labels">Rótulos dos ícones</string>
     <string name="dock_icon_scale">Tamanho dos ícones</string>
@@ -859,6 +865,7 @@
     <string name="needs_badges">Requer Emblemas de notificação, em Ícones e rótulos</string>
     <string name="needs_two_line_labels">Os rótulos em uma linha estão ativados, em Tela inicial</string>
     <string name="needs_animations">As animações estão desativadas, em Tela inicial</string>
+    <string name="needs_phone_animations">As animações estão desativadas nas configurações do celular</string>
     <string name="infinite_scroll_summary">Deslize além da última página para voltar à primeira. Desativa os gestos de deslizar para a esquerda/direita</string>
     <string name="settings_search_no_matches">Nenhuma configuração encontrada para “%1$s”</string>
     <string name="settings_search_needs_on">Primeiro, ative “%1$s”</string>
@@ -941,6 +948,8 @@
     <string name="feed_card_colors">Cores dos cartões</string>
     <string name="feed_edge_swipe">Abrir deslizando da borda esquerda</string>
     <string name="feed_show_search">Barra de pesquisa</string>
+    <string name="feed_bg_blur">Desfoque do fundo</string>
+    <string name="feed_shade_color">Cor do sombreamento</string>
     <string name="feed_show_media">Mostrar quando houver mídia tocando</string>
     <string name="cards_media_title">Controles de mídia</string>
     <string name="feed_show_calendar">Mostrar próximos eventos</string>
@@ -1013,10 +1022,6 @@
     <string name="onboarding_import_action"><u>Importe suas configurações</u></string>
     <string name="onboarding_privacy_line">O Supernova não coleta dados. Nada sai do seu celular.</string>
     <string name="onboarding_privacy_link"><u>Política de privacidade</u></string>
-    <string name="onboarding_animations_title">Animações do launcher</string>
-    <string name="onboarding_animations_message">As animações do seu celular estão desativadas. As do Supernova têm um controle próprio. Quer mantê-las ativadas? Você pode mudar isso depois nas Configurações.</string>
-    <string name="onboarding_animations_keep">Manter ativadas</string>
-    <string name="onboarding_animations_off">Desativar</string>
     <string name="onboarding_previous">Voltar</string>
     <string name="onboarding_skip">Pular</string>
     <string name="onboarding_look_title">Escolha um ponto de partida</string>
@@ -1033,6 +1038,7 @@
     <string name="onboarding_finish_summary">O vidro deixa o papel de parede aparecer.</string>
     <string name="onboarding_finish_original">Original</string>
     <string name="onboarding_finish_tinted">Tonalizado</string>
+    <string name="onboarding_finish_glass">Vidro</string>
     <string name="onboarding_density_title">Quanto cabe em uma página?</string>
     <string name="onboarding_density_summary">Menos ícones e maiores, ou mais ícones e menores.</string>
     <string name="onboarding_density_roomy">Espaçosa</string>

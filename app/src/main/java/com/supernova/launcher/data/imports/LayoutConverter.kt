@@ -103,7 +103,8 @@ internal object LayoutConverter {
         private fun prefs(dockPages: Int): LauncherPrefs {
             val grid = layout.grid
             val groups = layout.groups
-            return base.copy(
+            val looked = layout.folderLook?.appliedTo(base) ?: base
+            return looked.copy(
                 gridCols = cols,
                 gridRows = rows,
                 dockCount = dockCount,
@@ -185,6 +186,9 @@ internal object LayoutConverter {
             val w = spanX.coerceAtLeast(1)
             val h = spanY.coerceAtLeast(1)
             val whole = listOf(x, y, w, h).all { it % 2 == 0 }
+            // Like an icon off its cells, it turns Subgrid positioning on,
+            // which it is resized in (#536).
+            if (!whole) halfCells = true
             val unit = if (whole) 2 else 1
             return made.copy(
                 cellX = x / unit, cellY = y / unit, spanX = w / unit, spanY = h / unit, halfCells = !whole

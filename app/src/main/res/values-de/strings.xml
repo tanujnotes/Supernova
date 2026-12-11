@@ -196,6 +196,7 @@
     <string name="category_finance">Finanzen</string>
     <string name="drawer_icon_scale">Icon-Größe</string>
     <string name="drawer_bg_opacity">Deckkraft des Hintergrunds</string>
+    <string name="drawer_bg_blur">Unschärfe des Hintergrunds</string>
     <string name="drawer_fast_scroller">Schnellbildlauf</string>
     <string name="drawer_labels">Icon-Beschriftungen</string>
     <string name="drawer_sort">Sortierung</string>
@@ -293,6 +294,10 @@
     <string name="icon_glass_frosted">Milchglas</string>
     <string name="icon_glass_clear">Klarglas</string>
     <string name="icon_glass_smoked">Rauchglas</string>
+    <string name="glass_frost">Mattierung</string>
+    <string name="glass_tint">Tönungsfarbe</string>
+    <string name="folder_glass_blur">Unschärfe des Hintergrunds</string>
+    <string name="folder_glass_blur_note">Zeichnet Hintergrundbild und Symbole hinter dem Fenster weich</string>
     <string name="icon_swipe_indicator">Icons mit Wischaktionen markieren</string>
     <string name="badge_style">Badge-Stil</string>
     <string name="badge_style_dots">Punkte</string>
@@ -603,6 +608,7 @@
     <string name="dock_pages">Dock-Seiten</string>
     <string name="dock_bg_style">Dock-Hintergrund</string>
     <string name="dock_bg_opacity">Deckkraft des Hintergrunds</string>
+    <string name="dock_bg_blur">Unschärfe des Hintergrunds</string>
     <string name="dock_bg_radius">Eckenradius des Hintergrunds</string>
     <string name="dock_labels">Icon-Beschriftungen</string>
     <string name="dock_icon_scale">Icon-Größe</string>
@@ -841,6 +847,7 @@
     <string name="needs_badges">Erfordert Benachrichtigungs-Badges (unter „Icons &amp; Beschriftungen“)</string>
     <string name="needs_two_line_labels">„Einzeilige Beschriftungen“ ist an (unter „Startbildschirm“)</string>
     <string name="needs_animations">Animationen sind deaktiviert (unter „Startbildschirm“)</string>
+    <string name="needs_phone_animations">Animationen sind in den Einstellungen deines Geräts deaktiviert</string>
     <string name="infinite_scroll_summary">Von der letzten Seite weiter zur ersten wischen; schaltet die Gesten „Nach links/rechts wischen“ aus</string>
     <string name="settings_search_no_matches">Keine Einstellungen für „%1$s“ gefunden</string>
     <string name="settings_search_needs_on">„%1$s“ muss an sein</string>
@@ -923,6 +930,8 @@
     <string name="feed_card_colors">Kartenfarben</string>
     <string name="feed_edge_swipe">Durch Wischen vom linken Rand öffnen</string>
     <string name="feed_show_search">Suchleiste</string>
+    <string name="feed_bg_blur">Unschärfe des Hintergrunds</string>
+    <string name="feed_shade_color">Farbe der Abdunklung</string>
     <string name="feed_show_media">Bei Medienwiedergabe anzeigen</string>
     <string name="cards_media_title">Mediensteuerung</string>
     <string name="feed_show_calendar">Anstehende Termine anzeigen</string>
@@ -994,10 +1003,6 @@
     <string name="onboarding_import_action"><u>Einstellungen importieren</u></string>
     <string name="onboarding_privacy_line">Supernova erhebt keine Daten. Nichts verlässt dein Gerät.</string>
     <string name="onboarding_privacy_link"><u>Datenschutzerklärung</u></string>
-    <string name="onboarding_animations_title">Launcher-Animationen</string>
-    <string name="onboarding_animations_message">Die Animationen deines Geräts sind ausgeschaltet. Für die Animationen von Supernova gibt es einen eigenen Schalter. Sollen sie eingeschaltet bleiben? Du kannst das später in den Einstellungen ändern.</string>
-    <string name="onboarding_animations_keep">Anlassen</string>
-    <string name="onboarding_animations_off">Ausschalten</string>
     <string name="onboarding_previous">Zurück</string>
     <string name="onboarding_skip">Überspringen</string>
     <string name="onboarding_look_title">Womit möchtest du anfangen?</string>
@@ -1014,6 +1019,7 @@
     <string name="onboarding_finish_summary">Glas lässt dein Hintergrundbild durchscheinen.</string>
     <string name="onboarding_finish_original">Original</string>
     <string name="onboarding_finish_tinted">Getönt</string>
+    <string name="onboarding_finish_glass">Glas</string>
     <string name="onboarding_density_title">Wie viel soll auf eine Seite passen?</string>
     <string name="onboarding_density_summary">Weniger große Icons oder mehr kleine.</string>
     <string name="onboarding_density_roomy">Luftig</string>

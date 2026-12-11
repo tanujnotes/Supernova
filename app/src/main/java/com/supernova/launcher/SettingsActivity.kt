@@ -56,13 +56,16 @@ import com.supernova.launcher.gesture.HomeButtonAction
 import com.supernova.launcher.notification.SupernovaNotificationListener
 import com.supernova.launcher.ui.Animations
 import com.supernova.launcher.ui.ChoiceMenu
+import com.supernova.launcher.ui.FolderIconDrawable
 import com.supernova.launcher.ui.FolderPreviewStyle
 import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.Steppers
+import com.supernova.launcher.ui.WindowBlur
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.followLauncherAnimations
 import com.supernova.launcher.ui.reason
+import com.supernova.launcher.ui.settings.ColorPick
 import com.supernova.launcher.ui.settings.ColorSheet
 import com.supernova.launcher.ui.settings.EnumLabels
 import com.supernova.launcher.ui.settings.PreviewController
@@ -73,6 +76,7 @@ import com.supernova.launcher.ui.settings.SettingsCatalogue
 import com.supernova.launcher.ui.settings.SettingsSearchIndex
 import com.supernova.launcher.ui.settings.SettingsSection
 import com.supernova.launcher.ui.settings.StylePickerSheet
+import com.supernova.launcher.ui.settings.SurfaceOpacity
 import com.supernova.launcher.ui.textSizeOf
 import com.supernova.launcher.ui.theme.PaletteSourceMode
 import com.supernova.launcher.ui.theme.Styles
@@ -143,6 +147,18 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var previews: PreviewController
     // The one view living in previewPane; created on first use.
     private var paneView: com.supernova.launcher.ui.settings.preview.SettingsPreviewView? = null
+    // The drawer's Background blur on the preview: the window blurs the
+    // wallpaper under it, which only the pane's hole lets through.
+    private val windowBlur by lazy { WindowBlur(window) }
+    private val previewBlur by lazy { windowBlur.source() }
+
+    // A picker sheet over the blurred preview leaves the blur be (DialogDims).
+    private val dialogDims by lazy { com.supernova.launcher.ui.DialogDims(window) { windowBlur.isBlurring } }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (!hasFocus) dialogDims.onFocusLost()
+    }
     // The accent colour this activity was themed with (ThemeEngine.
     // applySettingsAccent); a different one recreates it, but not while a
     // style sheet is open, which the recreate would close mid-pick.
@@ -406,6 +422,7 @@ class SettingsActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        com.supernova.launcher.ui.DialogDims.drawDims(theme)
         appliedAccent = ThemeEngine.applySettingsAccent(this, viewModel.state.value.prefs)
         appliedText = com.supernova.launcher.ui.theme.CustomAccent.settingsText(this, viewModel.state.value.prefs)
         binding = ActivitySettingsBinding.inflate(layoutInflater)
@@ -502,18 +519,19 @@ class SettingsActivity : AppCompatActivity() {
             }
         })
         previews = PreviewController(viewModel)
+        previews.onShown = ::showPreviewBlur
         adapter = SettingsAdapter(previews)
         adapter.onRowTapped = { menuAnchor = it }
         adapter.onShowRow = ::showRow
 
         val actions = SettingsCatalogue.Actions(
-            pickColor = { title, current, default, onPick ->
+            pickColor = { pick, onPick ->
                 val prefs = viewModel.state.value.prefs
                 val palette = com.supernova.launcher.ui.theme.PaletteFactory.resolve(
                     this, prefs.paletteSource, prefs.paletteSeed,
                     com.supernova.launcher.ui.theme.ThemeEngine.accentColor(this, prefs.accentColor)
                 )
-                ColorSheet(this, palette, default).show(title, current, onPick)
+                ColorSheet(this, palette, pick).show(onPick)
             },
             pickChoice = {
                 if (it.preview != null) {
@@ -947,7 +965,9 @@ class SettingsActivity : AppCompatActivity() {
                     com.supernova.launcher.ui.FolderEditSheet
                         .showDrawerFolder(this, lifecycleScope, viewModel, group, ::pickPhoto)
                 }
-            }
+            },
+            // Up to the page above, on the row, flashed as a search landing is.
+            openTabBarSetting = { navigateTo(R.string.settings_section_drawer, R.string.drawer_tab_bar) }
         ).also {
             groupsPane = it
             it.cardColor = groupCards.cardColor
@@ -1208,6 +1228,13 @@ class SettingsActivity : AppCompatActivity() {
     private fun sectionIcon(@androidx.annotation.StringRes sectionTitle: Int): Int =
         ROOT_SECTIONS[sectionTitle]?.first ?: 0
 
+    // Blur where the preview shows the drawer's surface on the wallpaper:
+    // the drawer itself, and the search window that wears it.
+    private fun showPreviewBlur(kind: PreviewKind, prefs: LauncherPrefs) {
+        previewBlur.setStrength(prefs.drawerBgBlur, opaque = SurfaceOpacity.isOpaque(prefs, SurfaceId.DRAWER))
+        previewBlur.setProgress(if (kind == PreviewKind.DRAWER || kind == PreviewKind.SEARCH) 1f else 0f)
+    }
+
     // Parks the section's first visible Preview in the pinned pane. Returns
     // whether the pane took it; false hides the pane (root, search, Style).
     private fun bindPreviewPane(section: SettingsSection?): Boolean {
@@ -1218,6 +1245,7 @@ class SettingsActivity : AppCompatActivity() {
         if (preview == null || searchActive || currentTab != Tab.SETTINGS) {
             binding.previewFrame.visibility = View.GONE
             binding.previewPane.showsWallpaper = false
+            previewBlur.setProgress(0f)
             return false
         }
         binding.previewFrame.visibility = View.VISIBLE
@@ -1544,6 +1572,8 @@ class SettingsActivity : AppCompatActivity() {
                     payload = "${pick.app.packageName}|${pick.shortcutId}@${pick.app.userSerial}",
                     label = pick.label
                 )
+                is com.supernova.launcher.ui.ActionPick.Activity ->
+                    GestureBinding(GestureAction.LAUNCH_INTENT, payload = pick.intentUri, label = pick.label)
                 // Only a folder's own swipe rows offer this: there is no
                 // folder for a gesture to open an item of.
                 is com.supernova.launcher.ui.ActionPick.FolderItem -> return@show
@@ -1916,8 +1946,8 @@ class SettingsActivity : AppCompatActivity() {
                 this, prefs.paletteSource, prefs.paletteSeed,
                 com.supernova.launcher.ui.theme.ThemeEngine.accentColor(this, prefs.accentColor)
             )
-            ColorSheet(this, palette, com.supernova.launcher.ui.FolderIconDrawable.DEFAULT_PLATE_COLOR)
-                .show(R.string.folder_plate_color, plateColor) { plateColor = it; refresh() }
+            val pick = ColorPick(R.string.folder_plate_color, plateColor, FolderIconDrawable.DEFAULT_PLATE_COLOR)
+            ColorSheet(this, palette, pick).show { plateColor = it; refresh() }
         }
         listOf(
             dialogBinding.outlineRow to dialogBinding.outlineCheck,
