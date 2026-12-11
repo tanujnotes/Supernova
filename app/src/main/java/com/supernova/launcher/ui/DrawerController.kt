@@ -208,6 +208,14 @@ class DrawerController(
     private var keyboardHeight = 0
     private var searchRowLifted = false
 
+    private var tabSwipe: TabSwipeDrag? = null
+
+    // Every press, before it finds its view: a tab swipe's settle still
+    // running ends, so a quick second swipe reaches the list (#542).
+    fun onPress() {
+        tabSwipe?.settle?.end()
+    }
+
     private fun tabSwipeable(): Boolean =
         currentStyle != DrawerStyle.PAGED_GRID &&
             !viewModel.state.value.prefs.drawerTabsNoSwipe &&
@@ -267,7 +275,7 @@ class DrawerController(
                         behavior.state = BottomSheetBehavior.STATE_EXPANDED
                     }
                 }
-            )
+            ).also { tabSwipe = it }
         )
     }
 

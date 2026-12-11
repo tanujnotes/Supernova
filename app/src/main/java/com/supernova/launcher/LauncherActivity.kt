@@ -1156,12 +1156,20 @@ class LauncherActivity :
         Log.i("Supernova", "startup_ms=${SystemClock.elapsedRealtime() - launchStartMs}")
     }
 
+    // Every press, before it finds its view.
+    private fun onPress() {
+        // A press on the home screen: a home press after it is the user's
+        // own, not the close of an unlock prompt that just went (#135).
+        privateSpaceCard.prompt.onHomeTouched()
+        // A drawer tab swipe still settling has the list most of a width
+        // over, off from under the finger (#542).
+        if (::drawer.isInitialized) drawer.onPress()
+    }
+
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
         // Ahead of every route below: it has to see each stream's lift.
         if (::binding.isInitialized) pageSwipeGuard.onTouch(ev)
-        // A press on the home screen: a home press after it is the user's
-        // own, not the close of an unlock prompt that just went (#135).
-        if (ev.actionMasked == MotionEvent.ACTION_DOWN) privateSpaceCard.prompt.onHomeTouched()
+        if (ev.actionMasked == MotionEvent.ACTION_DOWN) onPress()
         if (::pageDrag.isInitialized && pageDrag.isActive) {
             pageDrag.onTouch(ev)
             return true
