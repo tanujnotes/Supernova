@@ -639,7 +639,6 @@
     <string name="page_indicator_color">Farbe der Seitenanzeige</string>
     <string name="infinite_scroll">Endlos blättern</string>
     <string name="remove_empty_pages">Leere Seiten entfernen</string>
-    <string name="remove_empty_pages_summary">Eine leere Seite verschwindet, sobald du sie verlässt</string>
     <string name="indicator_none">Keine</string>
     <string name="indicator_dots">Punkte</string>
     <string name="indicator_line">Linie</string>

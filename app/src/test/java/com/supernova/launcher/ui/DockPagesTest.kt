@@ -1,6 +1,8 @@
 package com.supernova.launcher.ui
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DockPagesTest {
@@ -71,5 +73,20 @@ class DockPagesTest {
         assertEquals(-1, DockPages.direction(1, 0, 3))
         assertEquals(1, DockPages.direction(2, 0, 3))
         assertEquals(0, DockPages.direction(0, 0, 3))
+    }
+
+    @Test
+    fun liftTurnsOnAFlingThatWayOrMostOfTheWay() {
+        val travel = 1000f
+        val fling = 500f
+        // A short drag with a fling the same way turns; a fling back doesn't.
+        assertTrue(DockPages.turnsOnLift(-60f, -900f, travel, fling))
+        assertFalse(DockPages.turnsOnLift(-60f, 900f, travel, fling))
+        // Without a fling, the distance decides.
+        assertFalse(DockPages.turnsOnLift(-300f, -100f, travel, fling))
+        assertTrue(DockPages.turnsOnLift(450f, 0f, travel, fling))
+        // Most of the way but flung back: stays.
+        assertFalse(DockPages.turnsOnLift(700f, -900f, travel, fling))
+        assertFalse(DockPages.turnsOnLift(0f, -900f, travel, fling))
     }
 }

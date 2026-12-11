@@ -443,6 +443,7 @@ class LauncherActivity :
     // Page 0 is the main one, drawn in the middle (DockPages).
     private var dockPage = 0
     private val dockSlide by lazy { com.supernova.launcher.ui.DockSlide(binding.dockBar) }
+    private val dockPageDrag by lazy { com.supernova.launcher.ui.DockPageDrag(dockSlide, dockPageDragHost) }
     private var appliedDockChrome: List<Any>? = null
 
     // The window shape the chrome was last laid out against. The activity
@@ -471,9 +472,6 @@ class LauncherActivity :
     // The screen's own bottom corners, which a dock drawn behind the
     // navigation bar takes for its own (ScreenCorners).
     private var screenCorners = com.supernova.launcher.ui.ScreenCorners.NONE
-    private var dockTouchDownX = Float.NaN
-    private var dockTouchDownY = Float.NaN
-    private var dockTouchDownAt = 0L
     // Overlay auto-close: hidden after a launch until home is re-entered.
     private var dockAutoClosed = false
 
@@ -1182,6 +1180,7 @@ class LauncherActivity :
         // An active drawer pull owns the stream until the finger lifts; it
         // runs before the visibility gate below, which the pull itself trips.
         if (drawerPullActive) return continueDrawerPull(ev)
+        if (dockPageDrag.owns) return dockPageDrag.onOwned(ev)
         // Two fingers that took the stream from a widget keep it to the lift.
         if (ev.actionMasked == MotionEvent.ACTION_DOWN) twoFingersOwnStream = false
         if (twoFingersOwnStream) return continueTwoFingerStream(ev)
@@ -1260,8 +1259,7 @@ class LauncherActivity :
         }
         gestureDetector.onTouchEvent(ev)
         if (gestureDetector.takeSwipedMidStream()) return takeStreamForSwipe(ev)
-        trackDockSwipe(ev)
-        return super.dispatchTouchEvent(ev)
+        return trackDockSwipe(ev) || super.dispatchTouchEvent(ev)
     }
 
     // The drawer pull's stream, from the move that started it to the lift.
@@ -1513,44 +1511,62 @@ class LauncherActivity :
     }
 
     private fun onDockTouchDown(ev: MotionEvent) {
-        val inDock = ev.y >= binding.dockBar.top && ev.y <= binding.dockBar.bottom
-        // A flick across a paged dock turns its page; the home swipe
+        val prefs = viewModel.state.value.prefs
+        val paged = prefs.dockEnabled && prefs.dockPages > 1 && binding.dockBar.isShown
+        val inDock = paged && ev.y >= binding.dockBar.top && ev.y <= binding.dockBar.bottom
+        // A drag across a paged dock turns its page; the home swipe
         // left/right bindings fired on the same lift and opened their apps
         // instead. The detector saw this down first and cleared its claims,
         // so this one stands for the gesture.
         if (inDock) gestureDetector.suppressSwipe(up = false, down = false, sideways = true)
-        dockTouchDownX = if (inDock) ev.x else Float.NaN
-        dockTouchDownY = ev.y
-        dockTouchDownAt = ev.eventTime
+        val free = !drag.isArmed && !drag.isActive && drag.activeItemPopup == null
+        dockPageDrag.onDown(ev, canStart = inDock && free)
     }
 
-    private fun trackDockSwipe(ev: MotionEvent) {
-        val prefs = viewModel.state.value.prefs
-        if (!prefs.dockEnabled || prefs.dockPages <= 1) return
+    // A sideways drag on a paged dock carries its page with the finger
+    // (DockPageDrag). True from the move it takes the stream on: the views
+    // under the finger and the gesture detector are cancelled, and the rest
+    // of the stream goes to the drag (dispatchTouchEvent).
+    private fun trackDockSwipe(ev: MotionEvent): Boolean {
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> onDockTouchDown(ev)
-            MotionEvent.ACTION_UP -> {
-                if (dockTouchDownX.isNaN()) return
-                val dx = ev.x - dockTouchDownX
-                val dy = ev.y - dockTouchDownY
-                dockTouchDownX = Float.NaN
-                val quick = ev.eventTime - dockTouchDownAt < 350
-                if (quick && kotlin.math.abs(dx) > dp(56) && kotlin.math.abs(dy) < dp(48)) {
-                    // A flick to the left brings in the page on the right.
-                    turnDockPage(prefs, toRight = dx < 0)
+            MotionEvent.ACTION_MOVE -> {
+                val free = !drag.isArmed && drag.activeItemPopup == null
+                if (free && dockPageDrag.onMoveBeforeOwned(ev)) {
+                    val cancel = MotionEvent.obtain(ev)
+                    cancel.action = MotionEvent.ACTION_CANCEL
+                    super.dispatchTouchEvent(cancel)
+                    gestureDetector.onTouchEvent(cancel)
+                    cancel.recycle()
+                    return true
                 }
             }
+            else -> Unit
         }
+        return false
     }
 
-    private fun turnDockPage(prefs: LauncherPrefs, toRight: Boolean) {
-        val next = com.supernova.launcher.ui.DockPages.step(
-            dockPage, prefs.dockPages, toRight, prefs.dockInfiniteScroll
-        )
-        if (next == dockPage) return
-        dockPage = next
-        if (prefs.dockRememberPosition) viewModel.persistDockPage(dockPage)
-        renderDock(viewModel.state.value, slide = if (toRight) 1 else -1)
+    private val dockPageDragHost = object : com.supernova.launcher.ui.DockPageDrag.Host {
+        override val dockPage: Int get() = this@LauncherActivity.dockPage
+        override val dockPages: Int get() = viewModel.state.value.prefs.dockPages
+        override val dockWraps: Boolean get() = viewModel.state.value.prefs.dockInfiniteScroll
+        override val settleMs: Long get() = Animations.duration(viewModel.state.value.prefs, DOCK_SLIDE_MS)
+        override val touchSlop: Int get() = android.view.ViewConfiguration.get(this@LauncherActivity).scaledTouchSlop
+        override val flingVelocity: Float
+            get() = com.supernova.launcher.ui.DockPageDrag.flingVelocity(
+                android.view.ViewConfiguration.get(this@LauncherActivity), resources.displayMetrics.density
+            )
+        override val travel: Float
+            get() = binding.dockBar.run { width - paddingLeft - paddingRight }.toFloat()
+
+        override fun showDockPage(page: Int) {
+            this@LauncherActivity.dockPage = page
+            renderDock(viewModel.state.value, force = true)
+        }
+
+        override fun landed(page: Int) {
+            if (viewModel.state.value.prefs.dockRememberPosition) viewModel.persistDockPage(page)
+        }
     }
 
     private fun setupWorkspace() {
@@ -2348,7 +2364,7 @@ class LauncherActivity :
         if (!force && renderedDock == key) return
         renderedDock = key
         val prefs = state.prefs
-        dockSlide.cancel()
+        dockSlide.beforeRebuild(slide, prefs.dockEnabled)
         val leaving = if (dockSlides(slide, prefs)) dockSlide.capture() else null
         binding.dockBar.removeAllViews()
         if (!prefs.dockEnabled) {
@@ -2416,7 +2432,7 @@ class LauncherActivity :
         // up whether or not its neighbour's label wrapped. The chrome goes on
         // after the slots: the height it spaces from is theirs.
         applyDockChrome(prefs)
-        leaving?.let { dockSlide.play(it, slide, Animations.duration(prefs, DOCK_SLIDE_MS)) }
+        dockSlide.afterRebuild(leaving, slide, Animations.duration(prefs, DOCK_SLIDE_MS))
     }
 
     // How tall a dock icon column is with every label line its labels may
@@ -4314,15 +4330,17 @@ class LauncherActivity :
 
     private fun LauncherItem.desktopPage(): Int? = page.takeIf { container == ContainerType.WORKSPACE }
 
-    // Remove empty pages: every page left with nothing on it goes, but the
-    // home page and the one in view - so a page being filled (edit mode's
-    // "+", a widget's setup screen) is never taken from under it. Runs when
-    // a drag ends, when the pager comes to rest and when an Undo times out;
-    // not while anything is still moving items or pages about.
+    // Remove empty pages: one empty page may stay, the rest go, but never
+    // the home page or the one in view - so a page being filled (edit mode's
+    // "+", a widget's setup screen) is never taken from under it
+    // (LauncherRepository.emptyPagesToRemove). Runs when a drag ends, when
+    // the pager comes to rest and when an Undo times out; not while anything
+    // is still moving items or pages about.
     //
     // emptied: a page the user just emptied (its last item removed or
-    // dragged away). That one goes even while in view - it is not a page
-    // being filled - and the pager steps back onto the page before it.
+    // dragged away). It isn't spared for being in view - it is not a page
+    // being filled - so it goes if another page is the empty one, and the
+    // pager steps back onto the page before it.
     private fun removeEmptyPages(emptied: Int? = null) {
         if (!emptyPagesRemovable()) return
         val inView = workspaceAdapter.realPage(binding.workspacePager.currentItem)

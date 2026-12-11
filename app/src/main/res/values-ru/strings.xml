@@ -673,7 +673,6 @@
     <string name="page_indicator_color">Цвет индикатора</string>
     <string name="infinite_scroll">Бесконечная прокрутка</string>
     <string name="remove_empty_pages">Удалять пустые страницы</string>
-    <string name="remove_empty_pages_summary">Страница, на которой ничего не осталось, исчезает, когда вы уходите с неё</string>
     <string name="indicator_none">Нет</string>
     <string name="indicator_dots">Точки</string>
     <string name="indicator_line">Линия</string>

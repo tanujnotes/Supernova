@@ -673,7 +673,6 @@
     <string name="page_indicator_color">Kolor wskaźnika</string>
     <string name="infinite_scroll">Nieskończone przewijanie</string>
     <string name="remove_empty_pages">Usuwaj puste strony</string>
-    <string name="remove_empty_pages_summary">Strona, na której nic nie zostało, zostanie usunięta, gdy ją opuścisz</string>
     <string name="indicator_none">Brak</string>
     <string name="indicator_dots">Kropki</string>
     <string name="indicator_line">Linia</string>
