@@ -865,6 +865,7 @@
     <string name="needs_badges">Richiede “Badge di notifica”, in “Icone ed etichette”</string>
     <string name="needs_two_line_labels">L’opzione “Etichette su una riga” è attiva, in “Schermata Home”</string>
     <string name="needs_animations">Le animazioni sono disattivate, in “Schermata Home”</string>
+    <string name="needs_phone_animations">Le animazioni sono disattivate nelle impostazioni del telefono</string>
     <string name="infinite_scroll_summary">Scorri oltre l’ultima pagina per raggiungere la prima; i gesti verso sinistra e destra vengono disattivati</string>
     <string name="settings_search_no_matches">Nessuna impostazione corrisponde a “%1$s”</string>
     <string name="settings_search_needs_on">Attiva prima “%1$s”</string>
@@ -1021,10 +1022,6 @@
     <string name="onboarding_import_action"><u>Importa le tue impostazioni</u></string>
     <string name="onboarding_privacy_line">Supernova non raccoglie alcun dato. Nulla lascia il tuo telefono.</string>
     <string name="onboarding_privacy_link"><u>Informativa sulla privacy</u></string>
-    <string name="onboarding_animations_title">Animazioni del launcher</string>
-    <string name="onboarding_animations_message">Le animazioni del telefono sono disattivate. Quelle di Supernova hanno un interruttore a parte. Vuoi lasciarle attive? Puoi cambiare questa scelta in seguito nelle Impostazioni.</string>
-    <string name="onboarding_animations_keep">Lascia attive</string>
-    <string name="onboarding_animations_off">Disattiva</string>
     <string name="onboarding_previous">Indietro</string>
     <string name="onboarding_skip">Salta</string>
     <string name="onboarding_look_title">Scegli un punto di partenza</string>

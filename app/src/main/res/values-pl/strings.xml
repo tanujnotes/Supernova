@@ -883,6 +883,7 @@
     <string name="needs_badges">Wymaga plakietek powiadomień (strona Ikony i etykiety)</string>
     <string name="needs_two_line_labels">Włączono etykiety jednowierszowe (strona Ekran główny)</string>
     <string name="needs_animations">Animacje są wyłączone (strona Ekran główny)</string>
+    <string name="needs_phone_animations">Animacje są wyłączone w ustawieniach telefonu</string>
     <string name="infinite_scroll_summary">Przesuń za ostatnią stronę, aby wrócić na pierwszą; wyłącza gesty przesunięcia w lewo i w prawo</string>
     <string name="settings_search_no_matches">Brak ustawień pasujących do „%1$s”</string>
     <string name="settings_search_needs_on">Wymaga włączenia: %1$s</string>
@@ -1040,10 +1041,6 @@
     <string name="onboarding_import_action"><u>Zaimportuj swoje ustawienia</u></string>
     <string name="onboarding_privacy_line">Supernova nie zbiera danych. Nic nie opuszcza Twojego telefonu.</string>
     <string name="onboarding_privacy_link"><u>Polityka prywatności</u></string>
-    <string name="onboarding_animations_title">Animacje launchera</string>
-    <string name="onboarding_animations_message">Animacje w Twoim telefonie są wyłączone. Animacje aplikacji Supernova mają osobny przełącznik. Zostawić je włączone? Możesz to później zmienić w Ustawieniach.</string>
-    <string name="onboarding_animations_keep">Zostaw włączone</string>
-    <string name="onboarding_animations_off">Wyłącz</string>
     <string name="onboarding_previous">Wstecz</string>
     <string name="onboarding_skip">Pomiń</string>
     <string name="onboarding_look_title">Wybierz punkt wyjścia</string>

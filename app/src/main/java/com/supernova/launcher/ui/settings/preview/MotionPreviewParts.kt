@@ -11,6 +11,7 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ImageView
 import com.supernova.launcher.data.LaunchableApp
+import com.supernova.launcher.ui.Animations
 import com.supernova.launcher.ui.LauncherViewModel
 
 // What the motion previews (Page scroll effect, App animation) share: a
@@ -18,17 +19,19 @@ import com.supernova.launcher.ui.LauncherViewModel
 // and sample icons.
 //
 // The clock reads the uptime clock on every frame rather than running an
-// animator, so a preview plays at its real speed whatever the system's
-// animation setting: an animator at scale 0 would only jump to its end.
+// animator, and slows or speeds with the system's animation scale as an
+// animator would. With the system's animations removed (scale 0) a preview
+// holds still at the start of its loop, a home page at rest (#555).
 internal class PreviewClock(private val host: View, private val onFrame: (Long) -> Unit) {
 
     private var running = false
     private var start = 0L
+    private var scale = 1f
 
     private val frame = object : Runnable {
         override fun run() {
             if (!running) return
-            onFrame(SystemClock.uptimeMillis() - start)
+            onFrame(((SystemClock.uptimeMillis() - start) / scale).toLong())
             host.postOnAnimation(this)
         }
     }
@@ -36,6 +39,13 @@ internal class PreviewClock(private val host: View, private val onFrame: (Long) 
     // Starts the loop again from its beginning.
     fun restart() {
         start = SystemClock.uptimeMillis()
+        scale = Animations.systemScale(host.context)
+        if (scale == 0f) {
+            stop()
+            // After layout: the frame places its parts by the view's size.
+            host.post { onFrame(0L) }
+            return
+        }
         if (running) return
         running = true
         host.postOnAnimation(frame)

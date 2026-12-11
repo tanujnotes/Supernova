@@ -883,6 +883,7 @@
     <string name="needs_badges">Нужны бейджи уведомлений (раздел «Иконки и подписи»)</string>
     <string name="needs_two_line_labels">Включены «Подписи в одну строку» (раздел «Главный экран»)</string>
     <string name="needs_animations">Анимации отключены (раздел «Главный экран»)</string>
+    <string name="needs_phone_animations">Анимации отключены в настройках телефона</string>
     <string name="infinite_scroll_summary">После последней страницы свайп открывает первую; жесты свайпа влево и вправо отключаются</string>
     <string name="settings_search_no_matches">Нет настроек по запросу «%1$s»</string>
     <string name="settings_search_needs_on">Нужно включить «%1$s»</string>
@@ -1040,10 +1041,6 @@
     <string name="onboarding_import_action"><u>Импортировать настройки</u></string>
     <string name="onboarding_privacy_line">Supernova не собирает данных. С вашего телефона ничего не передаётся.</string>
     <string name="onboarding_privacy_link"><u>Политика конфиденциальности</u></string>
-    <string name="onboarding_animations_title">Анимации лаунчера</string>
-    <string name="onboarding_animations_message">На вашем телефоне анимации отключены. У анимаций Supernova свой переключатель. Оставить их включёнными? Позже это можно изменить в настройках.</string>
-    <string name="onboarding_animations_keep">Оставить</string>
-    <string name="onboarding_animations_off">Отключить</string>
     <string name="onboarding_previous">Назад</string>
     <string name="onboarding_skip">Пропустить</string>
     <string name="onboarding_look_title">С чего начнём?</string>

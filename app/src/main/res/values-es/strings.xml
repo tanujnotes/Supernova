@@ -865,6 +865,7 @@
     <string name="needs_badges">Requiere las insignias de notificación, en Iconos y etiquetas</string>
     <string name="needs_two_line_labels">Desactiva “Etiquetas en una sola línea”, en Pantalla de inicio</string>
     <string name="needs_animations">Las animaciones están desactivadas, en Pantalla de inicio</string>
+    <string name="needs_phone_animations">Las animaciones están desactivadas en los ajustes del teléfono</string>
     <string name="infinite_scroll_summary">Tras la última página vuelve la primera; los gestos de deslizar a la izquierda o la derecha dejan de funcionar</string>
     <string name="settings_search_no_matches">Ningún ajuste coincide con “%1$s”</string>
     <string name="settings_search_needs_on">Requiere activar “%1$s”</string>
@@ -1021,10 +1022,6 @@
     <string name="onboarding_import_action"><u>Importar tus ajustes</u></string>
     <string name="onboarding_privacy_line">Supernova no recopila datos. Nada sale de tu teléfono.</string>
     <string name="onboarding_privacy_link"><u>Política de privacidad</u></string>
-    <string name="onboarding_animations_title">Animaciones del launcher</string>
-    <string name="onboarding_animations_message">Las animaciones de tu teléfono están desactivadas. Las de Supernova tienen su propio interruptor. ¿Quieres mantenerlas activadas? Puedes cambiarlo más adelante en Ajustes.</string>
-    <string name="onboarding_animations_keep">Mantener</string>
-    <string name="onboarding_animations_off">Desactivar</string>
     <string name="onboarding_previous">Anterior</string>
     <string name="onboarding_skip">Omitir</string>
     <string name="onboarding_look_title">Elige un punto de partida</string>

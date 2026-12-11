@@ -1,19 +1,32 @@
 package com.supernova.launcher.ui
 
 import android.animation.ValueAnimator
+import android.content.Context
+import android.os.Build
+import android.provider.Settings
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.SettingEnumSerializer
 
 // Master animation switch. Every animation the launcher owns (launch reveal,
 // folder/popup transitions, drag fades, page effects, search fade, wallpaper
 // zoom) consults this at its site; system-driven animations are unaffected.
-// The system's animation setting doesn't: while this switch is on,
-// AnimationScale runs the launcher's animators at 1 even with the system's
-// scale at 0. The scale check below is the fallback should the platform
-// refuse that; an animator at scale 0 only jumps to its end, while
-// scroller-driven motion (page flips, smooth scrolls) would play on.
+// The system's "Remove animations" (animator scale 0) turns them off too, as
+// in Launcher3 (#555): an animator would only jump to its end then, but
+// scroller-driven motion (page flips, smooth scrolls) ignores the scale and
+// would play on, so every site asks here. Other scales reach the animators
+// by themselves; timing the launcher keeps on its own clock reads
+// [systemScale].
 object Animations {
     fun enabled(prefs: LauncherPrefs): Boolean = !prefs.disableAnimations && ValueAnimator.areAnimatorsEnabled()
+
+    // The system's animator duration scale: 0 with animations removed, 1 at
+    // normal speed, 2 at half speed.
+    fun systemScale(context: Context): Float =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            ValueAnimator.getDurationScale()
+        } else {
+            Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
+        }.coerceAtLeast(0f)
 
     // Duration multiplier for the launcher's own animations; 0 when disabled.
     fun factor(prefs: LauncherPrefs): Float =
@@ -31,7 +44,8 @@ object Animations {
     // Whether home page swipes play the chosen scroll effect. Only the
     // launcher's own switch turns it off: the effect follows the finger and
     // the scroller's settle, neither of which the system scale slows, so it
-    // plays with the system's animations removed too.
+    // plays with the system's animations removed too, as the reference
+    // launcher's does (#191).
     fun pageEffects(prefs: LauncherPrefs): Boolean = !prefs.disableAnimations
 }
 

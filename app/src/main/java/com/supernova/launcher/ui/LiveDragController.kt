@@ -218,7 +218,7 @@ class LiveDragController(
                 if (adapter.realPage(pager.currentItem) != page) {
                     pager.setCurrentItem(adapter.centerPosition(page - 1), false)
                 }
-                pager.setCurrentItem(adapter.centerPosition(page), true)
+                pager.setCurrentItem(adapter.centerPosition(page), Animations.scrollPages(viewModel.state.value.prefs))
             }
         }
     }

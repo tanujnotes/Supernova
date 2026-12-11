@@ -953,6 +953,7 @@
     <string name="needs_badges">Needs notification badges, in Icons &amp; labels</string>
     <string name="needs_two_line_labels">Single-line labels are on, in Home screen</string>
     <string name="needs_animations">Animations are off, in Home screen</string>
+    <string name="needs_phone_animations">Animations are off in your phone\'s settings</string>
     <string name="infinite_scroll_summary">Swipe past the last page to reach the first; turns off left/right swipe gestures</string>
     <string name="settings_search_no_matches">No settings match “%1$s”</string>
     <!-- A settings search hit its page hides: what brings it back (#133). -->
@@ -1135,10 +1136,6 @@
     <string name="onboarding_import_action"><u>Import your settings</u></string>
     <string name="onboarding_privacy_line">Supernova collects no data. Nothing leaves your phone.</string>
     <string name="onboarding_privacy_link"><u>Privacy policy</u></string>
-    <string name="onboarding_animations_title">Launcher animations</string>
-    <string name="onboarding_animations_message">Your phone\'s animations are turned off. Supernova\'s animations have their own switch. Keep them on? You can change this later in Settings.</string>
-    <string name="onboarding_animations_keep">Keep on</string>
-    <string name="onboarding_animations_off">Turn off</string>
     <string name="onboarding_previous">Previous</string>
     <string name="onboarding_skip">Skip</string>
     <string name="onboarding_look_title">Pick a starting point</string>

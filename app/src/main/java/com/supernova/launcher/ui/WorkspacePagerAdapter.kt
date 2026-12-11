@@ -179,10 +179,13 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
             if (looping) rebuildAround(pager, current) else notifyItemInserted(pageCount)
         } else {
             if (!addSlot || slotRemovalPending) return
-            if (isAddPage(pager.currentItem)) {
+            if (isAddPage(pager.currentItem) && Animations.scrollPages(host.state().prefs)) {
                 slotRemovalPending = true
                 pager.setCurrentItem(pager.currentItem - 1, true)
             } else {
+                // With animations off the pager lands on the last page at
+                // once and never settles, so the slot goes now.
+                if (isAddPage(pager.currentItem)) pager.setCurrentItem(pager.currentItem - 1, false)
                 removeSlot(pager)
             }
         }

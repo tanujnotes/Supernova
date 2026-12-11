@@ -291,6 +291,17 @@ object SettingsCatalogue {
         R.string.needs_animations.takeIf { _ -> it.disableAnimations }
     }
 
+    // The phone's own animations are off (#555): the launcher's are too,
+    // whatever its switch says, and a row that only times or styles them
+    // says why it does nothing. Read at each bind; the page binds again
+    // on every return to it. With the launcher's switch on as well, the
+    // row waits on that switch instead.
+    private val phoneAnimationsOff: (LauncherPrefs) -> Int? = {
+        R.string.needs_phone_animations.takeIf { _ ->
+            !it.disableAnimations && !android.animation.ValueAnimator.areAnimatorsEnabled()
+        }
+    }
+
     // The settings rows hide behind (SettingItem.hiddenWhen), shared by
     // every row that waits on them.
     private val dockBgHidden: (LauncherPrefs) -> SettingItem.HiddenBy? = {
@@ -464,7 +475,7 @@ object SettingsCatalogue {
                     R.string.wallpaper_zoom,
                     get = { it.wallpaperZoom },
                     set = { viewModel.set(Pref.wallpaperZoom, it) }
-                ).waitsOn(R.string.disable_animations, noAnimations)
+                ).waitsOn(R.string.disable_animations, noAnimations).blockedWhen(phoneAnimationsOff)
                     .takeIf { com.supernova.launcher.ui.WallpaperZoom.supported },
                 SettingItem.Toggle(
                     R.string.show_scrims,
@@ -480,6 +491,9 @@ object SettingsCatalogue {
                 SettingItem.Header(R.string.group_animations),
                 // The switch first, with what it turns off right under it:
                 // none of the three does anything while animations are off.
+                // With the phone's animations off, the scroll effect still
+                // plays under the finger (Animations.pageEffects); the
+                // speed and the app animation do nothing, and say so.
                 SettingItem.Toggle(
                     R.string.disable_animations,
                     get = { it.disableAnimations },
@@ -488,7 +502,8 @@ object SettingsCatalogue {
                 rows.choice(
                     R.string.animation_speed, com.supernova.launcher.ui.AnimationSpeed.entries,
                     { it.animationSpeed }, { EnumLabels.of(it) }
-                ) { viewModel.set(Pref.animationSpeed, it) }.waitsOn(R.string.disable_animations, noAnimations),
+                ) { viewModel.set(Pref.animationSpeed, it) }.waitsOn(R.string.disable_animations, noAnimations)
+                    .blockedWhen(phoneAnimationsOff),
                 motionRows.choice(
                     R.string.scroll_effect, ChoicePreview.PageEffect,
                     { it.scrollEffect }, { EnumLabels.of(it) }
@@ -496,7 +511,8 @@ object SettingsCatalogue {
                 motionRows.choice(
                     R.string.launch_animation, ChoicePreview.Launch,
                     { it.launchAnimation }, { EnumLabels.of(it) }
-                ) { viewModel.set(Pref.launchAnimation, it) }.waitsOn(R.string.disable_animations, noAnimations),
+                ) { viewModel.set(Pref.launchAnimation, it) }.waitsOn(R.string.disable_animations, noAnimations)
+                    .blockedWhen(phoneAnimationsOff),
                 SettingItem.Header(R.string.group_system),
                 // Notification bar / system chrome group (Part E).
                 SettingItem.Toggle(
@@ -800,7 +816,8 @@ object SettingsCatalogue {
                 motionRows.choice(
                     R.string.drawer_transition, ChoicePreview.Drawer,
                     { it.drawerTransition }, { EnumLabels.of(it) }
-                ) { viewModel.set(Pref.drawerTransition, it) }.blockedWhen(animationsOff),
+                ) { viewModel.set(Pref.drawerTransition, it) }
+                    .blockedWhen { animationsOff(it) ?: phoneAnimationsOff(it) },
                 SettingItem.Row(
                     R.string.drawer_grid,
                     subtitle = { prefs ->

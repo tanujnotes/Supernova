@@ -865,6 +865,7 @@
     <string name="needs_badges">Nécessite les pastilles de notification, dans Icônes et libellés</string>
     <string name="needs_two_line_labels">« Libellés sur une seule ligne » est activé, dans Écran d’accueil</string>
     <string name="needs_animations">Les animations sont désactivées, dans Écran d’accueil</string>
+    <string name="needs_phone_animations">Les animations sont désactivées dans les paramètres du téléphone</string>
     <string name="infinite_scroll_summary">Balayez au-delà de la dernière page pour atteindre la première ; désactive les gestes de balayage gauche/droite</string>
     <string name="settings_search_no_matches">Aucun paramètre ne correspond à « %1$s »</string>
     <string name="settings_search_needs_on">Nécessite l’activation de %1$s</string>
@@ -1021,10 +1022,6 @@
     <string name="onboarding_import_action"><u>Importer vos paramètres</u></string>
     <string name="onboarding_privacy_line">Supernova ne collecte aucune donnée. Rien ne quitte votre téléphone.</string>
     <string name="onboarding_privacy_link"><u>Politique de confidentialité</u></string>
-    <string name="onboarding_animations_title">Animations du lanceur</string>
-    <string name="onboarding_animations_message">Les animations de votre téléphone sont désactivées. Celles de Supernova ont leur propre réglage. Les conserver ? Vous pourrez modifier ce choix plus tard dans les paramètres.</string>
-    <string name="onboarding_animations_keep">Les conserver</string>
-    <string name="onboarding_animations_off">Les désactiver</string>
     <string name="onboarding_previous">Précédent</string>
     <string name="onboarding_skip">Ignorer</string>
     <string name="onboarding_look_title">Choisissez un point de départ</string>

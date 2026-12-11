@@ -46,7 +46,6 @@ import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.databinding.ActivityOnboardingBinding
 import com.supernova.launcher.runLogged
-import com.supernova.launcher.ui.AnimationScale
 import com.supernova.launcher.ui.LabelFont
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.PressScale
@@ -112,7 +111,7 @@ class OnboardingActivity : AppCompatActivity() {
     // The backup brought its own home screen and settings: nothing is left
     // to set up but making it the home app, as the last page would.
     private val backup = com.supernova.launcher.ui.BackupTransfer(
-        this, { viewModel }, onImported = { askHomeRoleThen { finishOnboarding(askAnimations = false) } }
+        this, { viewModel }, onImported = { askHomeRoleThen(::finishOnboarding) }
     )
 
     // What Set as my home screen does once the default-home prompt answers
@@ -775,15 +774,9 @@ class OnboardingActivity : AppCompatActivity() {
         OnboardingHomeHandover.finished(this)
     }
 
-    // askAnimations: false once answered, and for a restored backup, which
-    // brings its own animation setting.
-    private fun finishOnboarding(askAnimations: Boolean = true) {
+    private fun finishOnboarding() {
         if (isRerun) {
             finishRun()
-            return
-        }
-        if (askAnimations && AnimationScale.systemAnimationsOff(this)) {
-            askAnimationsThen { finishOnboarding(askAnimations = false) }
             return
         }
         lifecycleScope.launch {
@@ -798,14 +791,6 @@ class OnboardingActivity : AppCompatActivity() {
                 viewModel.markOnboardingComplete()
             }
             finishRun()
-        }
-    }
-
-    // AnimationsQuestion, on the home screen when it finished this run.
-    private fun askAnimationsThen(then: () -> Unit) {
-        AnimationsQuestion.ask(OnboardingHomeHandover.dialogHost(this) ?: this) { off ->
-            viewModel.setAll(listOf(PrefWrite(Pref.disableAnimations, off)))
-            then()
         }
     }
 

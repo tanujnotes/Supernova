@@ -865,6 +865,7 @@
     <string name="needs_badges">Requer Emblemas de notificação, em Ícones e rótulos</string>
     <string name="needs_two_line_labels">Os rótulos em uma linha estão ativados, em Tela inicial</string>
     <string name="needs_animations">As animações estão desativadas, em Tela inicial</string>
+    <string name="needs_phone_animations">As animações estão desativadas nas configurações do celular</string>
     <string name="infinite_scroll_summary">Deslize além da última página para voltar à primeira. Desativa os gestos de deslizar para a esquerda/direita</string>
     <string name="settings_search_no_matches">Nenhuma configuração encontrada para “%1$s”</string>
     <string name="settings_search_needs_on">Primeiro, ative “%1$s”</string>
@@ -1021,10 +1022,6 @@
     <string name="onboarding_import_action"><u>Importe suas configurações</u></string>
     <string name="onboarding_privacy_line">O Supernova não coleta dados. Nada sai do seu celular.</string>
     <string name="onboarding_privacy_link"><u>Política de privacidade</u></string>
-    <string name="onboarding_animations_title">Animações do launcher</string>
-    <string name="onboarding_animations_message">As animações do seu celular estão desativadas. As do Supernova têm um controle próprio. Quer mantê-las ativadas? Você pode mudar isso depois nas Configurações.</string>
-    <string name="onboarding_animations_keep">Manter ativadas</string>
-    <string name="onboarding_animations_off">Desativar</string>
     <string name="onboarding_previous">Voltar</string>
     <string name="onboarding_skip">Pular</string>
     <string name="onboarding_look_title">Escolha um ponto de partida</string>
