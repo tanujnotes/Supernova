@@ -612,7 +612,10 @@ object SettingsCatalogue {
                 SettingItem.Toggle(
                     R.string.desktop_locked,
                     get = { it.desktopLocked },
-                    set = { viewModel.set(Pref.desktopLocked, it) }
+                    set = {
+                        com.supernova.launcher.ui.DesktopLock.forgetPendingRelock()
+                        viewModel.set(Pref.desktopLocked, it)
+                    }
                 ),
                 SettingItem.Toggle(
                     R.string.widget_overlap,

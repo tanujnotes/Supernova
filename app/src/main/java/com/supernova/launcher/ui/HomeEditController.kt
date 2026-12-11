@@ -75,6 +75,16 @@ class HomeEditController(
             state = BottomSheetBehavior.STATE_HIDDEN
         }
 
+    // Locked, the sheet holds the padlock in place of the widgets. When the
+    // lock changes with edit mode open (the padlock, or Unlock on the
+    // "locked" message) the sheet turns at its peek, as if it had been
+    // that way when edit mode opened.
+    val lockedPanel = EditLockedPanel(binding, viewModel, isOpen = { isOpen }) {
+        fitSheetHeight()
+        val instant = !Animations.enabled(viewModel.state.value.prefs)
+        behavior.settle(binding.editWidgetSheet, BottomSheetBehavior.STATE_COLLAPSED, instant)
+    }
+
     private val adapter = WidgetPickerAdapter(
         onPickWidget = { info -> leaveFor { host.pickWidget(info) } },
         onPickShortcut = { target -> leaveFor { host.pickShortcut(target) } },
@@ -102,6 +112,7 @@ class HomeEditController(
             binding.editWidgetRecycler.setPadding(
                 0, 0, 0, (24 * density).toInt() + maxOf(barInsets.bottom, keyboard)
             )
+            lockedPanel.padBottom(barInsets.bottom)
             fitSheetHeight()
             overlay?.let(::applyOverlayInsets)
             insets
@@ -167,7 +178,12 @@ class HomeEditController(
         val sheet = binding.editWidgetSheet
         val parentHeight = binding.root.height
         if (parentHeight <= 0) return
-        val height = parentHeight - barInsets.top
+        // The locked panel is short: the sheet rises only as far as it goes.
+        val height = if (lockedPanel.isShown) {
+            android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+        } else {
+            parentHeight - barInsets.top
+        }
         val params = sheet.layoutParams
         if (params.height != height) {
             params.height = height
@@ -277,9 +293,15 @@ class HomeEditController(
         androidx.core.view.WindowInsetsControllerCompat(activity.window, binding.root)
             .isAppearanceLightNavigationBars =
             androidx.core.graphics.ColorUtils.calculateLuminance(surface) > LIGHT_SURFACE
-        paintWidgetSheetInk(binding, adapter, WidgetPickerSheet.readableContext(activity, surface))
+        val ink = WidgetPickerSheet.readableContext(activity, surface)
+        paintWidgetSheetInk(binding, adapter, ink)
+        lockedPanel.paint(ink)
 
         binding.editWidgetSearch.setText("")
+        // Locked, the sheet holds the padlock in place of the widgets, and
+        // is only as tall as that.
+        lockedPanel.show(prefs.desktopLocked)
+        fitSheetHeight()
         behavior.settle(binding.editWidgetSheet, BottomSheetBehavior.STATE_COLLAPSED, !Animations.enabled(prefs))
 
         activity.lifecycleScope.launch {

@@ -700,6 +700,12 @@
     <!-- The button on the "Layout is locked" message, and what it says once pressed. -->
     <string name="desktop_unlock">Unlock</string>
     <string name="desktop_unlocked_toast">Layout unlocked</string>
+    <string name="desktop_unlocked_until_launch">Layout unlocked until you open an app or turn off the screen</string>
+    <!-- Edit mode's sheet while the layout is locked: the padlock's hint, and the switch for locking again by itself with what each state means. -->
+    <string name="desktop_unlock_hint">Long-press the padlock to allow changes to the home screen</string>
+    <string name="desktop_auto_relock">Relock automatically</string>
+    <string name="desktop_auto_relock_on">The layout locks again after you open an app or the screen turns off</string>
+    <string name="desktop_auto_relock_off">The layout stays unlocked (lock it again in Settings &gt; Home screen &gt; Advanced &gt; Lock layout)</string>
     <string name="page_indicator">Page indicator</string>
     <string name="page_indicator_auto_hide">Auto-hide page indicator</string>
     <string name="page_indicator_auto_hide_summary">Show it only while changing pages</string>

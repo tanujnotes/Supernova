@@ -206,6 +206,9 @@ data class LauncherPrefs(
     val desktopPaddingH: Int = 0,
     val desktopPaddingV: Int = 12,
     val desktopLocked: Boolean = false,
+    // Unlocked from edit mode's padlock or the "locked" message, the layout
+    // locks again after the next app launch or screen off (#539).
+    val desktopAutoRelock: Boolean = true,
     val dockEnabled: Boolean = true,
     // Dock rank space is page * dockCount + slot; extra pages swipe in place.
     val dockPages: Int = 1,

@@ -1059,6 +1059,7 @@ class LauncherActivity :
     private val screenOffReceiver = object : android.content.BroadcastReceiver() {
         override fun onReceive(context: android.content.Context, intent: Intent) {
             privateSpaceCard.cancelPending()
+            com.supernova.launcher.ui.DesktopLock.relockIfPending(viewModel)
             val keepPage = !viewModel.state.value.prefs.homeReturnToDefaultPage
             resetToHome(animate = false, keepDrawer = drawerKeptBehindLaunch, keepPage = keepPage)
             if (drawerKeptBehindLaunch && ::drawer.isInitialized) drawer.resetPosition()
@@ -2115,6 +2116,9 @@ class LauncherActivity :
                     )
                     applySystemChrome(state.prefs)
                     feed.onPrefs(state.prefs)
+                    // Unlocked from the "locked" message, or relocked, with
+                    // edit mode open: its sheet follows (#539).
+                    if (::editMode.isInitialized) editMode.lockedPanel.onLockChanged(state.prefs.desktopLocked)
                     // Everything above needs no icons, so it runs as soon as
                     // the persisted state decodes. Everything below binds
                     // icons: doing that before the catalog is configured and
@@ -3273,6 +3277,9 @@ class LauncherActivity :
     private fun launchWithAnimation(item: View?, launch: (Rect?, android.os.Bundle?) -> Boolean) {
         // A tap while another launch's prelude plays.
         if (launchPrelude.isBusy) return
+        // A layout unlocked with Relock automatically on locks again as an
+        // app opens (#539).
+        com.supernova.launcher.ui.DesktopLock.relockIfPending(viewModel)
         val prefs = viewModel.state.value.prefs
         // With animations off: no transition at all.
         val none = if (Animations.enabled(prefs)) null else
