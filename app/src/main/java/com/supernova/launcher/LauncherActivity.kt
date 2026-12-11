@@ -2359,10 +2359,12 @@ class LauncherActivity :
         // dock's own margins is the same number.
         dockSlotWidthPx = dockContentWidth(prefs) / prefs.dockCount.coerceAtLeast(1)
         drawnDockIconBox = dockIconBoxPx(prefs)
-        // An empty dock still has to be a drop target, so it never collapses
-        // below a bare icon column even with every slot empty.
-        binding.dockBar.minimumHeight = drawnDockIconBox +
-            dp(DOCK_ITEM_PADDING_V_DP * 2 + DOCK_SLOT_PADDING_V_DP * 2)
+        // Every slot is as tall as an icon column with its label at full
+        // length, whether it holds an icon or not, so every dock page is the
+        // same height (#553). An empty page used to be only a bare icon's
+        // height, with neither the label nor the dock's own padding, and a
+        // swipe across it fell outside it (#547).
+        val slotMinHeight = dockColumnHeightPx(prefs) + dp(DOCK_SLOT_PADDING_V_DP * 2)
 
         repeat(prefs.dockCount) { slotIndex ->
             val rank = rankBase + slotIndex
@@ -2371,6 +2373,7 @@ class LauncherActivity :
                 // slots evenly, so padding here only narrowed the label - the
                 // reason "Chrome" used to render as "Chro".
                 setPadding(0, dp(DOCK_SLOT_PADDING_V_DP), 0, dp(DOCK_SLOT_PADDING_V_DP))
+                minimumHeight = slotMinHeight
                 // A corner badge (#250) reaches past its tile.
                 clipChildren = false
                 clipToPadding = false
@@ -2407,6 +2410,37 @@ class LauncherActivity :
         // after the slots: the height it spaces from is theirs.
         applyDockChrome(prefs)
         leaving?.let { dockSlide.play(it, slide, Animations.duration(prefs, DOCK_SLIDE_MS)) }
+    }
+
+    // How tall a dock icon column is with every label line its labels may
+    // take filled: an icon dressed as viewForItem dresses a dock icon,
+    // measured at the slot's width. Without dock labels, the bare icon.
+    private fun dockColumnHeightPx(prefs: LauncherPrefs): Int {
+        val probe = ItemIconBinding.inflate(LayoutInflater.from(this))
+        val box = dockIconBoxPx(prefs)
+        probe.icon.updateLayoutParams { width = box; height = box }
+        probe.root.setPadding(
+            dp(DOCK_ITEM_PADDING_H_DP), dp(DOCK_ITEM_PADDING_V_DP),
+            dp(DOCK_ITEM_PADDING_H_DP), dp(DOCK_ITEM_PADDING_V_DP)
+        )
+        if (prefs.dockLabels) {
+            LabelStyler.apply(
+                probe.label, prefs, onWallpaper = true,
+                context = com.supernova.launcher.ui.LabelContext.DOCK
+            )
+            // Never shown: any text gives the line its height.
+            probe.label.setText(R.string.app_name)
+            probe.label.minLines = probe.label.maxLines
+        } else {
+            probe.label.visibility = View.GONE
+        }
+        val width = if (dockSlotWidthPx > 0) {
+            View.MeasureSpec.makeMeasureSpec(dockSlotWidthPx, View.MeasureSpec.EXACTLY)
+        } else {
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        }
+        probe.root.measure(width, View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+        return probe.root.measuredHeight
     }
 
     // Everything the dock draws from. renderDock tears the row down with
