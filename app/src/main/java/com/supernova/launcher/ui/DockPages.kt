@@ -14,6 +14,7 @@ import android.view.animation.Interpolator
 import androidx.core.graphics.withClip
 import androidx.core.graphics.withTranslation
 import androidx.core.view.isEmpty
+import kotlin.math.abs
 
 // Where each dock page sits. Page 0, the dock a one-page dock has and the one
 // Home brings back, is drawn in the middle; the pages added after it go right,
@@ -47,14 +48,42 @@ object DockPages {
     // the right, -1 from the left, 0 when it is the same page.
     fun direction(from: Int, to: Int, pages: Int): Int =
         position(to, pages).compareTo(position(from, pages))
+
+    // Whether a drag let go at `offset` (the finger's travel, negative to the
+    // left) with `velocity` lands on the next page, as Launcher3's pages do:
+    // a fling that way, or most of the way there without a fling back.
+    fun turnsOnLift(offset: Float, velocity: Float, travel: Float, flingVelocity: Float): Boolean {
+        if (offset == 0f || travel <= 0f) return false
+        val fling = abs(velocity) > flingVelocity
+        val sameWay = velocity == 0f || (velocity < 0f) == (offset < 0f)
+        return if (fling) sameWay else abs(offset) > travel * TURN_SHARE
+    }
+
+    private const val TURN_SHARE = 0.4f
 }
 
 // The dock's page turn: the page that was showing slides out one way while the
 // new page's slots slide in from the other. The old page is recorded as a
 // Picture before the slots are rebuilt (its icon views are reused by the new
 // page) and drawn in the bar's overlay; both stay inside the bar's padding.
+// A finger drag holds the two pages where the finger puts them (hold, moveTo)
+// and lets go with settle; a turn with no finger (Home, the Default page
+// action) plays the whole way from the start.
 class DockSlide(private val bar: ViewGroup) {
     private var running: ValueAnimator? = null
+    private var leaving: LeavingPage? = null
+    // Where the slots' page sits beside the leaving one: 1 to its right, -1 to
+    // its left; 0 with no leaving page, when the slots themselves move (a pull
+    // past the last page, sprung back on the lift).
+    private var side = 0
+    // The leaving page's offset from its place; the slots sit a page's travel
+    // away from it, on `side`.
+    private var offset = 0f
+
+    private val travel: Float get() = (bar.width - bar.paddingLeft - bar.paddingRight).toFloat()
+
+    // Whether pages are held or settling: the slots' places aren't their own.
+    val isMoving: Boolean get() = running != null || leaving != null || offset != 0f
 
     // What the bar's slots draw now, or null when there is nothing to move.
     fun capture(): Picture? {
@@ -76,26 +105,64 @@ class DockSlide(private val bar: ViewGroup) {
     fun play(old: Picture, direction: Int, durationMs: Long) {
         cancel()
         if (direction == 0 || durationMs <= 0L) return
-        val travel = (bar.width - bar.paddingLeft - bar.paddingRight).toFloat()
-        val leaving = LeavingPage(old, bar)
-        leaving.setBounds(0, 0, bar.width, bar.height)
-        bar.overlay.add(leaving)
-        fun place(progress: Float) {
-            leaving.offset = -direction * travel * progress
-            leaving.invalidateSelf()
-            val incoming = direction * travel * (1f - progress)
-            for (i in 0 until bar.childCount) bar.getChildAt(i).translationX = incoming
+        hold(old, direction, 0f)
+        settle(durationMs)
+    }
+
+    // Holds `old` (null: no page beyond, the slots move alone) at `offset`,
+    // with the slots' page beside it on `side`.
+    fun hold(old: Picture?, side: Int, offset: Float) {
+        stopRunning()
+        leaving?.let(bar.overlay::remove)
+        leaving = old?.let { picture ->
+            LeavingPage(picture, bar).also {
+                it.setBounds(0, 0, bar.width, bar.height)
+                bar.overlay.add(it)
+            }
         }
-        place(0f)
+        this.side = if (old == null) 0 else side
+        moveTo(offset)
+    }
+
+    fun moveTo(offset: Float) {
+        this.offset = offset
+        place()
+    }
+
+    // Before the slots are rebuilt: pages held or settling keep their places
+    // through it (afterRebuild puts the new slots back); a new turn
+    // (slide != 0) or a dock turned off lands them first.
+    fun beforeRebuild(slide: Int, dockEnabled: Boolean) {
+        if (slide != 0 || !dockEnabled || !isMoving) cancel()
+    }
+
+    // After: the page turn to play from `old`, or the held pages put back.
+    fun afterRebuild(old: Picture?, direction: Int, durationMs: Long) {
+        if (old != null) play(old, direction, durationMs) else if (isMoving) place()
+    }
+
+    // The rest of the way: the leaving page out and the slots' page in, or,
+    // with no leaving page, the slots back home. The whole travel takes
+    // durationMs; what is left of it, its share.
+    fun settle(durationMs: Long) {
+        stopRunning()
+        val target = -side * travel
+        val share = if (travel > 0f) abs(target - offset) / travel else 0f
+        val duration = (durationMs * share).toLong().coerceAtLeast(minOf(durationMs, MIN_SETTLE_MS))
+        if (durationMs <= 0L || offset == target) {
+            cancel()
+            return
+        }
+        val from = offset
         running = ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = durationMs
+            this.duration = duration
             interpolator = SCROLL
-            addUpdateListener { place(it.animatedValue as Float) }
+            addUpdateListener { moveTo(from + (target - from) * (it.animatedValue as Float)) }
             addListener(object : AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: Animator) {
-                    bar.overlay.remove(leaving)
-                    for (i in 0 until bar.childCount) bar.getChildAt(i).translationX = 0f
-                    if (running === animation) running = null
+                    if (running !== animation) return
+                    running = null
+                    cancel()
                 }
             })
             start()
@@ -104,8 +171,27 @@ class DockSlide(private val bar: ViewGroup) {
 
     // Lands a turn still in flight, so the slots it moves are back in place.
     fun cancel() {
-        running?.end()
+        stopRunning()
+        leaving?.let(bar.overlay::remove)
+        leaving = null
+        side = 0
+        offset = 0f
+        for (i in 0 until bar.childCount) bar.getChildAt(i).translationX = 0f
+    }
+
+    private fun stopRunning() {
+        val animator = running ?: return
         running = null
+        animator.cancel()
+    }
+
+    private fun place() {
+        leaving?.let {
+            it.offset = offset
+            it.invalidateSelf()
+        }
+        val slots = offset + side * travel
+        for (i in 0 until bar.childCount) bar.getChildAt(i).translationX = slots
     }
 
     private class LeavingPage(private val picture: Picture, private val bar: View) : Drawable() {
@@ -126,6 +212,9 @@ class DockSlide(private val bar: ViewGroup) {
     }
 
     private companion object {
+        // A short settle still reads as one rather than a jump.
+        const val MIN_SETTLE_MS = 80L
+
         // Launcher3's page scroll curve (quintic ease-out), the one its paged
         // views settle with.
         val SCROLL = Interpolator { t ->
