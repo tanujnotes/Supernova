@@ -608,6 +608,7 @@
     <string name="dock_pages">Dock-Seiten</string>
     <string name="dock_bg_style">Dock-Hintergrund</string>
     <string name="dock_bg_opacity">Deckkraft des Hintergrunds</string>
+    <string name="dock_bg_blur">Unschärfe des Hintergrunds</string>
     <string name="dock_bg_radius">Eckenradius des Hintergrunds</string>
     <string name="dock_labels">Icon-Beschriftungen</string>
     <string name="dock_icon_scale">Icon-Größe</string>

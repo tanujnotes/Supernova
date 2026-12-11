@@ -180,6 +180,8 @@ class LauncherActivity :
     // The wallpaper's blur behind the drawer and the feed: one per window,
     // each page holding a source of its own.
     private val windowBlur by lazy { com.supernova.launcher.ui.WindowBlur(window) }
+    // The wallpaper blurred behind the dock's background (dockBgBlur).
+    private val dockBlur by lazy { com.supernova.launcher.ui.SamsungBlur.Follow(binding.dockBar) }
     // A dialog over the blur leaves it be (DialogDims).
     private val dialogDims by lazy { com.supernova.launcher.ui.DialogDims(window) { windowBlur.isBlurring } }
     // Custom cards on every surface that shows them: one look, one way to
@@ -2580,7 +2582,7 @@ class LauncherActivity :
 
     private fun applyDockChrome(prefs: LauncherPrefs) {
         val key = listOf(
-            prefs.dockEnabled, prefs.dockBgStyle, prefs.dockBgOpacity, prefs.dockBgRadius,
+            prefs.dockEnabled, prefs.dockBgStyle, prefs.dockBgOpacity, prefs.dockBgRadius, prefs.dockBgBlur,
             prefs.dockOverlay, prefs.showScrims,
             prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.themedIcons,
             prefs.searchBarConfig, prefs.searchBarWidgetId,
@@ -2779,13 +2781,36 @@ class LauncherActivity :
         )
         val resolvedDock = com.supernova.launcher.ui.theme.Styles.resolve(this, prefs)
             .of(com.supernova.launcher.ui.theme.SurfaceId.DOCK)
+        val dockRadius = if (prefs.dockBgStyle == DockBgStyle.ROUNDED) dp(prefs.dockBgRadius).toFloat() else 0f
+        val squareBottom = dockBehindNav || dockFullBleed
+        // Off before the background goes back: taking it off takes the
+        // background with it.
+        val blurPx = dockBlurPx(prefs)
+        if (blurPx == 0) dockBlur.stop()
         binding.dockBar.background = when (prefs.dockBgStyle) {
             DockBgStyle.NONE -> null
-            DockBgStyle.ROUNDED -> dockBackgroundDrawable(
-                resolvedDock, dp(prefs.dockBgRadius).toFloat(), dockBehindNav || dockFullBleed
-            )
-            DockBgStyle.SQUARE -> dockBackgroundDrawable(resolvedDock, 0f, dockBehindNav || dockFullBleed)
+            DockBgStyle.ROUNDED, DockBgStyle.SQUARE -> dockBackgroundDrawable(resolvedDock, dockRadius, squareBottom)
         }
+        // On, it takes the background's place, in its colour and corners.
+        if (blurPx > 0) {
+            val bottom = if (squareBottom) 0f else dockRadius
+            dockBlur.set(blurPx, resolvedDock.surface, floatArrayOf(dockRadius, dockRadius, bottom, bottom))
+        }
+    }
+
+    // The dock's blur radius in px: none without a background, behind an
+    // opaque one, or on a phone without One UI's blur.
+    private fun dockBlurPx(prefs: LauncherPrefs): Int {
+        val opaque = com.supernova.launcher.ui.settings.SurfaceOpacity.isOpaque(
+            prefs, com.supernova.launcher.ui.theme.SurfaceId.DOCK
+        )
+        val none = prefs.dockBgStyle == DockBgStyle.NONE || prefs.dockBgBlur <= 0 || opaque ||
+            !com.supernova.launcher.ui.SamsungBlur.isSupported(this)
+        if (none) return 0
+        val share = prefs.dockBgBlur.coerceAtMost(com.supernova.launcher.data.Pref.BG_BLUR_MAX) /
+            com.supernova.launcher.data.Pref.BG_BLUR_MAX.toFloat()
+        return (com.supernova.launcher.ui.WindowBlur.MAX_RADIUS_DP * resources.displayMetrics.density * share)
+            .roundToInt()
     }
 
     private fun dockBackgroundDrawable(

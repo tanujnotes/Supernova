@@ -665,6 +665,20 @@ object SettingsCatalogue {
                     display = { context.getString(R.string.opacity_percent, it) },
                     preview = { p, v -> SurfaceOpacity.preview(p, SurfaceId.DOCK, v) }
                 ).hiddenWhen(dockBgHidden).waitsOn(R.string.dock_enabled, dockOff).nested(),
+                // Only where the phone blurs behind a view: One UI's blur
+                // (SamsungBlur). An opaque dock hides it, so none is drawn.
+                SettingItem.Slider(
+                    R.string.dock_bg_blur,
+                    min = 0, max = Pref.BG_BLUR_MAX,
+                    step = 5,
+                    get = { it.dockBgBlur },
+                    set = { viewModel.set(Pref.dockBgBlur, it) },
+                    display = {
+                        if (it == 0) context.getString(R.string.mode_off)
+                        else context.getString(R.string.opacity_percent, it)
+                    },
+                    visibleIf = { com.supernova.launcher.ui.SamsungBlur.isSupported(context) }
+                ).hiddenWhen(dockBgHidden).waitsOn(R.string.dock_enabled, dockOff).nested(),
                 SettingItem.Slider(
                     R.string.dock_bg_radius,
                     min = 0, max = 24,

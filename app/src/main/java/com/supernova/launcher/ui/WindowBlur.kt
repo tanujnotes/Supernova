@@ -1,7 +1,10 @@
 package com.supernova.launcher.ui
 
 import android.content.Context
+import android.graphics.Color
 import android.os.Build
+import android.view.View
+import android.view.ViewGroup
 import android.view.Window
 import android.view.WindowManager
 import com.supernova.launcher.data.Pref
@@ -20,12 +23,19 @@ import kotlin.math.roundToInt
 // showed once the drawer had fully opened, never under a pull (Pixel 8,
 // Android 17). Window.setBackgroundBlurRadius would be the cheaper call, but
 // it blurs only for a translucent window, which the launcher is not.
+//
+// One UI has no cross-window blur. There the same radius goes to a view of
+// its own that fills the window, under all else in it (SamsungBlur): the
+// wallpaper blurs behind it, and nothing of the window's moves.
 class WindowBlur(private val window: Window) {
 
     private val sources = mutableListOf<Source>()
     // What the window was last given, so an unchanged frame costs nothing:
     // each change is a window relayout.
     private var applied = 0
+    // What One UI's view was last given, and the view, made on first use.
+    private var appliedSamsung = 0
+    private var samsungView: View? = null
 
     fun source(): Source = Source().also(sources::add)
 
@@ -63,12 +73,14 @@ class WindowBlur(private val window: Window) {
     }
 
     private fun apply() {
+        val wanted = sources.maxOfOrNull { it.radius } ?: 0
+        val crossWindow = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            window.windowManager.isCrossWindowBlurEnabled
+        // One UI is asked only once there is a radius to give or take back.
+        val samsung = !crossWindow && (wanted > 0 || appliedSamsung > 0) && SamsungBlur.isSupported(window.context)
+        applySamsung(if (samsung) wanted else 0)
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
-        val radius = if (window.windowManager.isCrossWindowBlurEnabled) {
-            sources.maxOfOrNull { it.radius } ?: 0
-        } else {
-            0
-        }
+        val radius = if (crossWindow) wanted else 0
         if (radius == applied) return
         applied = radius
         val attrs = window.attributes
@@ -82,6 +94,34 @@ class WindowBlur(private val window: Window) {
         window.attributes = attrs
     }
 
+    // A changing radius only moves the one drawable's radius (setRadius).
+    private fun applySamsung(radius: Int) {
+        if (radius == appliedSamsung) return
+        val was = appliedSamsung
+        appliedSamsung = radius
+        val view = samsungView ?: if (radius > 0) newSamsungView() else return
+        when {
+            radius == 0 -> SamsungBlur.clear(view)
+            was == 0 -> SamsungBlur.apply(view, radius, Color.TRANSPARENT, FloatArray(CORNERS))
+            else -> SamsungBlur.setRadius(view, radius)
+        }
+    }
+
+    // First in the decor, so the window's own content draws over it; it
+    // takes no touches and has nothing to say to accessibility.
+    private fun newSamsungView(): View {
+        val view = View(window.context).apply {
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            isClickable = false
+            isFocusable = false
+        }
+        (window.decorView as ViewGroup).addView(
+            view, 0, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        )
+        samsungView = view
+        return view
+    }
+
     companion object {
         const val MAX_RADIUS_DP = 48f
         private const val DIM_AMOUNT = 0.01f
@@ -89,12 +129,15 @@ class WindowBlur(private val window: Window) {
         private const val BLUR_START = 0.5f
         private const val BLUR_FLAGS =
             WindowManager.LayoutParams.FLAG_BLUR_BEHIND or WindowManager.LayoutParams.FLAG_DIM_BEHIND
+        private const val CORNERS = 4
 
         // False on Android 11 and older, and wherever the phone turns
         // window blur off: a device that doesn't offer it (the Galaxy A32),
-        // battery saver, or the developer option.
+        // battery saver, or the developer option. True on a One UI model
+        // that blurs behind views instead (SamsungBlur).
         fun isSupported(context: Context): Boolean =
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-                context.getSystemService(WindowManager::class.java)?.isCrossWindowBlurEnabled == true
+                context.getSystemService(WindowManager::class.java)?.isCrossWindowBlurEnabled == true ||
+                SamsungBlur.isSupported(context)
     }
 }

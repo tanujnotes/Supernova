@@ -625,6 +625,7 @@
     <string name="dock_pages">Pages du dock</string>
     <string name="dock_bg_style">Arrière-plan du dock</string>
     <string name="dock_bg_opacity">Opacité de l’arrière-plan</string>
+    <string name="dock_bg_blur">Flou de l\'arrière-plan</string>
     <string name="dock_bg_radius">Rayon de l’arrière-plan</string>
     <string name="dock_labels">Libellés des icônes</string>
     <string name="dock_icon_scale">Taille des icônes</string>

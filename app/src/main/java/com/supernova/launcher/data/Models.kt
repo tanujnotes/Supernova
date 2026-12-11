@@ -213,6 +213,10 @@ data class LauncherPrefs(
     val dockBgOpacity: Float = 0.3f,
     // The dock background's corner radius, in dp.
     val dockBgRadius: Int = 14,
+    // How strongly the wallpaper blurs behind the dock background, 0-100;
+    // 0 is off, the default. Only offered on a One UI model that blurs
+    // behind views (SamsungBlur).
+    val dockBgBlur: Int = 0,
     // Dock background runs flush to the window's bottom edge (no side or
     // bottom margins, square bottom corners), meeting the transparent nav
     // bar the way a draw-behind-navigation option reads. The window

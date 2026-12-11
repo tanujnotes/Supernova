@@ -642,6 +642,7 @@
     <string name="dock_pages">Strony docku</string>
     <string name="dock_bg_style">Tło docku</string>
     <string name="dock_bg_opacity">Krycie tła</string>
+    <string name="dock_bg_blur">Rozmycie tła</string>
     <string name="dock_bg_radius">Promień zaokrąglenia tła</string>
     <string name="dock_labels">Etykiety ikon</string>
     <string name="dock_icon_scale">Rozmiar ikon</string>
