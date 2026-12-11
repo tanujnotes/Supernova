@@ -1,0 +1,9 @@
+Background blur and glass, a layout padlock, and a dock that follows your finger.
+
+- Background blur behind the drawer, feed and folders where the phone can blur
+- Glass with Frost and Tint for icons, search bars and folders
+- Unlock the layout from edit mode; it can relock itself
+- The dock follows your finger between pages
+- Swipe away notifications in the app popup
+- Drawer closes behind a launched app by default
+- Animations follow the phone's Remove animations again
