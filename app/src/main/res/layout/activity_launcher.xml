@@ -203,6 +203,9 @@
             </LinearLayout>
         </LinearLayout>
 
+        <!-- No press ripple on a tab: the indicator (underline or bubble)
+             already marks the tab picked (#588). DrawerController gives each
+             tab a keyboard focus and hover highlight instead (tabFocus). -->
         <com.google.android.material.tabs.TabLayout
             android:id="@+id/drawerTabs"
             android:layout_width="match_parent"
@@ -218,6 +221,7 @@
             app:tabMode="scrollable"
             app:tabPaddingEnd="12dp"
             app:tabPaddingStart="12dp"
+            app:tabRippleColor="@android:color/transparent"
             app:tabSelectedTextColor="@color/textPrimary"
             app:tabTextAppearance="@style/TextAppearance.Supernova.DrawerTab"
             app:tabTextColor="@color/textSecondary" />

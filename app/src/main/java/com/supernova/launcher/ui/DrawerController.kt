@@ -86,6 +86,8 @@ class DrawerController(
     // A group tab held and moved along the bar: the group tabs in a new order.
     // The selected tab's indicator colour, which a tab drag hides meanwhile.
     private var tabIndicatorColor = 0
+    // The bar's label colour, which a tab's focus highlight takes (tabFocus).
+    private var tabFocusColor = android.graphics.Color.WHITE
     private val tabReorder = TabReorder(
         binding.drawerTabs,
         indicatorColor = { tabIndicatorColor },
@@ -2562,13 +2564,7 @@ class DrawerController(
             if (tabsOff) emptyList() else groups, prefs.drawerTabContent,
             all = !hideAll, work = workTab && !tabsOff, private = privateTab
         )
-        // Held, a tab opens its menu. Every view, reused ones too: TabLayout
-        // pools them, and a reused one keeps the listener of the tab it had.
-        for (i in 0 until tabs.tabCount) {
-            val tab = tabs.getTabAt(i) ?: continue
-            tab.view.setOnLongClickListener { openTabMenu(tab) }
-            tabReorder.watch(tab.view)
-        }
+        wireTabViews()
 
         // The tab the user was on, else the default tab pref, else the first.
         fun indexOf(match: (Any?) -> Boolean): Int? =
@@ -2595,6 +2591,25 @@ class DrawerController(
         selectedTab = tabs.getTabAt(target)?.tag
         if (tabSwipeable()) peekList ?: newTabPeek()
     }
+
+    // Held, a tab opens its menu. Every view, reused ones too: TabLayout
+    // pools them, and a reused one keeps the listener of the tab it had.
+    private fun wireTabViews() {
+        val tabs = binding.drawerTabs
+        for (i in 0 until tabs.tabCount) {
+            val tab = tabs.getTabAt(i) ?: continue
+            tab.view.setOnLongClickListener { openTabMenu(tab) }
+            tabReorder.watch(tab.view)
+            tab.view.foreground = tabFocus()
+        }
+    }
+
+    // A tab's keyboard focus and pointer hover highlight, in the bar's label
+    // colour so it shows on a light drawer as on a dark one. A tab has no
+    // press ripple (tabRippleColor): the indicator already marks it (#588).
+    private fun tabFocus(): android.graphics.drawable.Drawable? =
+        androidx.appcompat.content.res.AppCompatResources.getDrawable(context, R.drawable.focus_icon)
+            ?.mutate()?.apply { setTint(tabFocusColor) }
 
     // Reconfigures layout manager, cell sizing, background, and scrubber when
     // the drawer-affecting prefs change; guarded so emissions are cheap.
@@ -2719,6 +2734,8 @@ class DrawerController(
             intArrayOf(resolvedForBar.text, withAlpha(resolvedForBar.text, TAB_TEXT_ALPHA))
         )
         tabs.isInlineLabel = true
+        tabFocusColor = resolvedForBar.text
+        for (i in 0 until tabs.tabCount) tabs.getTabAt(i)?.view?.foreground = tabFocus()
         tabs.tabGravity = when (prefs.drawerTabAlign) {
             DrawerTabAlign.START -> TabLayout.GRAVITY_START
             DrawerTabAlign.CENTER -> TabLayout.GRAVITY_CENTER
