@@ -84,8 +84,10 @@ enum class GestureAction {
 object HomeButtonAction {
 
     // The launcher actions its picker offers: the gestures' own, the first
-    // four leading as before, less those that need the accessibility service
-    // (#504). Nothing, the apps and their shortcuts are the picker's own.
+    // four leading as before (#504). Lock screen too (#586), prompting for
+    // the accessibility service as a gesture does. Recents and quick
+    // settings stay out: Home is also what closes them. Nothing, the apps
+    // and their shortcuts are the picker's own.
     val choices: List<GestureAction> = run {
         val first = listOf(
             GestureAction.OPEN_SEARCH,
@@ -93,8 +95,8 @@ object HomeButtonAction {
             GestureAction.EXPAND_NOTIFICATIONS,
             GestureAction.DEFAULT_PAGE
         )
-        val needsAccessibility = setOf(GestureAction.LOCK_SCREEN, GestureAction.RECENTS, GestureAction.QUICK_SETTINGS)
-        first + GestureDefaults.pickerActions.filterNot { it in first || it in needsAccessibility }
+        val notOffered = setOf(GestureAction.RECENTS, GestureAction.QUICK_SETTINGS)
+        first + GestureDefaults.pickerActions.filterNot { it in first || it in notOffered }
     }
 
     fun effective(homeButtonAction: String, homeSearch: Boolean): GestureBinding =
