@@ -81,11 +81,15 @@ import kotlin.random.Random
 //
 // The fresh-install home screen is planted as the wizard opens, so it is
 // there under the first run and in the preview; picking another grid
-// plants it again on that grid. Finishing, skipping or restoring a backup
-// writes onboarding_done and homePromptShown together, so the launcher's own
-// home prompt never asks again. Settings' "Quick start" re-runs it with
-// EXTRA_RERUN: the same pages over the current setup, back to Settings at
-// the end.
+// plants it again on that grid. Only the run that planted it does either,
+// with its starting picks: a run that opens again, after one left unfinished,
+// shows the home screen as it now is and changes nothing until something is
+// picked (#583). Finishing, skipping or restoring a backup writes
+// onboarding_done and homePromptShown together, so the launcher's own home
+// prompt never asks again; a restore writes them as it lands, not once the
+// home-role prompt answers, which a process restart loses. Settings' "Quick
+// start" re-runs it with EXTRA_RERUN: the same pages over the current setup,
+// back to Settings at the end.
 class OnboardingActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityOnboardingBinding
@@ -94,6 +98,10 @@ class OnboardingActivity : AppCompatActivity() {
     private val profile by lazy { DeviceProfile.forDevice(this) }
     private val accents by lazy { AccentColor.entries.associateWith { ThemeEngine.accentColor(this, it) } }
     private var seedJob: Job? = null
+
+    // This run planted the fresh-install layout, so a new grid may plant it
+    // again. Not a run that opened again over a home screen in use.
+    private var plantedHere = false
 
     private var step = STEP_WELCOME
 
@@ -111,7 +119,12 @@ class OnboardingActivity : AppCompatActivity() {
     // The backup brought its own home screen and settings: nothing is left
     // to set up but making it the home app, as the last page would.
     private val backup = com.supernova.launcher.ui.BackupTransfer(
-        this, { viewModel }, onImported = { askHomeRoleThen(::finishOnboarding) }
+        this, { viewModel },
+        onRestored = { viewModel.markOnboardingComplete() },
+        onImported = {
+            plantedHere = false
+            askHomeRoleThen(::finishOnboarding)
+        }
     )
 
     // What Set as my home screen does once the default-home prompt answers
@@ -141,6 +154,7 @@ class OnboardingActivity : AppCompatActivity() {
         setContentView(binding.root)
         step = savedInstanceState?.getInt(KEY_STEP, STEP_WELCOME) ?: STEP_WELCOME
         shuffled = savedInstanceState?.getBoolean(KEY_SHUFFLED, false) ?: false
+        plantedHere = savedInstanceState?.getBoolean(KEY_PLANTED, false) ?: false
         setUpWindow()
         setUpPreview()
 
@@ -171,15 +185,7 @@ class OnboardingActivity : AppCompatActivity() {
         }
         showStep(animate = false)
 
-        if (!isRerun) {
-            seedJob = lifecycleScope.launch {
-                withContext(NonCancellable) { viewModel.seedDefaultLayout() }
-            }
-            // The first run starts on the wallpaper's colours and on Roomy, so
-            // those are the colour and density steps' picks until another is
-            // tapped. Once per run: a rotation keeps whatever was picked since.
-            if (savedInstanceState == null) choose(OnboardingChoices.start(wallpaperColors?.first, accents, profile))
-        }
+        if (!isRerun) seedJob = lifecycleScope.launch { plantFirstRun() }
         // The preview and the chosen tiles follow the settings and the layout
         // as they change.
         lifecycleScope.launch {
@@ -208,6 +214,19 @@ class OnboardingActivity : AppCompatActivity() {
         super.onSaveInstanceState(outState)
         outState.putInt(KEY_STEP, step)
         outState.putBoolean(KEY_SHUFFLED, shuffled)
+        outState.putBoolean(KEY_PLANTED, plantedHere)
+    }
+
+    // The fresh-install layout, and the first run's starting picks: the
+    // wallpaper's colours and Roomy, the colour and density steps' picks
+    // until another is tapped. Only with the layout just planted: a run
+    // opening again over a home screen in use (an import, days of edits)
+    // wrote its Roomy grid and replanted the default layout over it (#583).
+    private suspend fun plantFirstRun() {
+        val planted = withContext(NonCancellable) { viewModel.seedDefaultLayout() }
+        if (!planted) return
+        plantedHere = true
+        choose(OnboardingChoices.start(wallpaperColors?.first, accents, profile))
     }
 
     // Edge to edge: light system bar icons on the dark page, the pages clear
@@ -486,7 +505,7 @@ class OnboardingActivity : AppCompatActivity() {
                 it.spec == Pref.gridRows && it.value != current.gridRows ||
                 it.spec == Pref.dockCount && it.value != current.dockCount
         }
-        viewModel.setAll(writes, replant = gridMoves && !isRerun)
+        viewModel.setAll(writes, replant = gridMoves && !isRerun && plantedHere)
         // Shown now: the chosen tile, and the preview with the icons it has
         // (re-rendered ones follow as they come). Should the write not come
         // back as worked out, the stored settings take over after a moment.
@@ -803,6 +822,7 @@ class OnboardingActivity : AppCompatActivity() {
 
         private const val KEY_STEP = "step"
         private const val KEY_SHUFFLED = "shuffled"
+        private const val KEY_PLANTED = "planted"
 
         private const val STEP_WELCOME = 0
         private const val STEP_LOOK = 1

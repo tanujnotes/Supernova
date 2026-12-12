@@ -940,10 +940,14 @@ class LauncherActivity :
         }
         lifecycleScope.launch {
             if (!viewModel.onboardingDone()) {
-                val predates = viewModel.hasModelItems() && !viewModel.defaultLayoutSeeded()
+                val hasItems = viewModel.hasModelItems()
+                val predates = hasItems && !viewModel.defaultLayoutSeeded()
                 if (predates || viewModel.homePromptShown()) {
                     viewModel.markOnboardingDone()
                 } else {
+                    // A run left unfinished opening again: for a report that
+                    // the Welcome page came back (#583).
+                    if (hasItems) Diagnostics.note("first run", "Opened again over a home screen in use")
                     startActivity(
                         Intent(this@LauncherActivity, com.supernova.launcher.onboarding.OnboardingActivity::class.java)
                     )

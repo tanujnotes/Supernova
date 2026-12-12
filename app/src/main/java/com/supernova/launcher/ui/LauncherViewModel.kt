@@ -159,10 +159,11 @@ class LauncherViewModel(
     fun <T : Any> set(spec: PrefSpec<T>, value: T) = persist { preferences.set(spec, value) }
 
     // Several settings in one write (the first run's looks). With replant,
-    // the planted first-run layout is built again for the grid they set.
+    // the planted first-run layout is built again for the grid they set; not
+    // once the first run is done, as a restored backup marks it.
     fun setAll(writes: List<com.supernova.launcher.data.PrefWrite<*>>, replant: Boolean = false) = persist {
         preferences.setAll(writes)
-        if (replant) {
+        if (replant && !preferences.onboardingDone()) {
             val prefs = preferences.snapshot()
             val items = withContext(Dispatchers.Default) {
                 DefaultLayoutBuilder.buildItems(
@@ -1749,10 +1750,10 @@ class LauncherViewModel(
     // and a few apps and Supernova Settings on the first page; on a tablet,
     // the default tablet dock. The first-run wizard plants it as it opens. Planted once per install, and only over a layout that
     // is still empty: an import brought its own arrangement. The drawer's
-    // first smart folders come with it, the small ones only.
-    suspend fun seedDefaultLayout() {
-        if (!preferences.claimDefaultLayoutSeed()) return
-        if (repository.modelFlow.first().items.isNotEmpty()) return
+    // first smart folders come with it, the small ones only. True when this
+    // call planted it.
+    suspend fun seedDefaultLayout(): Boolean {
+        if (!preferences.claimDefaultLayoutSeed() || repository.modelFlow.first().items.isNotEmpty()) return false
         val prefs = preferences.snapshot()
         val items = withContext(Dispatchers.Default) {
             DefaultLayoutBuilder.buildItems(getApplication(), catalog, prefs.gridCols, prefs.gridRows, prefs.dockCount)
@@ -1760,6 +1761,7 @@ class LauncherViewModel(
         repository.seedDefaultLayout(items)
         placeDefaultSearchBar()
         if (prefs.smartFolders) regenerateSmartFolders(freshInstall = true)
+        return true
     }
 
     // The default home-screen bar: the pill under the dock
