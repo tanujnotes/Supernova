@@ -20,7 +20,7 @@ Then open an issue and attach the file (zip it or rename it to `.txt` if GitHub 
 * **Keep placeholders**: `%1$s`, `%2$d`, `%s`, `%d` and `%%` all stay. You may move them around; the number says which one is which.
 * **Leave out** lines marked `translatable="false"`, and keep the name Supernova as it is.
 * **Escape** apostrophes and straight quotes: `\'` and `\"`. Keep `\n` (a new line) and tags such as `<u>`.
-* **Plurals** need the forms your language has, which may not be the ones English has. Polish and Russian have `one`, `few`, `many` and `other`; French, Italian, Spanish and Portuguese have `one`, `many` and `other`; Chinese only has `other`. Keep the number in every form.
+* **Plurals** need the forms your language has, which may not be the ones English has. Polish and Russian have `one`, `few`, `many` and `other`; French, Italian, Spanish and Portuguese have `one`, `many` and `other`; Greek and Chinese have fewer: Greek `one` and `other`, Chinese only `other`. Keep the number in every form.
 * **Keep it short.** Most texts are buttons, menu rows or settings. If a translation is much longer than the English, look for a shorter one.
 * **Use Android's own words** for things Android has: recent apps, quick settings, notification access, private space, work profile.
 * **Use one word for one thing**, as below. A text that names a setting or a page uses that setting's own translation.
@@ -28,25 +28,25 @@ Then open an issue and attach the file (zip it or rename it to `.txt` if GitHub 
 
 ## Words
 
-| English | German | Spanish | French | Polish | Portuguese (Brazil) | Russian | Italian | Chinese (Simplified) |
-|---|---|---|---|---|---|---|---|---|
-| Home screen | Startbildschirm | pantalla de inicio | écran d’accueil | ekran główny | tela inicial | главный экран | schermata Home | 主屏幕 |
-| Home page (the main one) | Startseite | página principal | page d’accueil | strona główna | página principal | главная страница | pagina principale | 主页 |
-| Dock | Dock | dock | dock | dock | dock | док-панель | dock | Dock 栏 |
-| App drawer | App-Drawer | cajón de aplicaciones | tiroir d’applications | menu aplikacji | gaveta de apps | меню приложений | cassetto delle app | 应用抽屉 |
-| Feed | Feed | feed | flux | kanał informacji | feed | лента | feed | 信息流 |
-| Card (in the feed) | Karte | tarjeta | carte | karta | cartão | карточка | card | 卡片 |
-| Tab | Tab | pestaña | onglet | zakładka | aba | вкладка | scheda | 标签页 |
-| Folder | Ordner | carpeta | dossier | folder | pasta | папка | cartella | 文件夹 |
-| Notification badge | Benachrichtigungs-Badge, Badge | insignia de notificación | pastille de notification | plakietka powiadomienia | emblema de notificação | бейдж уведомлений, бейдж | badge di notifica, badge | 通知角标、角标 |
-| Label (under an icon) | Beschriftung | etiqueta | libellé | etykieta | rótulo | подпись | etichetta | 名称 |
-| Icon pack | Icon-Paket | paquete de iconos | pack d’icônes | paczka ikon | pacote de ícones | набор иконок | pacchetto di icone | 图标包 |
-| Themed icons | Themen-Icons | iconos temáticos | icônes thématiques | ikony tematyczne | ícones temáticos | тематические иконки | icone a tema | 主题图标 |
-| Gesture | Geste | gesto | geste | gest | gesto | жест | gesto | 手势 |
-| Swipe up | Nach oben wischen | deslizar hacia arriba | balayage vers le haut | przesunięcie w górę | deslizar para cima | свайп вверх | scorri verso l’alto | 上滑 |
-| Long-press menu, popup menu | Kontextmenü | menú contextual | menu contextuel | menu podręczne | menu de contexto | контекстное меню | menu contestuale | 长按菜单 |
-| Backup | Sicherung | copia de seguridad | sauvegarde | kopia zapasowa | backup | резервная копия | backup | 备份 |
-| Speaks to the user as | du | tú | vous | ty | você | вы | tu | 你 |
+| English | German | Spanish | French | Polish | Portuguese (Brazil) | Russian | Italian | Chinese (Simplified) | Greek |
+|---|---|---|---|---|---|---|---|---|---|
+| Home screen | Startbildschirm | pantalla de inicio | écran d’accueil | ekran główny | tela inicial | главный экран | schermata Home | 主屏幕 | Αρχική οθόνη |
+| Home page (the main one) | Startseite | página principal | page d’accueil | strona główna | página principal | главная страница | pagina principale | 主页 | Αρχική σελίδα |
+| Dock | Dock | dock | dock | dock | dock | док-панель | dock | Dock 栏 | Dock |
+| App drawer | App-Drawer | cajón de aplicaciones | tiroir d’applications | menu aplikacji | gaveta de apps | меню приложений | cassetto delle app | 应用抽屉 | συρτάρι εφαρμογών |
+| Feed | Feed | feed | flux | kanał informacji | feed | лента | feed | 信息流 | Ροή |
+| Card (in the feed) | Karte | tarjeta | carte | karta | cartão | карточка | card | 卡片 | κάρτα |
+| Tab | Tab | pestaña | onglet | zakładka | aba | вкладка | scheda | 标签页 | καρτέλα |
+| Folder | Ordner | carpeta | dossier | folder | pasta | папка | cartella | 文件夹 | φάκελος |
+| Notification badge | Benachrichtigungs-Badge, Badge | insignia de notificación | pastille de notification | plakietka powiadomienia | emblema de notificação | бейдж уведомлений, бейдж | badge di notifica, badge | 通知角标、角标 | ένδειξη |
+| Label (under an icon) | Beschriftung | etiqueta | libellé | etykieta | rótulo | подпись | etichetta | 名称 | ετικέτα |
+| Icon pack | Icon-Paket | paquete de iconos | pack d’icônes | paczka ikon | pacote de ícones | набор иконок | pacchetto di icone | 图标包 | πακέτο εικονιδίων |
+| Themed icons | Themen-Icons | iconos temáticos | icônes thématiques | ikony tematyczne | ícones temáticos | тематические иконки | icone a tema | 主题图标 | θεματικά εικονίδια |
+| Gesture | Geste | gesto | geste | gest | gesto | жест | gesto | 手势 | χειρονομία |
+| Swipe up | Nach oben wischen | deslizar hacia arriba | balayage vers le haut | przesunięcie w górę | deslizar para cima | свайп вверх | scorri verso l’alto | 上滑 | σύρση προς τα πάνω |
+| Long-press menu, popup menu | Kontextmenü | menú contextual | menu contextuel | menu podręczne | menu de contexto | контекстное меню | menu contestuale | 长按菜单 | μενού παρατεταμένου πατήματος |
+| Backup | Sicherung | copia de seguridad | sauvegarde | kopia zapasowa | backup | резервная копия | backup | 备份 | αντίγραφο ασφαλείας |
+| Speaks to the user as | du | tú | vous | ty | você | вы | tu | 你 | εσείς |
 
 ## For maintainers
 

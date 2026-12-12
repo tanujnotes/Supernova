@@ -1,0 +1,1274 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The name the system shows (drawers, the default-home chooser, the
+         accessibility and notification-access lists); debug builds rename it. -->
+    <string name="settings">Ρυθμίσεις</string>
+    <string name="default_launcher">Προεπιλεγμένη εφαρμογή εκκίνησης</string>
+    <string name="add_page">Προσθήκη σελίδας</string>
+    <string name="remove_page">Αφαίρεση αυτής της σελίδας</string>
+    <string name="page_removed">Η σελίδα αφαιρέθηκε</string>
+    <string name="set_default_page">Ορισμός ως αρχική σελίδα</string>
+    <string name="move_page_left">Μετακίνηση σελίδας αριστερά</string>
+    <string name="move_page_right">Μετακίνηση σελίδας δεξιά</string>
+    <string name="settings_title">Ρυθμίσεις εφαρμογής εκκίνησης</string>
+    <string name="search_apps">Αναζήτηση εφαρμογών</string>
+    <string name="drawer_search_hint">Αναζήτηση</string>
+    <!-- "Home" is the home screen, here and in every text that says it. -->
+    <string name="add_to_home">Προσθήκη στην Αρχική οθόνη</string>
+    <string name="app_info">Πληροφορίες εφαρμογής</string>
+    <string name="uninstall">Απεγκατάσταση</string>
+    <string name="uninstall_system_app">Οι εφαρμογές συστήματος δεν μπορούν να απεγκατασταθούν</string>
+    <string name="remove">Αφαίρεση</string>
+    <string name="save">Αποθήκευση</string>
+    <string name="cancel">Ακύρωση</string>
+    <string name="folder">Φάκελος</string>
+    <string name="folder_name">Όνομα φακέλου</string>
+    <!-- Moves an app from a folder to the home screen. -->
+    <string name="remove_from_folder">Μετακίνηση στην Αρχική οθόνη</string>
+    <string name="widget">Γραφικό στοιχείο</string>
+    <string name="widget_resize">Αλλαγή μεγέθους</string>
+    <!-- Long-press menu of a home screen icon or folder: makes it 2x2 cells, its icon twice the size, and back. -->
+    <string name="large_icon">Μεγάλο εικονίδιο</string>
+    <string name="normal_icon">Κανονικό εικονίδιο</string>
+    <string name="padding">Περιθώριο</string>
+    <string name="bring_to_front">Μεταφορά μπροστά</string>
+    <string name="send_to_back">Μεταφορά πίσω</string>
+    <string name="pin_shortcut_title">Προσθήκη του «%1$s» στην Αρχική οθόνη;</string>
+    <string name="pin_widget_title">Προσθήκη του γραφικού στοιχείου «%1$s» στην Αρχική οθόνη;</string>
+    <string name="widget_picker_empty">Δεν υπάρχουν διαθέσιμα γραφικά στοιχεία</string>
+    <string name="widget_search_no_matches">Κανένα αποτέλεσμα για «%1$s»</string>
+    <string name="home_action_wallpaper">Ταπετσαρίες</string>
+    <string name="wallpaper_apps">Εφαρμογές ταπετσαριών</string>
+    <string name="wallpaper_from_files">Εικόνα από αρχεία</string>
+    <!-- The crop screen an image from files opens in, and where Set
+         wallpaper can put it. -->
+    <string name="wallpaper_set">Ορισμός ταπετσαρίας</string>
+    <string name="wallpaper_crop_description">Εικόνα ταπετσαρίας. Σύρετε για μετακίνηση, τσιμπήστε για ζουμ.</string>
+    <string name="wallpaper_target_home">Αρχική οθόνη</string>
+    <string name="wallpaper_target_lock">Οθόνη κλειδώματος</string>
+    <string name="wallpaper_target_both">Αρχική οθόνη και οθόνη κλειδώματος</string>
+    <string name="wallpaper_load_failed">Δεν ήταν δυνατή η φόρτωση της εικόνας ως ταπετσαρία</string>
+    <string name="wallpaper_set_failed">Δεν ήταν δυνατός ο ορισμός της ταπετσαρίας</string>
+    <string name="home_action_settings">Ρυθμίσεις</string>
+    <plurals name="widget_count">
+        <item quantity="one">%1$d γραφικό στοιχείο</item>
+        <item quantity="other">%1$d γραφικά στοιχεία</item>
+    </plurals>
+    <string name="no_room_on_page">Δεν υπάρχει χώρος σε αυτή τη σελίδα</string>
+    <string name="no_room_anywhere">Δεν υπάρχει χώρος σε καμία σελίδα</string>
+    <string name="widget_not_in_dock">Τα γραφικά στοιχεία δεν μπορούν να τοποθετηθούν στη γραμμή Dock</string>
+    <string name="shortcut_not_in_dock">Προσθέστε το πρώτα στην αρχική οθόνη και έπειτα μετακινήστε το στο Dock</string>
+    <string name="added_to_page">Προστέθηκε στη σελίδα %1$d</string>
+    <string name="widget_span">%1$d × %2$d</string>
+    <string name="widget_add_interrupted">Η ρύθμιση του γραφικού στοιχείου διακόπηκε, δοκιμάστε ξανά</string>
+    <string name="widget_settings">Ρυθμίσεις γραφικού στοιχείου</string>
+    <string name="widget_bind_failed">Δεν ήταν δυνατή η προσθήκη του γραφικού στοιχείου</string>
+    <string name="widget_configure_failed">Δεν ήταν δυνατό το άνοιγμα των ρυθμίσεων του γραφικού στοιχείου</string>
+    <string name="widget_provider_missing">Το γραφικό στοιχείο δεν είναι πλέον διαθέσιμο</string>
+    <string name="widget_finish_setup">%1$s\nΠατήστε για ολοκλήρωση ρύθμισης</string>
+    <string name="export_backup">Εξαγωγή αντιγράφου ασφαλείας</string>
+    <string name="import_backup">Εισαγωγή αντιγράφου ασφαλείας</string>
+    <string name="import_backup_subtitle">Αντίγραφο του Supernova ή αρχείο αντιγράφου από άλλη εφαρμογή εκκίνησης</string>
+    <string name="backup_exported">Το αντίγραφο ασφαλείας εξήχθη</string>
+    <!-- These four follow each other in one message, so each is a sentence of its own. -->
+    <plurals name="backup_imported_count">
+        <item quantity="one">Επαναφέρθηκε %1$d στοιχείο.</item>
+        <item quantity="other">Επαναφέρθηκαν %1$d στοιχεία.</item>
+    </plurals>
+    <!-- In place of backup_imported_count, in the confirm dialog before a restore. -->
+    <plurals name="backup_preview_count">
+        <item quantity="one">Θα επαναφερθεί %1$d στοιχείο.</item>
+        <item quantity="other">Θα επαναφερθούν %1$d στοιχεία.</item>
+    </plurals>
+    <plurals name="backup_dropped_apps">
+        <item quantity="one">Παραλείφθηκε %1$d εφαρμογή που λείπει.</item>
+        <item quantity="other">Παραλείφθηκαν %1$d εφαρμογές που λείπουν.</item>
+    </plurals>
+    <plurals name="backup_widgets_rebind">
+        <item quantity="one">%1$d γραφικό στοιχείο ενδέχεται να χρειάζεται ξανά ρύθμιση.</item>
+        <item quantity="other">%1$d γραφικά στοιχεία ενδέχεται να χρειάζονται ξανά ρύθμιση.</item>
+    </plurals>
+    <plurals name="backup_left_out">
+        <item quantity="one">Παραλείφθηκε %1$d στοιχείο για το οποίο δεν υπάρχει χώρος στο Supernova.</item>
+        <item quantity="other">Παραλείφθηκαν %1$d στοιχεία για τα οποία δεν υπάρχει χώρος στο Supernova.</item>
+    </plurals>
+    <string name="backup_export_failed">Η εξαγωγή απέτυχε: %1$s</string>
+    <string name="backup_import_failed">Η εισαγωγή απέτυχε: %1$s</string>
+    <!-- Each reason ends "Import failed: %1$s", so no capital and no full stop. -->
+    <string name="import_not_a_backup">δεν είναι αντίγραφο ασφαλείας εφαρμογής εκκίνησης</string>
+    <string name="import_nothing_to_bring">δεν υπάρχει τίποτα στο αντίγραφο ασφαλείας για μεταφορά</string>
+    <string name="import_cant_open">δεν είναι δυνατό το άνοιγμα του αρχείου· ένα αντίγραφό του στις Λήψεις ίσως ανοίξει</string>
+    <string name="import_no_layout">δεν υπάρχει διάταξη αρχικής οθόνης στο αρχείο</string>
+    <string name="import_too_many_files">πάρα πολλά αρχεία στο αντίγραφο ασφαλείας</string>
+    <string name="import_too_big">το αρχείο είναι πολύ μεγάλο για αντίγραφο ασφαλείας</string>
+    <!-- Ends any "... failed: %1$s" message the phone gives no reason for. -->
+    <string name="failure_unknown">άγνωστο σφάλμα</string>
+    <!-- Drawer tabs made from another launcher's app categories. -->
+    <string name="import_tab_contacts">Επαφές</string>
+    <string name="import_tab_internet">Διαδίκτυο</string>
+    <string name="import_tab_media">Πολυμέσα</string>
+    <string name="import_tab_utilities">Εργαλεία</string>
+    <string name="shortcut_failed">Αδυναμία εκκίνησης συντόμευσης</string>
+    <string name="shortcut_gone">Αυτή η συντόμευση δεν υπάρχει πλέον. Προσθέστε την ξανά από το %1$s.</string>
+    <string name="unable_to_launch">Αδυναμία εκκίνησης του %1$s</string>
+    <string name="grid_rows">Γραμμές</string>
+    <string name="grid_cols">Στήλες</string>
+    <string name="dock_count">Θέσεις Dock</string>
+    <string name="show_labels">Εμφάνιση ετικετών εικονιδίων</string>
+    <string name="wallpaper_scroll">Κύλιση ταπετσαρίας με τις σελίδες</string>
+    <string name="subgrid">Τοποθέτηση υποπλέγματος (μισά κελιά)</string>
+    <string name="badges">Ενδείξεις ειδοποιήσεων</string>
+    <string name="badges_need_access_summary">Πατήστε για παραχώρηση πρόσβασης, ώστε να εμφανίζονται οι ενδείξεις</string>
+    <string name="popup_needs_access_summary">Πατήστε για παραχώρηση πρόσβασης, ώστε το μενού να εμφανίζει ειδοποιήσεις</string>
+    <string name="notification_access_title">Να επιτρέπεται η πρόσβαση στις ειδοποιήσεις</string>
+    <string name="notification_access_badges">Οι ενδείξεις υπολογίζονται από τις ειδοποιήσεις σας, οπότε το Supernova χρειάζεται πρόσβαση σε αυτές. Αναγιγνώσκονται μόνο σε αυτό το τηλέφωνο.</string>
+    <string name="notification_access_popup">Το μενού παρατεταμένου πατήματος εμφανίζει τις ειδοποιήσεις μιας εφαρμογής, οπότε το Supernova χρειάζεται πρόσβαση σε αυτές. Αναγιγνώσκονται μόνο σε αυτό το τηλέφωνο.</string>
+    <string name="notification_access_media">Η κάρτα πολυμέσων δείχνει τι αναπαράγεται από τις ειδοποιήσεις σας, οπότε το Supernova χρειάζεται πρόσβαση σε αυτές. Αναγιγνώσκονται μόνο σε αυτό το τηλέφωνο.</string>
+    <string name="permission_in_app_info">Το Android δεν θα ρωτήσει ξανά. Επιτρέψτε το εδώ, στην ενότητα Δικαιώματα</string>
+    <string name="notification_access_restricted">Εάν ο διακόπτης πρόσβασης στις ειδοποιήσεις είναι απενεργοποιημένος (γκρι), το Android τον μπλοκάρει επειδή το Supernova δεν εγκαταστάθηκε από το Play Store. Ανοίξτε τις Πληροφορίες εφαρμογής, πατήστε το μενού \u22ee επάνω δεξιά, επιλέξτε «Να επιτρέπονται οι περιορισμένες ρυθμίσεις» και ανοίξτε ξανά την οθόνη πρόσβασης στις ειδοποιήσεις.</string>
+    <string name="open_settings">Άνοιγμα ρυθμίσεων</string>
+    <string name="not_now">Όχι τώρα</string>
+    <string name="continue_label">Συνέχεια</string>
+    <string name="accessibility_needed_title">Χρήση του API Προσβασιμότητας;</string>
+    <string name="accessibility_needed_message">Το Supernova χρησιμοποιεί το API Προσβασιμότητας του Android μόνο για να κλειδώνει την οθόνη, να ανοίγει τις Πρόσφατες εφαρμογές και να ανοίγει τις Γρήγορες ρυθμίσεις όταν χρησιμοποιείτε μια χειρονομία που έχει οριστεί για κάποια από αυτές.\n\nΔεν διαβάζει τι υπάρχει στην οθόνη ούτε τι πληκτρολογείτε, και δεν συλλέγει δεδομένα. Το Supernova δεν έχει πρόσβαση στο διαδίκτυο, οπότε τίποτα δεν φεύγει από αυτό το τηλέφωνο.\n\nΕάν συμφωνείτε, ενεργοποιήστε το Supernova στην επόμενη οθόνη. Μπορείτε να το απενεργοποιήσετε εκεί ανά πάσα στιγμή.</string>
+    <string name="accessibility_agree">Συμφωνώ</string>
+    <string name="accessibility_decline">Απόρριψη</string>
+    <string name="gestures_need_accessibility">Απαιτείται η υπηρεσία προσβασιμότητας</string>
+    <string name="gestures_need_accessibility_summary">Ορισμένες χειρονομίες απαιτούν την ενεργοποίησή της. Πατήστε για ενεργοποίηση</string>
+    <string name="device_admin_confirm_title">Κλείδωμα με διαχειριστή συσκευής;</string>
+    <string name="device_admin_inactive">Ο διαχειριστής συσκευής είναι ανενεργός</string>
+    <string name="device_admin_inactive_summary">Το κλείδωμα οθόνης δεν λειτουργεί μέχρι να ενεργοποιηθεί. Πατήστε για ενεργοποίηση</string>
+    <string name="icon_pack">Πακέτο εικονιδίων</string>
+    <string name="scroll_effect">Εφέ κύλισης σελίδας</string>
+    <string name="icon_shape">Σχήμα εικονιδίων</string>
+    <string name="reset_custom_icons">Επαναφορά προσαρμοσμένων εικονιδίων</string>
+    <!-- Under Reset custom icons: no custom icons are set. -->
+    <string name="reset_custom_icons_none">Δεν έχουν οριστεί</string>
+    <string name="reset_custom_icons_none_toast">Καμία εφαρμογή, φάκελος ή συντόμευση δεν έχει προσαρμοσμένο εικονίδιο</string>
+    <string name="reset_custom_icons_message">Τα εικονίδια που αλλάξατε στις επιλεγμένες ομάδες επιστρέφουν στα προεπιλεγμένα, διατηρώντας το σχήμα ή το στυλ που έχει επιλεγεί για αυτά. Τα ονόματα, οι κρυφές ετικέτες, οι ενέργειες σύρσης και τα μεγέθη εικονιδίων παραμένουν.</string>
+    <string name="reset_custom_icons_apps">Εφαρμογές συρταριού</string>
+    <string name="reset_custom_icons_placed_apps">Εφαρμογές στην αρχική οθόνη</string>
+    <string name="reset_custom_icons_folders">Φάκελοι και καρτέλες</string>
+    <string name="reset_custom_icons_shortcuts">Συντομεύσεις και επαφές</string>
+    <string name="reset_hidden_labels">Επαναφορά κρυφών ετικετών</string>
+    <!-- Under Reset hidden labels: no labels are hidden. -->
+    <string name="reset_hidden_labels_none">Καμία κρυφή</string>
+    <string name="reset_hidden_labels_empty">Καμία εφαρμογή, φάκελος ή συντόμευση δεν έχει κρυφή ετικέτα</string>
+    <string name="reset_hidden_labels_confirm">Κάθε εφαρμογή, φάκελος και συντόμευση της οποίας αποκρύψατε την ετικέτα θα την εμφανίζει ξανά. Τα ονόματα, τα εικονίδια και οι ενέργειες σύρσης παραμένουν.</string>
+    <plurals name="custom_icon_apps">
+        <item quantity="one">%d εφαρμογή</item>
+        <item quantity="other">%d εφαρμογές</item>
+    </plurals>
+    <plurals name="custom_icon_folders">
+        <item quantity="one">%d φάκελος</item>
+        <item quantity="other">%d φάκελοι</item>
+    </plurals>
+    <plurals name="custom_icon_shortcuts">
+        <item quantity="one">%d συντόμευση</item>
+        <item quantity="other">%d συντομεύσεις</item>
+    </plurals>
+    <string name="gestures">Χειρονομίες</string>
+    <string name="accessibility_description">Επιτρέπει στο Supernova να κλειδώνει την οθόνη, να ανοίγει τις Πρόσφατες εφαρμογές και τις Γρήγορες ρυθμίσεις μέσω των χειρονομιών σας. Δεν διαβάζει την οθόνη ούτε συλλέγει δεδομένα. Προαιρετικό.</string>
+    <string name="hidden_apps">Κρυφές εφαρμογές</string>
+    <string name="drawer_groups">Ομάδες συρταριού</string>
+    <string name="drawer_style">Στυλ συρταριού</string>
+    <string name="style_vertical_grid">Κατακόρυφο πλέγμα</string>
+    <string name="style_paged_grid">Οριζόντιες σελίδες</string>
+    <string name="style_vertical_list">Λίστα</string>
+    <string name="drawer_columns_auto">Αυτόματο</string>
+    <string name="drawer_grid">Πλέγμα συρταριού</string>
+    <string name="drawer_grid_value">%1$s × %2$s</string>
+    <string name="drawer_grid_rows_note">Οι γραμμές μοιράζονται το ύψος του συρταριού· το Αυτόματο κρατά τις γραμμές κοντά</string>
+    <string name="drawer_grid_value_land">%1$s, οριζόντια %2$s</string>
+    <string name="drawer_grid_land_note">Σε οριζόντιο προσανατολισμό, το Αυτόματο χρησιμοποιεί το κατακόρυφο πλέγμα διευρυμένο ώστε να χωράει</string>
+    <string name="grid_portrait">Κατακόρυφο</string>
+    <string name="grid_landscape">Οριζόντιο</string>
+    <string name="drawer_auto_keyboard">Εμφάνιση πληκτρολογίου κατά το άνοιγμα</string>
+    <string name="drawer_swipe_indicator">Ένδειξη σύρσης</string>
+    <string name="drawer_swipe_indicator_summary">Τοποθέτηση ενός μικρού βέλους πάνω από το Dock</string>
+    <string name="drawer_swipe_haptic">Απτική ανάδραση</string>
+    <string name="drawer_swipe_haptic_summary">Δόνηση όταν η σύρση προς τα πάνω αρχίζει να ανοίγει το συρτάρι</string>
+    <string name="drawer_tab_bar">Θέση γραμμής καρτελών</string>
+    <!-- Where the drawer's tab bar or search bar goes; Hidden shows none. -->
+    <string name="tab_bar_top">Επάνω</string>
+    <string name="tab_bar_bottom">Κάτω</string>
+    <string name="tab_bar_none">Κρυφή</string>
+    <string name="drawer_tab_bar_hidden_note">Κρυφή — το συρτάρι εμφανίζει όλες τις εφαρμογές</string>
+    <string name="drawer_tab_bar_no_tabs">%1$s · προσθέστε καρτέλες στις Ομάδες συρταριού</string>
+    <string name="drawer_frequent_row">Επάνω σειρά</string>
+    <string name="drawer_frequent_row_summary">Μια σειρά εφαρμογών πάνω από τη λίστα εφαρμογών</string>
+    <string name="drawer_sort_buttons">Κουμπιά ταξινόμησης</string>
+    <string name="drawer_sort_buttons_summary">Αλλαγή της σειράς από το επάνω μέρος της λίστας εφαρμογών</string>
+    <string name="drawer_sort_apps_desc">Σειρά εφαρμογών: %1$s</string>
+    <string name="drawer_remember_position">Απομνημόνευση θέσης</string>
+    <string name="drawer_auto_close">Αυτόματο κλείσιμο</string>
+    <string name="drawer_folders_first">Εμφάνιση φακέλων πρώτα</string>
+    <string name="smart_folders">Έξυπνοι φάκελοι</string>
+    <string name="smart_folders_summary">Ομαδοποιεί τις εφαρμογές σε φακέλους ανά κατηγορία</string>
+    <!-- The smart folders' names, one for each category of app. Travel holds maps apps. -->
+    <string name="category_games">Παιχνίδια</string>
+    <string name="category_entertainment">Ψυχαγωγία</string>
+    <string name="category_image">Φωτογραφίες</string>
+    <string name="category_social">Κοινωνικά</string>
+    <string name="category_news">Ειδήσεις</string>
+    <string name="category_maps">Ταξίδια</string>
+    <string name="category_productivity">Παραγωγικότητα</string>
+    <string name="category_finance">Οικονομικά</string>
+    <string name="drawer_icon_scale">Μέγεθος εικονιδίων</string>
+    <string name="drawer_bg_opacity">Αδιαφάνεια φόντου</string>
+    <string name="drawer_bg_blur">Θόλωμα φόντου</string>
+    <string name="drawer_fast_scroller">Γρήγορη κύλιση</string>
+    <string name="drawer_labels">Ετικέτες εικονιδίων</string>
+    <string name="drawer_sort">Σειρά ταξινόμησης</string>
+    <!-- The app drawer's sort orders. -->
+    <string name="sort_alpha">Αλφαβητική</string>
+    <string name="sort_alpha_reverse">Αντίστροφη αλφαβητική</string>
+    <string name="sort_install">Πιο πρόσφατες εγκαταστάσεις</string>
+    <string name="sort_most_used">Πιο συχνά ανοιγμένες</string>
+    <string name="sort_recently_used">Πρόσφατα χρησιμοποιημένες</string>
+    <string name="drawer_work_tab">Ξεχωριστή καρτέλα Εργασίας</string>
+    <string name="drawer_default_tab">Προεπιλεγμένη καρτέλα</string>
+    <string name="drawer_hide_all_tab">Απόκρυψη της καρτέλας «Όλες»</string>
+    <string name="edit">Επεξεργασία</string>
+    <string name="hide_label">Απόκρυψη ετικέτας</string>
+    <string name="change_icon">Αλλαγή εικονιδίου</string>
+    <string name="select_apps">Επιλογή εφαρμογών</string>
+    <string name="checklist_hide_placed">Απόκρυψη εφαρμογών σε άλλες ομάδες</string>
+    <string name="drawer_tab_empty">Δεν υπάρχουν ακόμα εφαρμογές σε αυτή την καρτέλα</string>
+    <string name="sort">Ταξινόμηση</string>
+    <string name="move_to_drawer">Μετακίνηση στο συρτάρι</string>
+    <string name="move_to_drawer_as_folder">Φάκελος συρταριού</string>
+    <string name="move_to_drawer_tab">Νέα καρτέλα</string>
+    <!-- Before a list of the drawer's tabs to choose from. -->
+    <string name="move_to_drawer_put_in">Τοποθέτηση σε</string>
+    <string name="move_to_drawer_tab_hint">Οι εφαρμογές του αποκτούν τη δική τους καρτέλα, με όνομα «%1$s».</string>
+    <!-- Button that confirms Move to drawer. -->
+    <string name="move">Μετακίνηση</string>
+    <plurals name="move_to_drawer_summary">
+        <item quantity="one">«%1$s» · %2$d εφαρμογή</item>
+        <item quantity="other">«%1$s» · %2$d εφαρμογές</item>
+    </plurals>
+    <plurals name="move_to_drawer_stays">
+        <item quantity="one">%d συντόμευση δεν μπορεί να μπει στο συρτάρι, οπότε παραμένει στην Αρχική οθόνη.</item>
+        <item quantity="other">%d συντομεύσεις δεν μπορούν να μπουν στο συρτάρι, οπότε παραμένουν στην Αρχική οθόνη.</item>
+    </plurals>
+    <string name="moved_to_drawer">Μετακινήθηκε στο συρτάρι</string>
+    <plurals name="moved_to_drawer_left_behind">
+        <item quantity="one">Μετακινήθηκε στο συρτάρι. %d συντόμευση έμεινε στην Αρχική οθόνη</item>
+        <item quantity="other">Μετακινήθηκε στο συρτάρι. %d συντομεύσεις έμειναν στην Αρχική οθόνη</item>
+    </plurals>
+    <!-- Switch: cuts the icon to the icon shape. -->
+    <string name="reshape">Αναδιαμόρφωση</string>
+    <string name="reshape_summary">Προσαρμογή του εικονιδίου στο σχήμα εικονιδίων</string>
+    <string name="folder_menu">Επιλογές φακέλου</string>
+    <string name="reset">Επαναφορά</string>
+    <string name="pick_icon">Επιλογή εικονιδίου</string>
+    <string name="no_icons_in_pack">Δεν βρέθηκαν εικονίδια σε αυτό το πακέτο</string>
+    <string name="search_icons_hint">Αναζήτηση εικονιδίων</string>
+    <string name="option_default">Προεπιλογή</string>
+    <string name="folder_shape_match_icons">Ίδιο με τα εικονίδια</string>
+    <!-- A choice that picks nothing. -->
+    <string name="option_none">Κανένα</string>
+    <!-- The drawer's tabs: every app, work profile apps, and private space apps. -->
+    <string name="drawer_all">Όλες</string>
+    <string name="drawer_work">Εργασία</string>
+    <string name="drawer_private">Ιδιωτικός χώρος</string>
+    <!-- Private space is locked or unlocked; below, the buttons that do it. -->
+    <string name="private_space_locked">Κλειδωμένο</string>
+    <string name="private_space_unlocked">Ξεκλείδωτο</string>
+    <string name="private_space_lock">Κλείδωμα</string>
+    <string name="private_space_unlock">Ξεκλείδωμα</string>
+    <string name="private_space_install">Εγκατάσταση</string>
+    <string name="private_space_settings">Ρυθμίσεις</string>
+    <!-- The Work tab while the work profile is paused, and its pause button. -->
+    <string name="work_apps_paused_title">Οι εφαρμογές εργασίας είναι σε παύση</string>
+    <string name="work_apps_paused_body">Οι εφαρμογές εργασίας σας δεν μπορούν να σας στέλνουν ειδοποιήσεις, να καταναλώνουν μπαταρία ή να έχουν πρόσβαση στην τοποθεσία σας</string>
+    <string name="work_apps_turn_on">Ενεργοποίηση εφαρμογών εργασίας</string>
+    <string name="work_apps_turn_off">Απενεργοποίηση εφαρμογών εργασίας</string>
+    <!-- The Private space action's card (#75): its menu rows and the toast
+         when the phone has no private space to open. -->
+    <string name="private_space_install_apps">Εγκατάσταση εφαρμογών</string>
+    <string name="private_space_open_settings">Ρυθμίσεις ιδιωτικού χώρου</string>
+    <string name="private_space_missing">Δεν υπάρχει ιδιωτικός χώρος σε αυτό το τηλέφωνο</string>
+    <string name="group_name">Όνομα ομάδας</string>
+    <string name="edit_group_apps">Επιλογή εφαρμογών</string>
+    <string name="hide_app">Απόκρυψη από το συρτάρι</string>
+    <string name="unhide_app">Επανεμφάνιση</string>
+    <string name="set_swipe_up_action">Ορισμός ενέργειας σύρσης προς τα πάνω</string>
+    <!-- What a swipe on an icon does: nothing. -->
+    <string name="swipe_none">Καμία</string>
+    <string name="swipe_up_title">Σύρση προς τα πάνω</string>
+    <string name="swipe_down_title">Σύρση προς τα κάτω</string>
+    <string name="swipe_to_open_folder">Σύρση για άνοιγμα φακέλου</string>
+    <string name="swipe_to_open_folder_summary">Το πάτημα ανοίγει την πρώτη εφαρμογή, η σύρση προς τα πάνω ανοίγει τον φάκελο</string>
+    <string name="open_folder">Άνοιγμα φακέλου</string>
+    <string name="set_swipe_down_action">Ορισμός ενέργειας σύρσης προς τα κάτω</string>
+    <string name="icon_row">Εικονίδιο</string>
+    <string name="icon_photo">Φωτογραφία</string>
+    <!-- The icon picker's source listing every installed app's own icon. -->
+    <string name="icon_source_apps">Εικονίδια εφαρμογών</string>
+    <string name="photo_from_gallery">Φωτογραφία από τη συλλογή</string>
+    <string name="photo_from_files">Φωτογραφία από αρχεία</string>
+    <string name="photo_load_failed">Δεν ήταν δυνατή η φόρτωση αυτής της εικόνας</string>
+    <string name="icon_pack_system">Προεπιλογή συστήματος</string>
+    <string name="icon_pack_none_installed">Δεν υπάρχουν εγκατεστημένα πακέτα εικονιδίων</string>
+    <string name="icon_pack_apply">Εφαρμογή</string>
+    <string name="icon_pack_apply_confirm">Χρήση του %1$s για τα εικονίδια εφαρμογών;</string>
+    <string name="icon_pack_applied">Το %1$s εφαρμόστηκε</string>
+    <string name="icon_pack_apply_unknown">Αυτό το πακέτο εικονιδίων δεν είναι εγκατεστημένο</string>
+    <string name="app_icon">Εικονίδιο εφαρμογής</string>
+
+    <string name="label_size">Μέγεθος ετικέτας</string>
+    <string name="label_size_value">%1$d sp</string>
+    <string name="label_color">Χρώμα ετικέτας</string>
+    <string name="style_home_label_color">Χρώμα ετικετών αρχικής οθόνης</string>
+    <string name="label_shadow">Σκιά ετικέτας</string>
+    <string name="icon_shadow">Σκιά εικονιδίου</string>
+    <string name="icon_glass">Γυάλινο φόντο</string>
+    <!-- Kinds of glass behind an icon. Clear is see-through glass, not the verb. -->
+    <string name="icon_glass_frosted">Αμμοβολή (Frosted)</string>
+    <string name="icon_glass_clear">Διάφανο</string>
+    <string name="icon_glass_smoked">Φιμέ</string>
+    <string name="glass_frost">Θάμπωμα</string>
+    <string name="glass_tint">Χρώμα απόχρωσης</string>
+    <string name="folder_glass_blur">Θόλωμα φόντου</string>
+    <string name="folder_glass_blur_note">Θολώνει την ταπετσαρία και τα εικονίδια πίσω από το παράθυρο</string>
+    <string name="icon_swipe_indicator">Σήμανση εικονιδίων με ενέργειες σύρσης</string>
+    <string name="badge_style">Στυλ ένδειξης</string>
+    <!-- A badge is the mark on an icon whose app has notifications. Dots has no number,
+         Numeric dots has one, Dynamic badges shows the notification's icon. -->
+    <string name="badge_style_dots">Κουκκίδες</string>
+    <string name="badge_style_numeric">Αριθμητικές κουκκίδες</string>
+    <string name="badge_style_dynamic">Δυναμικές ενδείξεις</string>
+    <string name="badged_apps">Εφαρμογές με ένδειξη</string>
+    <string name="badged_apps_all">Όλες οι εφαρμογές</string>
+    <string name="badge_color">Χρώμα ένδειξης</string>
+    <string name="badge_color_icon">Ίδιο με το εικονίδιο εφαρμογής</string>
+    <string name="badge_text_color">Χρώμα αριθμού</string>
+    <string name="badge_corner_radius">Ακτίνα γωνίας</string>
+    <string name="badge_outline">Περίγραμμα</string>
+    <string name="badge_position">Θέση ένδειξης</string>
+    <string name="badge_on_corner">Ένδειξη στη γωνία</string>
+    <string name="badge_on_corner_summary">Κατά το ήμισυ έξω από το εικονίδιο, ώστε να το καλύπτει λιγότερο</string>
+    <string name="badge_size">Μέγεθος ένδειξης</string>
+    <string name="badge_test">Δοκιμή ένδειξης ειδοποίησης</string>
+    <string name="badge_test_summary">Αποστολή ειδοποίησης για εμφάνιση ένδειξης στο εικονίδιο Ρυθμίσεων</string>
+    <string name="badge_test_channel">Δοκιμαστικές ειδοποιήσεις</string>
+    <string name="badge_test_title">Δοκιμαστική ειδοποίηση</string>
+    <string name="badge_test_text">Οι Ρυθμίσεις του Supernova έχουν πλέον ένδειξη. Πατήστε για εκκαθάριση.</string>
+    <string name="badge_test_blocked">Το Supernova δεν επιτρέπεται να στέλνει ειδοποιήσεις</string>
+    <string name="shortcut_unusable">Αυτή η συντόμευση δεν μπόρεσε να χρησιμοποιηθεί</string>
+    <string name="pos_top_right">Επάνω δεξιά</string>
+    <string name="pos_top_left">Επάνω αριστερά</string>
+    <string name="pos_bottom_right">Κάτω δεξιά</string>
+    <string name="pos_bottom_left">Κάτω αριστερά</string>
+    <string name="folder_preview_style">Προεπισκόπηση φακέλου</string>
+    <!-- How a folder's icon arranges the apps in it. -->
+    <string name="preview_grid">Πλέγμα</string>
+    <string name="preview_stack">Στοίβα</string>
+    <string name="preview_fan">Βεντάλια</string>
+    <string name="preview_line">Γραμμή</string>
+    <string name="preview_radial">Δακτύλιος</string>
+    <string name="preview_radial_dense">Πυκνός δακτύλιος</string>
+    <string name="preview_grid_3x3">Πλέγμα 3 × 3</string>
+    <string name="folder_mode">Στυλ ανοίγματος φακέλου</string>
+    <!-- How a folder opens: as a small window or on the full screen. -->
+    <string name="folder_mode_window">Παράθυρο</string>
+    <string name="folder_mode_immersive">Πλήρης οθόνη</string>
+    <string name="folder_scroll">Κύλιση φακέλου</string>
+    <string name="folder_scroll_vertical">Κατακόρυφη</string>
+    <string name="folder_scroll_horizontal">Οριζόντιες σελίδες</string>
+    <string name="folder_icon_appearance">Εμφάνιση εικονιδίου φακέλου</string>
+    <string name="folder_icon_shape">Σχήμα φόντου</string>
+    <string name="folder_icon_outline">Περίγραμμα έμφασης</string>
+    <string name="folder_match_window_color">Ταίριασμα με το χρώμα παραθύρου φακέλου</string>
+    <string name="folder_plate_color">Χρώμα</string>
+    <string name="folder_columns">Στήλες</string>
+    <string name="folder_columns_auto">Αυτόματο</string>
+    <string name="folder_labels">Ετικέτες εικονιδίων</string>
+    <string name="folder_close_on_launch">Κλείσιμο μετά την εκκίνηση</string>
+    <string name="color_default">Προεπιλογή</string>
+    <string name="color_white">Λευκό</string>
+    <string name="color_black">Μαύρο</string>
+    <string name="color_red">Κόκκινο</string>
+    <string name="color_orange">Πορτοκαλί</string>
+    <string name="color_yellow">Κίτρινο</string>
+    <string name="color_green">Πράσινο</string>
+    <string name="color_cyan">Κυανό</string>
+    <string name="color_blue">Μπλε</string>
+    <string name="color_purple">Μοβ</string>
+    <string name="settings_section_home">Αρχική οθόνη</string>
+    <string name="settings_section_dock">Dock</string>
+    <string name="settings_section_drawer">Συρτάρι εφαρμογών</string>
+    <string name="settings_section_folders">Φάκελοι</string>
+    <string name="settings_section_icons">Εικονίδια &amp; ετικέτες</string>
+    <string name="theme_mode">Θέμα</string>
+    <string name="theme_system">Ακολούθηση συστήματος</string>
+    <string name="theme_light">Φωτεινό</string>
+    <string name="theme_dark">Σκοτεινό</string>
+    <string name="accent_color">Χρώμα έμφασης</string>
+    <string name="accent_blue">Μπλε</string>
+    <string name="accent_indigo">Λουλακί</string>
+    <string name="accent_purple">Μοβ</string>
+    <string name="accent_pink">Ροζ</string>
+    <string name="accent_red">Κόκκινο</string>
+    <string name="accent_orange">Πορτοκαλί</string>
+    <string name="accent_amber">Κεχριμπαρί</string>
+    <string name="accent_green">Πράσινο</string>
+    <string name="accent_teal">Γαλαζοπράσινο</string>
+    <string name="accent_cyan">Κυανό</string>
+    <string name="folder_desc">Φάκελος: %1$s</string>
+    <string name="page_desc">Σελίδα %1$d από %2$d</string>
+    <string name="auto_backups">Αυτόματα αντίγραφα ασφαλείας</string>
+    <string name="no_auto_backups">Δεν υπάρχουν ακόμα αυτόματα αντίγραφα ασφαλείας</string>
+    <string name="auto_backups_latest">Τελευταίο %1$s</string>
+    <string name="restore_backup_q">Επαναφορά αυτού του αντιγράφου ασφαλείας;</string>
+    <string name="import_confirm_own">Αυτό αντικαθιστά την αρχική οθόνη και όλες τις ρυθμίσεις σας με εκείνες του αντιγράφου ασφαλείας. Η τρέχουσα διάταξή σας αποθηκεύεται πρώτα στα Αυτόματα αντίγραφα ασφαλείας.</string>
+    <string name="import_confirm_other">Αυτό αντικαθιστά την αρχική σας οθόνη με τη διάταξη από αντίγραφο ασφαλείας άλλης εφαρμογής εκκίνησης. Οι υπόλοιπες ρυθμίσεις σας παραμένουν. Η τρέχουσα διάταξή σας αποθηκεύεται πρώτα στα Αυτόματα αντίγραφα ασφαλείας.</string>
+    <string name="restore">Επαναφορά</string>
+    <string name="settings_section_backup">Αντίγραφα ασφαλείας</string>
+    <string name="back">Πίσω</string>
+
+    <string name="gesture_swipe_up">Σύρση προς τα πάνω</string>
+    <string name="gesture_swipe_down">Σύρση προς τα κάτω</string>
+    <string name="gesture_double_tap">Διπλό πάτημα</string>
+    <string name="gesture_pinch_in">Τσίμπημα προς τα μέσα</string>
+    <string name="gesture_pinch_out">Άνοιγμα δαχτύλων</string>
+    <string name="gesture_two_finger_swipe_up">Σύρση προς τα πάνω με δύο δάχτυλα</string>
+    <string name="gesture_two_finger_swipe_down">Σύρση προς τα κάτω με δύο δάχτυλα</string>
+
+    <string name="action_none">Καμία</string>
+    <string name="action_open_drawer">Άνοιγμα συρταριού εφαρμογών</string>
+    <string name="action_expand_notifications">Ανάπτυξη ειδοποιήσεων</string>
+    <string name="action_open_settings">Άνοιγμα ρυθμίσεων εφαρμογής εκκίνησης</string>
+    <string name="action_lock_screen">Κλείδωμα οθόνης</string>
+    <string name="action_default_page">Μετάβαση στην αρχική σελίδα</string>
+    <string name="action_open_search">Άνοιγμα αναζήτησης</string>
+    <string name="action_recents">Πρόσφατες εφαρμογές</string>
+    <string name="action_quick_settings">Γρήγορες ρυθμίσεις</string>
+    <string name="action_assistant">Βοηθός</string>
+    <string name="action_launch_app">Εκκίνηση εφαρμογής</string>
+    <string name="action_launch_shortcut">Εκκίνηση συντόμευσης</string>
+    <string name="action_first_item_in_folder">Πρώτο στοιχείο στον φάκελο</string>
+    <string name="assistant_unavailable">Δεν υπάρχει διαθέσιμη εφαρμογή βοηθού</string>
+
+    <string name="shape_system">Προεπιλογή συστήματος</string>
+    <!-- Icon shapes, named for what they look like. -->
+    <string name="shape_circle">Κύκλος</string>
+    <string name="shape_squircle">Υπερέλλειψη (Squircle)</string>
+    <string name="shape_rounded_square">Στρογγυλεμένο τετράγωνο</string>
+    <string name="shape_square">Τετράγωνο</string>
+    <string name="shape_teardrop">Σταγόνα</string>
+    <string name="shape_hexagon">Εξάγωνο</string>
+    <string name="shape_pebble">Βότσαλο</string>
+    <string name="shape_vessel">Δοχείο</string>
+    <string name="shape_pentagon">Πεντάγωνο</string>
+    <string name="shape_hexagon_rounded">Στρογγυλεμένο εξάγωνο</string>
+    <string name="shape_heptagon">Επτάγωνο</string>
+    <string name="shape_octagon">Οκτάγωνο</string>
+    <string name="shape_crop">Περικοπή</string>
+    <string name="shape_flower">Λουλούδι</string>
+    <string name="shape_platform">Πλατφόρμα</string>
+    <string name="shape_custom">Προσαρμοσμένο</string>
+    <string name="custom_shape_title">Προσαρμοσμένο σχήμα</string>
+    <string name="corner_top_left">Επάνω αριστερά</string>
+    <string name="corner_top_right">Επάνω δεξιά</string>
+    <string name="corner_bottom_left">Κάτω αριστερά</string>
+    <string name="corner_bottom_right">Κάτω δεξιά</string>
+    <!-- How a corner of a custom icon shape is cut. -->
+    <string name="corner_round">Στρογγυλεμένη</string>
+    <string name="corner_squircle">Υπερέλλειψη</string>
+    <string name="corner_cut">Κομμένη</string>
+    <string name="dock_bg_behind_nav">Σχεδίαση πίσω από τη γραμμή πλοήγησης</string>
+    <string name="dock_bg_padding">Εσοχή φόντου από τις άκρες</string>
+    <string name="folder_shadow">Σκιά παραθύρου</string>
+    <string name="drawer_infinite_scroll">Ατέρμονη κύλιση</string>
+    <string name="drawer_page_effect">Εφέ μετάβασης σελίδας</string>
+    <string name="drawer_transition">Κίνηση μετάβασης</string>
+    <!-- How the app drawer opens. -->
+    <string name="transition_slide_up">Ολίσθηση προς τα πάνω</string>
+    <string name="transition_zoom">Ζουμ</string>
+    <string name="transition_fade">Σβήσιμο</string>
+    <string name="popup_card_bg">Ομαδοποίηση συντομεύσεων σε κάρτα</string>
+    <string name="popup_group_shortcuts">Οπτική ομαδοποίηση συντομεύσεων</string>
+    <string name="popup_action_icons">Ενέργειες ως εικονίδια</string>
+    <string name="popup_action_icons_summary">Οι ενέργειες μενού σε μία σειρά εικονιδίων</string>
+    <string name="popup_group_shortcuts_summary">Συντομεύσεις και ειδοποιήσεις στα δικά τους πλακίδια</string>
+    <string name="popup_style">Στυλ μενού παρατεταμένου πατήματος</string>
+    <!-- Looks of the long-press menu. Android 12 is the Android version. -->
+    <string name="popup_style_block">Μπλοκ</string>
+    <string name="popup_style_pills">Κάψουλες</string>
+    <string name="popup_style_android12">Android 12</string>
+    <string name="folder_show_name">Εμφάνιση ονόματος φακέλου</string>
+    <string name="folder_show_count">Εμφάνιση πλήθους εφαρμογών</string>
+    <string name="folder_window_radius">Ακτίνα γωνίας παραθύρου</string>
+    <string name="drawer_bar_filled">Γεμάτο φόντο</string>
+    <string name="drawer_search_bar">Γραμμή αναζήτησης συρταριού</string>
+    <string name="drawer_scrubber_color">Χρώμα γρήγορης κύλισης</string>
+    <!-- Keeps a sideways swipe from changing the tab. -->
+    <string name="drawer_isolate_tabs">Απομόνωση καρτελών</string>
+    <string name="drawer_isolate_tabs_summary">Αποτροπή αλλαγής καρτελών κατά την πλάγια σύρση</string>
+    <string name="drawer_tabs_loop">Κυκλική εναλλαγή καρτελών</string>
+    <string name="drawer_tabs_loop_summary">Σύρση από την τελευταία καρτέλα στην πρώτη</string>
+    <string name="drawer_tab_style">Τύπος καρτέλας</string>
+    <string name="tab_style_classic">Κλασικό</string>
+    <string name="tab_style_bubble">Φούσκα</string>
+    <string name="drawer_tab_content">Περιεχόμενο καρτέλας</string>
+    <string name="tab_content_label">Ετικέτα</string>
+    <string name="tab_content_icon">Εικονίδιο</string>
+    <string name="tab_content_both">Ετικέτα και εικονίδιο</string>
+    <string name="drawer_tab_align">Στοίχιση καρτελών</string>
+    <string name="tab_align_start">Αριστερά</string>
+    <string name="tab_align_center">Κέντρο</string>
+    <string name="group_keep_in_main">Διατήρηση εφαρμογών στην κύρια καρτέλα</string>
+    <string name="group_keep_in_main_summary">Οι εφαρμογές της παραμένουν επίσης στην κύρια καρτέλα</string>
+    <!-- Goes after other details of a group, so no capital: "5 apps · kept in main tab". -->
+    <string name="group_kept_in_main">διατηρούνται στην κύρια καρτέλα</string>
+    <!-- The Drawer groups page: its list, a group's own page, and the New
+         tab / New folder sheet. -->
+    <plurals name="group_apps_count">
+        <item quantity="one">%d εφαρμογή</item>
+        <item quantity="other">%d εφαρμογές</item>
+    </plurals>
+    <plurals name="group_folders_count">
+        <item quantity="one">%d φάκελος</item>
+        <item quantity="other">%d φάκελοι</item>
+    </plurals>
+    <plurals name="group_tabs_count">
+        <item quantity="one">%d καρτέλα</item>
+        <item quantity="other">%d καρτέλες</item>
+    </plurals>
+    <string name="move_up">Μετακίνηση πάνω</string>
+    <string name="move_down">Μετακίνηση κάτω</string>
+    <!-- Tags on a group in the list: the default tab, and a smart folder. -->
+    <string name="group_default_tag">Προεπιλογή</string>
+    <string name="group_smart_tag">Έξυπνη</string>
+    <string name="group_tab_hint">Σύρετε μια γραμμή για να ορίσετε τη σειρά στη γραμμή καρτελών.</string>
+    <string name="group_folder_hint">Οι φάκελοι βρίσκονται στη λίστα εφαρμογών με αυτή τη σειρά. Σύρετε έναν επάνω στις Καρτέλες για να τον κάνετε καρτέλα.</string>
+    <string name="group_tab_bar_hidden">Η γραμμή καρτελών είναι κρυφή, οπότε οι καρτέλες δεν εμφανίζονται στο συρτάρι. Ορίστε τη Θέση γραμμής καρτελών στη σελίδα Συρτάρι εφαρμογών για να τις επαναφέρετε.</string>
+    <string name="groups_intro">Ταξινομήστε το συρτάρι εφαρμογών όπως θέλετε. Μια ομάδα είναι ένα σύνολο εφαρμογών που εμφανίζεται ως καρτέλα ή ως φάκελος.</string>
+    <string name="groups_tabs_blurb">Σελίδες του συρταριού μεταξύ των οποίων κάνετε σύρση, όπως Παιχνίδια ή Ταξίδια.</string>
+    <string name="groups_folders_blurb">Σχετικές εφαρμογές συγκεντρωμένες σε ένα πλακίδιο στη λίστα εφαρμογών.</string>
+    <string name="group_show_as">Εμφάνιση ως</string>
+    <string name="group_type_tab">Καρτέλα</string>
+    <string name="group_type_tab_hint">Βρίσκεται στη γραμμή καρτελών του συρταριού.</string>
+    <string name="group_type_folder_hint">Βρίσκεται στη λίστα εφαρμογών ως ένα πλακίδιο.</string>
+    <string name="group_folder_icon">Εικονίδιο φακέλου</string>
+    <string name="group_tab_icon">Εικονίδιο καρτέλας</string>
+    <string name="group_folder_icon_change">Αλλαγή</string>
+    <string name="group_put_in">Τοποθέτηση σε</string>
+    <string name="group_put_in_nowhere">Καμία καρτέλα ή φάκελο</string>
+    <!-- %1$s is a list of the tabs and folders this folder is in. -->
+    <string name="group_folder_in">Φάκελος σε %1$s</string>
+    <string name="group_more_apps">+%d</string>
+    <string name="group_default_tab_summary">Το συρτάρι ανοίγει σε αυτή την καρτέλα</string>
+    <string name="delete_tab">Διαγραφή καρτέλας</string>
+    <string name="delete_folder_group">Διαγραφή φακέλου</string>
+    <string name="group_deleted">Το %1$s διαγράφηκε</string>
+    <string name="group_name_required">Εισαγάγετε ένα όνομα</string>
+    <string name="new_tab">Νέα καρτέλα</string>
+    <string name="group_settings">Ρυθμίσεις ομάδας</string>
+    <string name="show_hidden_apps">Εμφάνιση κρυφών εφαρμογών</string>
+    <string name="hide_hidden_apps">Απόκρυψη κρυφών εφαρμογών ξανά</string>
+    <string name="app_hidden">Η εφαρμογή %1$s αποκρύφθηκε από το συρτάρι</string>
+    <string name="hide_apps">Απόκρυψη εφαρμογών</string>
+    <string name="new_folder_group">Νέος φάκελος</string>
+    <string name="group_tabs_header">Καρτέλες</string>
+    <string name="group_folders_header">Φάκελοι</string>
+    <string name="group_empty">Κενό</string>
+    <string name="picker_tab_apps">Εφαρμογές</string>
+    <string name="swipe_down_haptic">Απτική ανάδραση στη σύρση προς τα κάτω</string>
+    <string name="swipe_down_haptic_summary">Ένα ελαφρύ χτύπημα καθώς η σύρση προς τα κάτω ανοίγει τις ειδοποιήσεις</string>
+    <string name="picker_tab_shortcuts">Συντομεύσεις</string>
+    <string name="search_folders">Αναζήτηση φακέλων</string>
+    <string name="theme_schedule">Χρονοδιάγραμμα</string>
+    <string name="theme_auto">Αυτόματο (δύση έως ανατολή ηλίου)</string>
+    <string name="theme_schedule_times">Χρονοδιάγραμμα σκοτεινής λειτουργίας</string>
+    <string name="theme_schedule_range">%1$s \u2013 %2$s</string>
+    <string name="theme_schedule_from">Σκοτεινό από</string>
+    <string name="theme_schedule_until">Σκοτεινό έως</string>
+    <string name="themed_icons_autogen">Δημιουργία θεματικών εικονιδίων που λείπουν</string>
+    <string name="search_window_mode">Στυλ παραθύρου αναζήτησης</string>
+    <!-- How search opens: on the whole screen, or in a window. -->
+    <string name="search_window_immersive">Πλήρης οθόνη</string>
+    <string name="search_window_window">Παράθυρο</string>
+    <string name="search_apps_one_row">Περιορισμός εφαρμογών σε μία σειρά</string>
+    <string name="search_apps_one_row_summary">Αποτελέσματα εφαρμογών σε μία σειρά με πλάγια κύλιση</string>
+    <!-- Buttons: call or message a contact. -->
+    <string name="contact_call">Κλήση</string>
+    <string name="contact_message">Μήνυμα</string>
+    <string name="search_contact_cards">Προβολή καρτών επαφών</string>
+    <string name="about">Σχετικά</string>
+    <string name="section_about_subtitle">Έκδοση, νέα χαρακτηριστικά και αναφορά προβλήματος</string>
+    <string name="about_version">Έκδοση</string>
+    <string name="about_license">Άδεια ανοιχτού κώδικα</string>
+    <string name="about_whats_new">Τι νέο υπάρχει</string>
+    <string name="about_whats_new_summary">Αλλαγές σε αυτή την έκδοση</string>
+    <string name="about_whats_new_title">Τι νέο υπάρχει στο %1$s</string>
+    <string name="about_whats_new_none">Δεν υπάρχουν σημειώσεις έκδοσης σε αυτή τη δομή.</string>
+    <string name="about_report_issue">Αναφορά προβλήματος</string>
+    <string name="about_report_issue_summary">Ανοίγει ένα νέο ζήτημα στο GitHub</string>
+    <string name="about_device_details">Supernova %1$s, Android %2$s (API %3$d), %4$s</string>
+    <string name="about_no_browser">Καμία εφαρμογή δεν ανοίγει συνδέσμους</string>
+    <string name="about_source">Πηγαίος κώδικας</string>
+    <string name="about_privacy">Πολιτική απορρήτου</string>
+    <string name="about_privacy_summary">Δεν συλλέγονται δεδομένα· τίποτα δεν φεύγει από αυτό το τηλέφωνο</string>
+    <string name="crash_log">Αρχείο καταγραφής σφαλμάτων</string>
+    <string name="crash_log_none">Δεν έχουν καταγραφεί σφάλματα</string>
+    <plurals name="crash_log_count">
+        <item quantity="one">Καταγράφηκε %1$d σφάλμα</item>
+        <item quantity="other">Καταγράφηκαν %1$d σφάλματα</item>
+    </plurals>
+    <plurals name="crash_log_message">
+        <item quantity="one">Υπάρχει %1$d καταγεγραμμένο σφάλμα. Μοιραστείτε το αρχείο καταγραφής με τον προγραμματιστή και έπειτα εκκαθαρίστε το, ώστε η επόμενη αναφορά να περιέχει μόνο νέα σφάλματα.</item>
+        <item quantity="other">Υπάρχουν %1$d καταγεγραμμένα σφάλματα. Μοιραστείτε το αρχείο καταγραφής με τον προγραμματιστή και έπειτα εκκαθαρίστε το, ώστε η επόμενη αναφορά να περιέχει μόνο νέα σφάλματα.</item>
+    </plurals>
+    <string name="crash_log_recovered_message">Δεν υπάρχουν καταγεγραμμένα σφάλματα, αλλά το αρχείο περιέχει προβλήματα από τα οποία ανέκαμψε η εφαρμογή. Μοιραστείτε το με τον προγραμματιστή εάν κάτι δεν λειτουργεί και έπειτα εκκαθαρίστε το.</string>
+    <string name="crash_log_share">Κοινοποίηση αρχείου καταγραφής</string>
+    <!-- Short, so the dialog's three buttons fit on one row. -->
+    <string name="crash_log_share_button">Κοινοποίηση</string>
+    <!-- Button: deletes the crash log. Keep it short. -->
+    <string name="crash_log_clear">Εκκαθάριση</string>
+    <string name="crash_log_subject">Αρχείο καταγραφής σφαλμάτων Supernova</string>
+    <string name="crash_log_share_failed">Δεν ήταν δυνατή η κοινοποίηση του αρχείου καταγραφής: %1$s</string>
+    <string name="about_license_text">Το Supernova είναι ελεύθερο λογισμικό, που κυκλοφορεί υπό την άδεια GNU Affero General Public License v3.0. Μπορείτε να το αναδιανείμετε και να το τροποποιήσετε σύμφωνα με τους όρους αυτής της άδειας· παρέχεται χωρίς καμία εγγύηση. Το πλήρες κείμενο περιλαμβάνεται στο αρχείο LICENSE του αποθετηρίου πηγαίου κώδικα.</string>
+    <string name="section_home_subtitle">Πλέγμα, εικονίδια, ετικέτες και σελίδες</string>
+    <string name="section_dock_subtitle">Εικονίδια, φόντο και σελίδες</string>
+    <string name="section_drawer_subtitle">Διάταξη, στυλ και ομάδες</string>
+    <string name="section_search_subtitle">Πάροχοι και παράθυρο αναζήτησης</string>
+    <string name="section_feed_subtitle">Η σελίδα πριν την αρχική και οι κάρτες της</string>
+    <string name="section_folders_subtitle">Παράθυρο, εικονίδιο και ετικέτες</string>
+    <string name="section_icons_subtitle">Σχήμα, πακέτα, ετικέτες και ενδείξεις</string>
+    <string name="section_style_subtitle">Θέμα, χρώματα και επιφάνειες</string>
+    <string name="section_gestures_subtitle">Σύρσεις, πατήματα, τσίμπημα και κουμπί αρχικής</string>
+    <string name="section_backup_subtitle">Δημιουργία αντιγράφου, επαναφορά ή επαναφορά προεπιλογών</string>
+    <string name="advanced">Σύνθετα</string>
+    <string name="group_layout">Διάταξη</string>
+    <string name="group_animations">Κινήσεις</string>
+    <string name="group_system">Σύστημα</string>
+    <string name="group_pages">Σελίδες</string>
+    <string name="group_tabs">Καρτέλες &amp; ομάδες</string>
+    <string name="group_providers">Πάροχοι</string>
+    <string name="group_icons">Εικονίδια</string>
+    <string name="group_appearance">Εμφάνιση</string>
+    <string name="group_label_rows">Ετικέτες</string>
+    <string name="group_badges">Ενδείξεις</string>
+    <string name="group_popup">Αναδυόμενο μενού</string>
+    <string name="group_editing">Επεξεργασία</string>
+    <string name="group_search_window">Παράθυρο αναζήτησης</string>
+    <string name="group_folder_window">Παράθυρο</string>
+    <string name="group_one_finger">Ένα δάχτυλο</string>
+    <string name="group_two_fingers">Δύο δάχτυλα</string>
+    <!-- A letter sample in a lettering, as fonts are shown. -->
+    <string name="style_strip_sample">Αα</string>
+
+    <string name="dock_enabled">Εμφάνιση Dock</string>
+    <string name="dock_pages">Σελίδες Dock</string>
+    <string name="dock_bg_style">Φόντο Dock</string>
+    <string name="dock_bg_opacity">Αδιαφάνεια φόντου</string>
+    <string name="dock_bg_blur">Θόλωμα φόντου</string>
+    <string name="dock_bg_radius">Ακτίνα φόντου</string>
+    <string name="dock_labels">Ετικέτες εικονιδίων</string>
+    <string name="dock_icon_scale">Μέγεθος εικονιδίων</string>
+    <!-- The dock's background. -->
+    <string name="dock_bg_none">Κανένα</string>
+    <string name="dock_bg_rounded">Στρογγυλεμένο ορθογώνιο</string>
+    <string name="dock_bg_square">Τετράγωνο</string>
+    <string name="opacity_percent">%1$d%%</string>
+    <string name="color_with_opacity">%1$s, %2$d%%</string>
+    <!-- Sliders that pick a color: its hue, and how light or dark it is. -->
+    <string name="color_hue">Χρώμα</string>
+    <string name="color_shade">Απόχρωση</string>
+    <string name="color_hex">Hex</string>
+    <string name="color_recent">Πρόσφατα</string>
+    <string name="custom_color_title">Προσαρμοσμένο χρώμα</string>
+    <string name="dock_padding_h">Οριζόντιο περιθώριο</string>
+    <string name="dock_padding_v">Κατακόρυφο περιθώριο</string>
+    <string name="drawer_padding_h">Οριζόντιο περιθώριο</string>
+    <string name="drawer_padding_v">Κατακόρυφο περιθώριο</string>
+    <string name="desktop_padding_h">Οριζόντιο περιθώριο σελίδας</string>
+    <string name="desktop_padding_v">Κατακόρυφο περιθώριο σελίδας</string>
+    <string name="padding_dp_value">%1$d dp</string>
+    <string name="desktop_locked">Κλείδωμα διάταξης</string>
+    <string name="widget_overlap">Να επιτρέπεται η τοποθέτηση στοιχείων πάνω από γραφικά στοιχεία</string>
+    <string name="widget_padding">Περιθώριο γραφικών στοιχείων</string>
+    <string name="desktop_locked_toast">Η διάταξη είναι κλειδωμένη</string>
+    <!-- The button on the "Layout is locked" message, and what it says once pressed. -->
+    <string name="desktop_unlock">Ξεκλείδωμα</string>
+    <string name="desktop_unlocked_toast">Η διάταξη ξεκλειδώθηκε</string>
+    <string name="desktop_unlocked_until_launch">Η διάταξη ξεκλειδώθηκε μέχρι να ανοίξετε μια εφαρμογή ή να σβήσει η οθόνη</string>
+    <!-- Edit mode's sheet while the layout is locked: the padlock's hint, and the switch for locking again by itself with what each state means. -->
+    <string name="desktop_unlock_hint">Πατήστε παρατεταμένα το λουκέτο για να επιτρέψετε αλλαγές στην αρχική οθόνη</string>
+    <string name="desktop_auto_relock">Αυτόματο επανακλείδωμα</string>
+    <string name="desktop_auto_relock_on">Η διάταξη κλειδώνει ξανά αφού ανοίξετε μια εφαρμογή ή σβήσει η οθόνη</string>
+    <string name="desktop_auto_relock_off">Η διάταξη παραμένει ξεκλείδωτη (κλειδώστε την ξανά από Ρυθμίσεις &gt; Αρχική οθόνη &gt; Σύνθετα &gt; Κλείδωμα διάταξης)</string>
+    <string name="page_indicator">Ένδειξη σελίδας</string>
+    <string name="page_indicator_auto_hide">Αυτόματη απόκρυψη ένδειξης σελίδας</string>
+    <string name="page_indicator_auto_hide_summary">Εμφάνιση μόνο κατά την αλλαγή σελίδων</string>
+    <string name="page_indicator_color">Χρώμα ένδειξης</string>
+    <string name="infinite_scroll">Ατέρμονη κύλιση</string>
+    <string name="remove_empty_pages">Αφαίρεση κενών σελίδων</string>
+    <string name="remove_empty_pages_one_summary">Μία κενή σελίδα μπορεί να παραμείνει· όσες είναι παραπάνω αφαιρούνται όταν τις αφήνετε</string>
+    <!-- Looks of the page indicator, under the home screen's pages. -->
+    <string name="indicator_none">Καμία</string>
+    <string name="indicator_dots">Κουκκίδες</string>
+    <string name="indicator_line">Γραμμή</string>
+    <string name="home_orientation">Προσανατολισμός οθόνης</string>
+    <!-- More words settings search finds Screen orientation by. -->
+    <string name="home_orientation_keywords">οριζόντιος κατακόρυφος περιστροφή αυτόματη περιστροφή</string>
+    <string name="orientation_default">Προεπιλογή (κατακόρυφος)</string>
+    <string name="orientation_default_tablet">Προεπιλογή (ακολουθεί την αυτόματη περιστροφή)</string>
+    <string name="orientation_system_owned">Στα tablet, το Android το ρυθμίζει μέσω της αυτόματης περιστροφής του συστήματος</string>
+    <string name="orientation_auto_rotate">Αυτόματη περιστροφή</string>
+    <string name="orientation_portrait">Επιβολή κατακόρυφου</string>
+    <string name="orientation_landscape">Επιβολή οριζόντιου</string>
+    <string name="overlap_when_placing">Να επιτρέπεται η επικάλυψη κατά την τοποθέτηση</string>
+    <string name="overlap_when_placing_summary">Ένα στοιχείο που αφήνετε μπορεί να τοποθετηθεί πάνω από ένα άλλο</string>
+    <!-- A setting that is on or off. -->
+    <string name="mode_on">Ενεργό</string>
+    <string name="mode_off">Ανενεργό</string>
+    <!-- A choice of "Scroll wallpaper with pages": the other way round. -->
+    <string name="wallpaper_scroll_reverse">Αντίστροφη</string>
+    <string name="reshape_legacy">Αναδιαμόρφωση παλαιών εικονιδίων</string>
+    <string name="reshape_legacy_auto">Μόνο αλλαγή κλίμακας</string>
+    <string name="reshape_legacy_on">Αλλαγή κλίμακας και προσθήκη φόντου</string>
+    <string name="normalize_icon_size">Κανονικοποίηση μεγέθους εικονιδίων</string>
+    <string name="normalize_icon_size_summary">Σμίκρυνση μεγάλων εικονιδίων ώστε να ταιριάζουν με τις οδηγίες Material</string>
+    <!-- Dragging on (upwards) past the end of the app list opens search. -->
+    <string name="drawer_pull_to_search">Τράβηγμα για αναζήτηση</string>
+    <string name="folder_prioritize_first">Προτεραιότητα στο πρώτο εικονίδιο</string>
+    <string name="folder_prioritize_first_summary">Η πρώτη εφαρμογή μεγάλη στο εικονίδιο του φακέλου, οι υπόλοιπες μικρές</string>
+    <string name="label_customize">Προσαρμογή ετικετών</string>
+    <string name="folder_icon_scale">Μέγεθος εικονιδίων</string>
+
+    <!-- Animations for moving between pages, named for what they look like. -->
+    <string name="effect_none">Κανένα</string>
+    <string name="effect_simple">Απλό</string>
+    <string name="effect_zoom">Ζουμ</string>
+    <string name="effect_accordion">Ακορντεόν</string>
+    <string name="effect_flip">Αναστροφή</string>
+    <string name="effect_depth">Βάθος</string>
+    <string name="effect_cube">Κύβος</string>
+    <string name="effect_card_stack">Στοίβα καρτών</string>
+    <string name="effect_tablet">Tablet</string>
+    <string name="effect_revolving_door">Περιστρεφόμενη πόρτα</string>
+    <string name="effect_flip_vertical">Κατακόρυφη αναστροφή</string>
+    <string name="effect_in_and_out">Μέσα και έξω</string>
+    <string name="effect_glass">Γυαλί</string>
+    <string name="effect_wipe">Σβήσιμο</string>
+    <string name="effect_zoom_fade">Ζουμ με σβήσιμο</string>
+    <string name="effect_throw">Ρίψη</string>
+
+    <string name="stepper_decrease">Μείωση</string>
+    <string name="stepper_increase">Αύξηση</string>
+    <string name="ok">OK</string>
+    <string name="desktop_grid">Πλέγμα επιφάνειας</string>
+    <string name="grid_value">%1$d × %2$d</string>
+    <string name="widget_corner_radius">Ακτίνα γωνίας γραφικών στοιχείων</string>
+    <string name="show_scrims">Εμφάνιση σκίασης</string>
+    <string name="show_scrims_summary">Μια απαλή σκιά πίσω από τη γραμμή κατάστασης και το Dock</string>
+    <string name="wallpaper_zoom">Εφέ ζουμ ταπετσαρίας</string>
+    <string name="auto_add_apps">Προσθήκη νέων εφαρμογών στην Αρχική οθόνη</string>
+    <string name="label_font">Γραμματοσειρά ετικετών</string>
+    <string name="label_single_line">Ετικέτες μίας γραμμής</string>
+    <string name="label_even_rows">Ομοιόμορφη απόσταση γραμμών</string>
+    <string name="label_even_rows_summary">Οι γραμμές διατηρούν χώρο για ετικέτες δύο γραμμών</string>
+    <!-- The Home screen's Icon size bar and Label card. The card
+         names its controls briefly because they sit under its "Label"
+         header; search lists them by the longer names above. -->
+    <string name="icon_size">Μέγεθος εικονιδίων</string>
+    <!-- Under an Icon size bar when icons are drawn smaller to fit the grid. -->
+    <string name="icon_size_fitted">Τα εικονίδια βρίσκονται στο μέγιστο μέγεθος που χωράει σε αυτό το πλέγμα. Χρησιμοποιήστε λιγότερες γραμμές ή στήλες για μεγαλύτερα εικονίδια.</string>
+    <string name="label_group">Ετικέτες εικονιδίων</string>
+    <string name="label_card_size">Μέγεθος</string>
+    <string name="label_card_font">Γραμματοσειρά</string>
+    <!-- Under the Label row: its size, then its font. -->
+    <string name="label_group_summary">%1$s · γραμματοσειρά %2$s</string>
+    <string name="label_card_shadow">Σκιά</string>
+    <string name="label_card_single_line">Μία γραμμή</string>
+    <string name="font_default">Προεπιλογή</string>
+    <string name="font_condensed">Συμπυκνωμένη</string>
+    <string name="font_serif">Serif</string>
+    <string name="font_monospace">Σταθερού πλάτους</string>
+    <string name="dock_infinite_scroll">Ατέρμονη κύλιση</string>
+    <string name="dock_match_desktop">Ταίριασμα μεγέθους εικονιδίων επιφάνειας</string>
+    <!-- The dock drawn on top of the home screen. -->
+    <string name="dock_overlay">Εμφάνιση ως επικάλυψη</string>
+    <string name="dock_overlay_summary">Το Dock κάθεται πάνω από την αρχική οθόνη αντί για κάτω από αυτήν</string>
+    <string name="dock_auto_close">Αυτόματο κλείσιμο</string>
+    <string name="dock_remember_position">Απομνημόνευση θέσης</string>
+    <!-- Group labels on the grouped settings pages (the root list and Style). -->
+    <string name="settings_group_screens">Οθόνες</string>
+    <string name="settings_group_customize">Προσαρμογή</string>
+    <string name="style_group_theme">Θέμα</string>
+    <string name="style_group_surfaces">Επιφάνειες</string>
+    <string name="style_tab">Στυλ</string>
+    <string name="color_palette">Χρωματική παλέτα</string>
+    <!-- Where the app's colors come from. -->
+    <string name="palette_system">Σύστημα</string>
+    <string name="palette_wallpaper">Ταπετσαρία</string>
+    <string name="palette_custom">Προσαρμοσμένη</string>
+    <string name="palette_seed_title">Προσαρμοσμένο χρώμα παλέτας</string>
+    <string name="palette_seed_hint">Χρώμα Hex, π.χ. 3366FF</string>
+    <string name="palette_seed_invalid">Μη έγκυρο χρώμα hex</string>
+    <string name="style_popup">Αναδυόμενο μενού</string>
+    <string name="style_cards">Κάρτες</string>
+    <string name="style_bar_glass_note">Το γυαλί αντικαθιστά το χρώμα επιφάνειας. Ρυθμίζεται στη σελίδα της ίδιας της γραμμής.</string>
+    <!-- The parts of a surface (dock, drawer, ...) whose color can be set. -->
+    <string name="style_slot_surface">Φόντο</string>
+    <string name="style_slot_text">Κείμενο</string>
+    <string name="style_slot_accent">Έμφαση</string>
+    <string name="style_fixed_colors">Σταθερά χρώματα</string>
+    <!-- Names of colors in the palette. -->
+    <string name="style_role_primary">Πρωτεύουσα παραλλαγή</string>
+    <string name="style_role_neutral">Ουδέτερο</string>
+    <string name="style_role_neutral_variant">Ουδέτερη παραλλαγή</string>
+    <string name="style_opacity">Αδιαφάνεια</string>
+    <!-- The page of experimental settings. -->
+    <string name="labs">Εργαστήριο (Labs)</string>
+    <string name="group_home_button">Κουμπί αρχικής</string>
+    <string name="section_labs_subtitle">Πειράματα και εργαλεία θεμάτων εικονιδίων</string>
+    <string name="labs_show_component">Εμφάνιση στοιχείου (component) στον διάλογο επεξεργασίας</string>
+    <string name="labs_show_component_summary">Εμφάνιση του ονόματος στοιχείου στο φύλλο επεξεργασίας εφαρμογής</string>
+    <string name="labs_big_grid">Επιλογές μεγάλου πλέγματος</string>
+    <string name="labs_big_grid_summary">Πλέγματα έως 24×24, με περισσότερες στήλες για Dock, συρτάρι και φακέλους</string>
+    <string name="labs_export_png">Εμφάνιση «Εξαγωγή PNG» στο μενού παρατεταμένου πατήματος</string>
+    <string name="labs_export_png_summary">Προσθέτει την Εξαγωγή PNG στα μενού στοιχείων της αρχικής οθόνης</string>
+    <string name="export_png">Εξαγωγή PNG</string>
+    <string name="export_png_saved">Το PNG αποθηκεύτηκε</string>
+    <string name="export_png_failed">Δεν ήταν δυνατή η αποθήκευση του PNG: %1$s</string>
+    <string name="export_png_lost">Δεν ήταν δυνατή η αποθήκευση του PNG: Το Supernova επανεκκινήθηκε ενώ ήταν ανοιχτός ο επιλογέας αρχείων</string>
+    <string name="labs_export_icons">Εξαγωγή εικονιδίων</string>
+    <string name="labs_export_icons_summary">Αποθήκευση όλων των εικονιδίων εφαρμογών και ενός appfilter.xml σε zip</string>
+    <string name="labs_export_icons_failed">Δεν ήταν δυνατή η εξαγωγή εικονιδίων: %1$s</string>
+    <plurals name="labs_icons_exported">
+        <item quantity="one">Εξήχθη %d εικονίδιο</item>
+        <item quantity="other">Εξήχθησαν %d εικονίδια</item>
+    </plurals>
+    <string name="labs_clear_icon_cache">Εκκαθάριση προσωρινής μνήμης εικονιδίων</string>
+    <string name="permissions">Δικαιώματα</string>
+    <string name="section_permissions_subtitle">Επαφές, ημερολόγιο, πρόσβαση σε ειδοποιήσεις και άλλα</string>
+    <string name="permission_contacts">Επαφές</string>
+    <!-- Each "_use" says what its permission is for, after its state, so no capital and
+         no full stop: "Allowed · contacts in search and the feed". -->
+    <string name="permission_contacts_use">επαφές στην αναζήτηση και τη ροή</string>
+    <string name="permission_calendar">Ημερολόγιο</string>
+    <string name="permission_calendar_use">η κάρτα ημερολογίου της ροής</string>
+    <string name="permission_notifications">Πρόσβαση στις ειδοποιήσεις</string>
+    <string name="permission_notifications_use">ενδείξεις, ειδοποιήσεις στο αναδυόμενο μενού και κάρτα πολυμέσων</string>
+    <string name="permission_post_notifications">Αποστολή ειδοποιήσεων</string>
+    <string name="permission_post_notifications_use">η δοκιμαστική ένδειξη ειδοποίησης</string>
+    <string name="permission_accessibility">Προσβασιμότητα</string>
+    <string name="permission_accessibility_use">χειρονομίες που κλειδώνουν την οθόνη ή ανοίγουν πρόσφατες εφαρμογές και γρήγορες ρυθμίσεις</string>
+    <string name="permission_device_admin">Διαχειριστής συσκευής</string>
+    <string name="permission_device_admin_use">κλείδωμα της οθόνης με τη μέθοδο διαχειριστή συσκευής</string>
+    <string name="permission_status_line">%1$s · %2$s</string>
+    <string name="permission_allowed">Επιτρέπεται</string>
+    <string name="permission_not_allowed">Δεν επιτρέπεται</string>
+    <string name="permission_on">Ενεργό</string>
+    <string name="permission_off">Ανενεργό</string>
+    <string name="device_admin_off_title">Απενεργοποίηση διαχειριστή συσκευής;</string>
+    <string name="device_admin_off_message">Το κλείδωμα της οθόνης με τη μέθοδο διαχειριστή συσκευής σταματά να λειτουργεί μέχρι να ενεργοποιηθεί ξανά.</string>
+    <string name="turn_off">Απενεργοποίηση</string>
+    <string name="labs_clear_icon_cache_summary">Επανασχεδίαση κάθε εικονιδίου, διαβάζοντας ξανά το πακέτο εικονιδίων</string>
+    <string name="labs_icon_cache_cleared">Η προσωρινή μνήμη εικονιδίων εκκαθαρίστηκε</string>
+    <string name="style_min_contrast">Ελάχιστη αντίθεση</string>
+    <string name="style_min_contrast_summary">Το κείμενο γίνεται πιο ανοιχτό ή πιο σκούρο ώστε να απέχει τόσο από την επιφάνεια</string>
+    <string name="style_min_contrast_value">%dΔ</string>
+    <string name="style_corner_radius">Ακτίνα γωνίας</string>
+    <string name="style_preview_sample">Δείγμα κειμένου</string>
+
+    <string name="settings_section_search">Αναζήτηση</string>
+    <string name="search_hint">Αναζήτηση</string>
+    <string name="search_web_provider">Μηχανή αναζήτησης ιστού</string>
+    <!-- A choice of Web search engine: one of the user's own. -->
+    <string name="search_web_custom">Προσαρμοσμένη</string>
+    <string name="search_web_custom_url">Διεύθυνση URL αναζήτησης</string>
+    <string name="search_web_custom_title">Προσαρμοσμένη μηχανή αναζήτησης</string>
+    <!-- Keep both %s as they are: they are what the user types, not text filled in here. -->
+    <string name="search_web_custom_message" formatted="false">Η διεύθυνση μιας αναζήτησης, με %s όπου μπαίνει ο όρος αναζήτησης. Για παράδειγμα: https://example.org/search?q=%s</string>
+    <string name="search_web_custom_invalid">Εισαγάγετε μια διεύθυνση που ξεκινά με https://</string>
+    <string name="search_contacts">Αναζήτηση επαφών</string>
+    <string name="search_shortcuts">Αναζήτηση συντομεύσεων εφαρμογών</string>
+    <string name="search_calculator">Αριθμομηχανή</string>
+    <string name="search_hidden_apps">Αναζήτηση κρυφών εφαρμογών</string>
+    <string name="search_hidden_apps_summary">Οι κρυφές εφαρμογές θα εμφανίζονται στα αποτελέσματα αναζήτησης</string>
+    <string name="search_private_keyboard">Ιδιωτική λειτουργία πληκτρολογίου</string>
+    <string name="search_private_keyboard_summary">Ζητά από το πληκτρολόγιο να μην μαθαίνει από τις αναζητήσεις σας</string>
+    <string name="home_button_action">Ενέργεια κουμπιού αρχικής</string>
+    <string name="settings_search_hint">Αναζήτηση ρυθμίσεων</string>
+    <string name="desktop_search_bar">Γραμμή αναζήτησης επιφάνειας</string>
+    <string name="search_bar_placement">Τοποθέτηση</string>
+    <string name="search_bar_none">Καμία</string>
+    <string name="search_bar_above_dock">Πάνω από το Dock</string>
+    <string name="search_bar_below_dock">Κάτω από το Dock</string>
+    <string name="search_bar_persistent">Πάντα εμφάνιση κάτω</string>
+    <string name="search_bar_top">Πάντα εμφάνιση επάνω</string>
+    <string name="search_bar_widget">Γραφικό στοιχείο χώρου εργασίας</string>
+    <string name="search_bar_wireframe">Στυλ περιγράμματος (Wireframe)</string>
+    <string name="search_bar_wireframe_summary">Μόνο περίγραμμα, χωρίς γέμισμα</string>
+    <string name="search_bar_shadow">Σκιά</string>
+    <!-- These three name the hint in a search bar: use the same word as search_hint. -->
+    <string name="search_bar_hint_text">Εμφάνιση κειμένου «Αναζήτηση»</string>
+    <string name="drawer_bar_hint_text">Εμφάνιση κειμένου «Αναζήτηση»</string>
+    <string name="search_window_hint_text">Εμφάνιση κειμένου «Αναζήτηση»</string>
+    <string name="search_recent_searches">Πρόσφατες αναζητήσεις</string>
+    <string name="search_recent_searches_summary">Διατηρούνται μόνο όσο το Ιδιωτικό πληκτρολόγιο είναι ανενεργό</string>
+    <string name="search_recent_apps">Πρόσφατες εφαρμογές</string>
+    <string name="search_bar_chips">Κουμπιά</string>
+    <string name="search_bar_chip_voice">Φωνητική αναζήτηση</string>
+    <string name="search_bar_chip_assistant">Βοηθός</string>
+    <string name="search_bar_chip_date">Ημερομηνία</string>
+    <string name="drawer_search_global">Η αναζήτηση συρταριού ανοίγει την καθολική αναζήτηση</string>
+    <string name="drawer_keyboard_turns_off_global">Αυτό απενεργοποιεί επίσης το «Η αναζήτηση συρταριού ανοίγει την καθολική αναζήτηση», ώστε να μπορείτε να πληκτρολογείτε στη γραμμή αναζήτησης του ίδιου του συρταριού. Η εκ νέου ενεργοποίησή του σταματά το άνοιγμα του πληκτρολογίου μαζί με το συρτάρι.</string>
+    <string name="turn_on">Ενεργοποίηση</string>
+    <!-- %1$s is the search engine, %2$s what to search for. -->
+    <string name="search_web_for">Αναζήτηση στο %1$s για «%2$s»</string>
+    <string name="search_demo_calc">12 × 8 = 96</string>
+    <string name="search_demo_shortcut">Συντόμευση εφαρμογής</string>
+    <string name="preview_popup_notification">2 νέα μηνύματα</string>
+    <string name="search_demo_contact">Επαφή</string>
+    <string name="search_demo_folder">Φάκελος</string>
+    <string name="copied_to_clipboard">Αντιγράφηκε στο πρόχειρο</string>
+    <string name="contacts_permission_needed">Παραχωρήστε δικαίωμα επαφών για αναζήτηση επαφών</string>
+    <string name="search_bar_chip_store">Κατάστημα εφαρμογών</string>
+    <!-- The Maps app. -->
+    <string name="chip_maps">Χάρτες</string>
+    <string name="chip_wikipedia">Βικιπαίδεια</string>
+    <!-- Before a row of the apps and sites to search with. -->
+    <string name="search_with">Αναζήτηση με</string>
+    <string name="search_recent_header">Πρόσφατες αναζητήσεις</string>
+    <!-- Button: deletes the recent searches. -->
+    <string name="search_recent_clear">Εκκαθάριση</string>
+    <string name="search_recent_desc">Εκ νέου αναζήτηση για %1$s</string>
+    <string name="search_no_matches">Κανένα αποτέλεσμα σε αυτό το τηλέφωνο</string>
+    <!-- Why a setting is greyed out: what it waits on, and where. Call the
+         settings and pages what their own texts call them. -->
+    <string name="needs_drawer_search_bar">Απαιτείται η γραμμή αναζήτησης συρταριού, στο Συρτάρι εφαρμογών</string>
+    <string name="needs_swipe_up_drawer">Απαιτείται η Σύρση προς τα πάνω να οριστεί στο άνοιγμα συρταριού, στις Χειρονομίες</string>
+    <string name="needs_dock">Απαιτείται το Dock, στο Dock</string>
+    <string name="needs_badges">Απαιτούνται οι ενδείξεις ειδοποιήσεων, στα Εικονίδια &amp; ετικέτες</string>
+    <string name="needs_two_line_labels">Οι ετικέτες μίας γραμμής είναι ενεργές, στην Αρχική οθόνη</string>
+    <string name="needs_animations">Οι κινήσεις είναι ανενεργές, στην Αρχική οθόνη</string>
+    <string name="needs_phone_animations">Οι κινήσεις είναι ανενεργές στις ρυθμίσεις του τηλεφώνου σας</string>
+    <string name="infinite_scroll_summary">Σύρετε μετά την τελευταία σελίδα για να φτάσετε στην πρώτη· απενεργοποιεί τις χειρονομίες σύρσης αριστερά/δεξιά</string>
+    <string name="settings_search_no_matches">Καμία ρύθμιση δεν ταιριάζει με «%1$s»</string>
+    <!-- A settings search hit its page hides: what brings it back (#133). -->
+    <string name="settings_search_needs_on">Απαιτείται το %1$s ενεργό</string>
+    <string name="settings_search_needs_off">Απαιτείται το %1$s ανενεργό</string>
+    <string name="settings_search_depends_on">Εξαρτάται από το %1$s</string>
+    <!-- Button: swaps the search bar for another widget. -->
+    <string name="search_bar_replace">Αντικατάσταση</string>
+    <string name="search_bar_settings">Ρυθμίσεις γραμμής αναζήτησης</string>
+    <string name="search_bar_restore">Χρήση της ενσωματωμένης γραμμής</string>
+    <string name="search_bar_widget_gone">Αυτό το γραφικό στοιχείο δεν είναι πλέον διαθέσιμο</string>
+    <string name="search_chips">Κουμπιά παρόχων αναζήτησης</string>
+
+    <!-- Phase 6: gestures -->
+    <string name="gesture_swipe_left">Σύρση αριστερά</string>
+    <string name="gesture_swipe_right">Σύρση δεξιά</string>
+    <string name="gesture_left_right_conflict">Σύρση αριστερά/δεξιά</string>
+    <string name="gesture_left_right_conflict_summary">Δεν λειτουργούν όσο η ατέρμονη κύλιση είναι ενεργή</string>
+    <string name="gesture_double_tap_swipe_up">Διπλό πάτημα &amp; σύρση προς τα πάνω</string>
+    <string name="gesture_double_tap_swipe_down">Διπλό πάτημα &amp; σύρση προς τα κάτω</string>
+    <string name="gesture_rotate_cw">Δεξιόστροφη περιστροφή με δύο δάχτυλα</string>
+    <string name="gesture_rotate_ccw">Αριστερόστροφη περιστροφή με δύο δάχτυλα</string>
+
+    <!-- Phase 6: actions -->
+    <string name="action_toggle_status_bar">Εναλλαγή γραμμής κατάστασης</string>
+    <string name="action_toggle_dock">Εναλλαγή Dock</string>
+    <string name="action_jump_to_page">Μετάβαση σε σελίδα</string>
+    <string name="action_desktop_previews">Προεπισκοπήσεις επιφάνειας</string>
+    <string name="action_open_feed">Σελίδα ροής</string>
+    <string name="action_voice_search">Φωνητική αναζήτηση</string>
+    <string name="action_private_space">Ιδιωτικός χώρος</string>
+    <string name="settings_launcher_label">Ρυθμίσεις Supernova</string>
+    <string name="lock_method">Μέθοδος κλειδώματος οθόνης</string>
+    <string name="lock_method_accessibility">Υπηρεσία προσβασιμότητας</string>
+    <string name="lock_method_device_admin">Διαχειριστής συσκευής</string>
+    <string name="lock_admin_explanation">Επιτρέπει στο Supernova να κλειδώνει την οθόνη. Δεν διαγράφει ποτέ δεδομένα ούτε διαχειρίζεται κωδικούς πρόσβασης.</string>
+    <string name="lock_admin_note">Ο διαχειριστής συσκευής κλειδώνει αμέσως, αλλά το βιομετρικό ξεκλείδωμα απενεργοποιείται αμέσως μετά· απενεργοποιήστε τον διαχειριστή πριν την απεγκατάσταση.</string>
+    <string name="voice_search_unavailable">Δεν βρέθηκε εφαρμογή φωνητικής αναζήτησης</string>
+    <string name="page_number">Σελίδα %1$d</string>
+
+    <!-- Phase 6: launch animation -->
+    <string name="launch_animation">Κίνηση εφαρμογής</string>
+    <string name="anim_system">Προεπιλογή συστήματος</string>
+    <!-- How an opening app appears, named for what it looks like. -->
+    <string name="anim_adaptive_icon">Προσαρμόσιμο εικονίδιο</string>
+    <string name="anim_circle">Κύκλος</string>
+    <string name="anim_reveal">Αποκάλυψη</string>
+    <string name="anim_slide_up">Ολίσθηση προς τα πάνω</string>
+    <string name="anim_zoom">Ζουμ</string>
+    <string name="anim_blink">Αναβόσβημα</string>
+    <string name="anim_slide_left">Ολίσθηση αριστερά</string>
+    <string name="disable_animations">Απενεργοποίηση κινήσεων</string>
+    <string name="animation_speed">Ταχύτητα κίνησης</string>
+    <!-- Speeds of the animations. -->
+    <string name="anim_speed_relaxed">Χαλαρή</string>
+    <string name="anim_speed_fast">Γρήγορη</string>
+
+    <!-- Phase 6: drag UX -->
+    <string name="drop_targets">Στόχοι απόθεσης κατά τη μεταφορά</string>
+    <string name="drop_targets_summary">Αφαίρεση, Πληροφορίες εφαρμογής και Απεγκατάσταση στο επάνω μέρος κατά τη μεταφορά</string>
+    <!-- The bar with an Undo button, shown after something is removed. -->
+    <string name="undo_remove">Γραμμή αναίρεσης μετά την αφαίρεση</string>
+    <string name="item_removed">Αφαιρέθηκε</string>
+    <string name="undo">Αναίρεση</string>
+    <string name="folder_sorted">Ταξινομήθηκε Α-Ω</string>
+
+    <!-- Phase 6: popup menu -->
+    <string name="popup_menu_rows">Στοιχεία αναδυόμενου μενού</string>
+    <!-- Under Popup menu items: how many extra rows each menu has. -->
+    <string name="popup_rows_summary">%1$d στην Αρχική · %2$d στο συρτάρι</string>
+    <string name="popup_notifications">Ειδοποιήσεις στο αναδυόμενο μενού</string>
+    <string name="popup_row_store">Εμφάνιση στο κατάστημα</string>
+    <string name="popup_row_close_app">Κλείσιμο εφαρμογής</string>
+    <!-- Long-press menu items for an app. Relaunch closes it and opens it again. -->
+    <string name="popup_row_relaunch">Επανεκκίνηση</string>
+    <string name="popup_row_save_apk">Αποθήκευση APK</string>
+    <string name="app_closed">Έκλεισαν οι εργασίες παρασκηνίου για το «%s»</string>
+    <string name="apk_saved">Το APK αποθηκεύτηκε</string>
+    <string name="apk_saved_base">Το βασικό APK αποθηκεύτηκε (η εφαρμογή χρησιμοποιεί split APKs)</string>
+    <string name="apk_save_failed">Δεν ήταν δυνατή η αποθήκευση του APK</string>
+
+    <!-- Phase 6: notification bar / system chrome -->
+    <string name="hide_status_bar">Απόκρυψη γραμμής κατάστασης</string>
+    <string name="status_bar_icons">Χρώμα εικονιδίων γραμμής κατάστασης</string>
+    <string name="status_icons_auto">Ακολούθηση θέματος</string>
+    <string name="status_icons_wallpaper">Αυτόματο</string>
+    <string name="status_icons_dark">Σκούρα εικονίδια</string>
+    <string name="status_icons_light">Φωτεινά εικονίδια</string>
+    <string name="transparent_nav">Διαφανής γραμμή πλοήγησης</string>
+    <string name="transparent_status">Διαφανής γραμμή κατάστασης</string>
+    <string name="nav_bar_buttons">Χρώμα κουμπιών γραμμής πλοήγησης</string>
+    <string name="nav_buttons_status_bar">Ίδιο με τη γραμμή κατάστασης</string>
+    <string name="home_button_main_page_only">Μόνο στην αρχική σελίδα</string>
+    <string name="home_return_default_page">Επιστροφή στην προεπιλεγμένη σελίδα</string>
+    <string name="home_return_default_page_summary">Η επιστροφή στην αρχική από εφαρμογή ή μετά το σβήσιμο της οθόνης μεταβαίνει στην προεπιλεγμένη σελίδα</string>
+
+    <!-- Phase 7: feed page -->
+    <string name="settings_section_feed">Ροή</string>
+    <string name="feed_enabled">Εμφάνιση πριν την πρώτη σελίδα</string>
+    <string name="feed_enabled_subtitle">Εμφάνιση της ροής ως επιπλέον σελίδας αρχικής οθόνης πριν την πρώτη</string>
+    <string name="feed_card_colors">Χρώματα καρτών</string>
+    <string name="feed_edge_swipe">Άνοιγμα με σύρση από την αριστερή άκρη</string>
+    <string name="feed_show_search">Γραμμή αναζήτησης</string>
+    <string name="feed_bg_blur">Θόλωμα φόντου</string>
+    <string name="feed_shade_color">Χρώμα σκίασης</string>
+    <string name="feed_show_media">Εμφάνιση κατά την αναπαραγωγή πολυμέσων</string>
+    <string name="cards_media_title">Χειριστήρια πολυμέσων</string>
+    <string name="feed_show_calendar">Εμφάνιση επερχόμενων συμβάντων</string>
+    <string name="feed_show_contacts">Εμφάνιση αγαπημένων επαφών</string>
+    <string name="feed_media_needs_access">Απαιτείται πρόσβαση στις ειδοποιήσεις</string>
+    <string name="feed_media_needs_access_summary">Πατήστε για παραχώρηση πρόσβασης, ώστε η κάρτα να δείχνει τι αναπαράγεται</string>
+    <string name="feed_disabled_hint">Ενεργοποιήστε πρώτα τη σελίδα ροής στις Ρυθμίσεις</string>
+    <string name="feed_calendar_title">Ημερολόγιο</string>
+    <string name="feed_calendar_permission">Επιτρέψτε την πρόσβαση στο ημερολόγιο για να βλέπετε επερχόμενα συμβάντα</string>
+    <string name="feed_contacts_title">Αγαπημένες επαφές</string>
+    <string name="feed_contacts_permission">Επιτρέψτε την πρόσβαση στις επαφές για να βλέπετε αγαπημένες επαφές</string>
+    <string name="feed_grant_access">Παραχώρηση πρόσβασης</string>
+    <string name="calendar_permission_needed">Απαιτείται δικαίωμα ημερολογίου για την κάρτα ημερολογίου</string>
+    <string name="contacts_permission_feed_needed">Απαιτείται δικαίωμα επαφών για την κάρτα επαφών</string>
+    <string name="media_play_pause">Αναπαραγωγή ή παύση</string>
+    <string name="media_next">Επόμενο κομμάτι</string>
+    <string name="media_previous">Προηγούμενο κομμάτι</string>
+    <string name="feed_settings">Ρυθμίσεις ροής</string>
+    <string name="feed_empty_title">Η ροή σας</string>
+    <string name="feed_empty_text">Κρατήστε τα γραφικά στοιχεία, τις εφαρμογές και τις συντομεύσεις που χρησιμοποιείτε περισσότερο μία σύρση μακριά από την αρχική οθόνη.</string>
+    <string name="feed_add_title">Προσθήκη στη ροή</string>
+    <string name="feed_add_widget">Προσθήκη γραφικού στοιχείου</string>
+    <string name="feed_add_widget_short">Γραφικό στοιχείο</string>
+    <string name="feed_add_widget_desc">Οποιοδήποτε μέγεθος, έως και μία ολόκληρη σελίδα</string>
+    <string name="feed_add_shortcuts">Εφαρμογές και συντομεύσεις</string>
+    <string name="feed_add_shortcuts_cta">Προσθήκη εφαρμογών και συντομεύσεων</string>
+    <string name="feed_add_shortcuts_desc">Έως έξι σε μία κάρτα</string>
+    <string name="feed_ready_made">Έτοιμες κάρτες</string>
+    <string name="card_menu_remove">Αφαίρεση</string>
+    <string name="card_removed">Η κάρτα αφαιρέθηκε</string>
+    <string name="card_name_optional">Όνομα (προαιρετικό)</string>
+    <!-- What a card holds. -->
+    <string name="card_widget_kind">Γραφικό στοιχείο</string>
+    <string name="card_widget_change">Αλλαγή</string>
+    <string name="card_items_label">Εφαρμογές και συντομεύσεις</string>
+    <string name="card_widget_items">Συντομεύσεις κάτω από το γραφικό στοιχείο</string>
+    <string name="card_items_count">%1$d από %2$d</string>
+    <!-- Button. Keep the plus. -->
+    <string name="card_items_add">+  Προσθήκη</string>
+    <string name="card_item_earlier">Μετακίνηση νωρίτερα</string>
+    <string name="card_item_later">Μετακίνηση αργότερα</string>
+    <string name="card_item_remove">Αφαίρεση %1$s</string>
+    <string name="card_large_tile">Εμφάνιση του πρώτου ως μεγάλου πλακιδίου</string>
+    <string name="card_summary_widget">Γραφικό στοιχείο</string>
+    <string name="card_summary_fills">Γραφικό στοιχείο · Πλήρης οθόνη</string>
+    <plurals name="card_items_summary">
+        <item quantity="one">%d εφαρμογή ή συντόμευση</item>
+        <item quantity="other">%d εφαρμογές και συντομεύσεις</item>
+    </plurals>
+    <string name="card_frame">Φόντο κάρτας</string>
+    <string name="card_frame_desc">Όταν είναι ανενεργό, εμφανίζει μόνο το γραφικό στοιχείο</string>
+    <string name="card_reorder">Σύρετε για αναδιάταξη</string>
+    <string name="card_add_action">Προσθήκη ενέργειας</string>
+    <string name="card_menu_edit">Επεξεργασία</string>
+    <string name="card_fullscreen_note">Καταλαμβάνει ολόκληρη την οθόνη. Το όνομα, οι συντομεύσεις και το φόντο της κάρτας δεν εμφανίζονται.</string>
+    <string name="card_menu_add">Προσθήκη κάρτας</string>
+    <string name="card_menu_resize">Αλλαγή μεγέθους</string>
+    <string name="card_menu_fullscreen">Πλήρης οθόνη</string>
+    <string name="card_menu_fullscreen_off">Έξοδος από πλήρη οθόνη</string>
+    <string name="card_untitled">Κάρτα</string>
+    <string name="card_widget_unavailable">Το γραφικό στοιχείο δεν είναι διαθέσιμο</string>
+    <string name="search_cards">Αναζήτηση στις κάρτες σας</string>
+    <string name="settings_section_cards">Κάρτες</string>
+    <string name="cards_add">Προσθήκη κάρτας</string>
+    <string name="today">Σήμερα</string>
+    <string name="tomorrow">Αύριο</string>
+
+    <!-- Onboarding: the first run - welcome, then six choices over a live
+         preview of the home screen, then the finished home. -->
+    <string name="onboarding_welcome_to">Καλώς ορίσατε στο</string>
+    <string name="onboarding_tagline">Απεριόριστα προσαρμόσιμη αρχική οθόνη</string>
+    <string name="onboarding_design_home">Σχεδίαση της αρχικής μου οθόνης</string>
+    <string name="onboarding_import_lead">Έρχεστε από άλλη εφαρμογή εκκίνησης;</string>
+    <!-- Keep the u tags: they underline it as a link. -->
+    <string name="onboarding_import_action"><u>Εισαγωγή των ρυθμίσεών σας</u></string>
+    <string name="onboarding_privacy_line">Το Supernova δεν συλλέγει δεδομένα. Τίποτα δεν φεύγει από το τηλέφωνό σας.</string>
+    <string name="onboarding_privacy_link"><u>Πολιτική απορρήτου</u></string>
+    <string name="onboarding_previous">Προηγούμενο</string>
+    <string name="onboarding_skip">Παράλειψη</string>
+    <string name="onboarding_look_title">Επιλέξτε ένα σημείο εκκίνησης</string>
+    <string name="onboarding_look_summary">Ένα πάτημα αλλάζει το στυλ ολόκληρης της οθόνης. Τελειοποιήστε το στα επόμενα βήματα.</string>
+    <!-- Ready-made looks for the home screen. -->
+    <string name="onboarding_look_classic">Κλασικό</string>
+    <string name="onboarding_look_glass">Γυάλινο</string>
+    <string name="onboarding_look_quiet">Ήσυχο</string>
+    <string name="onboarding_look_bold">Έντονο</string>
+    <!-- Button: makes up a random look. -->
+    <string name="onboarding_shuffle">Τυχαία εμφάνιση που δεν έχει κανείς άλλος</string>
+    <string name="onboarding_color_title">Επιλέξτε το χρώμα σας</string>
+    <string name="onboarding_color_summary">Χρωματίζει την αναζήτηση, τα μενού και τα χρωματισμένα εικονίδια.</string>
+    <string name="onboarding_shape_title">Δώστε σχήμα στα εικονίδιά σας</string>
+    <string name="onboarding_finish_title">Επιλέξτε φινίρισμα</string>
+    <string name="onboarding_finish_summary">Το γυαλί αφήνει την ταπετσαρία σας να φαίνεται από μέσα.</string>
+    <!-- How icons are finished: their own colors, or tinted in one. -->
+    <string name="onboarding_finish_original">Αρχικό</string>
+    <string name="onboarding_finish_tinted">Χρωματισμένο</string>
+    <string name="onboarding_finish_glass">Γυάλινο</string>
+    <string name="onboarding_density_title">Πόσα χωράνε σε μία σελίδα;</string>
+    <string name="onboarding_density_summary">Λιγότερα, μεγαλύτερα εικονίδια ή περισσότερα, μικρότερα.</string>
+    <!-- How many icons fit on a page, fewest first. -->
+    <string name="onboarding_density_roomy">Ευρύχωρο</string>
+    <string name="onboarding_density_balanced">Ισορροπημένο</string>
+    <string name="onboarding_density_packed">Πυκνό</string>
+    <!-- A grid's size: rows by columns, as Settings shows it. -->
+    <string name="onboarding_grid_size">%1$d × %2$d</string>
+    <string name="onboarding_names_title">Ονομάστε τις εφαρμογές σας</string>
+    <string name="onboarding_names_summary">Επιλέξτε γραμματοσειρά ή αποκρύψτε τα ονόματα.</string>
+    <!-- Letterings for the app names. -->
+    <string name="onboarding_names_standard">Κανονική</string>
+    <string name="onboarding_names_narrow">Στενή</string>
+    <string name="onboarding_names_serif">Serif</string>
+    <string name="onboarding_names_mono">Mono</string>
+    <string name="onboarding_names_hidden">Κρυφά</string>
+    <!-- The sample a lettering is shown with. -->
+    <string name="onboarding_names_sample">Αα</string>
+    <string name="onboarding_done_title">Αυτή είναι η αρχική σας οθόνη.</string>
+    <string name="onboarding_done_later">Αλλάξτε οτιδήποτε αργότερα στις Ρυθμίσεις, στην ενότητα Γρήγορη εκκίνηση.</string>
+    <string name="onboarding_set_home">Ορισμός ως αρχική μου οθόνη</string>
+    <string name="onboarding_done_rerun">Τέλος</string>
+    <!-- One choice in a step's list, as a screen reader reads it. -->
+    <string name="onboarding_selected">%1$s, επιλεγμένο</string>
+    <string name="next">Επόμενο</string>
+
+    <!-- Phase 8: backup extras -->
+    <string name="share_backup">Κοινοποίηση αντιγράφου ασφαλείας</string>
+    <string name="reset_to_default">Επαναφορά στις προεπιλογές</string>
+    <string name="reset_to_default_subtitle">Εκκαθάριση της διάταξης και όλων των προτιμήσεων</string>
+    <string name="reset_to_default_message">Αυτό εκκαθαρίζει τη διάταξη της αρχικής οθόνης και επαναφέρει κάθε προτίμηση. Αποθηκεύεται πρώτα ένα στιγμιότυπο στα Αυτόματα αντίγραφα ασφαλείας, ώστε να μπορεί να επαναφερθεί.</string>
+    <string name="reset_done">Η εφαρμογή εκκίνησης επαναφέρθηκε στις προεπιλογές</string>
+    <string name="reset_failed">Η επαναφορά απέτυχε: %1$s</string>
+    <string name="quick_start">Γρήγορη εκκίνηση</string>
+    <string name="quick_start_subtitle">Εκτέλεση της αρχικής ρύθμισης ξανά</string>
+    <string name="restart_supernova">Επανεκκίνηση Supernova</string>
+    <!-- The root list sits under the Supernova header (#360); Backup keeps the long form. -->
+    <string name="restart_link">Επανεκκίνηση</string>
+    <string name="restart_supernova_subtitle">Κλείσιμο και εκ νέου άνοιγμα της εφαρμογής εκκίνησης</string>
+    <!-- Settings > Language (#462): Supernova's own language, or the phone's. -->
+    <string name="app_language">Γλώσσα</string>
+    <string name="app_language_system">Προεπιλογή συστήματος</string>
+    <string name="restart_launcher_q">Επανεκκίνηση του Supernova;</string>
+    <string name="restart_launcher_message">Οι Ρυθμίσεις και η αρχική οθόνη κλείνουν και ανοίγουν ξανά. Τίποτα δεν χάνεται.</string>
+    <string name="restart">Επανεκκίνηση</string>
+    <!-- Popup row jumping straight to one app's widgets. -->
+    <string name="widgets_row">Γραφικά στοιχεία</string>
+    <!-- Switch: shows badges on folders too. -->
+    <string name="folder_badges">Ενδείξεις σε φακέλους</string>
+    <string name="themed_icons">Θεματικά εικονίδια</string>
+    <string name="icon_variant">Στυλ εικονιδίου</string>
+    <!-- One app's icon style. -->
+    <string name="variant_default">Προεπιλογή</string>
+    <string name="variant_themed">Θεματικό</string>
+    <string name="variant_original">Αρχικό</string>
+    <string name="variant_default_hint">Ακολουθεί την εφαρμογή εκκίνησης: το σχήμα εικονιδίου, το γυαλί και τα θεματικά εικονίδια.</string>
+    <string name="variant_themed_hint">Ένα μονόχρωμο εικονίδιο σε χρωματισμένη βάση, ακόμα και με τα θεματικά εικονίδια απενεργοποιημένα.</string>
+    <string name="variant_original_hint">Το εικονίδιο όπως το έφτιαξε η εφαρμογή. Εφαρμόζεται μόνο το σχήμα που επιλέχθηκε εδώ.</string>
+    <!-- Edit sheet preview: the icon as it will look, and what differs from the default. -->
+    <string name="edit_preview">Προεπισκόπηση</string>
+    <string name="edit_name">Όνομα</string>
+    <string name="edit_no_changes">Καμία αλλαγή</string>
+    <string name="edit_change_renamed">Μετονομάστηκε</string>
+    <string name="edit_change_hidden">Το όνομα αποκρύφθηκε</string>
+    <string name="edit_change_icon">Εικονίδιο: %1$s</string>
+    <string name="edit_shape_default">Προεπιλογή (σχήμα εφαρμογής εκκίνησης)</string>
+    <plurals name="save_changes">
+        <item quantity="one">Αποθήκευση %d αλλαγής</item>
+        <item quantity="other">Αποθήκευση %d αλλαγών</item>
+    </plurals>
+    <!-- Home edit mode -->
+    <string name="edit_widgets_title">Γραφικά στοιχεία</string>
+    <string name="search_widgets_hint">Αναζήτηση γραφικών στοιχείων</string>
+    <string name="edit_home_page">Αρχική σελίδα</string>
+    <string name="edit_make_home_page">Ορισμός ως αρχική σελίδα</string>
+    <string name="edit_home_page_set">Ορίστηκε ως αρχική σελίδα</string>
+    <string name="shortcut_row_subtitle">Συντόμευση</string>
+    <string name="launcher_action_row_subtitle">Ενέργεια εφαρμογής εκκίνησης</string>
+    <!-- An activity is one screen of an app, as Android calls it. -->
+    <string name="activities_row_subtitle">Οποιαδήποτε δραστηριότητα εφαρμογής</string>
+    <plurals name="shortcut_count">
+        <item quantity="one">%d συντόμευση</item>
+        <item quantity="other">%d συντομεύσεις</item>
+    </plurals>
+    <!-- Add to home surface (Phase 1) -->
+    <string name="add_category_activities">Δραστηριότητες</string>
+    <string name="no_activities">Καμία δραστηριότητα</string>
+    <string name="search_activities_hint">Αναζήτηση δραστηριοτήτων</string>
+    <!-- Under an app in the Activities picker: how many of its activities it offers. -->
+    <plurals name="activity_count">
+        <item quantity="one">%d δραστηριότητα</item>
+        <item quantity="other">%d δραστηριότητες</item>
+    </plurals>
+    <string name="launch_failed">Δεν ήταν δυνατή η εκκίνηση</string>
+    <!-- Screen reader actions on a home screen icon: moving it without a drag. -->
+    <string name="a11y_move_left">Μετακίνηση αριστερά</string>
+    <string name="a11y_move_right">Μετακίνηση δεξιά</string>
+    <string name="a11y_move_up">Μετακίνηση πάνω</string>
+    <string name="a11y_move_down">Μετακίνηση κάτω</string>
+    <string name="a11y_move_previous_page">Μετακίνηση στην προηγούμενη σελίδα</string>
+    <string name="a11y_move_next_page">Μετακίνηση στην επόμενη σελίδα</string>
+    <string name="a11y_move_to_dock">Μετακίνηση στο Dock</string>
+    <string name="a11y_move_to_home">Μετακίνηση στην αρχική οθόνη</string>
+    <string name="a11y_moved">Μετακινήθηκε</string>
+    <string name="a11y_swatch_tone">%1$s, τόνος %2$d</string>
+    <string name="a11y_expanded">Ανεπτυγμένο</string>
+    <string name="a11y_collapsed">Συμπτυγμένο</string>
+    <string name="a11y_expand">Ανάπτυξη</string>
+    <string name="a11y_collapse">Σύμπτυξη</string>
+    <string name="a11y_decrease">Μείωση %1$s</string>
+    <string name="a11y_increase">Αύξηση %1$s</string>
+    <string name="a11y_preview">Προεπισκόπηση αυτών των ρυθμίσεων</string>
+    <string name="a11y_resized">Άλλαξε μέγεθος</string>
+    <string name="a11y_wider">Πιο πλατύ</string>
+    <string name="a11y_narrower">Πιο στενό</string>
+    <string name="a11y_taller">Πιο ψηλό</string>
+    <string name="a11y_shorter">Πιο κοντό</string>
+    <string name="a11y_no_room">Δεν υπάρχει ελεύθερος χώρος εκεί</string>
+</resources>
