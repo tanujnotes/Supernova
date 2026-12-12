@@ -10,6 +10,7 @@ import android.os.Build
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.PopupWindow
@@ -203,9 +204,28 @@ class FolderPopup(private val context: Context) {
                     width = gridWidth
                     height = visibleRows * cellHeight
                 }
-                attachColumnPaging(binding.folderGrid, gridWidth, smooth = animate)
+                attachColumnPaging(binding.folderGrid, gridWidth, smooth = animate) { page, pages ->
+                    binding.folderCard.accessibilityPaneTitle = context.folderPaneTitle(title, page, pages)
+                }
             }
         }
+        // A screen reader says it as the card shows, and its page as that
+        // changes (#605). Set once its window has focus: set any sooner, the
+        // window was not yet the screen reader's, the card never appeared to
+        // it, and the window's own title ("Popup Window") was said instead.
+        // A card used before still has its last one. The pages are counted
+        // before the grid has laid out.
+        val perPage = (binding.folderGrid.layoutManager as? PagedGridLayoutManager)?.perPage ?: members.size
+        val pages = ceil(members.size / perPage.coerceAtLeast(1).toFloat()).toInt()
+        binding.folderCard.accessibilityPaneTitle = null
+        val nameOnFocus = object : ViewTreeObserver.OnWindowFocusChangeListener {
+            override fun onWindowFocusChanged(hasFocus: Boolean) {
+                if (!hasFocus) return
+                binding.folderCard.viewTreeObserver.removeOnWindowFocusChangeListener(this)
+                binding.folderCard.accessibilityPaneTitle = context.folderPaneTitle(title, 0, pages)
+            }
+        }
+        binding.folderCard.viewTreeObserver.addOnWindowFocusChangeListener(nameOnFocus)
 
         if (!shadow || glass != null) binding.folderCard.elevation = 0f
 
@@ -519,10 +539,12 @@ class FolderPopup(private val context: Context) {
     // centred a single column instead, so with an even column count the
     // tiles at both edges were cut in half after every swipe, and a fling
     // moved one column.
+    // onPage: the page come to rest, and how many there are.
     private fun attachColumnPaging(
         grid: androidx.recyclerview.widget.RecyclerView,
         pageWidth: Int,
-        smooth: Boolean
+        smooth: Boolean,
+        onPage: (page: Int, pages: Int) -> Unit
     ) {
         if (pageWidth <= 0) return
         // With animations off a page lands at once.
@@ -545,7 +567,11 @@ class FolderPopup(private val context: Context) {
                 // A drag let go without a fling settles on the nearer page.
                 val offset = rv.computeHorizontalScrollOffset()
                 val target = (((offset + pageWidth / 2) / pageWidth) * pageWidth).coerceIn(0, maxOffset(rv))
-                if (target != offset) scrollBy(rv, target - offset)
+                if (target != offset) {
+                    scrollBy(rv, target - offset)
+                } else {
+                    onPage(offset / pageWidth, (rv.computeHorizontalScrollRange() + pageWidth - 1) / pageWidth)
+                }
             }
         })
     }

@@ -17,7 +17,7 @@ class PagedGridLayoutManager(private val columns: Int, private val rows: Int) : 
     // the page in view stays in view.
     private var offset = 0
 
-    private val perPage: Int get() = columns * rows
+    val perPage: Int get() = columns * rows
     private val pageWidth: Int get() = width - paddingLeft - paddingRight
     private val cellWidth: Int get() = pageWidth / columns
     private val cellHeight: Int get() = (height - paddingTop - paddingBottom) / rows

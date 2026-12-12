@@ -127,6 +127,28 @@ class DrawerController(
     // zoom from it, so the two move together.
     var onOpenStateChanged: ((Boolean) -> Unit)? = null
 
+    // What the home views were to a screen reader before an open hid them;
+    // empty while they show. Every open and close passes through here.
+    private val homeReaderImportance = HashMap<View, Int>()
+
+    // Open, a screen reader reads the drawer alone, and says so: the home
+    // screen, its dock and widgets stay laid out behind it, only faded, and
+    // its focus reached them. A pull still under the finger is neither (#605).
+    private fun openStateChanged(open: Boolean) {
+        val sheet = binding.drawerSheet
+        sheet.accessibilityPaneTitle = if (open) context.getString(R.string.settings_section_drawer) else null
+        if (open && homeReaderImportance.isEmpty()) {
+            for (view in homeViews) {
+                homeReaderImportance[view] = view.importantForAccessibility
+                view.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+            }
+        } else if (!open) {
+            for ((view, importance) in homeReaderImportance) view.importantForAccessibility = importance
+            homeReaderImportance.clear()
+        }
+        onOpenStateChanged?.invoke(open)
+    }
+
     // A folder of this many was touched, or let go of.
     var onFolderTouched: ((Int, Boolean) -> Unit)? = null
 
@@ -1134,7 +1156,7 @@ class DrawerController(
                         }
                         setProgress(1f, translate = false)
                         if (transition != DrawerTransition.SLIDE_UP) dragInPlace(bottomSheet, 1f)
-                        onOpenStateChanged?.invoke(true)
+                        openStateChanged(true)
                     }
                     BottomSheetBehavior.STATE_HIDDEN -> {
                         imeSuspended = false
@@ -1146,7 +1168,7 @@ class DrawerController(
                         // HIDDEN; park it again so the next open (or pull)
                         // has nothing to settle.
                         parkSheet()
-                        onOpenStateChanged?.invoke(false)
+                        openStateChanged(false)
                     }
                 }
             }
@@ -1164,7 +1186,7 @@ class DrawerController(
                 val open = slideOffset.coerceIn(0f, 1f)
                 // Let go and on its way down. One that comes back up says
                 // so as it settles open (STATE_EXPANDED).
-                if (state == BottomSheetBehavior.STATE_SETTLING && open < progress) onOpenStateChanged?.invoke(false)
+                if (state == BottomSheetBehavior.STATE_SETTLING && open < progress) openStateChanged(false)
                 if (transition == DrawerTransition.SLIDE_UP) {
                     setProgress(open, translate = false)
                 } else {
@@ -1478,7 +1500,7 @@ class DrawerController(
         if (open) {
             val settle = SwipeSettle.of(sheet.translationY, -velocityY, nominal)
             animateProgress(1f, settle.durationMs, settle) { focusOnOpen(prefs, forSearch = false) }
-            onOpenStateChanged?.invoke(true)
+            openStateChanged(true)
         } else {
             slideOut(prefs, settle = SwipeSettle.of(height - sheet.translationY, velocityY, nominal))
         }
@@ -1653,14 +1675,14 @@ class DrawerController(
         )
         // The sheet never changes state here, so the callback that normally
         // announces an open never fires.
-        onOpenStateChanged?.invoke(true)
+        openStateChanged(true)
     }
 
     // settle: the close is a let-go pull's, which comes to rest its own way.
     private fun slideOut(prefs: LauncherPrefs, instant: Boolean = false, settle: SwipeSettle? = null) {
         binding.drawerSheet.animate().cancel()
         isClosing = !instant
-        onOpenStateChanged?.invoke(false)
+        openStateChanged(false)
         animateProgress(
             0f,
             when {
@@ -1786,7 +1808,7 @@ class DrawerController(
         )
         // The sheet never changes state here, so the callback that normally
         // announces an open never fires.
-        onOpenStateChanged?.invoke(true)
+        openStateChanged(true)
     }
 
     private fun dismissInPlace(prefs: LauncherPrefs, instant: Boolean = false) {
@@ -1796,7 +1818,7 @@ class DrawerController(
             parkSheet()
             resetSearch()
         }
-        onOpenStateChanged?.invoke(false)
+        openStateChanged(false)
         val duration = if (instant) 0L else Animations.duration(prefs, TRANSITION_MS)
         animateProgress(
             0f, duration, Motion.OUT,

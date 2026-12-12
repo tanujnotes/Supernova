@@ -1627,9 +1627,14 @@ class LauncherActivity :
                     val framePage = viewModel.state.value.model.items.firstOrNull { it.id == frame.itemId }?.page
                     if (addPage || framePage != page) widgets.dismissResizeFrame()
                 }
-                binding.workspacePager.announceForAccessibility(
-                    if (addPage) getString(R.string.add_page) else getString(R.string.page_desc, page + 1, pages)
-                )
+                // A pane title, not an announcement: a screen reader says
+                // it as the page changes, where an announcement was cut off
+                // by its focus landing on the new page's first icon (#605).
+                binding.workspacePager.accessibilityPaneTitle = if (addPage) {
+                    getString(R.string.add_page)
+                } else {
+                    getString(R.string.home_page_pane_title, page + 1, pages)
+                }
             }
 
             override fun onPageScrolled(position: Int, positionOffset: Float, positionOffsetPixels: Int) {
