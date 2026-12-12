@@ -914,7 +914,6 @@
     <string name="search_window_hint_text">Εμφάνιση κειμένου «Αναζήτηση»</string>
     <string name="search_recent_searches">Πρόσφατες αναζητήσεις</string>
     <string name="search_recent_searches_summary">Διατηρούνται μόνο όσο το Ιδιωτικό πληκτρολόγιο είναι ανενεργό</string>
-    <string name="search_recent_apps">Πρόσφατες εφαρμογές</string>
     <string name="search_bar_chips">Κουμπιά</string>
     <string name="search_bar_chip_voice">Φωνητική αναζήτηση</string>
     <string name="search_bar_chip_assistant">Βοηθός</string>

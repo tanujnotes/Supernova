@@ -1362,6 +1362,18 @@ class LauncherViewModel(
     // in.
     fun recentApps(limit: Int): List<LaunchableApp> = DrawerOrder.recentRow(visibleApps(), usage(), limit)
 
+    // The empty search window's apps: a row of the recent ones, or with a
+    // tab (the WINDOW card, #590) two rows of that tab's.
+    fun suggestedApps(tab: SearchAppTab?, columns: Int): List<LaunchableApp> = if (tab == null) {
+        recentApps(columns)
+    } else {
+        SearchAppTabs.apps(tab, visibleApps(), usage(), System.currentTimeMillis(), columns * SearchAppTabs.ROWS)
+    }
+
+    suspend fun searchAppTab(): SearchAppTab = SearchAppTabs.of(preferences.searchAppTab())
+
+    fun setSearchAppTab(tab: SearchAppTab) = persist { preferences.setSearchAppTab(tab.name) }
+
     fun noteLaunch(app: LaunchableApp) = persist { preferences.recordLaunch(hiddenKey(app)) }
 
     fun personalApps(): List<LaunchableApp> = visibleApps().filterNot { it.work }

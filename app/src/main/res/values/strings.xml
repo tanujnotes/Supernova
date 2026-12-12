@@ -919,7 +919,15 @@
     <string name="search_window_hint_text">Show “Search” text</string>
     <string name="search_recent_searches">Recent searches</string>
     <string name="search_recent_searches_summary">Kept only while Private keyboard is off</string>
-    <string name="search_recent_apps">Recent apps</string>
+    <!-- The switch for the apps the empty search window suggests: the recent apps row, or with the Window style the three tabs below. -->
+    <string name="search_suggested_apps">Suggested apps</string>
+    <!-- "Window" is the Search window style option (search_window_window). -->
+    <string name="search_suggested_apps_summary">Recent apps, or the Window style’s Frequent, Recent and New/Updated tabs</string>
+    <!-- The tabs over the apps in the empty search window (Window style); shown in capitals. -->
+    <string name="search_tab_frequent">Frequent</string>
+    <string name="search_tab_recent">Recent</string>
+    <!-- Apps installed or updated lately. -->
+    <string name="search_tab_new_updated">New/Updated</string>
     <string name="search_bar_chips">Buttons</string>
     <string name="search_bar_chip_voice">Voice search</string>
     <string name="search_bar_chip_assistant">Assistant</string>

@@ -1237,10 +1237,13 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.searchHistory, it) },
                     subtitle = R.string.search_recent_searches_summary
                 ),
+                // Kept under its old key and field: the recent apps row, and
+                // in WINDOW mode the tabs that took its place (#590).
                 SettingItem.Toggle(
-                    R.string.search_recent_apps,
+                    R.string.search_suggested_apps,
                     get = { it.searchRecentApps },
-                    set = { viewModel.set(Pref.searchRecentApps, it) }
+                    set = { viewModel.set(Pref.searchRecentApps, it) },
+                    subtitle = R.string.search_suggested_apps_summary
                 ),
                 SettingItem.Toggle(
                     R.string.search_contact_cards,
