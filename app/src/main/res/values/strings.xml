@@ -265,6 +265,8 @@
     <string name="reshape">Reshape</string>
     <string name="reshape_summary">Fit the icon to the icon shape</string>
     <string name="folder_menu">Folder options</string>
+    <!-- What a screen reader announces as an item's long-press menu opens: the app's or folder's name, as in "Chrome options". -->
+    <string name="popup_menu_title">%1$s options</string>
     <string name="reset">Reset</string>
     <string name="pick_icon">Choose icon</string>
     <string name="no_icons_in_pack">No icons found in this pack</string>

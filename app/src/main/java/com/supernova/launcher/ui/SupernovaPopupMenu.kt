@@ -13,6 +13,8 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityManager
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.PopupWindow
@@ -223,7 +225,65 @@ class SupernovaPopupMenu(
         // still-down gesture keeps streaming on Android 9 too; setTouchModal
         // (API 29+) just makes it explicit.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) isTouchModal = false
+        setOnDismissListener {
+            onDismiss?.invoke()
+            returnFocus()
+        }
     }
+
+    // A screen reader that explores by touch (TalkBack): its long-press is a
+    // double-tap and hold, or the Long press action with no finger down at
+    // all, and either way the menu has to be a window it can move into the
+    // moment it shows (#604).
+    private val accessibility = context.getSystemService(AccessibilityManager::class.java)
+    private val screenReader: Boolean
+        get() = accessibility?.isEnabled == true && accessibility.isTouchExplorationEnabled
+
+    // What the menu was opened from, for the screen reader's focus to go back
+    // to when the menu closes without a row being chosen (back, or a tap
+    // outside).
+    private var anchorView: View? = null
+    private var rowChosen = false
+    private var onDismiss: (() -> Unit)? = null
+
+    private fun returnFocus() {
+        val anchor = anchorView ?: return
+        anchorView = null
+        if (rowChosen || !screenReader || !anchor.isAttachedToWindow) return
+        focusForReader(anchor)
+    }
+
+    // A menu opening takes the screen reader into it, and one closed with
+    // back puts it back on the item, as any menu does: the reader would
+    // otherwise stay on the item behind the menu, and after back on
+    // nothing (#604).
+    @android.annotation.SuppressLint("AccessibilityFocus")
+    private fun focusForReader(view: View) {
+        view.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null)
+    }
+
+    // The menu's first row, where the screen reader starts.
+    private fun firstRow(view: View = content): View? = when {
+        !view.isShown -> null
+        view.isClickable && view !== content -> view
+        else -> (view as? ViewGroup)?.children?.firstNotNullOfOrNull { firstRow(it) }
+    }
+
+    // What a screen reader calls the menu as it opens: the item's own name
+    // with "options", as in "Chrome options".
+    private fun paneTitle(anchor: View): CharSequence {
+        val name = nameOf(anchor)?.toString()?.trim()
+        return if (name.isNullOrEmpty()) {
+            context.getString(R.string.group_popup)
+        } else {
+            context.getString(R.string.popup_menu_title, name)
+        }
+    }
+
+    private fun nameOf(view: View): CharSequence? =
+        view.contentDescription?.takeIf { it.isNotBlank() }
+            ?: (view as? TextView)?.text?.takeIf { it.isNotBlank() }
+            ?: (view as? ViewGroup)?.children?.firstNotNullOfOrNull { nameOf(it) }
 
     // Whether the menu has been handed back to the user - finger up, no drag -
     // and should now behave like any other menu. The host reads it to decide
@@ -259,7 +319,7 @@ class SupernovaPopupMenu(
     val hasRows: Boolean get() = rowCount > 0
 
     fun setOnDismissListener(listener: (() -> Unit)?) {
-        popup.setOnDismissListener(listener?.let { PopupWindow.OnDismissListener(it) })
+        onDismiss = listener
     }
 
     // One "Title — text" line; tapping fires onClick (the notification's
@@ -428,6 +488,7 @@ class SupernovaPopupMenu(
             contentDescription = label
             androidx.appcompat.widget.TooltipCompat.setTooltipText(this, label)
             setOnClickListener {
+                rowChosen = true
                 dismiss()
                 onClick()
             }
@@ -600,6 +661,15 @@ class SupernovaPopupMenu(
         // long-press). The card fills the window, so its coordinates are the
         // window's too.
         val appWindow = (context as? android.app.Activity)?.window?.decorView ?: anchor
+        // Under a screen reader the menu is a window to move into at once,
+        // not one waiting for a lift (makeModal): focusable, so back closes
+        // it, and named, so it is announced. Still not touch-modal, so a
+        // double-tap and hold can carry on into a drag as a finger would.
+        val reader = screenReader
+        anchorView = anchor
+        rowChosen = false
+        if (reader) popup.isFocusable = true
+        ViewCompat.setAccessibilityPaneTitle(shadowRoom, paneTitle(anchor))
         // Out of the touch, or the anchor's middle, along the edge it faces.
         MenuMotion.show(
             popup,
@@ -610,6 +680,14 @@ class SupernovaPopupMenu(
             popup.showAtLocation(appWindow, Gravity.NO_GRAVITY, cardLeft - pad, cardTop - pad)
         }
         placed = Placement(cardLeft, cardTop, cardHeight, above, window.height)
+        // Once the window has its first layout: the screen reader's focus
+        // goes to the first row, and leaves the item behind the menu.
+        if (reader) {
+            shadowRoom.post {
+                val row = firstRow().takeIf { popup.isShowing }
+                row?.let(::focusForReader)
+            }
+        }
         return this
     }
 
@@ -683,6 +761,7 @@ class SupernovaPopupMenu(
                 }
             }
             setOnClickListener {
+                rowChosen = true
                 dismiss()
                 onClick()
             }
