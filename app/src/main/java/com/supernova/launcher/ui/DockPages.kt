@@ -9,7 +9,6 @@ import android.graphics.Picture
 import android.graphics.PixelFormat
 import android.graphics.drawable.Drawable
 import android.view.View
-import android.view.ViewGroup
 import android.view.animation.Interpolator
 import androidx.core.graphics.withClip
 import androidx.core.graphics.withTranslation
@@ -65,11 +64,13 @@ object DockPages {
 // The dock's page turn: the page that was showing slides out one way while the
 // new page's slots slide in from the other. The old page is recorded as a
 // Picture before the slots are rebuilt (its icon views are reused by the new
-// page) and drawn in the bar's overlay; both stay inside the bar's padding.
+// page) and drawn in the bar's overlay; both stay inside the dock's background
+// (DockBar.slideClip), and a page travels the background's whole width, so
+// the leaving one is gone as the new one lands.
 // A finger drag holds the two pages where the finger puts them (hold, moveTo)
 // and lets go with settle; a turn with no finger (Home, the Default page
 // action) plays the whole way from the start.
-class DockSlide(private val bar: ViewGroup) {
+class DockSlide(private val bar: DockBar) {
     private var running: ValueAnimator? = null
     private var leaving: LeavingPage? = null
     // Where the slots' page sits beside the leaving one: 1 to its right, -1 to
@@ -80,7 +81,7 @@ class DockSlide(private val bar: ViewGroup) {
     // away from it, on `side`.
     private var offset = 0f
 
-    private val travel: Float get() = (bar.width - bar.paddingLeft - bar.paddingRight).toFloat()
+    private val travel: Float get() = bar.width.toFloat()
 
     // Whether pages are held or settling: the slots' places aren't their own.
     val isMoving: Boolean get() = running != null || leaving != null || offset != 0f
@@ -177,6 +178,7 @@ class DockSlide(private val bar: ViewGroup) {
         side = 0
         offset = 0f
         for (i in 0 until bar.childCount) bar.getChildAt(i).translationX = 0f
+        bar.clipping = false
     }
 
     private fun stopRunning() {
@@ -192,13 +194,14 @@ class DockSlide(private val bar: ViewGroup) {
         }
         val slots = offset + side * travel
         for (i in 0 until bar.childCount) bar.getChildAt(i).translationX = slots
+        bar.clipping = true
     }
 
-    private class LeavingPage(private val picture: Picture, private val bar: View) : Drawable() {
+    private class LeavingPage(private val picture: Picture, private val bar: DockBar) : Drawable() {
         var offset = 0f
 
         override fun draw(canvas: Canvas) {
-            canvas.withClip(bar.paddingLeft, 0, bar.width - bar.paddingRight, bar.height) {
+            canvas.withClip(bar.slideClip()) {
                 translate(offset, 0f)
                 drawPicture(picture)
             }

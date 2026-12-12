@@ -41,7 +41,7 @@
          and applyDockChrome spaces the workspace, indicator and search bar off
          it. renderDock sets a minHeight so an empty dock is still a drop
          target. -->
-    <LinearLayout
+    <com.supernova.launcher.ui.DockBar
         android:id="@+id/dockBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

@@ -1567,8 +1567,9 @@ class LauncherActivity :
             get() = com.supernova.launcher.ui.DockPageDrag.flingVelocity(
                 android.view.ViewConfiguration.get(this@LauncherActivity), resources.displayMetrics.density
             )
+        // A page is the background's width apart from the next (DockSlide).
         override val travel: Float
-            get() = binding.dockBar.run { width - paddingLeft - paddingRight }.toFloat()
+            get() = binding.dockBar.width.toFloat()
 
         override fun showDockPage(page: Int) {
             this@LauncherActivity.dockPage = page
@@ -2943,6 +2944,8 @@ class LauncherActivity :
         }
         // On, it takes the background's place, in its colour and corners.
         if (blurPx > 0) dockBlur.set(blurPx, resolvedDock.surface, dockRadii)
+        // A moving page is held inside the background, corners and all.
+        binding.dockBar.corners = if (prefs.dockBgStyle == DockBgStyle.NONE) FloatArray(dockRadii.size) else dockRadii
     }
 
     // The dock's blur radius in px: none without a background, behind an
