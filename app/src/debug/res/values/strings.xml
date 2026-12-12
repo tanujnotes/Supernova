@@ -6,4 +6,5 @@
 <resources>
     <string name="app_label">Supernova Debug</string>
     <string name="settings_launcher_label">Debug Settings</string>
+    <string name="action_shortcut_label">Supernova Debug action</string>
 </resources>

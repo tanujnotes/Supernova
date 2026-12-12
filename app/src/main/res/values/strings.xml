@@ -3,6 +3,9 @@
     <!-- The name the system shows (drawers, the default-home chooser, the
          accessibility and notification-access lists); debug builds rename it. -->
     <string name="app_label" translatable="false">Supernova</string>
+    <!-- The shortcut screen other apps list (KWGT, Tasker, other launchers'
+         shortcut pickers) for placing a launcher action; debug builds rename it. -->
+    <string name="action_shortcut_label">Supernova action</string>
     <string name="settings">Settings</string>
     <string name="default_launcher">Default launcher</string>
     <string name="add_page">Add page</string>

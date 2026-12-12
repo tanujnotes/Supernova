@@ -380,6 +380,10 @@ class LauncherActivity :
     // because the temporary pause has already been dispatched.
     private var startedSinceResume = false
 
+    // An action another app asked for (#591), waiting for the layout to load
+    // when that request is what started the launcher.
+    private var pendingExternalAction: com.supernova.launcher.gesture.GestureBinding? = null
+
     // When the launcher's window last gained focus (uptime ms): a home press
     // only counts as made on the home screen once it has held focus a moment.
     private var focusGainedAt = 0L
@@ -764,6 +768,9 @@ class LauncherActivity :
             android.content.IntentFilter(Intent.ACTION_SCREEN_OFF),
             androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED
         )
+        // Only the start the request made: a re-create keeps the intent.
+        pendingExternalAction =
+            com.supernova.launcher.ui.ExternalActions.read(intent.takeIf { savedInstanceState == null })
     }
 
     // Short-and-wide window. Read from the live configuration rather than
@@ -2214,9 +2221,22 @@ class LauncherActivity :
                         }
                     }
                     renderDock(state)
+                    runExternalAction()
                 }
             }
         }
+    }
+
+    // Another app's action (#591) runs as a home icon's would, on the home
+    // screen: whatever was left open closes first, and the page stays put.
+    private fun runExternalAction() {
+        val bound = pendingExternalAction ?: return
+        val state = viewModel.state.value
+        if (!state.loaded || !state.iconsReady) return
+        pendingExternalAction = null
+        com.supernova.launcher.ui.OpenDialogs.dismissAll(this)
+        resetToHome(animate = false, keepDrawer = false, keepPage = true)
+        actions.run(bound)
     }
 
     private fun applyScrollEffect(effect: ScrollEffect) {
@@ -3115,6 +3135,17 @@ class LauncherActivity :
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        // Another app's "Supernova action" (#591) is not a home press. One that
+        // isn't an action offered to other apps only brings the launcher up.
+        if (intent.action == com.supernova.launcher.ui.ExternalActions.ACTION_RUN) {
+            pendingExternalAction = com.supernova.launcher.ui.ExternalActions.read(intent)
+            runExternalAction()
+        } else {
+            onHomeIntent(intent)
+        }
+    }
+
+    private fun onHomeIntent(intent: Intent) {
         // Settings' Add card chose a widget: the feed opens and the picker
         // comes up over it (only the launcher can bind one).
         if (intent.getBooleanExtra(EXTRA_ADD_FEED_WIDGET, false)) {

@@ -108,7 +108,8 @@ object WidgetPickerGroups {
             AppWidgetManager.getInstance(context).getInstalledProvidersForPackage(packageName, null)
         }.getOrDefault(emptyList())
         if (widgets.any(WidgetFeatures::listable)) return true
-        return runCatching {
+        // The launcher's own shortcut screen is for other apps (#591).
+        return packageName != context.packageName && runCatching {
             context.packageManager.queryIntentActivities(
                 Intent(Intent.ACTION_CREATE_SHORTCUT).setPackage(packageName), 0
             ).isNotEmpty()
@@ -146,6 +147,9 @@ object WidgetPickerGroups {
         }.getOrDefault(emptyList())
             .filter { filterPackage == null || it.activityInfo.packageName == filterPackage }
             .filter { filter == null }
+            // Its own "Supernova action" screen is for other apps (#591): the
+            // launcher's row lists every action itself.
+            .filter { it.activityInfo.packageName != context.packageName }
             .groupBy { it.activityInfo.packageName }
 
         val packages = (widgetsByPackage.keys + shortcutsByPackage.keys).distinct()

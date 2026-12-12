@@ -60,4 +60,25 @@ object ActionShortcut {
     // where there is a private space to open.
     fun offered(actions: List<GestureAction>, hasPrivateSpace: Boolean): List<GestureAction> =
         if (hasPrivateSpace) actions else actions - GestureAction.PRIVATE_SPACE
+
+    // The "Supernova action" shortcut screen other apps list (KWGT, Tasker,
+    // other launchers' shortcut pickers, #591): the home icons' own actions,
+    // as the reference's list has them, Jump to page with its page.
+    val external: List<GestureAction> = homeChoices
+
+    // An action another app asks the launcher to run: only one of those, and
+    // only Jump to page with a target, a page number. The launcher is open to
+    // every app, so it runs nothing it did not offer: no app, intent or query.
+    fun decodeExternal(uri: String?): GestureBinding? {
+        val bound = decode(uri)?.takeIf { it.action in external } ?: return null
+        val payload = bound.payload
+        val fits = if (bound.action == GestureAction.JUMP_TO_PAGE) {
+            payload != null && payload.length <= MAX_PAGE_DIGITS && payload.all { it in '0'..'9' }
+        } else {
+            payload == null
+        }
+        return bound.takeIf { fits }
+    }
+
+    private const val MAX_PAGE_DIGITS = 4
 }

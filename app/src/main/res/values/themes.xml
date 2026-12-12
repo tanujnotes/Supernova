@@ -29,6 +29,13 @@
         <item name="elevationOverlayEnabled">false</item>
     </style>
 
+    <!-- The "Supernova action" shortcut screen other apps open (#591): only
+         its sheet shows, over the app that opened it. -->
+    <style name="Theme.Supernova.Overlay">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowShowWallpaper">false</item>
+    </style>
+
     <!-- The wallpaper crop screen: black behind the image while it loads,
          and no wallpaper drawn under a screen the image covers. -->
     <style name="Theme.Supernova.WallpaperCrop">

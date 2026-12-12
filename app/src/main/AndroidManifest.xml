@@ -272,6 +272,23 @@
             android:exported="false"
             android:theme="@style/Theme.Supernova.WallpaperCrop" />
 
+        <!-- "Supernova action": the launcher's actions as shortcuts other apps
+             place (#591) - KWGT's touch actions, Tasker, other launchers'
+             shortcut pickers. What it answers opens LauncherActivity, which
+             runs only the actions offered here (ExternalActions). -->
+        <activity
+            android:name=".ActionShortcutActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="@string/action_shortcut_label"
+            android:theme="@style/Theme.Supernova.Overlay">
+            <intent-filter>
+                <action android:name="android.intent.action.CREATE_SHORTCUT" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
         <!-- Lets other apps ask to pin a shortcut or widget to the home screen;
              the system only delivers these to the default launcher. -->
         <activity
