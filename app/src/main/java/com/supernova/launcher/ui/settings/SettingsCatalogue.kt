@@ -1991,9 +1991,11 @@ object SettingsCatalogue {
                     R.string.lock_method,
                     subtitle = {
                         context.getString(
-                            if (it.lockMethod == LockMethod.DEVICE_ADMIN)
-                                R.string.lock_method_device_admin
-                            else R.string.lock_method_accessibility
+                            when (it.lockMethod) {
+                                LockMethod.DEVICE_ADMIN -> R.string.lock_method_device_admin
+                                LockMethod.ROOT -> R.string.lock_method_root
+                                LockMethod.ACCESSIBILITY -> R.string.lock_method_accessibility
+                            }
                         )
                     },
                     onClick = actions.pickLockMethod

@@ -133,7 +133,7 @@ object PermissionPrompts {
         return (GestureDefaults.decode(prefs.gestureBindings).values + home).any { binding ->
             when (binding.action) {
                 GestureAction.RECENTS, GestureAction.QUICK_SETTINGS -> true
-                GestureAction.LOCK_SCREEN -> prefs.lockMethod != LockMethod.DEVICE_ADMIN
+                GestureAction.LOCK_SCREEN -> prefs.lockMethod == LockMethod.ACCESSIBILITY
                 else -> false
             }
         }

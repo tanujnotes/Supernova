@@ -1008,6 +1008,12 @@
     <string name="lock_method_device_admin">Device admin</string>
     <string name="lock_admin_explanation">Allows Supernova to lock the screen. It never wipes data or manages passwords.</string>
     <string name="lock_admin_note">Device admin locks instantly, but biometric unlock is disabled right after; turn admin off before uninstalling.</string>
+    <string name="lock_method_root">Root</string>
+    <string name="root_asking">Asking for root access…</string>
+    <string name="root_granted">Root access granted</string>
+    <string name="root_unavailable">Root isn\'t available on this device</string>
+    <string name="root_denied">Root access was denied</string>
+    <string name="root_timed_out">The root request timed out</string>
     <string name="voice_search_unavailable">No voice search app found</string>
     <string name="page_number">Page %1$d</string>
 

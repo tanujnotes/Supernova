@@ -1977,13 +1977,18 @@ class SettingsActivity : AppCompatActivity() {
         SettingsCatalogue.colorLabel(this, stored, com.supernova.launcher.ui.FolderIconDrawable.DEFAULT_PLATE_COLOR)
 
     private fun showLockMethodPicker() {
-        val methods = listOf(LockMethod.ACCESSIBILITY, LockMethod.DEVICE_ADMIN)
+        val methods = listOf(LockMethod.ACCESSIBILITY, LockMethod.DEVICE_ADMIN, LockMethod.ROOT)
         val labels = arrayOf(
             getString(R.string.lock_method_accessibility),
-            getString(R.string.lock_method_device_admin)
+            getString(R.string.lock_method_device_admin),
+            getString(R.string.lock_method_root)
         )
         val current = methods.indexOf(viewModel.state.value.prefs.lockMethod).coerceAtLeast(0)
         showChoice(R.string.lock_method, labels, current) { which ->
+            if (methods[which] == LockMethod.ROOT) {
+                pickRootLock()
+                return@showChoice
+            }
             if (methods[which] != LockMethod.DEVICE_ADMIN || SupernovaDeviceAdmin.isActive(this)) {
                 viewModel.set(Pref.lockMethod, methods[which])
                 return@showChoice
@@ -1997,6 +2002,20 @@ class SettingsActivity : AppCompatActivity() {
                 .setNegativeButton(R.string.cancel, null)
                 .show()
         }
+    }
+
+    // Root is asked for once here, as device admin is: the method is kept
+    // only when su grants, and the result is said either way (#599).
+    private fun pickRootLock() {
+        // The answer replaces the "asking" note rather than queueing behind it.
+        val asking = Toast.makeText(this, R.string.root_asking, Toast.LENGTH_SHORT)
+        val asked = RootLock.test { result ->
+            asking.cancel()
+            if (isDestroyed) return@test
+            if (result == RootLock.Result.OK) viewModel.set(Pref.lockMethod, LockMethod.ROOT)
+            Toast.makeText(this, RootLock.message(result) ?: R.string.root_granted, Toast.LENGTH_SHORT).show()
+        }
+        if (asked) asking.show()
     }
 
     private val deviceAdminLauncher =
