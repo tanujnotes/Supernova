@@ -21,4 +21,14 @@ class AccessibilityNeedTest {
         assertFalse(PermissionPrompts.gesturesNeedAccessibility(prefs.copy(lockMethod = LockMethod.DEVICE_ADMIN)))
         assertFalse(PermissionPrompts.gesturesNeedAccessibility(LauncherPrefs()))
     }
+
+    // Home set to Recent apps or Quick settings needs the service too (#592),
+    // whatever the lock method.
+    @Test
+    fun homeButtonRecentsAndQuickSettingsNeedTheService() {
+        for (action in listOf(GestureAction.RECENTS, GestureAction.QUICK_SETTINGS)) {
+            val prefs = LauncherPrefs(homeButtonAction = home(action), lockMethod = LockMethod.DEVICE_ADMIN)
+            assertTrue(PermissionPrompts.gesturesNeedAccessibility(prefs))
+        }
+    }
 }
