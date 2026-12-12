@@ -402,9 +402,9 @@ class LauncherActivity :
     // count, the pager goes to `page`, where what was in view now is.
     private class PageAfterRemoval(val pageCount: Int, val page: Int)
     private var pendingPageAfterRemoval: PageAfterRemoval? = null
-    // A removal's Undo is waiting: empty pages stay until it goes, so the
-    // item it would put back still has its page to go back to.
-    private var undoSnackbar: Snackbar? = null
+    // A removal's Undo is waiting while it is up: empty pages stay until it
+    // goes, so the item it would put back still has its page to go back to.
+    private val undoBar = com.supernova.launcher.ui.UndoBar()
     // Transient dock hide from the TOGGLE_DOCK action; mirrors dockAutoClosed
     // (visibility only, reserved margins stay), never persisted.
     private var dockToggledOff = false
@@ -4142,9 +4142,8 @@ class LauncherActivity :
             return
         }
         val host = window ?: binding.root
-        val snackbar = Snackbar
-            .make(host, R.string.item_removed, UNDO_DURATION_MS)
-            .setAction(R.string.undo) {
+        val undo = com.supernova.launcher.ui.UndoBar.Entry(
+            onUndo = {
                 val before = viewModel.state.value.model
                 if (dissolved != null) {
                     viewModel.restoreFolder(dissolved)
@@ -4152,22 +4151,23 @@ class LauncherActivity :
                     viewModel.restoreItems(listOf(item) + members)
                     onUndo?.invoke(before)
                 }
+            },
+            onEnd = { event, last -> removalEnded(item, event, last) }
+        )
+        undoBar.show(host, getString(R.string.item_removed), UNDO_DURATION_MS, undo) { bar ->
+            if (host === binding.root && binding.dockBar.visibility == View.VISIBLE) {
+                bar.anchorView = binding.dockBar
             }
-        if (host === binding.root && binding.dockBar.visibility == View.VISIBLE) {
-            snackbar.anchorView = binding.dockBar
         }
-        snackbar.addCallback(object : Snackbar.Callback() {
-            override fun onDismissed(transientBottomBar: Snackbar?, event: Int) {
-                // Before the check below: a bar replaced by the next removal's
-                // is final too.
-                if (widget && event != DISMISS_EVENT_ACTION) widgets.releaseWidget(item)
-                if (undoSnackbar !== transientBottomBar) return
-                undoSnackbar = null
-                if (event != DISMISS_EVENT_ACTION) removeEmptyPages(emptied = item.desktopPage())
-            }
-        })
-        undoSnackbar = snackbar
-        snackbar.show()
+    }
+
+    // A removal's bar went, or the next removal took it over: unless Undo
+    // put the item back, that removal is final now (a widget's host id goes
+    // with it). Empty pages wait for the bar's last removal.
+    private fun removalEnded(item: LauncherItem, event: Int, last: Boolean) {
+        if (event == Snackbar.Callback.DISMISS_EVENT_ACTION) return
+        if (item.itemType == ItemType.WIDGET) widgets.releaseWidget(item)
+        if (last) removeEmptyPages(emptied = item.desktopPage())
     }
 
     // A folder's Sort rewrites its stored order, so the order it had stays an
@@ -4280,27 +4280,27 @@ class LauncherActivity :
                 removed.widgets.forEach(widgets::releaseWidget)
                 return@removePageWithItems
             }
-            val snackbar = Snackbar.make(binding.root, R.string.page_removed, UNDO_DURATION_MS)
-                .setAction(R.string.undo) {
+            val undo = com.supernova.launcher.ui.UndoBar.Entry(
+                onUndo = {
                     viewModel.restorePage(removed)
                     followRemovedPages(count, removed.page)
                     onUndo()
+                },
+                onEnd = { event, _ ->
+                    if (event != Snackbar.Callback.DISMISS_EVENT_ACTION) {
+                        removed.widgets.forEach(widgets::releaseWidget)
+                    }
                 }
-            // Over the Desktop previews scrim, so Undo isn't a tap on the scrim.
-            if (desktopPreviews.isShowing) snackbar.view.elevation = dp(OVER_PREVIEWS_ELEVATION_DP)
-            // In edit mode, over the peeking Widgets sheet rather than under it.
-            when {
-                ::editMode.isInitialized && editMode.isOpen -> snackbar.anchorView = binding.editWidgetSheet
-                binding.dockBar.isVisible -> snackbar.anchorView = binding.dockBar
+            )
+            undoBar.show(binding.root, getString(R.string.page_removed), UNDO_DURATION_MS, undo) { bar ->
+                // Over the Desktop previews scrim, so Undo isn't a tap on the scrim.
+                if (desktopPreviews.isShowing) bar.view.elevation = dp(OVER_PREVIEWS_ELEVATION_DP)
+                // In edit mode, over the peeking Widgets sheet rather than under it.
+                when {
+                    ::editMode.isInitialized && editMode.isOpen -> bar.anchorView = binding.editWidgetSheet
+                    binding.dockBar.isVisible -> bar.anchorView = binding.dockBar
+                }
             }
-            snackbar.addCallback(object : Snackbar.Callback() {
-                override fun onDismissed(transientBottomBar: Snackbar?, event: Int) {
-                    if (event != DISMISS_EVENT_ACTION) removed.widgets.forEach(widgets::releaseWidget)
-                    if (undoSnackbar === transientBottomBar) undoSnackbar = null
-                }
-            })
-            undoSnackbar = snackbar
-            snackbar.show()
         }
     }
 
@@ -4311,19 +4311,16 @@ class LauncherActivity :
         } else {
             resources.getQuantityString(R.plurals.moved_to_drawer_left_behind, move.leftBehind, move.leftBehind)
         }
-        val snackbar = Snackbar.make(binding.root, text, UNDO_DURATION_MS)
-            .setAction(R.string.undo) { viewModel.undoFolderMove(move) }
-        if (binding.dockBar.isVisible) snackbar.anchorView = binding.dockBar
         val page = move.items.firstNotNullOfOrNull { it.desktopPage() }
-        snackbar.addCallback(object : Snackbar.Callback() {
-            override fun onDismissed(transientBottomBar: Snackbar?, event: Int) {
-                if (undoSnackbar !== transientBottomBar) return
-                undoSnackbar = null
-                if (event != DISMISS_EVENT_ACTION) removeEmptyPages(emptied = page)
+        val undo = com.supernova.launcher.ui.UndoBar.Entry(
+            onUndo = { viewModel.undoFolderMove(move) },
+            onEnd = { event, last ->
+                if (last && event != Snackbar.Callback.DISMISS_EVENT_ACTION) removeEmptyPages(emptied = page)
             }
-        })
-        undoSnackbar = snackbar
-        snackbar.show()
+        )
+        undoBar.show(binding.root, text, UNDO_DURATION_MS, undo) { bar ->
+            if (binding.dockBar.isVisible) bar.anchorView = binding.dockBar
+        }
     }
 
     // Posted: a drag can end inside the pickup of the next one (its settle cut
@@ -4362,7 +4359,7 @@ class LauncherActivity :
         viewModel.state.value.prefs.removeEmptyPages &&
             !drag.isArmed && !drag.isActive && drag.settlingItemId == null &&
             !(::editMode.isInitialized && editMode.isOpen) &&
-            !desktopPreviews.isShowing && pendingEditAddPage == null && undoSnackbar == null &&
+            !desktopPreviews.isShowing && pendingEditAddPage == null && !undoBar.isUp &&
             binding.workspacePager.scrollState == androidx.viewpager2.widget.ViewPager2.SCROLL_STATE_IDLE &&
             workspaceAdapter.realPageCount > 1 && !workspaceAdapter.isAddPage(binding.workspacePager.currentItem)
 
