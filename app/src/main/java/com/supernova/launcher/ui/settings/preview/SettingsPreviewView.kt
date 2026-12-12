@@ -26,6 +26,7 @@ import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.MenuPlace
 import com.supernova.launcher.ui.SearchBarButtons
+import com.supernova.launcher.ui.alignSearchBarDate
 import com.supernova.launcher.ui.SearchBarChip
 import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.SearchBarView
@@ -581,6 +582,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             )
         }
         if (buttons.isNotEmpty()) field.setPaddingRelative(dp(SEARCH_BAR_INSET_DP), 0, dp(DRAWER_BUTTON_END_DP), 0)
+        alignSearchBarDate(field, dp(DRAWER_ICON_DP))
         drawerField = field
         drawerFieldPill = pill
         drawerFieldIcon = icon

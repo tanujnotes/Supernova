@@ -2831,6 +2831,7 @@ class DrawerController(
             field.addView(view, LinearLayout.LayoutParams(width, size))
             if (button == SearchBarChip.DATE) dateButton = view as android.widget.TextView
         }
+        alignSearchBarDate(field, binding.drawerSearchIcon.layoutParams.width)
         // Focusability is the pre-IME interception point: a non-focusable
         // EditText delivers a plain click and never starts an input connection.
         binding.drawerSearch.isFocusable = !searchGlobalOnTap
