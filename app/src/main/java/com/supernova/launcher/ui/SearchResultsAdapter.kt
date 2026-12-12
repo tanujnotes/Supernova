@@ -462,7 +462,7 @@ class SearchResultsAdapter(
                 tile.appLabel.text = folder.label
                 tile.appLabel.setTextColor(textColor)
                 fitTile(tile)
-                tile.root.contentDescription = grid.context.getString(R.string.folder_desc, folder.label)
+                tile.root.contentDescription = grid.context.folderDescription(folder.label)
                 tile.root.setOnClickListener { callbacks.onFolder(folder) }
                 tile.root.setOnLongClickListener {
                     callbacks.onFolderLongPress(it, folder)
@@ -695,7 +695,7 @@ class SearchResultsAdapter(
             binding.root.contentDescription = if (folder.privateSpace) {
                 folder.label
             } else {
-                binding.root.context.getString(R.string.folder_desc, folder.label)
+                binding.root.context.folderDescription(folder.label)
             }
             binding.root.setOnClickListener { callbacks.onFolder(folder) }
             // A drawer folder is a drawer icon: its menu, and a drag home.

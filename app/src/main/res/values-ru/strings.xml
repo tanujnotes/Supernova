@@ -402,7 +402,6 @@
     <string name="accent_green">Зелёный</string>
     <string name="accent_teal">Бирюзовый</string>
     <string name="accent_cyan">Голубой</string>
-    <string name="folder_desc">Папка: %1$s</string>
     <string name="page_desc">Страница %1$d из %2$d</string>
     <string name="auto_backups">Автоматические копии</string>
     <string name="no_auto_backups">Автоматических копий пока нет</string>

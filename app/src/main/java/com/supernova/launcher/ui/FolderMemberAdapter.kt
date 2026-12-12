@@ -135,6 +135,8 @@ class FolderMemberAdapter(
                     ?.let { decorateIcon(it, item) }
                     ?: binding.root.context.getDrawable(com.supernova.launcher.R.drawable.ic_folder)
             )
+            // The shown badge's count, said with the name bindName set.
+            binding.root.redescribeIcon(binding.icon.drawable)
             binding.icon.foreground = swipeMark(item)
             binding.root.onTouched = if (opensOnTap(item)) {
                 { down -> onFolderTouched?.invoke(item, down) }
@@ -158,13 +160,13 @@ class FolderMemberAdapter(
             if (item.itemType == ItemType.SHORTCUT) item.shortcutEdit else item.appEdit
 
         // The label, and what a screen reader says even when it is hidden or
-        // blank. An app's own name is from its Edit here.
+        // blank: a folder inside says "folder" too (#602). An app's own name
+        // is from its Edit here.
         private fun bindName(item: LauncherItem) {
             val own = ownEdit(item)?.customLabel
             val name = own ?: item.label
             binding.label.text = own ?: item.shownLabel
-            binding.root.contentDescription =
-                if (item.itemType == ItemType.FOLDER) binding.root.context.shownFolderName(name) else name
+            binding.root.describeIcon(name, item.itemType == ItemType.FOLDER, icon = null)
         }
 
         // A folder opens on a tap, unless it is swipe-to-open: its tap opens

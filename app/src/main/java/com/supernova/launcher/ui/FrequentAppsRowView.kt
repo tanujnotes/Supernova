@@ -53,7 +53,8 @@ class FrequentAppsRowView @JvmOverloads constructor(
             val cell = ImageView(context).apply {
                 PressScale.attach(this)
                 setPadding(cellPadding, cellPadding, cellPadding, cellPadding)
-                contentDescription = entry.label
+                // With a shown badge's count, as a drawer tile (#603).
+                contentDescription = context.iconDescription(entry.label, false, BadgeDrawable.countOf(entry.icon))
                 foreground = context.getDrawable(R.drawable.ripple_icon)
                 val icon = entry.icon
                 setImageDrawable(
@@ -103,7 +104,7 @@ class FrequentAppsRowView @JvmOverloads constructor(
                 // square at the icon's edges.
                 clipChildren = false
                 clipToPadding = false
-                contentDescription = entry.label
+                contentDescription = context.iconDescription(entry.label, false, BadgeDrawable.countOf(entry.icon))
                 foreground = context.getDrawable(R.drawable.focus_icon)
                 setOnClickListener { entry.onTap(it) }
                 entry.onLongPress?.let { onLongPress ->

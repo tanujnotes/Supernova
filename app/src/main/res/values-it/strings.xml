@@ -390,7 +390,6 @@
     <string name="accent_green">Verde</string>
     <string name="accent_teal">Verde acqua</string>
     <string name="accent_cyan">Ciano</string>
-    <string name="folder_desc">Cartella: %1$s</string>
     <string name="page_desc">Pagina %1$d di %2$d</string>
     <string name="auto_backups">Backup automatici</string>
     <string name="no_auto_backups">Ancora nessun backup automatico</string>

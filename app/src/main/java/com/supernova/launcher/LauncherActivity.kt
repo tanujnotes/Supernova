@@ -63,7 +63,8 @@ import com.supernova.launcher.ui.WidgetController
 import com.supernova.launcher.ui.clampAnchor
 import com.supernova.launcher.ui.currentWorkspaceCanvas
 import com.supernova.launcher.ui.dismiss
-import com.supernova.launcher.ui.folderDescription
+import com.supernova.launcher.ui.describeIcon
+import com.supernova.launcher.ui.redescribeIcon
 import com.supernova.launcher.ui.screenRect
 import com.supernova.launcher.ui.shownFolderName
 import com.supernova.launcher.ui.toLaunchableApp
@@ -5325,6 +5326,8 @@ class LauncherActivity :
     private fun redrawItemIcon(binding: ItemIconBinding, item: LauncherItem) {
         if (binding.root.getTag(R.id.tag_item_id) != item.id) return
         binding.icon.setImageDrawable(itemIcon(item) {})
+        // A badge moved: its count is said with the name.
+        binding.root.redescribeIcon(binding.icon.drawable)
     }
 
     override fun viewForItem(item: LauncherItem): View {
@@ -5377,11 +5380,9 @@ class LauncherActivity :
         )
         iconBinding.label.visibility = if (labelVisible) View.VISIBLE else View.GONE
         if (!inDock) iconBinding.root.setTag(R.id.tag_icon_fit, desktopIconFit(iconBinding, prefs))
-        // Announce what the icon actually is; the label may be hidden.
-        iconBinding.root.contentDescription = when (item.itemType) {
-            ItemType.FOLDER -> folderDescription(displayLabel)
-            else -> displayLabel
-        }
+        // Announce what the icon actually is, and its badge's count; the
+        // label may be hidden.
+        iconBinding.root.describeIcon(displayLabel, item.itemType == ItemType.FOLDER, iconBinding.icon.drawable)
         iconBinding.icon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         // The workspace adapter tags its children the same way; the dock has
         // no adapter, and the settle reveal looks items up by this tag.

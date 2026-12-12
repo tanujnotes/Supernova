@@ -378,7 +378,6 @@
     <string name="accent_green">Grün</string>
     <string name="accent_teal">Blaugrün</string>
     <string name="accent_cyan">Cyan</string>
-    <string name="folder_desc">Ordner: %1$s</string>
     <string name="page_desc">Seite %1$d von %2$d</string>
     <string name="auto_backups">Automatische Sicherungen</string>
     <string name="no_auto_backups">Noch keine automatischen Sicherungen</string>

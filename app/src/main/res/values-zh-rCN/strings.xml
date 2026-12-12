@@ -366,7 +366,6 @@
     <string name="accent_green">绿色</string>
     <string name="accent_teal">蓝绿色</string>
     <string name="accent_cyan">青色</string>
-    <string name="folder_desc">文件夹：%1$s</string>
     <string name="page_desc">第 %1$d 页，共 %2$d 页</string>
     <string name="auto_backups">自动备份</string>
     <string name="no_auto_backups">还没有自动备份</string>

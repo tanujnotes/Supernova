@@ -402,7 +402,6 @@
     <string name="accent_green">Zielony</string>
     <string name="accent_teal">Morski</string>
     <string name="accent_cyan">Cyjan</string>
-    <string name="folder_desc">Folder: %1$s</string>
     <string name="page_desc">Strona %1$d z %2$d</string>
     <string name="auto_backups">Automatyczne kopie zapasowe</string>
     <string name="no_auto_backups">Brak automatycznych kopii zapasowych</string>

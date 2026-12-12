@@ -390,7 +390,6 @@
     <string name="accent_green">Verde</string>
     <string name="accent_teal">Verde azulado</string>
     <string name="accent_cyan">Cian</string>
-    <string name="folder_desc">Carpeta: %1$s</string>
     <string name="page_desc">Página %1$d de %2$d</string>
     <string name="auto_backups">Copias de seguridad automáticas</string>
     <string name="no_auto_backups">Aún no hay copias de seguridad automáticas</string>
