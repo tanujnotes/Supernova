@@ -819,9 +819,9 @@ class DrawerController(
             keyboardInset
         )
         // The results pad past a keyboard that covers them (the field at the
-        // top): a list that nearly fit couldn't be dragged, so the drag that
-        // drops the keyboard never came and its last rows stayed under it
-        // (#284). A field at the bottom already sits the sheet above it.
+        // top), so their last rows scroll up above it: a list that nearly
+        // fit couldn't be dragged otherwise (#284, #594). A field at the
+        // bottom already sits the sheet above it.
         val resultsInset = if (rowBelowList) listInset else maxOf(listInset, keyboardHeight)
         binding.drawerSearchResults.setPadding(0, listTopInset, 0, context.dp(18) + resultsInset)
         // clipToPadding is false, so the list scrolls under the navigation bar
@@ -1034,7 +1034,10 @@ class DrawerController(
         }
         // The lifted row is drawn in the padding that makes room for it.
         binding.drawerSheet.clipToPadding = false
-        binding.drawerSearchResults.addOnScrollListener(newScrollKeyboardHider())
+        // The search results keep the keyboard up under a drag, as the
+        // reference launcher's search does: they pad past it, so the rows
+        // behind it (the Search with engines last) scroll up into reach while
+        // typing (#594). The app list still sends it away.
         binding.drawerSearch.doAfterTextChanged { text ->
             if (suppressFilterEvents) return@doAfterTextChanged
             val query = text?.toString().orEmpty()
