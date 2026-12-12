@@ -69,7 +69,10 @@ class SearchResultsAdapter(
         val onRecent: (String) -> Unit = {},
         val onRemoveRecent: (String) -> Unit = {},
         val onClearRecents: () -> Unit = {}
-    )
+    ) {
+        // An app's menu rows a screen reader also gets as actions on it.
+        var appActions: (LaunchableApp) -> List<IconAction> = { emptyList() }
+    }
 
     // The best match, shown as a card with the app's own shortcuts.
     class TopHit(val app: LaunchableApp, val shortcuts: List<SearchResult.Shortcut>)
@@ -403,6 +406,7 @@ class SearchResultsAdapter(
                 callbacks.onAppLongPress(binding.topHitIcon, hit.app)
                 true
             }
+            IconActions.attach(binding.root) { callbacks.appActions(hit.app) }
             binding.topHitDivider.setBackgroundColor((0x33 shl 24) or (cardTextColor and 0xFFFFFF))
             val flow = binding.topHitShortcuts
             val key = hit.shortcuts.map { listOf(it.userSerial, it.packageName, it.shortcutId, it.label) } +
@@ -487,6 +491,7 @@ class SearchResultsAdapter(
                     callbacks.onAppLongPress(it, app)
                     true
                 }
+                IconActions.attach(tile.root) { callbacks.appActions(app) }
             }
         }
     }
@@ -805,7 +810,8 @@ class SearchResultsAdapter(
     // An app's cell in those rows: a tap opens it, a long-press is its menu.
     private fun appEntry(app: LaunchableApp) = FrequentAppsRowView.Entry(
         app.label, iconFor(app),
-        onLongPress = { anchor -> callbacks.onAppLongPress(anchor, app) }
+        onLongPress = { anchor -> callbacks.onAppLongPress(anchor, app) },
+        actions = { callbacks.appActions(app) }
     ) { anchor ->
         callbacks.onFrequentApp(anchor, app)
     }

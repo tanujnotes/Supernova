@@ -33,16 +33,12 @@
     <item name="tag_stepper_repeat" type="id" />
     <!-- View tag: the nudge an icon's swipe is playing (IconSwipeNudge). -->
     <item name="tag_swipe_nudge" type="id" />
-    <!-- Accessibility actions on a home screen icon: a move without a drag
-         (ItemMoveActions). -->
+    <!-- Accessibility actions on a home screen widget: a move or a resize
+         without a drag (ItemMoveActions). -->
     <item name="a11y_move_left" type="id" />
     <item name="a11y_move_right" type="id" />
     <item name="a11y_move_up" type="id" />
     <item name="a11y_move_down" type="id" />
-    <item name="a11y_move_previous_page" type="id" />
-    <item name="a11y_move_next_page" type="id" />
-    <item name="a11y_move_to_dock" type="id" />
-    <item name="a11y_move_to_home" type="id" />
     <item name="a11y_wider" type="id" />
     <item name="a11y_narrower" type="id" />
     <item name="a11y_taller" type="id" />
@@ -50,4 +46,14 @@
     <!-- Accessibility action on a swipe-to-open folder inside a folder: it
          opens, as its tap launches the first app. -->
     <item name="a11y_open_folder" type="id" />
+    <!-- Accessibility actions on an icon: its long-press menu's everyday rows
+         (IconActions). -->
+    <item name="a11y_edit" type="id" />
+    <item name="a11y_app_info" type="id" />
+    <item name="a11y_remove" type="id" />
+    <item name="a11y_uninstall" type="id" />
+    <!-- Move item (#607): the action on an icon, and the placement layer's
+         cancel (PlacementOverlay). -->
+    <item name="a11y_move_item" type="id" />
+    <item name="a11y_cancel_move" type="id" />
 </resources>

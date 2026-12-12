@@ -1142,11 +1142,6 @@
     <string name="a11y_move_right">Przenieś w prawo</string>
     <string name="a11y_move_up">Przenieś w górę</string>
     <string name="a11y_move_down">Przenieś w dół</string>
-    <string name="a11y_move_previous_page">Przenieś na poprzednią stronę</string>
-    <string name="a11y_move_next_page">Przenieś na następną stronę</string>
-    <string name="a11y_move_to_dock">Przenieś do docku</string>
-    <string name="a11y_move_to_home">Przenieś na ekran główny</string>
-    <string name="a11y_moved">Przeniesiono</string>
     <string name="a11y_swatch_tone">%1$s, ton %2$d</string>
     <string name="a11y_expanded">Rozwinięto</string>
     <string name="a11y_collapsed">Zwinięto</string>

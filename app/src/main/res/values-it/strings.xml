@@ -1120,11 +1120,6 @@
     <string name="a11y_move_right">Sposta a destra</string>
     <string name="a11y_move_up">Sposta in alto</string>
     <string name="a11y_move_down">Sposta in basso</string>
-    <string name="a11y_move_previous_page">Sposta nella pagina precedente</string>
-    <string name="a11y_move_next_page">Sposta nella pagina successiva</string>
-    <string name="a11y_move_to_dock">Sposta nel dock</string>
-    <string name="a11y_move_to_home">Sposta nella schermata Home</string>
-    <string name="a11y_moved">Elemento spostato</string>
     <string name="a11y_swatch_tone">%1$s, tonalità %2$d</string>
     <string name="a11y_expanded">Visualizzazione espansa</string>
     <string name="a11y_collapsed">Visualizzazione compressa</string>

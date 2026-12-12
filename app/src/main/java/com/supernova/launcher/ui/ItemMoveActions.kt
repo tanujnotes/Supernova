@@ -7,42 +7,47 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat
 import com.supernova.launcher.R
-import com.supernova.launcher.data.AccessibleMoves
-import com.supernova.launcher.data.AccessibleMoves.Move
 import com.supernova.launcher.data.ContainerType
+import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.WorkspaceGeometry
+import kotlin.math.roundToInt
 
 // Moving a home screen icon is a long-press and a drag, which a screen
-// reader or a switch can't perform. Each dock and desktop icon offers the
-// same moves as actions instead: a cell over, a page over, into the dock or
-// out of it. The actions are listed only when an accessibility service asks
-// for the icon, so they cost a bound icon nothing.
+// reader or a switch can't perform. Each dock and desktop icon offers Move
+// item instead, which lets it pick the spot (MoveItemMode), as the reference
+// launcher's does (#607); a widget, a cell over in each direction and a
+// size. The actions are listed only when an accessibility service asks for
+// the item, so they cost a bound one nothing.
 class ItemMoveActions(private val host: Host) {
 
     interface Host {
         fun state(): LauncherUiState
-        fun moveToCell(itemId: String, target: AccessibleMoves.Target.Cell)
-        fun moveToDock(itemId: String, rank: Int)
+        // Move item: the spots to pick from.
+        fun startMove(itemId: String)
         // A widget's new cells; done says whether there was room for them.
         fun placeWidget(itemId: String, rect: WorkspaceGeometry.CellRect, done: (Boolean) -> Unit)
-        fun announce(message: Int)
+        fun announce(text: CharSequence)
+        // The item's everyday menu rows, offered alongside its moves.
+        fun quickActions(itemId: String): List<IconAction>
     }
 
     fun attach(view: View, itemId: String) {
         ViewCompat.setAccessibilityDelegate(view, object : AccessibilityDelegateCompat() {
             override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
                 super.onInitializeAccessibilityNodeInfo(host, info)
-                offered(itemId).forEach { move ->
-                    val (id, label) = ACTIONS.getValue(move)
-                    info.addAction(AccessibilityActionCompat(id, host.context.getString(label)))
+                IconActions.addTo(host, info, this@ItemMoveActions.host.quickActions(itemId))
+                if (movesIcon(itemId)) {
+                    val label = host.context.getString(R.string.a11y_move_item)
+                    info.addAction(AccessibilityActionCompat(R.id.a11y_move_item, label))
                 }
             }
 
             override fun performAccessibilityAction(host: View, action: Int, args: Bundle?): Boolean {
-                val move = MOVES_BY_ACTION[action] ?: return super.performAccessibilityAction(host, action, args)
-                perform(itemId, move)
-                return true
+                val moves = action == R.id.a11y_move_item && movesIcon(itemId)
+                if (moves) this@ItemMoveActions.host.startMove(itemId)
+                return moves || IconActions.perform(this@ItemMoveActions.host.quickActions(itemId), action) ||
+                    super.performAccessibilityAction(host, action, args)
             }
         })
     }
@@ -55,6 +60,7 @@ class ItemMoveActions(private val host: Host) {
         ViewCompat.setAccessibilityDelegate(view, object : AccessibilityDelegateCompat() {
             override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
                 super.onInitializeAccessibilityNodeInfo(host, info)
+                IconActions.addTo(host, info, this@ItemMoveActions.host.quickActions(itemId))
                 widgetChanges(itemId).forEach { change ->
                     info.addAction(AccessibilityActionCompat(change.action, host.context.getString(change.label)))
                 }
@@ -62,12 +68,15 @@ class ItemMoveActions(private val host: Host) {
 
             override fun performAccessibilityAction(host: View, action: Int, args: Bundle?): Boolean {
                 val change = widgetChanges(itemId).firstOrNull { it.action == action }
-                    ?: return super.performAccessibilityAction(host, action, args)
+                    ?: return IconActions.perform(this@ItemMoveActions.host.quickActions(itemId), action) ||
+                        super.performAccessibilityAction(host, action, args)
                 this@ItemMoveActions.host.placeWidget(itemId, change.rect) { placed ->
+                    val context = host.context
+                    val (row, column) = landed(change.rect)
                     val said = when {
-                        !placed -> R.string.a11y_no_room
-                        change.resizes -> R.string.a11y_resized
-                        else -> R.string.a11y_moved
+                        !placed -> context.getString(R.string.a11y_no_room)
+                        change.resizes -> context.getString(R.string.a11y_resized)
+                        else -> context.getString(R.string.a11y_moved_to_cell, row, column)
                     }
                     this@ItemMoveActions.host.announce(said)
                 }
@@ -116,40 +125,16 @@ class ItemMoveActions(private val host: Host) {
     private fun movable(state: LauncherUiState, itemId: String): LauncherItem? =
         state.model.items.firstOrNull { it.id == itemId }.takeUnless { state.prefs.desktopLocked }
 
-    private fun grid(state: LauncherUiState) = AccessibleMoves.Grid(
-        state.prefs.gridCols,
-        state.prefs.gridRows,
-        if (state.prefs.dockEnabled) state.prefs.dockCount * state.prefs.dockPages else 0
-    )
+    // A dock or desktop icon, on a desktop that isn't locked.
+    private fun movesIcon(itemId: String): Boolean = movable(host.state(), itemId)?.let {
+        it.itemType != ItemType.WIDGET && it.container in ICON_PLACES
+    } == true
 
-    private fun offered(itemId: String): List<Move> {
-        val state = host.state()
-        return movable(state, itemId)?.let { AccessibleMoves.offered(state.model, it, grid(state)) }.orEmpty()
-    }
+    companion object {
+        private val ICON_PLACES = setOf(ContainerType.WORKSPACE, ContainerType.DOCK)
 
-    private fun perform(itemId: String, move: Move) {
-        val state = host.state()
-        val item = movable(state, itemId) ?: return
-        val target = AccessibleMoves.target(state.model, item, move, grid(state), state.currentPage)
-        when (target) {
-            is AccessibleMoves.Target.Cell -> host.moveToCell(itemId, target)
-            is AccessibleMoves.Target.Dock -> host.moveToDock(itemId, target.rank)
-            null -> Unit
-        }
-        host.announce(if (target == null) R.string.a11y_no_room else R.string.a11y_moved)
-    }
-
-    private companion object {
-        val ACTIONS: Map<Move, Pair<Int, Int>> = mapOf(
-            Move.LEFT to (R.id.a11y_move_left to R.string.a11y_move_left),
-            Move.RIGHT to (R.id.a11y_move_right to R.string.a11y_move_right),
-            Move.UP to (R.id.a11y_move_up to R.string.a11y_move_up),
-            Move.DOWN to (R.id.a11y_move_down to R.string.a11y_move_down),
-            Move.PREVIOUS_PAGE to (R.id.a11y_move_previous_page to R.string.a11y_move_previous_page),
-            Move.NEXT_PAGE to (R.id.a11y_move_next_page to R.string.a11y_move_next_page),
-            Move.TO_DOCK to (R.id.a11y_move_to_dock to R.string.a11y_move_to_dock),
-            Move.TO_HOME to (R.id.a11y_move_to_home to R.string.a11y_move_to_home)
-        )
-        val MOVES_BY_ACTION: Map<Int, Move> = ACTIONS.entries.associate { (move, action) -> action.first to move }
+        // The row and column a widget's top left is said at, counted from one.
+        fun landed(rect: WorkspaceGeometry.CellRect): Pair<Int, Int> =
+            rect.top.roundToInt() + 1 to rect.left.roundToInt() + 1
     }
 }

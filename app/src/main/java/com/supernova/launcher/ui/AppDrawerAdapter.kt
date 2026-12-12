@@ -31,6 +31,9 @@ class AppDrawerAdapter(
     private val onFolderLongPress: (View, FolderEntry) -> Unit = { _, _ -> }
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
+    // An app's menu rows a screen reader also gets as actions (IconActions).
+    var appActions: (LaunchableApp) -> List<IconAction> = { emptyList() }
+
     // A folder's tile was touched or let go of (IconTileLayout.onTouched).
     var onFolderTouched: ((FolderEntry, Boolean) -> Unit)? = null
 
@@ -633,6 +636,7 @@ class AppDrawerAdapter(
                 onLongPress(it, app)
                 true
             }
+            IconActions.attach(binding.root) { appActions(app) }
         }
     }
 
@@ -654,6 +658,7 @@ class AppDrawerAdapter(
                 onLongPress(it, app)
                 true
             }
+            IconActions.attach(binding.root) { appActions(app) }
         }
     }
 

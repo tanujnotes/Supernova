@@ -46,6 +46,10 @@ class FolderMemberAdapter(
     // folders, the private space), where tiles have no swipes.
     var attachSwipe: ((View, LauncherItem) -> Unit)? = null
 
+    // A member's menu rows a screen reader also gets as actions on its tile
+    // (IconActions), given the tile they act from.
+    var actions: (View, LauncherItem) -> List<IconAction> = { _, _ -> emptyList() }
+
     // Where a tile's views come from: FolderPopup has some ready.
     var newTile: (ViewGroup) -> ItemIconBinding = { parent ->
         ItemIconBinding.inflate(LayoutInflater.from(parent.context), parent, false)
@@ -151,6 +155,7 @@ class FolderMemberAdapter(
             // A recycled tile drops the last member's swipe first.
             binding.root.setOnTouchListener(null)
             attachSwipe?.invoke(binding.root, item)
+            IconActions.attach(binding.root) { actions(binding.root, item) }
         }
 
         // A member's own Edit, as on the home screen (overrideFor): a

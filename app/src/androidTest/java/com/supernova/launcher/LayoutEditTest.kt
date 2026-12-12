@@ -11,7 +11,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
-import com.supernova.launcher.data.AccessibleMoves
+import com.supernova.launcher.data.PlacementSpots
 import com.supernova.launcher.data.BackupPayload
 import com.supernova.launcher.data.ContainerType
 import com.supernova.launcher.data.ItemType
@@ -151,42 +151,41 @@ class LayoutEditTest {
     }
 
     @Test
-    fun aScreenReaderActionMovesAnIcon() {
+    fun aScreenReaderMovesAnIconWithMoveItem() {
         assumeFalse("the desktop is locked", prefsBefore.desktopLocked)
-        val grid = AccessibleMoves.Grid(
-            prefsBefore.gridCols,
-            prefsBefore.gridRows,
-            if (prefsBefore.dockEnabled) prefsBefore.dockCount * prefsBefore.dockPages else 0
-        )
         val page = modelBefore.defaultPage
-        // An icon with a free cell beside it, and the move that takes it there.
-        val steps = listOf(
-            AccessibleMoves.Move.RIGHT to R.string.a11y_move_right,
-            AccessibleMoves.Move.LEFT to R.string.a11y_move_left,
-            AccessibleMoves.Move.DOWN to R.string.a11y_move_down,
-            AccessibleMoves.Move.UP to R.string.a11y_move_up
-        )
+        // An icon, and a free cell on its page other than its own.
         val choice = iconsOnPage(page).firstNotNullOfOrNull { icon ->
-            steps.firstNotNullOfOrNull { (move, label) ->
-                val target = AccessibleMoves.target(modelBefore, icon, move, grid, page)
-                (target as? AccessibleMoves.Target.Cell)
-                    ?.takeIf { move in AccessibleMoves.offered(modelBefore, icon, grid) }
-                    ?.let { Triple(icon, label, it) }
-            }
+            PlacementSpots.page(modelBefore, icon, page, prefsBefore.gridCols, prefsBefore.gridRows)
+                .filterIsInstance<PlacementSpots.Cell>()
+                .firstOrNull { it.cellX != icon.cellX || it.cellY != icon.cellY }
+                ?.let { icon to it }
         }
-        assumeNotNull("no icon on the main page has a free cell beside it", choice)
-        val (icon, label, target) = choice!!
+        assumeNotNull("no icon on the main page has a free cell to go to", choice)
+        val (icon, spot) = choice!!
 
-        // The way a screen reader reaches it: the icon's node, and the
-        // action it lists by its label.
+        // The way a screen reader reaches it: the icon's Move item, then the
+        // spot that says the cell, double tapped.
         val node = findNode(instrumentation.uiAutomation.rootInActiveWindow) { it.contentDescription == icon.label }
         assertNotNull("the icon has no accessibility node", node)
-        val action = node!!.actionList.firstOrNull { it.label == context.getString(label) }
-        assertNotNull("the icon doesn't offer \"${context.getString(label)}\"", action)
-        assertTrue("the action wasn't taken", node.performAction(action!!.id))
+        val moveItem = context.getString(R.string.a11y_move_item)
+        val action = node!!.actionList.firstOrNull { it.label == moveItem }
+        assertNotNull("the icon doesn't offer \"$moveItem\"", action)
+        assertTrue("Move item wasn't taken", node.performAction(action!!.id))
 
-        val moved = awaitItem(icon.id) { sitsOn(it, target.cellX, target.cellY) }
-        assertNotNull("the icon didn't move to ${target.cellX},${target.cellY}", moved)
+        val said = context.getString(R.string.a11y_spot_cell, spot.row, spot.column)
+        var target: android.view.accessibility.AccessibilityNodeInfo? = null
+        val deadline = android.os.SystemClock.uptimeMillis() + WAIT_MS
+        while (target == null && android.os.SystemClock.uptimeMillis() < deadline) {
+            target = findNode(instrumentation.uiAutomation.rootInActiveWindow) { it.contentDescription == said }
+            if (target == null) Thread.sleep(POLL_MS)
+        }
+        assertNotNull("no spot says \"$said\"", target)
+        val click = android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK
+        assertTrue("the spot wasn't taken", target!!.performAction(click))
+
+        val moved = awaitItem(icon.id) { sitsOn(it, spot.cellX, spot.cellY) }
+        assertNotNull("the icon didn't move to ${spot.cellX},${spot.cellY}", moved)
     }
 
     @Test

@@ -1120,11 +1120,6 @@
     <string name="a11y_move_right">Déplacer vers la droite</string>
     <string name="a11y_move_up">Déplacer vers le haut</string>
     <string name="a11y_move_down">Déplacer vers le bas</string>
-    <string name="a11y_move_previous_page">Déplacer vers la page précédente</string>
-    <string name="a11y_move_next_page">Déplacer vers la page suivante</string>
-    <string name="a11y_move_to_dock">Déplacer vers le dock</string>
-    <string name="a11y_move_to_home">Déplacer vers l’écran d’accueil</string>
-    <string name="a11y_moved">Déplacé</string>
     <string name="a11y_swatch_tone">%1$s, nuance %2$d</string>
     <string name="a11y_expanded">Développé</string>
     <string name="a11y_collapsed">Réduit</string>

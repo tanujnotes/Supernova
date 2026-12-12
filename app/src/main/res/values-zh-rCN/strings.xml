@@ -1076,11 +1076,6 @@
     <string name="a11y_move_right">右移</string>
     <string name="a11y_move_up">上移</string>
     <string name="a11y_move_down">下移</string>
-    <string name="a11y_move_previous_page">移到上一页</string>
-    <string name="a11y_move_next_page">移到下一页</string>
-    <string name="a11y_move_to_dock">移到 Dock 栏</string>
-    <string name="a11y_move_to_home">移到主屏幕</string>
-    <string name="a11y_moved">已移动</string>
     <string name="a11y_swatch_tone">%1$s，色调 %2$d</string>
     <string name="a11y_expanded">已展开</string>
     <string name="a11y_collapsed">已收起</string>

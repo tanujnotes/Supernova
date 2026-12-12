@@ -1120,11 +1120,6 @@
     <string name="a11y_move_right">Mover para a direita</string>
     <string name="a11y_move_up">Mover para cima</string>
     <string name="a11y_move_down">Mover para baixo</string>
-    <string name="a11y_move_previous_page">Mover para a página anterior</string>
-    <string name="a11y_move_next_page">Mover para a próxima página</string>
-    <string name="a11y_move_to_dock">Mover para o dock</string>
-    <string name="a11y_move_to_home">Mover para a tela inicial</string>
-    <string name="a11y_moved">Item movido</string>
     <string name="a11y_swatch_tone">%1$s, tom %2$d</string>
     <string name="a11y_expanded">Expandido</string>
     <string name="a11y_collapsed">Recolhido</string>

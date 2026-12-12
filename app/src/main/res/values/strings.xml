@@ -1294,16 +1294,28 @@
         <item quantity="other">%d activities</item>
     </plurals>
     <string name="launch_failed">Couldn\'t launch that</string>
-    <!-- Screen reader actions on a home screen icon: moving it without a drag. -->
+    <!-- Screen reader actions on a home screen widget: moving it a cell without a drag. -->
     <string name="a11y_move_left">Move left</string>
     <string name="a11y_move_right">Move right</string>
     <string name="a11y_move_up">Move up</string>
     <string name="a11y_move_down">Move down</string>
-    <string name="a11y_move_previous_page">Move to previous page</string>
-    <string name="a11y_move_next_page">Move to next page</string>
-    <string name="a11y_move_to_dock">Move to dock</string>
-    <string name="a11y_move_to_home">Move to home screen</string>
-    <string name="a11y_moved">Moved</string>
+    <!-- Move item (#607): a screen reader's way to pick where a home, dock or
+         folder icon goes. The spots it explores say where they are; a double
+         tap drops the icon and says where it landed. -->
+    <string name="a11y_move_item">Move item</string>
+    <string name="a11y_cancel_move">Cancel move</string>
+    <string name="a11y_move_cancelled">Move cancelled</string>
+    <string name="a11y_moving">Moving %1$s. Pick where it goes, or go back to cancel.</string>
+    <string name="a11y_spot_cell">Row %1$d, Column %2$d</string>
+    <string name="a11y_moved_to_cell">Moved to Row %1$d, Column %2$d</string>
+    <string name="a11y_spot_dock">Dock position %1$d</string>
+    <string name="a11y_moved_to_dock">Moved to dock position %1$d</string>
+    <string name="a11y_spot_new_folder">Create folder with %1$s</string>
+    <string name="a11y_folder_created">Folder created with %1$s</string>
+    <string name="a11y_spot_into_folder">Add to folder %1$s</string>
+    <string name="a11y_added_to_folder">Added to folder %1$s</string>
+    <string name="a11y_spot_position">Position %1$d of %2$d</string>
+    <string name="a11y_moved_to_position">Moved to position %1$d of %2$d</string>
     <string name="a11y_swatch_tone">%1$s, tone %2$d</string>
     <string name="a11y_expanded">Expanded</string>
     <string name="a11y_collapsed">Collapsed</string>

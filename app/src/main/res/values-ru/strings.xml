@@ -1142,11 +1142,6 @@
     <string name="a11y_move_right">Переместить вправо</string>
     <string name="a11y_move_up">Переместить вверх</string>
     <string name="a11y_move_down">Переместить вниз</string>
-    <string name="a11y_move_previous_page">Переместить на предыдущую страницу</string>
-    <string name="a11y_move_next_page">Переместить на следующую страницу</string>
-    <string name="a11y_move_to_dock">Переместить в док-панель</string>
-    <string name="a11y_move_to_home">Переместить на главный экран</string>
-    <string name="a11y_moved">Перемещено</string>
     <string name="a11y_swatch_tone">%1$s, тон %2$d</string>
     <string name="a11y_expanded">Развёрнуто</string>
     <string name="a11y_collapsed">Свёрнуто</string>

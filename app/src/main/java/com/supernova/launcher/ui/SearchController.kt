@@ -79,6 +79,9 @@ class SearchController(
     private val privateSpaceIcon: () -> android.graphics.drawable.Drawable? = { null }
 ) {
 
+    // An app's menu rows a screen reader also gets as actions on it.
+    var appActions: (LaunchableApp) -> List<IconAction> = { emptyList() }
+
     private var overlay: ViewSearchOverlayBinding? = null
     private var overlaySurface: Surface? = null
     private var drawerSurface: Surface? = null
@@ -623,7 +626,7 @@ class SearchController(
         onRecent = ::runRecentQuery,
         onRemoveRecent = ::removeRecentQuery,
         onClearRecents = ::clearRecentQueries
-    )
+    ).also { it.appActions = { app -> appActions(app) } }
 
     // The empty search window: recent searches, suggested shortcuts, the
     // recently opened apps, then - under a hairline - the drawer's folders
