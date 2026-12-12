@@ -11,8 +11,17 @@ internal data class ForeignFolderLook(
     val shape: String? = null,
     val outline: Boolean? = null,
     val matchWindow: Boolean? = null,
-    val plate: ForeignColor? = null
-)
+    val plate: ForeignColor? = null,
+    // The plate's colour for the dark theme.
+    val nightPlate: ForeignColor? = null,
+    // The first app drawn bigger than the rest.
+    val prioritizeFirst: Boolean? = null
+) {
+    // The one colour Supernova keeps: the theme's the phone is in, else the
+    // other.
+    fun inMode(night: Boolean): ForeignFolderLook =
+        copy(plate = if (night) nightPlate ?: plate else plate ?: nightPlate, nightPlate = null)
+}
 
 // A colour as a backup keeps it: a fixed one, or a tone of the phone's
 // system palette, which is turned into a colour on this phone.
@@ -24,28 +33,33 @@ internal sealed interface ForeignColor {
     data class Palette(val palette: Int, val tone: Int, val alpha: Int) : ForeignColor
 }
 
-// The look kept as one preference, "SHAPE:LAYOUT:clip:#colour:n:outline:x",
+// The look kept as one preference, "SHAPE:LAYOUT:clip:#colour:n:outline:first",
 // where the colour field is a plain colour while the plate has a colour of
 // its own and a reference while it takes the folder window's. The plate's
-// own colour sits in the colour scheme preference, in a slot of its own.
+// own colour sits in the colour scheme preferences, the light theme's and the
+// dark's, in a slot of its own.
 internal object FolderLookPrefs {
 
     private const val LOOK = "folder_icon_config"
-    private const val SCHEME = "color_scheme_day"
     private const val PLATE_SLOT = 11
     private const val SHAPE_FIELD = 0
     private const val LAYOUT_FIELD = 1
     private const val COLOR_FIELD = 3
     private const val OUTLINE_FIELD = 5
+    private const val FIRST_FIELD = 6
 
+    // The platform layouts stand the icons on the plate, rising out of it;
+    // Supernova keeps them inside, laid out the same way.
     private val LAYOUTS = mapOf(
         "GRID" to "GRID",
+        "GRID_PLATFORM" to "GRID",
         "GRID_9" to "GRID_3X3",
         "RADIAL" to "RADIAL",
         "RADIAL_5" to "RADIAL",
         "RADIAL_9" to "RADIAL_DENSE",
         "STACK" to "STACK",
         "FAN" to "FAN",
+        "FAN_PLATFORM" to "FAN",
         "LINE" to "LINE"
     )
 
@@ -82,16 +96,11 @@ internal object FolderLookPrefs {
             shape = fields.getOrNull(SHAPE_FIELD)?.let(SHAPES::get),
             outline = fields.getOrNull(OUTLINE_FIELD)?.toBooleanStrictOrNull(),
             matchWindow = matchWindow,
-            plate = plate(prefs[SCHEME]).takeIf { matchWindow == false }
+            plate = ColorSchemePrefs.color(prefs, PLATE_SLOT).takeIf { matchWindow == false },
+            nightPlate = ColorSchemePrefs.color(prefs, PLATE_SLOT, night = true).takeIf { matchWindow == false },
+            prioritizeFirst = fields.getOrNull(FIRST_FIELD)?.toBooleanStrictOrNull()
         )
     }
-
-    // The plate's colour from the scheme: slots of "{mode:background:...}",
-    // some left empty, one after another.
-    private fun plate(scheme: String?): ForeignColor? =
-        scheme?.let(::slots)?.getOrNull(PLATE_SLOT)
-            ?.trim('{', '}')?.split(':')?.getOrNull(1)?.toLongOrNull()
-            ?.let(::color)
 
     fun color(value: Long): ForeignColor? {
         val mark = value ushr MARK_SHIFT
@@ -104,26 +113,6 @@ internal object FolderLookPrefs {
             }
             else -> null
         }
-    }
-
-    private fun slots(scheme: String): List<String> {
-        val out = ArrayList<String>()
-        val current = StringBuilder()
-        var depth = 0
-        scheme.forEach { ch ->
-            when {
-                ch == '{' -> depth++
-                ch == '}' -> depth--
-            }
-            if (ch == ':' && depth == 0) {
-                out += current.toString()
-                current.clear()
-            } else {
-                current.append(ch)
-            }
-        }
-        out += current.toString()
-        return out
     }
 }
 
@@ -144,14 +133,15 @@ internal fun ForeignFolderLook.resolved(paletteColor: (palette: Int, tone: Int) 
 internal fun ForeignFolderLook.appliedTo(
     prefs: com.supernova.launcher.data.LauncherPrefs
 ): com.supernova.launcher.data.LauncherPrefs {
-    val plateArgb = (plate as? ForeignColor.Fixed)?.argb
+    val plateArgb = ((plate ?: nightPlate) as? ForeignColor.Fixed)?.argb
     return prefs.copy(
         folderPreviewStyle = style?.let(com.supernova.launcher.ui.FolderPreviewStyle::fromName)
             ?: prefs.folderPreviewStyle,
         folderIconShape = shape ?: prefs.folderIconShape,
         folderIconOutline = outline ?: prefs.folderIconOutline,
         folderMatchWindowColor = matchWindow ?: prefs.folderMatchWindowColor,
-        folderPlateColor = plateArgb?.let { "#%08X".format(it) } ?: prefs.folderPlateColor
+        folderPlateColor = plateArgb?.let { "#%08X".format(it) } ?: prefs.folderPlateColor,
+        folderPrioritizeFirst = prioritizeFirst ?: prefs.folderPrioritizeFirst
     )
 }
 

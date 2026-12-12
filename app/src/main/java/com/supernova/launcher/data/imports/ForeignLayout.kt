@@ -101,5 +101,10 @@ internal data class ForeignLayout(
     // table of them.
     val groups: List<ForeignGroup>? = null,
     // How folder icons look; null where the backup doesn't say.
-    val folderLook: ForeignFolderLook? = null
+    val folderLook: ForeignFolderLook? = null,
+    // How the open folder looks; null where the backup doesn't say.
+    val folderWindow: ForeignFolderWindow? = null,
+    // Icon sizes, labels and the icon pack; null where the backup doesn't
+    // say.
+    val iconLook: ForeignIconLook? = null
 )

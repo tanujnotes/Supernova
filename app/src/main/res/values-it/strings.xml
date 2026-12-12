@@ -397,7 +397,6 @@
     <string name="auto_backups_latest">Ultimo: %1$s</string>
     <string name="restore_backup_q">Ripristinare questo backup?</string>
     <string name="import_confirm_own">La schermata Home e tutte le impostazioni verranno sostituite con quelle del backup. Prima, la configurazione attuale verrà salvata in “Backup automatici”.</string>
-    <string name="import_confirm_other">La schermata Home verrà sostituita con il layout del backup di un altro launcher. Le altre impostazioni non cambieranno. Prima, la configurazione attuale verrà salvata in “Backup automatici”.</string>
     <string name="restore">Ripristina</string>
     <string name="settings_section_backup">Backup</string>
     <string name="back">Indietro</string>

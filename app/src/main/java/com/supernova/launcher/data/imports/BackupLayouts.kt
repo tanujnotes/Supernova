@@ -90,7 +90,9 @@ private object FavoritesLayout {
             grid(contents),
             literalPages = paged,
             unread = placed.size - items.size,
-            folderLook = FolderLookPrefs.read(contents.prefs)
+            folderLook = FolderLookPrefs.read(contents.prefs),
+            folderWindow = FolderWindowPrefs.read(contents.prefs),
+            iconLook = IconLookPrefs.read(contents.prefs)
         )
     }
 

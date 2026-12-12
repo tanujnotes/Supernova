@@ -397,7 +397,6 @@
     <string name="auto_backups_latest">Mais recente: %1$s</string>
     <string name="restore_backup_q">Restaurar este backup?</string>
     <string name="import_confirm_own">Sua tela inicial e todas as configurações serão substituídas pelas do backup. Antes disso, a configuração atual será salva em Backups automáticos.</string>
-    <string name="import_confirm_other">Sua tela inicial será substituída pelo layout do backup de outro launcher. As outras configurações serão mantidas. Antes disso, a configuração atual será salva em Backups automáticos.</string>
     <string name="restore">Restaurar</string>
     <string name="settings_section_backup">Backup</string>
     <string name="back">Voltar</string>

@@ -112,7 +112,7 @@ class BackupTransfer(
             val (picked, name, summary) = preview.getOrNull() ?: return@launch
             if (activity.isFinishing || activity.isDestroyed) return@launch
             val effect = activity.getString(
-                if (picked is PickedBackup.Own) R.string.import_confirm_own else R.string.import_confirm_other
+                if (picked is PickedBackup.Own) R.string.import_confirm_own else R.string.import_confirm_other_look
             )
             val message = listOfNotNull(name, effect, summary).joinToString("\n\n")
             MaterialAlertDialogBuilder(activity)

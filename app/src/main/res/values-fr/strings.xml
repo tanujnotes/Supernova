@@ -397,7 +397,6 @@
     <string name="auto_backups_latest">Dernière : %1$s</string>
     <string name="restore_backup_q">Restaurer cette sauvegarde ?</string>
     <string name="import_confirm_own">Cette opération remplace votre écran d’accueil et tous vos paramètres par ceux de la sauvegarde. Votre configuration actuelle est d’abord enregistrée dans les sauvegardes automatiques.</string>
-    <string name="import_confirm_other">Cette opération remplace votre écran d’accueil par la disposition issue de la sauvegarde d’un autre lanceur. Vos autres paramètres sont conservés. Votre configuration actuelle est d’abord enregistrée dans les sauvegardes automatiques.</string>
     <string name="restore">Restaurer</string>
     <string name="settings_section_backup">Sauvegarde</string>
     <string name="back">Retour</string>

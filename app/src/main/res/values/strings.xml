@@ -428,7 +428,7 @@
     <string name="auto_backups_latest">Latest %1$s</string>
     <string name="restore_backup_q">Restore this backup?</string>
     <string name="import_confirm_own">This replaces your home screen and all settings with the ones in the backup. Your current setup is saved under Automatic backups first.</string>
-    <string name="import_confirm_other">This replaces your home screen with the layout from another launcher\'s backup. Your other settings stay. Your current setup is saved under Automatic backups first.</string>
+    <string name="import_confirm_other_look">This replaces your home screen with the layout from another launcher\'s backup, with its grids, folder look, icon sizes, labels and icon pack. Your other settings stay. Your current setup is saved under Automatic backups first.</string>
     <string name="restore">Restore</string>
     <string name="settings_section_backup">Backup</string>
     <string name="back">Back</string>

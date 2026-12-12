@@ -397,7 +397,6 @@
     <string name="auto_backups_latest">Última: %1$s</string>
     <string name="restore_backup_q">¿Restaurar esta copia de seguridad?</string>
     <string name="import_confirm_own">Tu pantalla de inicio y todos los ajustes se reemplazarán por los de la copia de seguridad. Antes, la configuración actual se guardará en Copias de seguridad automáticas.</string>
-    <string name="import_confirm_other">Tu pantalla de inicio se reemplazará por el diseño de la copia de seguridad del otro launcher. Los demás ajustes no cambian. Antes, la configuración actual se guardará en Copias de seguridad automáticas.</string>
     <string name="restore">Restaurar</string>
     <string name="settings_section_backup">Copia de seguridad</string>
     <string name="back">Atrás</string>

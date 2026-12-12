@@ -409,7 +409,6 @@
     <string name="auto_backups_latest">Ostatnia: %1$s</string>
     <string name="restore_backup_q">Przywrócić tę kopię zapasową?</string>
     <string name="import_confirm_own">Ekran główny i wszystkie ustawienia zostaną zastąpione tymi z kopii zapasowej. Najpierw obecna konfiguracja zostanie zapisana w automatycznych kopiach zapasowych.</string>
-    <string name="import_confirm_other">Ekran główny zostanie zastąpiony układem z kopii zapasowej innego launchera. Pozostałe ustawienia się nie zmienią. Najpierw obecna konfiguracja zostanie zapisana w automatycznych kopiach zapasowych.</string>
     <string name="restore">Przywróć</string>
     <string name="settings_section_backup">Kopia zapasowa</string>
     <string name="back">Wstecz</string>

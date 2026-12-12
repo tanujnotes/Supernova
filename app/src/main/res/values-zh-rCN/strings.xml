@@ -373,7 +373,6 @@
     <string name="auto_backups_latest">最近一次：%1$s</string>
     <string name="restore_backup_q">要恢复此备份吗？</string>
     <string name="import_confirm_own">你的主屏幕和所有设置都将替换为备份中的内容。你当前的配置会先保存到“自动备份”中。</string>
-    <string name="import_confirm_other">你的主屏幕将替换为其他启动器备份中的布局。你的其他设置保持不变。你当前的配置会先保存到“自动备份”中。</string>
     <string name="restore">恢复</string>
     <string name="settings_section_backup">备份</string>
     <string name="back">返回</string>

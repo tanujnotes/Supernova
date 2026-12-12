@@ -1,6 +1,7 @@
 package com.supernova.launcher.data.imports
 
 import android.content.Context
+import android.content.res.Configuration
 import android.os.Build
 import androidx.annotation.RequiresApi
 
@@ -10,9 +11,17 @@ import androidx.annotation.RequiresApi
 // before Android 12, which has no system palette.
 internal object PhonePalette {
 
-    // The layout with its folder look's palette colour resolved here.
-    fun applied(context: Context, layout: ForeignLayout): ForeignLayout =
-        layout.copy(folderLook = layout.folderLook?.resolved { palette, tone -> color(context, palette, tone) })
+    // The layout with its folder colours for the theme the phone is in, and
+    // their palette colours resolved here.
+    fun applied(context: Context, layout: ForeignLayout): ForeignLayout {
+        val night = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
+            Configuration.UI_MODE_NIGHT_YES
+        val color = { palette: Int, tone: Int -> color(context, palette, tone) }
+        return layout.copy(
+            folderLook = layout.folderLook?.inMode(night)?.resolved(color),
+            folderWindow = layout.folderWindow?.inMode(night)?.resolved(color)
+        )
+    }
 
     fun color(context: Context, palette: Int, tone: Int): Int? =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) Shades.color(context, palette, tone) else null

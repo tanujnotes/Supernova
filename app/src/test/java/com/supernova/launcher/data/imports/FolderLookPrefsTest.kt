@@ -112,4 +112,21 @@ class FolderLookPrefsTest {
         assertEquals("#FF112233", prefs.folderPlateColor)
         assertTrue(prefs.folderIconOutline)
     }
+
+    @Test
+    fun aDarkThemePlateComesWhenTheLightOneWasntPicked() {
+        val look = FolderLookPrefs.read(
+            mapOf(
+                "folder_icon_config" to "CIRCLE:GRID_PLATFORM:true:#ffffffff:160:false:true",
+                "color_scheme_night" to scheme(4282491974L)
+            )
+        )!!
+        assertEquals("GRID", look.style)
+        assertNull(look.plate)
+        assertEquals(ForeignColor.Fixed(0xFF41A446.toInt()), look.nightPlate)
+        assertEquals(true, look.prioritizeFirst)
+        val prefs = look.inMode(night = false).appliedTo(LauncherPrefs())
+        assertEquals("#FF41A446", prefs.folderPlateColor)
+        assertTrue(prefs.folderPrioritizeFirst)
+    }
 }

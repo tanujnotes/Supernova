@@ -385,7 +385,6 @@
     <string name="auto_backups_latest">Neueste: %1$s</string>
     <string name="restore_backup_q">Diese Sicherung wiederherstellen?</string>
     <string name="import_confirm_own">Dein Startbildschirm und alle Einstellungen werden durch die aus der Sicherung ersetzt. Der aktuelle Stand wird vorher unter „Automatische Sicherungen“ gespeichert.</string>
-    <string name="import_confirm_other">Dein Startbildschirm wird durch das Layout aus der Sicherung eines anderen Launchers ersetzt. Deine übrigen Einstellungen bleiben erhalten. Der aktuelle Stand wird vorher unter „Automatische Sicherungen“ gespeichert.</string>
     <string name="restore">Wiederherstellen</string>
     <string name="settings_section_backup">Sicherung</string>
     <string name="back">Zurück</string>
