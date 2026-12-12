@@ -2481,8 +2481,10 @@ class DrawerController(
     private fun allTabLabel(): String =
         binding.root.context.getString(R.string.drawer_all) + if (hiddenAppsShown) "*" else ""
 
-    // The bar's tabs in order: All, Work, the group tabs (none while the bar
-    // is off), Private. Added unselected; see rebuildTabs.
+    // The bar's tabs in order (DrawerTabSlot): All, the group tabs (none
+    // while the bar is off), Work, Private. Added unselected; see rebuildTabs.
+    // The tab the user is on is kept by its tag, not its place, so a tab
+    // moving along the bar stays the one shown.
     private fun addTabs(
         groups: List<DrawerGroup>,
         content: DrawerTabContent,
@@ -2498,19 +2500,20 @@ class DrawerController(
             if (content.showsIcon) tab.icon = icon()
             tabs.addTab(tab, false)
         }
-        if (all) {
-            add(null, allTabLabel()) { TabIcons.glyph(context, TabIcons.ALL) }
-        }
-        if (work) {
-            add(WorkTab, context.getString(R.string.drawer_work)) { TabIcons.glyph(context, TabIcons.WORK) }
-        }
-        groups.forEach { group ->
-            add(group, group.name) {
-                customTabIcon(group)?.let { TabIcons.Untinted(it) } ?: TabIcons.groupGlyph(context, group.name)
+        DrawerTabSlot.order(all, groups, work, private).forEach { slot ->
+            when (slot) {
+                DrawerTabSlot.All -> add(null, allTabLabel()) { TabIcons.glyph(context, TabIcons.ALL) }
+                is DrawerTabSlot.Group -> add(slot.group, slot.group.name) {
+                    customTabIcon(slot.group)?.let { TabIcons.Untinted(it) }
+                        ?: TabIcons.groupGlyph(context, slot.group.name)
+                }
+                DrawerTabSlot.Work ->
+                    add(WorkTab, context.getString(R.string.drawer_work)) { TabIcons.glyph(context, TabIcons.WORK) }
+                DrawerTabSlot.Private ->
+                    add(PrivateTab, context.getString(R.string.drawer_private)) {
+                        TabIcons.glyph(context, TabIcons.PRIVATE)
+                    }
             }
-        }
-        if (private) {
-            add(PrivateTab, context.getString(R.string.drawer_private)) { TabIcons.glyph(context, TabIcons.PRIVATE) }
         }
     }
 

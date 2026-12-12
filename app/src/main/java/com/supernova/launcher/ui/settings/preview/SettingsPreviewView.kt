@@ -17,6 +17,7 @@ import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.BadgeLook
 import com.supernova.launcher.ui.DockBgStyle
+import com.supernova.launcher.ui.DrawerTabSlot
 import com.supernova.launcher.ui.FolderIconDrawable
 import com.supernova.launcher.ui.FolderPreviewStyle
 import com.supernova.launcher.ui.IconFitRoom
@@ -1386,13 +1387,18 @@ class SettingsPreviewView @JvmOverloads constructor(
         val tabs = android.view.LayoutInflater.from(context)
             .inflate(R.layout.preview_drawer_tabs, this, false) as com.google.android.material.tabs.TabLayout
         styleTabs(tabs, prefs, resolved)
-        // All, Work and the group tabs, each with the group id it stands for.
+        // All, the group tabs and Work, in the drawer's order
+        // (DrawerTabSlot), each with the group id it stands for.
         val all = !prefs.drawerHideAllTab || groups.isEmpty()
         val glyph = com.supernova.launcher.ui.TabIcons
-        val entries = buildList {
-            if (all) add(Triple(null, context.getString(R.string.drawer_all)) { glyph.glyph(context, glyph.ALL) })
-            if (work) add(Triple(null, context.getString(R.string.drawer_work)) { glyph.glyph(context, glyph.WORK) })
-            groups.forEach { group -> add(Triple(group.id, group.name) { glyph.groupGlyph(context, group.name) }) }
+        val entries = DrawerTabSlot.order(all, groups, work, private = false).map { slot ->
+            when (slot) {
+                is DrawerTabSlot.Group ->
+                    Triple(slot.group.id, slot.group.name) { glyph.groupGlyph(context, slot.group.name) }
+                DrawerTabSlot.Work ->
+                    Triple(null, context.getString(R.string.drawer_work)) { glyph.glyph(context, glyph.WORK) }
+                else -> Triple(null, context.getString(R.string.drawer_all)) { glyph.glyph(context, glyph.ALL) }
+            }
         }
         val content = prefs.drawerTabContent
         entries.forEach { (_, label, icon) ->
