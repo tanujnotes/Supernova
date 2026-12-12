@@ -346,11 +346,11 @@ class SearchController(
         // itself out of the system bars. The keyboard overlaps the panel, but
         // the results pad past it: a list that nearly fits can't be dragged,
         // so the drag that drops the keyboard never came and its last rows
-        // stayed under it (#284). WINDOW mode's card already starts below
-        // the status bar (its top margin clears it), so it pads only by what
-        // the margin leaves, and it is sized by its list instead of the
-        // screen: the list is capped where the keyboard (or the card's own
-        // bottom gap) begins, so a short list leaves a short card (#456).
+        // stayed under it (#284). WINDOW mode's card starts below the
+        // status bar (its top margin clears it, #560), and it is sized by its
+        // list instead of the screen: the list is capped where the keyboard
+        // (or the card's own bottom gap) begins, so a short list leaves a
+        // short card (#456).
         ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
             padPanel(ui, view, insets)
             insets
@@ -363,6 +363,7 @@ class SearchController(
             onEmptyQuery = { showZeroState() }
         )
         overlaySurface = surface
+        SearchWindowFit.onRowCountChange(surface.adapter) { fitWindowFoot(ui) }
 
         // A finger drag on the results takes the keyboard down, as in the
         // drawer, so the whole list can be read.
@@ -697,9 +698,8 @@ class SearchController(
         val density = view.resources.displayMetrics.density
         val imeHeight = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
         if (windowMode()) {
-            val panelTop = (WINDOW_TOP_DP * density).toInt()
-            val top = (bars.top - panelTop).coerceAtLeast(0)
-            view.setPadding(bars.left + gutter, top, bars.right + gutter, 0)
+            val panelTop = SearchWindowFit.placeTop(view, (WINDOW_TOP_DP * density).toInt(), bars.top)
+            view.setPadding(bars.left + gutter, 0, bars.right + gutter, 0)
             val reserve = maxOf(
                 (WINDOW_BOTTOM_DP * density).toInt(),
                 imeHeight + (WINDOW_IME_GAP_DP * density).toInt()
@@ -707,10 +707,8 @@ class SearchController(
             val pill = (WINDOW_PILL_DP * density).toInt()
             val screen = (view.parent as? View)?.height?.takeIf { it > 0 }
                 ?: view.resources.displayMetrics.heightPixels
-            ui.searchResults.maxHeight = (screen - panelTop - top - pill - reserve).coerceAtLeast(0)
-            // The last row's own spacing already sits under it; the card
-            // ends a step below, near its side margins.
-            ui.searchResults.setPadding(0, 0, 0, (WINDOW_FOOT_DP * density).toInt())
+            ui.searchResults.maxHeight = (screen - panelTop - pill - reserve).coerceAtLeast(0)
+            fitWindowFoot(ui)
             return
         }
         // Navigation buttons (tappableElement; 0 for a gesture handle)
@@ -722,6 +720,11 @@ class SearchController(
         val covered = (maxOf(nav, imeHeight) - buttons).coerceAtLeast(0)
         ui.searchResults.maxHeight = BoundedRecyclerView.NO_CAP
         ui.searchResults.setPadding(0, 0, 0, (RESULTS_FOOT_DP * density).toInt() + covered)
+    }
+
+    private fun fitWindowFoot(ui: ViewSearchOverlayBinding) {
+        if (!windowMode()) return
+        SearchWindowFit.fitFoot(ui.searchResults, ui.searchPill, binding.root.dp(WINDOW_FOOT_DP).toInt())
     }
 
     private fun applyStyle(ui: ViewSearchOverlayBinding) {
