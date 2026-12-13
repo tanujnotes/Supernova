@@ -327,33 +327,63 @@ class SupernovaPopupMenu(
     // clears it and takes the line out of the open menu (#424).
     // SwipeAwayTouch hands every touch that isn't a swipe to the row's own
     // onTouchEvent, so a tap still clicks it, accessibility included.
-    @android.annotation.SuppressLint("ClickableViewAccessibility")
     fun addNotification(title: String, text: String, onSwipeAway: (() -> Unit)? = null, onClick: () -> Unit) {
         beginGroup(Group.NOTIFICATION)
-        val label = SpannableStringBuilder().apply {
-            if (title.isNotBlank()) {
-                append(title)
-                setSpan(StyleSpan(Typeface.BOLD), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            }
-            if (title.isNotBlank() && text.isNotBlank()) append("  —  ")
-            if (text.isNotBlank()) append(text)
-        }
         val icon = MenuIcon.Glyph(R.drawable.ic_menu_notification, NOTIFICATION_ICON_DP)
-        val row = buildRow(label, icon, sub = true, onClick)
+        val row = buildRow(notificationLabel(title, text), icon, sub = true, onClick)
         addGroupRow(row, content)
         notificationRows.add(row)
-        if (onSwipeAway != null) {
-            row.setOnTouchListener(
-                SwipeAwayTouch {
-                    onSwipeAway()
-                    removeNotificationRow(row)
-                }
-            )
-        }
+        swipeAway(row, onSwipeAway)
         rowCount++
     }
 
+    // A notification line the menu has not shown yet.
+    class NotificationLine(
+        val title: String,
+        val text: String,
+        val onSwipeAway: (() -> Unit)?,
+        val onClick: () -> Unit
+    )
+
+    // The line that takes a swiped one's place: the app's next notification
+    // not shown yet, as Launcher3's popup brings up its next one, so each
+    // notification behind the badge can be cleared here. Null, or a null
+    // answer, leaves the line to go.
+    var nextNotification: (() -> NotificationLine?)? = null
+
     private val notificationRows = ArrayList<View>()
+
+    private fun notificationLabel(title: String, text: String): CharSequence = SpannableStringBuilder().apply {
+        if (title.isNotBlank()) {
+            append(title)
+            setSpan(StyleSpan(Typeface.BOLD), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        if (title.isNotBlank() && text.isNotBlank()) append("  —  ")
+        if (text.isNotBlank()) append(text)
+    }
+
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
+    private fun swipeAway(row: LinearLayout, onSwipeAway: (() -> Unit)?) {
+        row.setOnTouchListener(
+            onSwipeAway?.let {
+                SwipeAwayTouch {
+                    it()
+                    replaceNotificationRow(row)
+                }
+            }
+        )
+    }
+
+    // A cleared line's place goes to the next notification, faded in where
+    // the swipe left it; with none waiting, the line leaves the menu.
+    private fun replaceNotificationRow(row: LinearLayout) {
+        val next = nextNotification?.invoke() ?: return removeNotificationRow(row)
+        (row.getChildAt(1) as TextView).text = notificationLabel(next.title, next.text)
+        row.setOnClickListener(rowClick(next.onClick))
+        swipeAway(row, next.onSwipeAway)
+        row.translationX = 0f
+        row.animate().alpha(1f).setDuration((REFILL_MS * speed).toLong())
+    }
 
     // A cleared notification's line leaves the open menu. The last one takes
     // its group's tile slab or the rule under the group along, and the card
@@ -760,11 +790,7 @@ class SupernovaPopupMenu(
                     bottomMargin = context.dp(2)
                 }
             }
-            setOnClickListener {
-                rowChosen = true
-                dismiss()
-                onClick()
-            }
+            setOnClickListener(rowClick(onClick))
         }
         row.addView(iconView)
         row.addView(
@@ -781,6 +807,12 @@ class SupernovaPopupMenu(
             )
         )
         return row
+    }
+
+    private fun rowClick(onClick: () -> Unit) = View.OnClickListener {
+        rowChosen = true
+        dismiss()
+        onClick()
     }
 
     private fun divider(): View = View(context).apply {
@@ -817,6 +849,7 @@ class SupernovaPopupMenu(
         private const val ACTION_ICON_PAD_DP = 14
         private const val ACTION_ICONS_PER_ROW = 5
         private const val NOTIFICATION_ICON_DP = 18
+        private const val REFILL_MS = 150L
         private const val DIMMED_ALPHA = 0.38f
         // How far the shortcut card and tile groups sit in from the edge.
         private const val GROUP_INSET_DP = 8

@@ -93,6 +93,7 @@ import com.supernova.launcher.gesture.GestureDefaults
 import com.supernova.launcher.gesture.HomeButtonAction
 import com.supernova.launcher.gesture.HomeGestureDetector
 import com.google.android.material.snackbar.Snackbar
+import com.supernova.launcher.notification.NotificationPreview
 import com.supernova.launcher.notification.SupernovaNotificationListener
 import com.supernova.launcher.ui.Animations
 import com.supernova.launcher.ui.AppEditSheet
@@ -3631,18 +3632,31 @@ class LauncherActivity :
     }
 
     // Up to two notification lines on top of the popup, gated by the pref and
-    // by notification access (previews are empty without the listener).
+    // by notification access (previews are empty without the listener). A
+    // swiped line's place goes to the app's next notification, read fresh so
+    // one cleared or posted meanwhile is skipped or shown.
     private fun addNotificationRows(menu: SupernovaPopupMenu, packageName: String?, userSerial: Long) {
         packageName ?: return
         if (!viewModel.state.value.prefs.popupNotifications) return
         val user = viewModel.appCatalog().userForSerial(userSerial) ?: Process.myUserHandle()
-        SupernovaNotificationListener.previewsFor(packageName, user.hashCode()).forEach { preview ->
+        val shown = HashSet<String>()
+        fun lineOf(preview: NotificationPreview): SupernovaPopupMenu.NotificationLine {
+            shown += preview.key
             // A swipe clears it, unless the app made it one the shade won't.
             val clear: (() -> Unit)? = preview.clearKey?.let { key -> { SupernovaNotificationListener.clear(key) } }
-            menu.addNotification(preview.title, preview.text, clear) {
+            return SupernovaPopupMenu.NotificationLine(preview.title, preview.text, clear) {
                 // The app's own tap intent; a stale one just no-ops.
                 runLogged("open notification") { preview.contentIntent?.let(PendingStarts::send) }
             }
+        }
+        SupernovaNotificationListener.previewsFor(packageName, user.hashCode())
+            .take(SupernovaNotificationListener.PREVIEWS_SHOWN)
+            .map(::lineOf)
+            .forEach { menu.addNotification(it.title, it.text, it.onSwipeAway, it.onClick) }
+        menu.nextNotification = {
+            SupernovaNotificationListener.previewsFor(packageName, user.hashCode())
+                .firstOrNull { it.key !in shown }
+                ?.let(::lineOf)
         }
     }
 
