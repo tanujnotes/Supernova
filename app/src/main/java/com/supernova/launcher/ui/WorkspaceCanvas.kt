@@ -8,7 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.TextView
-import androidx.core.view.isVisible
+import androidx.core.view.isGone
 import com.supernova.launcher.R
 import kotlin.math.max
 import kotlin.math.min
@@ -23,9 +23,10 @@ internal fun iconOrigin(center: Float, extent: Int, size: Int, anchor: Int = siz
 // The part of an icon item `height` tall that is centred on its point: the
 // icon and its label's first line. Further label lines hang below (#346):
 // centring the whole item put a one-line label's icon half a line lower than
-// a two-line neighbour's, so icons in a row didn't share a top.
+// a two-line neighbour's, so icons in a row didn't share a top. A label
+// hidden on its own item is laid out unseen and counts as shown (#630).
 internal fun iconAnchorHeight(item: View, height: Int = item.measuredHeight): Int {
-    val label = item.findViewById<TextView>(R.id.label)?.takeIf { it.isVisible }
+    val label = item.findViewById<TextView>(R.id.label)?.takeIf { !it.isGone }
     val layout = label?.layout ?: return height
     val lines = if (label.maxLines > 0) minOf(layout.lineCount, label.maxLines) else layout.lineCount
     return if (lines <= 1) height else height - (layout.getLineTop(lines) - layout.getLineTop(1))

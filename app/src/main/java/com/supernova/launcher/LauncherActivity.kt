@@ -5554,8 +5554,13 @@ class LauncherActivity :
         val prefs = viewModel.state.value.prefs
         val override = viewModel.overrideFor(item)
         val inDock = item.container == ContainerType.DOCK
-        val labelVisible = (if (inDock) prefs.dockLabels else prefs.showLabels) &&
-            !(override?.hideLabel ?: false)
+        val labelsOn = if (inDock) prefs.dockLabels else prefs.showLabels
+        // An item's own Hide label (a folder's, or an app or shortcut's
+        // Edit) hides the text, not its place: on the home screen the label
+        // is laid out unseen, so the icon stays level with its row (#630).
+        // The dock keeps its own: an app's goes, a folder's stays blank.
+        val ownHidden = override?.hideLabel == true
+        val hiddenHere = ownHidden || item.hideLabel
         if (inDock) {
             // The dock splits a fixed width dockCount ways, so scaleX/scaleY
             // here drew outside the slot and was clipped by it. Sizing the box
@@ -5583,13 +5588,18 @@ class LauncherActivity :
             iconBinding.icon.updateLayoutParams { width = box; height = box }
         }
         val displayLabel = override?.customLabel ?: item.label
-        iconBinding.label.text = override?.customLabel ?: item.shownLabel
+        iconBinding.label.text = if (inDock) override?.customLabel ?: item.shownLabel else displayLabel
         LabelStyler.apply(
             iconBinding.label, prefs, onWallpaper = true,
             context = if (inDock) com.supernova.launcher.ui.LabelContext.DOCK
             else com.supernova.launcher.ui.LabelContext.DESKTOP
         )
-        iconBinding.label.visibility = if (labelVisible) View.VISIBLE else View.GONE
+        iconBinding.label.visibility = when {
+            !labelsOn -> View.GONE
+            inDock -> if (ownHidden) View.GONE else View.VISIBLE
+            hiddenHere -> View.INVISIBLE
+            else -> View.VISIBLE
+        }
         if (!inDock) iconBinding.root.setTag(R.id.tag_icon_fit, desktopIconFit(iconBinding, prefs))
         // Announce what the icon actually is, and its badge's count; the
         // label may be hidden.
