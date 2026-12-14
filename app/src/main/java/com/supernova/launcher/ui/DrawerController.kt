@@ -50,6 +50,9 @@ class DrawerController(
     // uses, so a drawer search and a global one end up in the same place.
     private val onChipSearch: (com.supernova.launcher.search.SearchChip, String) -> Unit,
     private val onGlobalSearch: () -> Unit,
+    // Pull to search: the search window over the drawer, which stays open
+    // under it as it was (#619).
+    private val onPullSearch: () -> Unit,
     // FOLDER-type groups: icon composition and tap handling live in the
     // activity, which owns FolderPopup and the icon pipeline.
     // The last argument runs once member icons it had to leave out are in;
@@ -581,10 +584,24 @@ class DrawerController(
     }
 
     // drawerPullToSearch pref: dragging on past the end of the list opens the
-    // global search overlay. Observe-only like the tab swipe: the anchor is
-    // taken the moment the list stops being able to scroll further, so only
-    // the genuine overscroll distance counts.
+    // search window over the drawer, as the reference launcher's Pull to
+    // search opens its search window. Observe-only like the tab swipe: the
+    // anchor is taken the moment the list stops being able to scroll
+    // further, so only the genuine overscroll distance counts.
     private var pullToSearch = false
+
+    // The search window is up over the drawer (pull to search), or has just
+    // gone and its keyboard is still on its way down. That keyboard is the
+    // window's: the drawer kept making room for it, and its list and search
+    // row jumped under the window and back as it went (#619).
+    private var searchOver = false
+    private var searchLeaving = false
+
+    fun coverWithSearch(covered: Boolean) {
+        if (covered == searchOver) return
+        searchOver = covered
+        searchLeaving = !covered
+    }
 
     private fun attachPullToSearch() {
         binding.drawerRecycler.addOnItemTouchListener(newPullToSearchListener())
@@ -685,6 +702,7 @@ class DrawerController(
     // each needs its own anchor state.
     private fun newPullToSearchListener(): RecyclerView.OnItemTouchListener {
         val threshold = binding.root.resources.displayMetrics.density * PULL_TO_SEARCH_DP
+        var anchorX = 0f
         var anchorY = -1f
         var armed = false
         return object : RecyclerView.SimpleOnItemTouchListener() {
@@ -703,18 +721,23 @@ class DrawerController(
                             return false
                         }
                         if (anchorY < 0f) {
+                            anchorX = e.x
                             anchorY = e.y
                             return false
                         }
-                        // Arm on the threshold but fire only on release:
-                        // hiding the sheet mid-gesture fights the active drag.
-                        armed = anchorY - e.y > threshold
+                        // Arm on the threshold but fire only on release,
+                        // with the list let go of. Up more than sideways: a
+                        // page swipe that rose on its way (the paged style's
+                        // pages never scroll, so they are always at the end)
+                        // turns the page, not search on.
+                        val dy = anchorY - e.y
+                        armed = dy > threshold && dy > abs(e.x - anchorX)
                     }
                     MotionEvent.ACTION_UP -> {
-                        val fire = armed && pullToSearch
+                        val fire = armed && pullToSearch && !isClosing
                         anchorY = -1f
                         armed = false
-                        if (fire) onGlobalSearch()
+                        if (fire) onPullSearch()
                     }
                     MotionEvent.ACTION_CANCEL -> {
                         anchorY = -1f
@@ -1040,7 +1063,11 @@ class DrawerController(
         attachTabSwipe()
         attachPullToSearch()
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(binding.drawerSearchRow) { row, insets ->
-            val ime = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.ime()).bottom
+            val raw = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.ime()).bottom
+            if (raw == 0) searchLeaving = false
+            // The search window's keyboard, not one for the drawer's field.
+            val windowKeyboard = (searchOver || searchLeaving) && !binding.drawerSearch.hasFocus()
+            val ime = if (windowKeyboard) 0 else raw
             imeVisible = ime > 0
             if (ime != keyboardHeight) {
                 keyboardHeight = ime

@@ -1770,6 +1770,9 @@ class LauncherActivity :
                 hideDrawer()
                 search.open()
             },
+            // Pull to search leaves the drawer open under the window: Back
+            // or a tap beside it comes back to the same tab and place (#619).
+            onPullSearch = { search.open() },
             buildFolderIcon = { group, members, onLate ->
                 itemIcons.drawerFolderIcon(group, members, onLate = onLate)
             },
@@ -1859,10 +1862,14 @@ class LauncherActivity :
             cardBinder = cards.binder(afterLaunch = { search.hide() }),
             drawerColumns = { drawer.columns() },
             drawerTiles = { drawer.tileLook() },
-            onShown = ::holdHomeUnderSearch,
+            onShown = { fullScreen ->
+                holdHomeUnderSearch(fullScreen)
+                drawer.coverWithSearch(true)
+            },
             // A widget card it showed took the feed card's widget view.
             onHidden = {
                 drawer.holdHomeForSearch(false)
+                drawer.coverWithSearch(false)
                 if (::feed.isInitialized) {
                     feed.setBehindSearch(false)
                     if (feed.isOpen) feed.rebindCards()
