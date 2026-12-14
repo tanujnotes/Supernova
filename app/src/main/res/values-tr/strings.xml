@@ -1,0 +1,1330 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The shortcut screen other apps list (KWGT, Tasker, other launchers'
+         shortcut pickers) for placing a launcher action; debug builds rename it. -->
+    <string name="action_shortcut_label">Supernova eylemi</string>
+    <string name="settings">Ayarlar</string>
+    <string name="default_launcher">Varsayılan başlatıcı</string>
+    <string name="add_page">Sayfa ekle</string>
+    <string name="remove_page">Bu sayfayı kaldır</string>
+    <string name="page_removed">Sayfa kaldırıldı</string>
+    <string name="set_default_page">Bunu ana sayfa yap</string>
+    <string name="move_page_left">Sayfayı sola taşı</string>
+    <string name="move_page_right">Sayfayı sağa taşı</string>
+    <string name="settings_title">Başlatıcı ayarları</string>
+    <string name="search_apps">Uygulama ara</string>
+    <string name="drawer_search_hint">Ara</string>
+    <!-- "Home" is the home screen, here and in every text that says it. -->
+    <string name="add_to_home">Ana ekrana ekle</string>
+    <string name="app_info">Uygulama bilgileri</string>
+    <string name="uninstall">Yüklemeyi kaldır</string>
+    <string name="uninstall_system_app">Sistem uygulamalarının yüklemesi kaldırılamaz</string>
+    <string name="remove">Kaldır</string>
+    <string name="save">Kaydet</string>
+    <string name="cancel">İptal</string>
+    <string name="folder">Klasör</string>
+    <string name="folder_name">Klasör adı</string>
+    <!-- Moves an app from a folder to the home screen. -->
+    <string name="remove_from_folder">Ana ekrana taşı</string>
+    <string name="widget">Widget</string>
+    <string name="widget_resize">Yeniden boyutlandır</string>
+    <!-- Long-press menu of a home screen icon or folder: makes it 2x2 cells, its icon twice the size, and back. -->
+    <string name="large_icon">Büyük simge</string>
+    <string name="normal_icon">Normal simge</string>
+    <string name="padding">Dolgu</string>
+    <string name="bring_to_front">Öne getir</string>
+    <string name="send_to_back">Arkaya gönder</string>
+    <string name="pin_shortcut_title">“%1$s” ana ekrana eklensin mi?</string>
+    <string name="pin_widget_title">“%1$s” widget\'ı ana ekrana eklensin mi?</string>
+    <string name="widget_picker_empty">Kullanılabilir widget yok</string>
+    <string name="widget_search_no_matches">“%1$s” ile eşleşen sonuç yok</string>
+    <string name="home_action_wallpaper">Duvar kağıtları</string>
+    <string name="wallpaper_apps">Duvar kağıdı uygulamaları</string>
+    <string name="wallpaper_from_files">Dosyalardan resim</string>
+    <!-- The crop screen an image from files opens in, and where Set
+         wallpaper can put it. -->
+    <string name="wallpaper_set">Duvar kağıdını ayarla</string>
+    <string name="wallpaper_crop_description">Duvar kağıdı resmi. Taşımak için sürükleyin, yakınlaştırmak için iki parmakla açın.</string>
+    <string name="wallpaper_target_home">Ana ekran</string>
+    <string name="wallpaper_target_lock">Kilit ekranı</string>
+    <string name="wallpaper_target_both">Ana ekran ve kilit ekranı</string>
+    <string name="wallpaper_load_failed">Resim duvar kağıdı olarak yüklenemedi</string>
+    <string name="wallpaper_set_failed">Duvar kağıdı ayarlanamadı</string>
+    <string name="home_action_settings">Ayarlar</string>
+    <plurals name="widget_count">
+        <item quantity="one">%1$d widget</item>
+        <item quantity="other">%1$d widget</item>
+    </plurals>
+    <string name="no_room_on_page">Bu sayfada yer yok</string>
+    <string name="no_room_anywhere">Hiçbir sayfada yer yok</string>
+    <string name="widget_not_in_dock">Widget\'lar dock\'a eklenemez</string>
+    <string name="shortcut_not_in_dock">Önce ana ekrana ekleyin, sonra dock\'a taşıyın</string>
+    <string name="added_to_page">%1$d. sayfaya eklendi</string>
+    <string name="widget_span">%1$d × %2$d</string>
+    <string name="widget_add_interrupted">Widget kurulumu yarıda kaldı, lütfen tekrar deneyin</string>
+    <string name="widget_settings">Widget ayarları</string>
+    <string name="widget_bind_failed">Widget eklenemedi</string>
+    <string name="widget_configure_failed">Widget ayarları açılamadı</string>
+    <string name="widget_provider_missing">Widget artık kullanılamıyor</string>
+    <string name="widget_finish_setup">%1$s\nKurulumu bitirmek için dokunun</string>
+    <string name="export_backup">Yedeği dışa aktar</string>
+    <string name="import_backup">Yedeği içe aktar</string>
+    <string name="import_backup_subtitle">Bir Supernova yedeği veya başka bir başlatıcının yedek dosyası</string>
+    <string name="backup_exported">Yedek dışa aktarıldı</string>
+    <!-- These four follow each other in one message, so each is a sentence of its own. -->
+    <plurals name="backup_imported_count">
+        <item quantity="one">%1$d öğe geri yüklendi.</item>
+        <item quantity="other">%1$d öğe geri yüklendi.</item>
+    </plurals>
+    <!-- In place of backup_imported_count, in the confirm dialog before a restore. -->
+    <plurals name="backup_preview_count">
+        <item quantity="one">%1$d öğe geri yüklenecek.</item>
+        <item quantity="other">%1$d öğe geri yüklenecek.</item>
+    </plurals>
+    <plurals name="backup_dropped_apps">
+        <item quantity="one">%1$d eksik uygulama atlandı.</item>
+        <item quantity="other">%1$d eksik uygulama atlandı.</item>
+    </plurals>
+    <plurals name="backup_widgets_rebind">
+        <item quantity="one">%1$d widget\'ın yeniden kurulması gerekebilir.</item>
+        <item quantity="other">%1$d widget\'ın yeniden kurulması gerekebilir.</item>
+    </plurals>
+    <plurals name="backup_left_out">
+        <item quantity="one">Supernova\'da yeri olmayan %1$d öğe dışarıda bırakıldı.</item>
+        <item quantity="other">Supernova\'da yeri olmayan %1$d öğe dışarıda bırakıldı.</item>
+    </plurals>
+    <string name="backup_export_failed">Dışa aktarma başarısız: %1$s</string>
+    <string name="backup_import_failed">İçe aktarma başarısız: %1$s</string>
+    <!-- Each reason ends "Import failed: %1$s", so no capital and no full stop. -->
+    <string name="import_not_a_backup">başlatıcı yedeği değil</string>
+    <string name="import_nothing_to_bring">yedekte aktarılacak bir şey yok</string>
+    <string name="import_cant_open">dosya açılamıyor; İndirilenler klasöründeki bir kopyası açılabilir</string>
+    <string name="import_no_layout">dosyada ana ekran düzeni yok</string>
+    <string name="import_too_many_files">yedekte çok fazla dosya var</string>
+    <string name="import_too_big">dosya bir yedek için çok büyük</string>
+    <!-- Ends any "... failed: %1$s" message the phone gives no reason for. -->
+    <string name="failure_unknown">bilinmiyor</string>
+    <!-- Drawer tabs made from another launcher's app categories. -->
+    <string name="import_tab_contacts">Kişiler</string>
+    <string name="import_tab_internet">İnternet</string>
+    <string name="import_tab_media">Medya</string>
+    <string name="import_tab_utilities">Araçlar</string>
+    <string name="shortcut_failed">Kısayol başlatılamadı</string>
+    <string name="shortcut_gone">Bu kısayol artık yok. %1$s uygulamasından tekrar ekleyin.</string>
+    <string name="unable_to_launch">%1$s başlatılamadı</string>
+    <string name="grid_rows">Satırlar</string>
+    <string name="grid_cols">Sütunlar</string>
+    <string name="dock_count">Dock yuvaları</string>
+    <string name="show_labels">Simge etiketlerini göster</string>
+    <string name="wallpaper_scroll">Duvar kağıdını sayfalarla kaydır</string>
+    <string name="subgrid">Alt ızgara yerleşimi (yarım hücre)</string>
+    <string name="badges">Bildirim rozetleri</string>
+    <string name="badges_need_access_summary">Rozetlerin görünmesi için dokunup izin verin</string>
+    <string name="popup_needs_access_summary">Menünün bildirimleri listelemesi için dokunup izin verin</string>
+    <string name="notification_access_title">Bildirim erişimine izin ver</string>
+    <string name="notification_access_badges">Rozetler bildirimlerinizden sayılır, bu yüzden Supernova\'nın bildirim erişimine ihtiyacı var. Bildirimler yalnızca bu telefonda okunur.</string>
+    <string name="notification_access_popup">Uzun basma menüsü bir uygulamanın bildirimlerini listeler, bu yüzden Supernova\'nın bildirim erişimine ihtiyacı var. Bildirimler yalnızca bu telefonda okunur.</string>
+    <string name="notification_access_media">Medya kartı, çalan içeriği bildirimlerinizden gösterir, bu yüzden Supernova\'nın bildirim erişimine ihtiyacı var. Bildirimler yalnızca bu telefonda okunur.</string>
+    <string name="permission_in_app_info">Android tekrar sormayacak. Buradan, İzinler altında izin verin</string>
+    <string name="notification_access_restricted">Bildirim erişimi anahtarı griyse, Supernova Play Store\'dan yüklenmediği için Android onu engelliyordur. Uygulama bilgileri ekranını açın, sağ üstteki \u22ee menüsüne dokunun, Kısıtlanmış ayarlara izin ver\'i seçin, ardından bildirim erişimi ekranını tekrar açın.</string>
+    <string name="open_settings">Ayarları aç</string>
+    <string name="not_now">Şimdi değil</string>
+    <string name="continue_label">Devam</string>
+    <string name="accessibility_needed_title">Erişilebilirlik API\'si kullanılsın mı?</string>
+    <string name="accessibility_needed_message">Supernova, Android\'in Erişilebilirlik API\'sini yalnızca bunlardan birine ayarlı bir hareketi kullandığınızda ekranı kilitlemek, Son uygulamalar\'ı açmak ve Hızlı Ayarlar\'ı açmak için kullanır.\n\nEkrandakileri veya yazdıklarınızı okumaz ve hiçbir veri toplamaz. Supernova\'nın internet erişimi yoktur, bu yüzden hiçbir şey bu telefondan dışarı çıkmaz.\n\nKabul ediyorsanız sonraki ekranda Supernova\'yı açın. İstediğiniz zaman oradan kapatabilirsiniz.</string>
+    <string name="accessibility_agree">Kabul et</string>
+    <string name="accessibility_decline">Reddet</string>
+    <string name="gestures_need_accessibility">Erişilebilirlik hizmeti gerekli</string>
+    <string name="gestures_need_accessibility_summary">Bazı hareketler için bunun açık olması gerekir. Açmak için dokunun</string>
+    <string name="device_admin_confirm_title">Cihaz yöneticisiyle kilitlensin mi?</string>
+    <string name="device_admin_inactive">Cihaz yöneticisi kapalı</string>
+    <string name="device_admin_inactive_summary">Bu açılana kadar Ekranı kilitle hiçbir şey yapmaz. Açmak için dokunun</string>
+    <string name="icon_pack">Simge paketi</string>
+    <string name="scroll_effect">Sayfa kaydırma efekti</string>
+    <string name="icon_shape">Simge şekli</string>
+    <string name="reset_custom_icons">Özel simgeleri sıfırla</string>
+    <!-- Under Reset custom icons: no custom icons are set. -->
+    <string name="reset_custom_icons_none">Hiç yok</string>
+    <string name="reset_custom_icons_none_toast">Hiçbir uygulama, klasör veya kısayolun özel simgesi yok</string>
+    <string name="reset_custom_icons_message">İşaretli gruplarda değiştirdiğiniz simgeler, onlar için seçilen şekil veya stille birlikte varsayılana döner. Adlar, gizli etiketler, kaydırma eylemleri ve simge boyutları korunur.</string>
+    <string name="reset_custom_icons_apps">Çekmecedeki uygulamalar</string>
+    <string name="reset_custom_icons_placed_apps">Ana ekrandaki uygulamalar</string>
+    <string name="reset_custom_icons_folders">Klasörler ve sekmeler</string>
+    <string name="reset_custom_icons_shortcuts">Kısayollar ve kişiler</string>
+    <string name="reset_hidden_labels">Gizli etiketleri sıfırla</string>
+    <!-- Under Reset hidden labels: no labels are hidden. -->
+    <string name="reset_hidden_labels_none">Gizli etiket yok</string>
+    <string name="reset_hidden_labels_empty">Hiçbir uygulama, klasör veya kısayolun gizli etiketi yok</string>
+    <string name="reset_hidden_labels_confirm">Etiketini gizlediğiniz her uygulama, klasör ve kısayol onu tekrar gösterir. Adlar, simgeler ve kaydırma eylemleri korunur.</string>
+    <plurals name="custom_icon_apps">
+        <item quantity="one">%d uygulama</item>
+        <item quantity="other">%d uygulama</item>
+    </plurals>
+    <plurals name="custom_icon_folders">
+        <item quantity="one">%d klasör</item>
+        <item quantity="other">%d klasör</item>
+    </plurals>
+    <plurals name="custom_icon_shortcuts">
+        <item quantity="one">%d kısayol</item>
+        <item quantity="other">%d kısayol</item>
+    </plurals>
+    <string name="gestures">Hareketler</string>
+    <string name="accessibility_description">Supernova\'nın hareketlerinizle ekranı kilitlemesini, Son uygulamalar\'ı ve Hızlı Ayarlar\'ı açmasını sağlar. Ekranı okumaz ve veri toplamaz. İsteğe bağlı.</string>
+    <string name="hidden_apps">Gizli uygulamalar</string>
+    <string name="drawer_groups">Çekmece grupları</string>
+    <string name="drawer_style">Çekmece stili</string>
+    <string name="style_vertical_grid">Dikey ızgara</string>
+    <string name="style_paged_grid">Yatay sayfalar</string>
+    <string name="style_vertical_list">Liste</string>
+    <string name="drawer_columns_auto">Otomatik</string>
+    <string name="drawer_grid">Çekmece ızgarası</string>
+    <string name="drawer_grid_value">%1$s × %2$s</string>
+    <string name="drawer_grid_rows_note">Satırlar çekmecenin yüksekliğini paylaşır; Otomatik satırları birbirine yakın tutar</string>
+    <string name="drawer_grid_value_land">%1$s, yatay %2$s</string>
+    <string name="drawer_grid_land_note">Otomatik\'te yatay ekran, sığacak şekilde genişletilmiş dikey ızgarayı kullanır</string>
+    <string name="grid_portrait">Dikey</string>
+    <string name="grid_landscape">Yatay</string>
+    <string name="drawer_auto_keyboard">Açılınca klavyeyi göster</string>
+    <string name="drawer_swipe_indicator">Kaydırma göstergesi</string>
+    <string name="drawer_swipe_indicator_summary">Dock\'un üstüne küçük bir ok yerleştir</string>
+    <string name="drawer_swipe_haptic">Dokunsal geri bildirim</string>
+    <string name="drawer_swipe_haptic_summary">Yukarı kaydırma çekmeceyi açmaya başlayınca titreşim ver</string>
+    <string name="drawer_tab_bar">Sekme çubuğu konumu</string>
+    <!-- Where the drawer's tab bar or search bar goes; Hidden shows none. -->
+    <string name="tab_bar_top">Üst</string>
+    <string name="tab_bar_bottom">Alt</string>
+    <string name="tab_bar_none">Gizli</string>
+    <string name="drawer_tab_bar_hidden_note">Gizli — çekmece tüm uygulamaları gösterir</string>
+    <string name="drawer_tab_bar_no_tabs">%1$s · sekmeleri Çekmece gruplarından ekleyin</string>
+    <string name="drawer_frequent_row">Üst satır</string>
+    <string name="drawer_frequent_row_summary">Uygulama listesinin üstünde bir uygulama satırı</string>
+    <string name="drawer_sort_buttons">Sıralama düğmeleri</string>
+    <string name="drawer_sort_buttons_summary">Sırayı uygulama listesinin üstünden değiştirin</string>
+    <string name="drawer_sort_apps_desc">Uygulama sırası: %1$s</string>
+    <string name="drawer_remember_position">Konumu hatırla</string>
+    <string name="drawer_auto_close">Otomatik kapat</string>
+    <string name="drawer_folders_first">Önce klasörleri göster</string>
+    <string name="smart_folders">Akıllı klasörler</string>
+    <string name="smart_folders_summary">Uygulamaları kategorilerine göre klasörlere ayırır</string>
+    <!-- The smart folders' names, one for each category of app. Travel holds maps apps. -->
+    <string name="category_games">Oyunlar</string>
+    <string name="category_entertainment">Eğlence</string>
+    <string name="category_image">Fotoğraflar</string>
+    <string name="category_social">Sosyal</string>
+    <string name="category_news">Haberler</string>
+    <string name="category_maps">Seyahat</string>
+    <string name="category_productivity">Verimlilik</string>
+    <string name="category_finance">Finans</string>
+    <string name="drawer_icon_scale">Simge boyutu</string>
+    <string name="drawer_bg_opacity">Arka plan opaklığı</string>
+    <string name="drawer_bg_blur">Arka plan bulanıklığı</string>
+    <string name="drawer_fast_scroller">Hızlı kaydırıcı</string>
+    <string name="drawer_labels">Simge etiketleri</string>
+    <string name="drawer_sort">Sıralama düzeni</string>
+    <!-- The app drawer's sort orders. -->
+    <string name="sort_alpha">Alfabetik</string>
+    <string name="sort_alpha_reverse">Ters alfabetik</string>
+    <string name="sort_install">En yeni yüklenen</string>
+    <string name="sort_most_used">En çok açılan</string>
+    <string name="sort_recently_used">Son kullanılan</string>
+    <string name="drawer_work_tab">Ayrı İş sekmesi</string>
+    <string name="drawer_default_tab">Varsayılan sekme</string>
+    <string name="drawer_hide_all_tab">Tümü sekmesini gizle</string>
+    <string name="edit">Düzenle</string>
+    <string name="hide_label">Etiketi gizle</string>
+    <string name="change_icon">Simgeyi değiştir</string>
+    <string name="select_apps">Uygulamaları seç</string>
+    <string name="checklist_hide_placed">Diğer gruplardaki uygulamaları gizle</string>
+    <string name="drawer_tab_empty">Bu sekmede henüz uygulama yok</string>
+    <string name="sort">Sırala</string>
+    <string name="move_to_drawer">Çekmeceye taşı</string>
+    <string name="move_to_drawer_as_folder">Çekmece klasörü</string>
+    <string name="move_to_drawer_tab">Yeni sekme</string>
+    <!-- Before a list of the drawer's tabs to choose from. -->
+    <string name="move_to_drawer_put_in">Şuraya koy</string>
+    <string name="move_to_drawer_tab_hint">Uygulamaları için “%1$s” adlı ayrı bir sekme açılır.</string>
+    <!-- Button that confirms Move to drawer. -->
+    <string name="move">Taşı</string>
+    <plurals name="move_to_drawer_summary">
+        <item quantity="one">“%1$s” · %2$d uygulama</item>
+        <item quantity="other">“%1$s” · %2$d uygulama</item>
+    </plurals>
+    <plurals name="move_to_drawer_stays">
+        <item quantity="one">%d kısayol çekmeceye giremez, bu yüzden ana ekranda kalır.</item>
+        <item quantity="other">%d kısayol çekmeceye giremez, bu yüzden ana ekranda kalır.</item>
+    </plurals>
+    <string name="moved_to_drawer">Çekmeceye taşındı</string>
+    <plurals name="moved_to_drawer_left_behind">
+        <item quantity="one">Çekmeceye taşındı. %d kısayol ana ekranda kaldı</item>
+        <item quantity="other">Çekmeceye taşındı. %d kısayol ana ekranda kaldı</item>
+    </plurals>
+    <!-- Switch: cuts the icon to the icon shape. -->
+    <string name="reshape">Yeniden şekillendir</string>
+    <string name="reshape_summary">Simgeyi simge şekline sığdır</string>
+    <string name="folder_menu">Klasör seçenekleri</string>
+    <!-- What a screen reader announces as an item's long-press menu opens: the app's or folder's name, as in "Chrome options". -->
+    <string name="popup_menu_title">%1$s seçenekleri</string>
+    <string name="reset">Sıfırla</string>
+    <string name="pick_icon">Simge seç</string>
+    <string name="no_icons_in_pack">Bu pakette simge bulunamadı</string>
+    <string name="search_icons_hint">Simge ara</string>
+    <string name="option_default">Varsayılan</string>
+    <string name="folder_shape_match_icons">Simgelerle aynı</string>
+    <!-- A choice that picks nothing. -->
+    <string name="option_none">Yok</string>
+    <!-- The drawer's tabs: every app, work profile apps, and private space apps. -->
+    <string name="drawer_all">Tümü</string>
+    <string name="drawer_work">İş</string>
+    <string name="drawer_private">Özel</string>
+    <!-- Private space is locked or unlocked; below, the buttons that do it. -->
+    <string name="private_space_locked">Kilitli</string>
+    <string name="private_space_unlocked">Kilidi açık</string>
+    <string name="private_space_lock">Kilitle</string>
+    <string name="private_space_unlock">Kilidi aç</string>
+    <string name="private_space_install">Yükle</string>
+    <string name="private_space_settings">Ayarlar</string>
+    <!-- The Work tab while the work profile is paused, and its pause button. -->
+    <string name="work_apps_paused_title">İş uygulamaları duraklatıldı</string>
+    <string name="work_apps_paused_body">İş uygulamalarınız size bildirim gönderemez, pilinizi kullanamaz veya konumunuza erişemez</string>
+    <string name="work_apps_turn_on">İş uygulamalarını aç</string>
+    <string name="work_apps_turn_off">İş uygulamalarını kapat</string>
+    <!-- The Private space action's card (#75): its menu rows and the toast
+         when the phone has no private space to open. -->
+    <string name="private_space_install_apps">Uygulama yükle</string>
+    <string name="private_space_open_settings">Özel alan ayarları</string>
+    <string name="private_space_missing">Bu telefonda özel alan yok</string>
+    <string name="group_name">Grup adı</string>
+    <string name="edit_group_apps">Uygulamaları seç</string>
+    <string name="hide_app">Çekmeceden gizle</string>
+    <string name="unhide_app">Göster</string>
+    <string name="set_swipe_up_action">Yukarı kaydırma eylemini ayarla</string>
+    <!-- What a swipe on an icon does: nothing. -->
+    <string name="swipe_none">Hiçbir şey</string>
+    <string name="swipe_up_title">Yukarı kaydırma</string>
+    <string name="swipe_down_title">Aşağı kaydırma</string>
+    <string name="swipe_to_open_folder">Klasörü kaydırarak aç</string>
+    <string name="swipe_to_open_folder_summary">Dokunmak ilk uygulamayı, yukarı kaydırmak klasörü açar</string>
+    <string name="open_folder">Klasörü aç</string>
+    <string name="set_swipe_down_action">Aşağı kaydırma eylemini ayarla</string>
+    <string name="icon_row">Simge</string>
+    <string name="icon_photo">Fotoğraf</string>
+    <!-- The icon picker's source listing every installed app's own icon. -->
+    <string name="icon_source_apps">Uygulama simgeleri</string>
+    <string name="photo_from_gallery">Galeriden fotoğraf</string>
+    <string name="photo_from_files">Dosyalardan fotoğraf</string>
+    <string name="photo_load_failed">Bu resim yüklenemedi</string>
+    <string name="icon_pack_system">Sistem varsayılanı</string>
+    <string name="icon_pack_none_installed">Yüklü simge paketi yok</string>
+    <string name="icon_pack_apply">Uygula</string>
+    <string name="icon_pack_apply_confirm">Uygulama simgeleri için %1$s kullanılsın mı?</string>
+    <string name="icon_pack_applied">%1$s uygulandı</string>
+    <string name="icon_pack_apply_unknown">Bu simge paketi yüklü değil</string>
+    <string name="app_icon">Uygulama simgesi</string>
+
+    <string name="label_size">Etiket boyutu</string>
+    <string name="label_size_value">%1$d sp</string>
+    <string name="label_color">Etiket rengi</string>
+    <string name="style_home_label_color">Ana ekran etiket rengi</string>
+    <string name="label_shadow">Etiket gölgesi</string>
+    <string name="icon_shadow">Simge gölgesi</string>
+    <string name="icon_glass">Cam arka plan</string>
+    <!-- Kinds of glass behind an icon. Clear is see-through glass, not the verb. -->
+    <string name="icon_glass_frosted">Buzlu</string>
+    <string name="icon_glass_clear">Şeffaf</string>
+    <string name="icon_glass_smoked">Füme</string>
+    <string name="glass_frost">Buzlanma</string>
+    <string name="glass_tint">Renk tonu</string>
+    <string name="folder_glass_blur">Arka plan bulanıklığı</string>
+    <string name="folder_glass_blur_note">Pencerenin arkasındaki duvar kağıdını ve simgeleri bulanıklaştırır</string>
+    <string name="icon_swipe_indicator">Kaydırma işlemli simgeleri işaretle</string>
+    <string name="badge_style">Rozet stili</string>
+    <!-- A badge is the mark on an icon whose app has notifications. Dots has no number,
+         Numeric dots has one, Dynamic badges shows the notification's icon. -->
+    <string name="badge_style_dots">Noktalar</string>
+    <string name="badge_style_numeric">Sayılı noktalar</string>
+    <string name="badge_style_dynamic">Dinamik rozetler</string>
+    <string name="badged_apps">Rozetli uygulamalar</string>
+    <string name="badged_apps_all">Tüm uygulamalar</string>
+    <string name="badge_color">Rozet rengi</string>
+    <string name="badge_color_icon">Uygulama simgesine uyar</string>
+    <string name="badge_text_color">Sayı rengi</string>
+    <string name="badge_corner_radius">Köşe yarıçapı</string>
+    <string name="badge_outline">Çerçeve</string>
+    <string name="badge_position">Rozet konumu</string>
+    <string name="badge_on_corner">Rozet köşede</string>
+    <string name="badge_on_corner_summary">Yarısı simgenin dışında, simgeyi daha az kapatır</string>
+    <string name="badge_size">Rozet boyutu</string>
+    <string name="badge_test">Bildirim rozetini test et</string>
+    <string name="badge_test_summary">Ayarlar simgesine rozet koyan bir bildirim gönderir</string>
+    <string name="badge_test_channel">Test bildirimleri</string>
+    <string name="badge_test_title">Test bildirimi</string>
+    <string name="badge_test_text">Supernova Ayarlar simgesinde artık rozet var. Temizlemek için dokunun.</string>
+    <string name="badge_test_blocked">Supernova\'nın bildirim göndermesine izin verilmiyor</string>
+    <string name="shortcut_unusable">Bu kısayol kullanılamadı</string>
+    <string name="pos_top_right">Sağ üst</string>
+    <string name="pos_top_left">Sol üst</string>
+    <string name="pos_bottom_right">Sağ alt</string>
+    <string name="pos_bottom_left">Sol alt</string>
+    <string name="folder_preview_style">Klasör önizlemesi</string>
+    <!-- How a folder's icon arranges the apps in it. -->
+    <string name="preview_grid">Izgara</string>
+    <string name="preview_stack">Yığın</string>
+    <string name="preview_fan">Yelpaze</string>
+    <string name="preview_line">Sıra</string>
+    <string name="preview_radial">Halka</string>
+    <string name="preview_radial_dense">Sık halka</string>
+    <string name="preview_grid_3x3">3 × 3 ızgara</string>
+    <string name="folder_mode">Klasör açılma stili</string>
+    <!-- How a folder opens: as a small window or on the full screen. -->
+    <string name="folder_mode_window">Pencere</string>
+    <string name="folder_mode_immersive">Tam ekran</string>
+    <string name="folder_scroll">Klasör kaydırma</string>
+    <string name="folder_scroll_vertical">Dikey</string>
+    <string name="folder_scroll_horizontal">Yatay sayfalar</string>
+    <string name="folder_icon_appearance">Klasör simgesi görünümü</string>
+    <string name="folder_icon_shape">Arka plan şekli</string>
+    <string name="folder_icon_outline">Vurgu renginde çerçeve</string>
+    <string name="folder_match_window_color">Klasör penceresi rengiyle eşleştir</string>
+    <string name="folder_plate_color">Renk</string>
+    <string name="folder_columns">Sütunlar</string>
+    <string name="folder_columns_auto">Otomatik</string>
+    <string name="folder_labels">Simge etiketleri</string>
+    <string name="folder_close_on_launch">Başlattıktan sonra kapat</string>
+    <string name="color_default">Varsayılan</string>
+    <string name="color_white">Beyaz</string>
+    <string name="color_black">Siyah</string>
+    <string name="color_red">Kırmızı</string>
+    <string name="color_orange">Turuncu</string>
+    <string name="color_yellow">Sarı</string>
+    <string name="color_green">Yeşil</string>
+    <string name="color_cyan">Camgöbeği</string>
+    <string name="color_blue">Mavi</string>
+    <string name="color_purple">Mor</string>
+    <string name="settings_section_home">Ana ekran</string>
+    <string name="settings_section_dock">Dock</string>
+    <string name="settings_section_drawer">Uygulama çekmecesi</string>
+    <string name="settings_section_folders">Klasörler</string>
+    <string name="settings_section_icons">Simgeler ve etiketler</string>
+    <string name="theme_mode">Tema</string>
+    <string name="theme_system">Sistemi takip et</string>
+    <string name="theme_light">Açık</string>
+    <string name="theme_dark">Koyu</string>
+    <string name="accent_color">Vurgu rengi</string>
+    <string name="accent_blue">Mavi</string>
+    <string name="accent_indigo">Çivit</string>
+    <string name="accent_purple">Mor</string>
+    <string name="accent_pink">Pembe</string>
+    <string name="accent_red">Kırmızı</string>
+    <string name="accent_orange">Turuncu</string>
+    <string name="accent_amber">Kehribar</string>
+    <string name="accent_green">Yeşil</string>
+    <string name="accent_teal">Deniz mavisi</string>
+    <string name="accent_cyan">Camgöbeği</string>
+    <!-- What a screen reader says for a folder icon: its name, then the word folder. -->
+    <string name="folder_named_desc">%1$s, klasör</string>
+    <!-- What a screen reader says for an app icon showing a notification badge: its name, then how many notifications it has. -->
+    <plurals name="icon_notifications_desc">
+        <item quantity="one">%1$s, %2$d bildirim</item>
+        <item quantity="other">%1$s, %2$d bildirim</item>
+    </plurals>
+    <!-- What a screen reader says for a folder icon showing a notification badge: its name, the word folder, then how many notifications its apps have. -->
+    <plurals name="folder_notifications_desc">
+        <item quantity="one">%1$s, klasör, %2$d bildirim</item>
+        <item quantity="other">%1$s, klasör, %2$d bildirim</item>
+    </plurals>
+    <string name="page_desc">Sayfa %1$d, toplam %2$d</string>
+    <!-- Said by a screen reader as the home screen moves to another page, and as the user comes back to it. -->
+    <string name="home_page_pane_title">Ana ekran, sayfa %1$d, toplam %2$d</string>
+    <!-- Said by a screen reader as a folder opens; %1$s is the folder's name. -->
+    <string name="folder_opened_pane_title">%1$s klasörü açıldı</string>
+    <!-- As folder_opened_pane_title, for a folder of more than one page: the page it opens on and how many. -->
+    <string name="folder_opened_pane_title_page">%1$s klasörü açıldı, sayfa %2$d, toplam %3$d</string>
+    <!-- As folder_opened_pane_title, for a folder with no name. -->
+    <string name="folder_opened_pane_title_unnamed">Klasör açıldı</string>
+    <!-- As folder_opened_pane_title_page, for a folder with no name. -->
+    <string name="folder_opened_pane_title_page_unnamed">Klasör açıldı, sayfa %1$d, toplam %2$d</string>
+    <!-- Said by a screen reader as an open folder moves to another page; %1$s is the folder's name. -->
+    <string name="folder_pane_title_page">%1$s klasörü, sayfa %2$d, toplam %3$d</string>
+    <!-- As folder_pane_title_page, for a folder with no name. -->
+    <string name="folder_pane_title_page_unnamed">Klasör, sayfa %1$d, toplam %2$d</string>
+    <!-- Said by a screen reader as the app drawer opens in the Horizontal pages style, and again as its page changes. -->
+    <string name="drawer_pane_title_page">Uygulama çekmecesi, sayfa %1$d, toplam %2$d</string>
+    <string name="auto_backups">Otomatik yedekler</string>
+    <string name="no_auto_backups">Henüz otomatik yedek yok</string>
+    <string name="auto_backups_latest">En son: %1$s</string>
+    <string name="restore_backup_q">Bu yedek geri yüklensin mi?</string>
+    <string name="import_confirm_own">Bu işlem ana ekranınızı ve tüm ayarları yedektekilerle değiştirir. Mevcut düzeniniz önce Otomatik yedekler altına kaydedilir.</string>
+    <string name="import_confirm_other_look">Bu işlem ana ekranınızı başka bir başlatıcının yedeğindeki düzenle; ızgaraları, klasör görünümü, simge boyutları, etiketleri ve simge paketiyle birlikte değiştirir. Diğer ayarlarınız korunur. Mevcut düzeniniz önce Otomatik yedekler altına kaydedilir.</string>
+    <string name="restore">Geri yükle</string>
+    <string name="settings_section_backup">Yedekleme</string>
+    <string name="back">Geri</string>
+
+    <string name="gesture_swipe_up">Yukarı kaydırma</string>
+    <string name="gesture_swipe_down">Aşağı kaydırma</string>
+    <string name="gesture_double_tap">Çift dokunma</string>
+    <string name="gesture_pinch_in">Parmakları kıstırma</string>
+    <string name="gesture_pinch_out">Parmakları açma</string>
+    <string name="gesture_two_finger_swipe_up">İki parmakla yukarı kaydırma</string>
+    <string name="gesture_two_finger_swipe_down">İki parmakla aşağı kaydırma</string>
+
+    <string name="action_none">Hiçbiri</string>
+    <string name="action_open_drawer">Uygulama çekmecesini aç</string>
+    <string name="action_expand_notifications">Bildirimleri genişlet</string>
+    <string name="action_open_settings">Başlatıcı ayarlarını aç</string>
+    <string name="action_lock_screen">Ekranı kilitle</string>
+    <string name="action_default_page">Ana sayfaya git</string>
+    <string name="action_open_search">Aramayı aç</string>
+    <string name="action_recents">Son uygulamalar</string>
+    <string name="action_quick_settings">Hızlı Ayarlar</string>
+    <string name="action_assistant">Asistan</string>
+    <string name="action_launch_app">Uygulama başlat</string>
+    <string name="action_launch_shortcut">Kısayol başlat</string>
+    <string name="action_first_item_in_folder">Klasördeki ilk öğe</string>
+    <string name="assistant_unavailable">Kullanılabilir asistan uygulaması yok</string>
+
+    <string name="shape_system">Sistem varsayılanı</string>
+    <!-- Icon shapes, named for what they look like. -->
+    <string name="shape_circle">Daire</string>
+    <string name="shape_squircle">Süperelips</string>
+    <string name="shape_rounded_square">Yuvarlak kare</string>
+    <string name="shape_square">Kare</string>
+    <string name="shape_teardrop">Gözyaşı</string>
+    <string name="shape_hexagon">Altıgen</string>
+    <string name="shape_pebble">Çakıl taşı</string>
+    <string name="shape_vessel">Vazo</string>
+    <string name="shape_pentagon">Beşgen</string>
+    <string name="shape_hexagon_rounded">Yuvarlak altıgen</string>
+    <string name="shape_heptagon">Yedigen</string>
+    <string name="shape_octagon">Sekizgen</string>
+    <string name="shape_crop">Kırpık</string>
+    <string name="shape_flower">Çiçek</string>
+    <string name="shape_platform">Platform</string>
+    <string name="shape_custom">Özel</string>
+    <string name="custom_shape_title">Özel şekil</string>
+    <string name="corner_top_left">Sol üst</string>
+    <string name="corner_top_right">Sağ üst</string>
+    <string name="corner_bottom_left">Sol alt</string>
+    <string name="corner_bottom_right">Sağ alt</string>
+    <!-- How a corner of a custom icon shape is cut. -->
+    <string name="corner_round">Yuvarlak</string>
+    <string name="corner_squircle">Süperelips</string>
+    <string name="corner_cut">Kesik</string>
+    <string name="dock_bg_behind_nav">Gezinme çubuğunun arkasına çiz</string>
+    <string name="dock_bg_padding">Arka planı kenarlardan içeri al</string>
+    <string name="folder_shadow">Pencere gölgesi</string>
+    <string name="drawer_infinite_scroll">Sonsuz kaydırma</string>
+    <string name="drawer_page_effect">Sayfa geçiş efekti</string>
+    <string name="drawer_transition">Geçiş animasyonu</string>
+    <!-- How the app drawer opens. -->
+    <string name="transition_slide_up">Yukarı kayma</string>
+    <string name="transition_zoom">Yakınlaşma</string>
+    <string name="transition_fade">Solma</string>
+    <string name="popup_card_bg">Kısayolları bir kartta topla</string>
+    <string name="popup_group_shortcuts">Kısayolları görsel olarak grupla</string>
+    <string name="popup_action_icons">İşlemler simge olarak</string>
+    <string name="popup_action_icons_summary">Menü işlemleri tek sıra simge olarak</string>
+    <string name="popup_group_shortcuts_summary">Kısayollar ve bildirimler kendi kutucuklarında</string>
+    <string name="popup_style">Uzun basma menüsü stili</string>
+    <!-- Looks of the long-press menu. Android 12 is the Android version. -->
+    <string name="popup_style_block">Blok</string>
+    <string name="popup_style_pills">Kapsül</string>
+    <string name="popup_style_android12">Android 12</string>
+    <string name="folder_show_name">Klasör adını göster</string>
+    <string name="folder_show_count">Uygulama sayısını göster</string>
+    <string name="folder_window_radius">Pencere köşe yarıçapı</string>
+    <string name="drawer_bar_filled">Dolgulu arka plan</string>
+    <string name="drawer_search_bar">Çekmece arama çubuğu</string>
+    <string name="drawer_scrubber_color">Hızlı kaydırıcı rengi</string>
+    <!-- Keeps a sideways swipe from changing the tab. -->
+    <string name="drawer_isolate_tabs">Sekmeleri ayır</string>
+    <string name="drawer_isolate_tabs_summary">Yana kaydırınca sekme değişmesini engelle</string>
+    <string name="drawer_tabs_loop">Sekmeleri döngüye al</string>
+    <string name="drawer_tabs_loop_summary">Son sekmeden ilk sekmeye kaydırın</string>
+    <string name="drawer_tab_style">Sekme türü</string>
+    <string name="tab_style_classic">Klasik</string>
+    <string name="tab_style_bubble">Baloncuk</string>
+    <string name="drawer_tab_content">Sekme içeriği</string>
+    <string name="tab_content_label">Etiket</string>
+    <string name="tab_content_icon">Simge</string>
+    <string name="tab_content_both">Etiket ve simge</string>
+    <string name="drawer_tab_align">Sekme hizalaması</string>
+    <string name="tab_align_start">Sol</string>
+    <string name="tab_align_center">Orta</string>
+    <string name="group_keep_in_main">Uygulamaları ana sekmede de tut</string>
+    <string name="group_keep_in_main_summary">Uygulamaları ana sekmede de kalır</string>
+    <!-- Goes after other details of a group, so no capital: "5 apps · kept in main tab". -->
+    <string name="group_kept_in_main">ana sekmede de tutulur</string>
+    <!-- The Drawer groups page: its list, a group's own page, and the New
+         tab / New folder sheet. -->
+    <plurals name="group_apps_count">
+        <item quantity="one">%d uygulama</item>
+        <item quantity="other">%d uygulama</item>
+    </plurals>
+    <plurals name="group_folders_count">
+        <item quantity="one">%d klasör</item>
+        <item quantity="other">%d klasör</item>
+    </plurals>
+    <plurals name="group_tabs_count">
+        <item quantity="one">%d sekme</item>
+        <item quantity="other">%d sekme</item>
+    </plurals>
+    <string name="move_up">Yukarı taşı</string>
+    <string name="move_down">Aşağı taşı</string>
+    <!-- Tags on a group in the list: the default tab, and a smart folder. -->
+    <string name="group_default_tag">Varsayılan</string>
+    <string name="group_smart_tag">Akıllı</string>
+    <string name="group_tab_hint">Sekme çubuğundaki sırayı ayarlamak için bir satırı sürükleyin.</string>
+    <string name="group_folder_hint">Klasörler uygulama listesinde bu sırayla yer alır. Birini sekme yapmak için yukarı, Sekmeler\'e sürükleyin.</string>
+    <string name="group_tab_bar_hidden">Sekme çubuğu gizli, bu yüzden sekmeler çekmecede görünmüyor. Geri getirmek için Uygulama çekmecesi sayfasında Sekme çubuğu konumu\'nu ayarlayın.</string>
+    <string name="groups_intro">Uygulama çekmecesini kendi tarzınızda düzenleyin. Grup, sekme veya klasör olarak gösterilen bir uygulama kümesidir.</string>
+    <string name="groups_tabs_blurb">Çekmecede aralarında kaydırdığınız sayfalar; örneğin Oyunlar veya Seyahat.</string>
+    <string name="groups_folders_blurb">Uygulama listesinde tek bir kutucuğa toplanmış ilgili uygulamalar.</string>
+    <string name="group_show_as">Şu şekilde göster</string>
+    <string name="group_type_tab">Sekme</string>
+    <string name="group_type_tab_hint">Çekmecenin sekme çubuğunda yer alır.</string>
+    <string name="group_type_folder_hint">Uygulama listesinde tek bir kutucuk olarak yer alır.</string>
+    <string name="group_folder_icon">Klasör simgesi</string>
+    <string name="group_tab_icon">Sekme simgesi</string>
+    <string name="group_folder_icon_change">Değiştir</string>
+    <string name="group_put_in">Şuraya koy</string>
+    <string name="group_put_in_nowhere">Sekme veya klasör yok</string>
+    <!-- %1$s is a list of the tabs and folders this folder is in. -->
+    <string name="group_folder_in">Klasör, şunun içinde: %1$s</string>
+    <string name="group_more_apps">+%d</string>
+    <string name="group_default_tab_summary">Çekmece bu sekmede açılır</string>
+    <string name="delete_tab">Sekmeyi sil</string>
+    <string name="delete_folder_group">Klasörü sil</string>
+    <string name="group_deleted">%1$s silindi</string>
+    <string name="group_name_required">Bir ad girin</string>
+    <string name="new_tab">Yeni sekme</string>
+    <string name="group_settings">Grup ayarları</string>
+    <string name="show_hidden_apps">Gizli uygulamaları göster</string>
+    <string name="hide_hidden_apps">Gizli uygulamaları yine gizle</string>
+    <string name="app_hidden">%1$s çekmeceden gizlendi</string>
+    <string name="hide_apps">Uygulamaları gizle</string>
+    <string name="new_folder_group">Yeni klasör</string>
+    <string name="group_tabs_header">Sekmeler</string>
+    <string name="group_folders_header">Klasörler</string>
+    <string name="group_empty">Boş</string>
+    <string name="picker_tab_apps">Uygulamalar</string>
+    <string name="swipe_down_haptic">Aşağı kaydırmada dokunsal geri bildirim</string>
+    <string name="swipe_down_haptic_summary">Aşağı kaydırma bildirimleri açarken hafif bir titreşim</string>
+    <string name="picker_tab_shortcuts">Kısayollar</string>
+    <string name="search_folders">Klasörlerde ara</string>
+    <string name="theme_schedule">Zamanlama</string>
+    <string name="theme_auto">Otomatik (gün batımından gün doğumuna)</string>
+    <string name="theme_schedule_times">Koyu mod zamanlaması</string>
+    <string name="theme_schedule_range">%1$s – %2$s</string>
+    <string name="theme_schedule_from">Koyu mod başlangıcı</string>
+    <string name="theme_schedule_until">Koyu mod bitişi</string>
+    <string name="themed_icons_autogen">Eksik temalı simgeleri oluştur</string>
+    <string name="search_window_mode">Arama penceresi stili</string>
+    <!-- How search opens: on the whole screen, or in a window. -->
+    <string name="search_window_immersive">Tam ekran</string>
+    <string name="search_window_window">Pencere</string>
+    <string name="search_apps_one_row">Uygulamaları tek satırla sınırla</string>
+    <string name="search_apps_one_row_summary">Uygulama sonuçları yana kayan tek satırda</string>
+    <!-- Buttons: call or message a contact. -->
+    <string name="contact_call">Ara</string>
+    <string name="contact_message">Mesaj</string>
+    <string name="search_contact_cards">Kişi kartı görünümü</string>
+    <string name="about">Hakkında</string>
+    <string name="section_about_subtitle">Sürüm, yenilikler ve sorun bildirme</string>
+    <string name="about_version">Sürüm</string>
+    <string name="about_license">Açık kaynak lisansı</string>
+    <string name="about_whats_new">Yenilikler</string>
+    <string name="about_whats_new_summary">Bu sürümdeki değişiklikler</string>
+    <string name="about_whats_new_title">%1$s sürümündeki yenilikler</string>
+    <string name="about_whats_new_none">Bu derlemede sürüm notu yok.</string>
+    <string name="about_report_issue">Sorun bildir</string>
+    <string name="about_report_issue_summary">GitHub\'da yeni bir sorun kaydı açar</string>
+    <string name="about_device_details">Supernova %1$s, Android %2$s (API %3$d), %4$s</string>
+    <string name="about_no_browser">Bağlantıları açabilecek uygulama yok</string>
+    <string name="about_source">Kaynak kodu</string>
+    <string name="about_privacy">Gizlilik politikası</string>
+    <string name="about_privacy_summary">Veri toplanmaz; hiçbir şey bu telefondan çıkmaz</string>
+    <string name="crash_log">Çökme günlüğü</string>
+    <string name="crash_log_none">Kaydedilmiş çökme yok</string>
+    <plurals name="crash_log_count">
+        <item quantity="one">%1$d çökme kaydedildi</item>
+        <item quantity="other">%1$d çökme kaydedildi</item>
+    </plurals>
+    <plurals name="crash_log_message">
+        <item quantity="one">%1$d çökme kayıtlı. Günlüğü geliştiriciyle paylaşın, ardından sonraki rapor yalnızca yeni çökmeleri içersin diye temizleyin.</item>
+        <item quantity="other">%1$d çökme kayıtlı. Günlüğü geliştiriciyle paylaşın, ardından sonraki rapor yalnızca yeni çökmeleri içersin diye temizleyin.</item>
+    </plurals>
+    <string name="crash_log_recovered_message">Kayıtlı çökme yok, ancak günlükte uygulamanın toparlandığı sorunlar var. Bir şey çalışmıyorsa günlüğü geliştiriciyle paylaşın, ardından temizleyin.</string>
+    <string name="crash_log_share">Çökme günlüğünü paylaş</string>
+    <!-- Short, so the dialog's three buttons fit on one row. -->
+    <string name="crash_log_share_button">Paylaş</string>
+    <!-- Button: deletes the crash log. Keep it short. -->
+    <string name="crash_log_clear">Temizle</string>
+    <string name="crash_log_subject">Supernova çökme günlüğü</string>
+    <string name="crash_log_share_failed">Çökme günlüğü paylaşılamadı: %1$s</string>
+    <string name="about_license_text">Supernova, GNU Affero Genel Kamu Lisansı v3.0 kapsamında yayımlanan özgür bir yazılımdır. Bu lisansın koşulları altında yeniden dağıtabilir ve değiştirebilirsiniz; hiçbir garanti olmadan sunulur. Tam metin, kaynak deposundaki LICENSE dosyasında yer alır.</string>
+    <string name="section_home_subtitle">Izgara, simgeler, etiketler ve sayfalar</string>
+    <string name="section_dock_subtitle">Simgeler, arka plan ve sayfalar</string>
+    <string name="section_drawer_subtitle">Düzen, stil ve gruplar</string>
+    <string name="section_search_subtitle">Sağlayıcılar ve arama penceresi</string>
+    <string name="section_feed_subtitle">Ana ekrandan önceki sayfa ve kartları</string>
+    <string name="section_folders_subtitle">Pencere, simge ve etiketler</string>
+    <string name="section_icons_subtitle">Şekil, paketler, etiketler ve rozetler</string>
+    <string name="section_style_subtitle">Tema, renkler ve yüzeyler</string>
+    <string name="section_gestures_subtitle">Kaydırma, dokunma, sıkıştırma ve ana ekran düğmesi</string>
+    <string name="section_backup_subtitle">Yedekleme, geri yükleme veya sıfırlama</string>
+    <string name="advanced">Gelişmiş</string>
+    <string name="group_layout">Düzen</string>
+    <string name="group_animations">Animasyonlar</string>
+    <string name="group_system">Sistem</string>
+    <string name="group_pages">Sayfalar</string>
+    <string name="group_tabs">Sekmeler ve gruplar</string>
+    <string name="group_providers">Sağlayıcılar</string>
+    <string name="group_icons">Simgeler</string>
+    <string name="group_appearance">Görünüm</string>
+    <string name="group_label_rows">Etiketler</string>
+    <string name="group_badges">Rozetler</string>
+    <string name="group_popup">Uzun basma menüsü</string>
+    <string name="group_editing">Düzenleme</string>
+    <string name="group_search_window">Arama penceresi</string>
+    <string name="group_folder_window">Pencere</string>
+    <string name="group_one_finger">Tek parmak</string>
+    <string name="group_two_fingers">İki parmak</string>
+    <!-- A letter sample in a lettering, as fonts are shown. -->
+    <string name="style_strip_sample">Aa</string>
+
+    <string name="dock_enabled">Dock\'u göster</string>
+    <string name="dock_pages">Dock sayfaları</string>
+    <string name="dock_bg_style">Dock arka planı</string>
+    <string name="dock_bg_opacity">Arka plan opaklığı</string>
+    <string name="dock_bg_blur">Arka plan bulanıklığı</string>
+    <string name="dock_bg_radius">Arka plan yarıçapı</string>
+    <string name="dock_labels">Simge etiketleri</string>
+    <string name="dock_icon_scale">Simge boyutu</string>
+    <!-- The dock's background. -->
+    <string name="dock_bg_none">Yok</string>
+    <string name="dock_bg_rounded">Yuvarlak dikdörtgen</string>
+    <string name="dock_bg_square">Kare</string>
+    <string name="opacity_percent">%%%1$d</string>
+    <string name="color_with_opacity">%1$s, %%%2$d</string>
+    <!-- Sliders that pick a color: its hue, and how light or dark it is. -->
+    <string name="color_hue">Renk</string>
+    <string name="color_shade">Ton</string>
+    <string name="color_hex">Hex</string>
+    <string name="color_recent">Son kullanılanlar</string>
+    <string name="custom_color_title">Özel renk</string>
+    <string name="dock_padding_h">Yatay dolgu</string>
+    <string name="dock_padding_v">Dikey dolgu</string>
+    <string name="drawer_padding_h">Yatay dolgu</string>
+    <string name="drawer_padding_v">Dikey dolgu</string>
+    <string name="desktop_padding_h">Yatay sayfa dolgusu</string>
+    <string name="desktop_padding_v">Dikey sayfa dolgusu</string>
+    <string name="padding_dp_value">%1$d dp</string>
+    <string name="desktop_locked">Düzeni kilitle</string>
+    <string name="widget_overlap">Öğeleri widget\'ların üzerine yerleştirmeye izin ver</string>
+    <string name="widget_padding">Widget dolgusu</string>
+    <string name="desktop_locked_toast">Düzen kilitli</string>
+    <!-- The button on the "Layout is locked" message, and what it says once pressed. -->
+    <string name="desktop_unlock">Kilidi aç</string>
+    <string name="desktop_unlocked_toast">Düzenin kilidi açıldı</string>
+    <string name="desktop_unlocked_until_launch">Bir uygulama açana veya ekranı kapatana kadar düzenin kilidi açık</string>
+    <!-- Edit mode's sheet while the layout is locked: the padlock's hint, and the switch for locking again by itself with what each state means. -->
+    <string name="desktop_unlock_hint">Ana ekranda değişiklik yapmak için asma kilide uzun basın</string>
+    <string name="desktop_auto_relock">Otomatik olarak yeniden kilitle</string>
+    <string name="desktop_auto_relock_on">Bir uygulama açtığınızda veya ekran kapandığında düzen yeniden kilitlenir</string>
+    <string name="desktop_auto_relock_off">Düzen kilitsiz kalır (yeniden kilitlemek için: Ayarlar &gt; Ana ekran &gt; Gelişmiş &gt; Düzeni kilitle)</string>
+    <string name="page_indicator">Sayfa göstergesi</string>
+    <string name="page_indicator_auto_hide">Sayfa göstergesini otomatik gizle</string>
+    <string name="page_indicator_auto_hide_summary">Yalnızca sayfa değiştirirken göster</string>
+    <string name="page_indicator_color">Gösterge rengi</string>
+    <string name="infinite_scroll">Sonsuz kaydırma</string>
+    <string name="remove_empty_pages">Boş sayfaları kaldır</string>
+    <string name="remove_empty_pages_one_summary">Bir boş sayfa kalabilir; fazlası, ayrıldığınızda kaldırılır</string>
+    <!-- Looks of the page indicator, under the home screen's pages. -->
+    <string name="indicator_none">Yok</string>
+    <string name="indicator_dots">Noktalar</string>
+    <string name="indicator_line">Çizgi</string>
+    <string name="home_orientation">Ekran yönü</string>
+    <!-- More words settings search finds Screen orientation by. -->
+    <string name="home_orientation_keywords">yatay dikey döndür döndürme otomatik döndürme yön</string>
+    <string name="orientation_default">Varsayılan (dikey)</string>
+    <string name="orientation_default_tablet">Varsayılan (otomatik döndürmeye uyar)</string>
+    <string name="orientation_system_owned">Tabletlerde Android bunu sistemin otomatik döndürme ayarıyla belirler</string>
+    <string name="orientation_auto_rotate">Otomatik döndür</string>
+    <string name="orientation_portrait">Dikeye zorla</string>
+    <string name="orientation_landscape">Yataya zorla</string>
+    <string name="overlap_when_placing">Yerleştirirken çakışmaya izin ver</string>
+    <string name="overlap_when_placing_summary">Bırakılan bir öğe başka bir öğenin üzerine gelebilir</string>
+    <!-- A setting that is on or off. -->
+    <string name="mode_on">Açık</string>
+    <string name="mode_off">Kapalı</string>
+    <!-- A choice of "Scroll wallpaper with pages": the other way round. -->
+    <string name="wallpaper_scroll_reverse">Ters</string>
+    <string name="reshape_legacy">Eski simgeleri yeniden şekillendir</string>
+    <string name="reshape_legacy_auto">Yalnızca yeniden ölçekle</string>
+    <string name="reshape_legacy_on">Yeniden ölçekle ve arka plan ekle</string>
+    <string name="normalize_icon_size">Simge boyutunu normalleştir</string>
+    <string name="normalize_icon_size_summary">Büyük simgeleri Material yönergelerine uyacak şekilde küçült</string>
+    <!-- Dragging on (upwards) past the end of the app list opens search. -->
+    <string name="drawer_pull_to_search">Çekerek ara</string>
+    <string name="folder_prioritize_first">İlk simgeyi öne çıkar</string>
+    <string name="folder_prioritize_first_summary">Klasör simgesinde ilk uygulama büyük, diğerleri küçük</string>
+    <string name="label_customize">Etiketleri özelleştir</string>
+    <string name="folder_icon_scale">Simge boyutu</string>
+
+    <!-- Animations for moving between pages, named for what they look like. -->
+    <string name="effect_none">Yok</string>
+    <string name="effect_simple">Basit</string>
+    <string name="effect_zoom">Yakınlaştırma</string>
+    <string name="effect_accordion">Akordeon</string>
+    <string name="effect_flip">Çevirme</string>
+    <string name="effect_depth">Derinlik</string>
+    <string name="effect_cube">Küp</string>
+    <string name="effect_card_stack">Kart yığını</string>
+    <string name="effect_tablet">Tablet</string>
+    <string name="effect_revolving_door">Döner kapı</string>
+    <string name="effect_flip_vertical">Dikey çevirme</string>
+    <string name="effect_in_and_out">İçeri ve dışarı</string>
+    <string name="effect_glass">Cam</string>
+    <string name="effect_wipe">Silme</string>
+    <string name="effect_zoom_fade">Yakınlaşarak solma</string>
+    <string name="effect_throw">Fırlatma</string>
+
+    <string name="stepper_decrease">Azalt</string>
+    <string name="stepper_increase">Artır</string>
+    <string name="ok">Tamam</string>
+    <string name="desktop_grid">Masaüstü ızgarası</string>
+    <string name="grid_value">%1$d × %2$d</string>
+    <string name="widget_corner_radius">Widget köşe yarıçapı</string>
+    <string name="show_scrims">Gölgeyi göster</string>
+    <string name="show_scrims_summary">Durum çubuğunun ve dock\'un arkasında yumuşak bir gölge</string>
+    <string name="wallpaper_zoom">Duvar kağıdı yakınlaştırma efekti</string>
+    <string name="auto_add_apps">Yeni uygulamaları Ana ekrana ekle</string>
+    <string name="label_font">Etiket yazı tipi</string>
+    <string name="label_single_line">Tek satırlık etiketler</string>
+    <string name="label_even_rows">Eşit satır aralığı</string>
+    <string name="label_even_rows_summary">Satırlar iki satırlık etiketlere yer bırakır</string>
+    <!-- The Home screen's Icon size bar and Label card. The card
+         names its controls briefly because they sit under its "Label"
+         header; search lists them by the longer names above. -->
+    <string name="icon_size">Simge boyutu</string>
+    <!-- Under an Icon size bar when icons are drawn smaller to fit the grid. -->
+    <string name="icon_size_fitted">Simgeler bu ızgaraya sığan en büyük boyutta. Daha büyük simgeler için daha az satır veya sütun kullanın.</string>
+    <string name="label_group">Simge etiketleri</string>
+    <string name="label_card_size">Boyut</string>
+    <string name="label_card_font">Yazı tipi</string>
+    <!-- Under the Label row: its size, then its font. -->
+    <string name="label_group_summary">%1$s · %2$s yazı tipi</string>
+    <string name="label_card_shadow">Gölge</string>
+    <string name="label_card_single_line">Tek satır</string>
+    <string name="font_default">Varsayılan</string>
+    <string name="font_condensed">Sıkıştırılmış</string>
+    <string name="font_serif">Serif</string>
+    <string name="font_monospace">Eş aralıklı</string>
+    <string name="dock_infinite_scroll">Sonsuz kaydırma</string>
+    <string name="dock_match_desktop">Masaüstü simge boyutuyla eşleştir</string>
+    <!-- The dock drawn on top of the home screen. -->
+    <string name="dock_overlay">Yer paylaşımı olarak göster</string>
+    <string name="dock_overlay_summary">Dock, ana ekranın altında değil üzerinde durur</string>
+    <string name="dock_auto_close">Otomatik kapat</string>
+    <string name="dock_remember_position">Konumu hatırla</string>
+    <!-- Group labels on the grouped settings pages (the root list and Style). -->
+    <string name="settings_group_screens">Ekranlar</string>
+    <string name="settings_group_customize">Özelleştir</string>
+    <string name="style_group_theme">Tema</string>
+    <string name="style_group_surfaces">Yüzeyler</string>
+    <string name="style_tab">Stil</string>
+    <string name="color_palette">Renk paleti</string>
+    <!-- Where the app's colors come from. -->
+    <string name="palette_system">Sistem</string>
+    <string name="palette_wallpaper">Duvar kağıdı</string>
+    <string name="palette_custom">Özel</string>
+    <string name="palette_seed_title">Özel palet rengi</string>
+    <string name="palette_seed_hint">Hex renk, ör. 3366FF</string>
+    <string name="palette_seed_invalid">Geçerli bir hex renk değil</string>
+    <string name="style_popup">Uzun basma menüsü</string>
+    <string name="style_cards">Kartlar</string>
+    <string name="style_bar_glass_note">Cam, yüzey renginin yerini alır. Çubuğun kendi sayfasından ayarlanır.</string>
+    <!-- The parts of a surface (dock, drawer, ...) whose color can be set. -->
+    <string name="style_slot_surface">Arka plan</string>
+    <string name="style_slot_text">Metin</string>
+    <string name="style_slot_accent">Vurgu</string>
+    <string name="style_fixed_colors">Sabit renkler</string>
+    <!-- Names of colors in the palette. -->
+    <string name="style_role_primary">Birincil varyant</string>
+    <string name="style_role_neutral">Nötr</string>
+    <string name="style_role_neutral_variant">Nötr varyant</string>
+    <string name="style_opacity">Opaklık</string>
+    <!-- The page of experimental settings. -->
+    <string name="labs">Laboratuvar</string>
+    <string name="group_home_button">Ana ekran düğmesi</string>
+    <string name="section_labs_subtitle">Deneyler ve simge teması araçları</string>
+    <string name="labs_show_component">Düzenleme penceresinde bileşeni göster</string>
+    <string name="labs_show_component_summary">Uygulama düzenleme sayfasında bileşen adını göster</string>
+    <string name="labs_big_grid">Büyük ızgara boyutu seçenekleri</string>
+    <string name="labs_big_grid_summary">24×24\'e kadar ızgaralar; daha fazla dock, çekmece ve klasör sütunu</string>
+    <string name="labs_export_png">Uzun basma menüsünde “PNG olarak dışa aktar”</string>
+    <string name="labs_export_png_summary">Ana ekran öğe menülerine “PNG olarak dışa aktar” ekler</string>
+    <string name="export_png">PNG olarak dışa aktar</string>
+    <string name="export_png_saved">PNG kaydedildi</string>
+    <string name="export_png_failed">PNG kaydedilemedi: %1$s</string>
+    <string name="export_png_lost">PNG kaydedilemedi: Dosya seçici açıkken Supernova yeniden başladı</string>
+    <string name="labs_export_icons">Simgeleri dışa aktar</string>
+    <string name="labs_export_icons_summary">Tüm uygulama simgelerini ve bir appfilter.xml dosyasını zip olarak kaydet</string>
+    <string name="labs_export_icons_failed">Simgeler dışa aktarılamadı: %1$s</string>
+    <plurals name="labs_icons_exported">
+        <item quantity="one">%d simge dışa aktarıldı</item>
+        <item quantity="other">%d simge dışa aktarıldı</item>
+    </plurals>
+    <string name="labs_clear_icon_cache">Simge önbelleğini temizle</string>
+    <string name="permissions">İzinler</string>
+    <string name="section_permissions_subtitle">Kişiler, takvim, bildirim erişimi ve daha fazlası</string>
+    <string name="permission_contacts">Kişiler</string>
+    <!-- Each "_use" says what its permission is for, after its state, so no capital and
+         no full stop: "Allowed · contacts in search and the feed". -->
+    <string name="permission_contacts_use">aramada ve akışta kişiler</string>
+    <string name="permission_calendar">Takvim</string>
+    <string name="permission_calendar_use">akıştaki takvim kartı</string>
+    <string name="permission_notifications">Bildirim erişimi</string>
+    <string name="permission_notifications_use">rozetler, uzun basma menüsündeki bildirimler ve medya kartı</string>
+    <string name="permission_post_notifications">Bildirim gönderme</string>
+    <string name="permission_post_notifications_use">test bildirimi rozeti</string>
+    <string name="permission_accessibility">Erişilebilirlik</string>
+    <string name="permission_accessibility_use">ekranı kilitleyen veya son uygulamaları ve Hızlı Ayarlar\'ı açan hareketler</string>
+    <string name="permission_device_admin">Cihaz yöneticisi</string>
+    <string name="permission_device_admin_use">cihaz yöneticisi yöntemiyle ekranı kilitleme</string>
+    <string name="permission_status_line">%1$s · %2$s</string>
+    <string name="permission_allowed">İzin verildi</string>
+    <string name="permission_not_allowed">İzin verilmedi</string>
+    <string name="permission_on">Açık</string>
+    <string name="permission_off">Kapalı</string>
+    <string name="device_admin_off_title">Cihaz yöneticisi kapatılsın mı?</string>
+    <string name="device_admin_off_message">Cihaz yöneticisi yöntemiyle ekranı kilitleme, yeniden açılana kadar çalışmaz.</string>
+    <string name="turn_off">Kapat</string>
+    <string name="labs_clear_icon_cache_summary">Simge paketini yeniden okuyarak tüm simgeleri yeniden çiz</string>
+    <string name="labs_icon_cache_cleared">Simge önbelleği temizlendi</string>
+    <string name="style_min_contrast">Minimum kontrast</string>
+    <string name="style_min_contrast_summary">Metin, yüzeyden bu kadar ayrışmak için açılır veya koyulaşır</string>
+    <string name="style_min_contrast_value">%dΔ</string>
+    <string name="style_corner_radius">Köşe yarıçapı</string>
+    <string name="style_preview_sample">Örnek metin</string>
+
+    <string name="settings_section_search">Arama</string>
+    <string name="search_hint">Ara</string>
+    <string name="search_web_provider">Web arama motoru</string>
+    <!-- A choice of Web search engine: one of the user's own. -->
+    <string name="search_web_custom">Özel</string>
+    <string name="search_web_custom_url">Arama URL\'si</string>
+    <string name="search_web_custom_title">Özel arama motoru</string>
+    <!-- Keep both %s as they are: they are what the user types, not text filled in here. -->
+    <string name="search_web_custom_message" formatted="false">Aramanızın geleceği yerde %s bulunan bir arama adresi. Örneğin: https://example.org/search?q=%s</string>
+    <string name="search_web_custom_invalid">https:// ile başlayan bir adres girin</string>
+    <string name="search_contacts">Kişilerde ara</string>
+    <string name="search_shortcuts">Uygulama kısayollarında ara</string>
+    <string name="search_calculator">Hesap makinesi</string>
+    <string name="search_hidden_apps">Gizli uygulamalarda ara</string>
+    <string name="search_hidden_apps_summary">Gizli uygulamalar arama sonuçlarında görünür</string>
+    <string name="search_private_keyboard">Gizli klavye modu</string>
+    <string name="search_private_keyboard_summary">Klavyeden aramalarınızdan öğrenmemesini ister</string>
+    <string name="home_button_action">Ana ekran düğmesi işlemi</string>
+    <string name="settings_search_hint">Ayarlarda ara</string>
+    <string name="desktop_search_bar">Masaüstü arama çubuğu</string>
+    <string name="search_bar_placement">Yerleşim</string>
+    <string name="search_bar_none">Yok</string>
+    <string name="search_bar_above_dock">Dock\'un üstünde</string>
+    <string name="search_bar_below_dock">Dock\'un altında</string>
+    <string name="search_bar_persistent">Her zaman altta göster</string>
+    <string name="search_bar_top">Her zaman üstte göster</string>
+    <string name="search_bar_widget">Çalışma alanı widget\'ı</string>
+    <string name="search_bar_wireframe">Tel kafes stili</string>
+    <string name="search_bar_wireframe_summary">Dolgusuz, yalnızca bir çerçeve</string>
+    <string name="search_bar_shadow">Gölge</string>
+    <!-- These three name the hint in a search bar: use the same word as search_hint. -->
+    <string name="search_bar_hint_text">“Ara” metnini göster</string>
+    <string name="drawer_bar_hint_text">“Ara” metnini göster</string>
+    <string name="search_window_hint_text">“Ara” metnini göster</string>
+    <string name="search_recent_searches">Son aramalar</string>
+    <string name="search_recent_searches_summary">Yalnızca Gizli klavye kapalıyken saklanır</string>
+    <!-- The switch for the apps the empty search window suggests: the recent apps row, or with the Window style the three tabs below. -->
+    <string name="search_suggested_apps">Önerilen uygulamalar</string>
+    <!-- "Window" is the Search window style option (search_window_window). -->
+    <string name="search_suggested_apps_summary">Son uygulamalar veya Pencere stilinin Sık kullanılan, Son kullanılan ve Yeni/Güncel sekmeleri</string>
+    <!-- The tabs over the apps in the empty search window (Window style); shown in capitals. -->
+    <string name="search_tab_frequent">Sık kullanılan</string>
+    <string name="search_tab_recent">Son kullanılan</string>
+    <!-- Apps installed or updated lately. -->
+    <string name="search_tab_new_updated">Yeni/Güncel</string>
+    <string name="search_bar_chips">Düğmeler</string>
+    <string name="search_bar_chip_voice">Sesli arama</string>
+    <string name="search_bar_chip_assistant">Asistan</string>
+    <string name="search_bar_chip_date">Tarih</string>
+    <string name="drawer_search_global">Çekmece araması genel aramayı açar</string>
+    <string name="drawer_keyboard_turns_off_global">Bu, “Çekmece araması genel aramayı açar” ayarını da kapatır; böylece çekmecenin kendi arama çubuğuna yazabilirsiniz. O ayarı yeniden açmak, klavyenin çekmeceyle birlikte açılmasını durdurur.</string>
+    <string name="turn_on">Aç</string>
+    <!-- %1$s is the search engine, %2$s what to search for. -->
+    <string name="search_web_for">%1$s ile “%2$s” ara</string>
+    <string name="search_demo_calc">12 × 8 = 96</string>
+    <string name="search_demo_shortcut">Uygulama kısayolu</string>
+    <string name="preview_popup_notification">2 yeni mesaj</string>
+    <string name="search_demo_contact">Kişi</string>
+    <string name="search_demo_folder">Klasör</string>
+    <string name="copied_to_clipboard">Panoya kopyalandı</string>
+    <string name="contacts_permission_needed">Kişilerde aramak için kişiler iznini verin</string>
+    <string name="search_bar_chip_store">Uygulama mağazası</string>
+    <!-- The Maps app. -->
+    <string name="chip_maps">Haritalar</string>
+    <string name="chip_wikipedia">Vikipedi</string>
+    <!-- Before a row of the apps and sites to search with. -->
+    <string name="search_with">Şununla ara</string>
+    <string name="search_recent_header">Son aramalar</string>
+    <!-- Button: deletes the recent searches. -->
+    <string name="search_recent_clear">Temizle</string>
+    <string name="search_recent_desc">%1$s için yeniden ara</string>
+    <string name="search_no_matches">Bu telefonda eşleşme yok</string>
+    <!-- Why a setting is greyed out: what it waits on, and where. Call the
+         settings and pages what their own texts call them. -->
+    <string name="needs_drawer_search_bar">Uygulama çekmecesi bölümünde çekmece arama çubuğu gerekir</string>
+    <string name="needs_swipe_up_drawer">Hareketler bölümünde Yukarı kaydırma, uygulama çekmecesini açacak şekilde ayarlanmalı</string>
+    <string name="needs_dock">Dock bölümünde dock açık olmalı</string>
+    <string name="needs_badges">Simgeler ve etiketler bölümünde bildirim rozetleri gerekir</string>
+    <string name="needs_two_line_labels">Ana ekran bölümünde Tek satırlık etiketler açık</string>
+    <string name="needs_animations">Ana ekran bölümünde Animasyonlar kapalı</string>
+    <string name="needs_phone_animations">Telefonunuzun ayarlarında animasyonlar kapalı</string>
+    <string name="infinite_scroll_summary">İlk sayfaya ulaşmak için son sayfanın ötesine kaydırın; sola/sağa kaydırma hareketlerini kapatır</string>
+    <string name="settings_search_no_matches">“%1$s” ile eşleşen ayar yok</string>
+    <!-- A settings search hit its page hides: what brings it back (#133). -->
+    <string name="settings_search_needs_on">%1$s açık olmalı</string>
+    <string name="settings_search_needs_off">%1$s kapalı olmalı</string>
+    <string name="settings_search_depends_on">%1$s ayarına bağlı</string>
+    <!-- Button: swaps the search bar for another widget. -->
+    <string name="search_bar_replace">Değiştir</string>
+    <string name="search_bar_settings">Arama çubuğu ayarları</string>
+    <string name="search_bar_restore">Yerleşik çubuğu kullan</string>
+    <string name="search_bar_widget_gone">Bu widget artık kullanılamıyor</string>
+    <string name="search_chips">Arama sağlayıcı çipleri</string>
+
+    <!-- Phase 6: gestures -->
+    <string name="gesture_swipe_left">Sola kaydırma</string>
+    <string name="gesture_swipe_right">Sağa kaydırma</string>
+    <string name="gesture_left_right_conflict">Sola/sağa kaydırma</string>
+    <string name="gesture_left_right_conflict_summary">Sonsuz kaydırma açıkken çalışmaz</string>
+    <string name="gesture_double_tap_swipe_up">Çift dokunma ve yukarı kaydırma</string>
+    <string name="gesture_double_tap_swipe_down">Çift dokunma ve aşağı kaydırma</string>
+    <string name="gesture_rotate_cw">İki parmakla saat yönünde döndürme</string>
+    <string name="gesture_rotate_ccw">İki parmakla saat yönünün tersine döndürme</string>
+
+    <!-- Phase 6: actions -->
+    <string name="action_toggle_status_bar">Durum çubuğunu göster/gizle</string>
+    <string name="action_toggle_dock">Dock\'u göster/gizle</string>
+    <string name="action_jump_to_page">Sayfaya git</string>
+    <string name="action_desktop_previews">Ana ekran önizlemeleri</string>
+    <string name="action_open_feed">Akış sayfası</string>
+    <string name="action_voice_search">Sesli arama</string>
+    <string name="action_private_space">Özel alan</string>
+    <string name="settings_launcher_label">Supernova Ayarları</string>
+    <string name="lock_method">Ekran kilitleme yöntemi</string>
+    <string name="lock_method_accessibility">Erişilebilirlik hizmeti</string>
+    <string name="lock_method_device_admin">Cihaz yöneticisi</string>
+    <string name="lock_admin_explanation">Supernova\'nın ekranı kilitlemesine izin verir. Hiçbir zaman veri silmez veya şifreleri yönetmez.</string>
+    <string name="lock_admin_note">Cihaz yöneticisi anında kilitler, ancak hemen ardından biyometrik kilit açma devre dışı kalır; yüklemeyi kaldırmadan önce yöneticiyi kapatın.</string>
+    <string name="lock_method_root">Root</string>
+    <string name="root_asking">Root erişimi isteniyor…</string>
+    <string name="root_granted">Root erişimi verildi</string>
+    <string name="root_unavailable">Bu cihazda root kullanılamıyor</string>
+    <string name="root_denied">Root erişimi reddedildi</string>
+    <string name="root_timed_out">Root isteği zaman aşımına uğradı</string>
+    <string name="voice_search_unavailable">Sesli arama uygulaması bulunamadı</string>
+    <string name="page_number">Sayfa %1$d</string>
+
+    <!-- Phase 6: launch animation -->
+    <string name="launch_animation">Uygulama animasyonu</string>
+    <string name="anim_system">Sistem varsayılanı</string>
+    <!-- How an opening app appears, named for what it looks like. -->
+    <string name="anim_adaptive_icon">Uyarlanabilir simge</string>
+    <string name="anim_circle">Daire</string>
+    <string name="anim_reveal">Belirme</string>
+    <string name="anim_slide_up">Yukarı kayma</string>
+    <string name="anim_zoom">Yakınlaştırma</string>
+    <string name="anim_blink">Yanıp sönme</string>
+    <string name="anim_slide_left">Sola kayma</string>
+    <string name="disable_animations">Animasyonları devre dışı bırak</string>
+    <string name="animation_speed">Animasyon hızı</string>
+    <!-- Speeds of the animations. -->
+    <string name="anim_speed_relaxed">Rahat</string>
+    <string name="anim_speed_fast">Hızlı</string>
+
+    <!-- Phase 6: drag UX -->
+    <string name="drop_targets">Sürükle-bırak hedefleri</string>
+    <string name="drop_targets_summary">Sürüklerken üstte Kaldır, Uygulama bilgileri ve Yüklemeyi kaldır</string>
+    <!-- The bar with an Undo button, shown after something is removed. -->
+    <string name="undo_remove">Kaldırdıktan sonra geri alma çubuğu</string>
+    <string name="item_removed">Kaldırıldı</string>
+    <string name="undo">Geri al</string>
+    <string name="folder_sorted">A-Z sıralandı</string>
+
+    <!-- Phase 6: popup menu -->
+    <string name="popup_menu_rows">Uzun basma menüsü öğeleri</string>
+    <!-- Under Popup menu items: how many extra rows each menu has. -->
+    <string name="popup_rows_summary">Ana ekranda %1$d · çekmecede %2$d</string>
+    <string name="popup_notifications">Menüde bildirimler</string>
+    <string name="popup_row_store">Mağazada göster</string>
+    <string name="popup_row_close_app">Uygulamayı kapat</string>
+    <!-- Long-press menu items for an app. Relaunch closes it and opens it again. -->
+    <string name="popup_row_relaunch">Yeniden başlat</string>
+    <string name="popup_row_save_apk">APK\'yı kaydet</string>
+    <string name="app_closed">“%s” için arka plan görevleri kapatıldı</string>
+    <string name="apk_saved">APK kaydedildi</string>
+    <string name="apk_saved_base">Temel APK kaydedildi (uygulama bölünmüş APK\'lar kullanıyor)</string>
+    <string name="apk_save_failed">APK kaydedilemedi</string>
+
+    <!-- Phase 6: notification bar / system chrome -->
+    <string name="hide_status_bar">Durum çubuğunu gizle</string>
+    <string name="status_bar_icons">Durum çubuğu simge rengi</string>
+    <string name="status_icons_auto">Temayı izle</string>
+    <string name="status_icons_wallpaper">Otomatik</string>
+    <string name="status_icons_dark">Koyu simgeler</string>
+    <string name="status_icons_light">Açık simgeler</string>
+    <string name="transparent_nav">Şeffaf gezinme çubuğu</string>
+    <string name="transparent_status">Şeffaf durum çubuğu</string>
+    <string name="nav_bar_buttons">Gezinme çubuğu düğme rengi</string>
+    <string name="nav_buttons_status_bar">Durum çubuğuyla aynı</string>
+    <string name="home_button_main_page_only">Yalnızca ana sayfada</string>
+    <string name="home_return_default_page">Varsayılan sayfaya dön</string>
+    <string name="home_return_default_page_summary">Bir uygulamadan veya ekran kapandıktan sonra Ana ekrana dönünce varsayılan sayfa açılır</string>
+
+    <!-- Phase 7: feed page -->
+    <string name="settings_section_feed">Akış</string>
+    <string name="feed_enabled">İlk sayfadan önce göster</string>
+    <string name="feed_enabled_subtitle">Akışı ilk sayfadan önce ek bir ana ekran sayfası olarak göster</string>
+    <string name="feed_card_colors">Kart renkleri</string>
+    <string name="feed_edge_swipe">Sol kenardan kaydırarak aç</string>
+    <string name="feed_show_search">Arama çubuğu</string>
+    <string name="feed_bg_blur">Arka plan bulanıklığı</string>
+    <string name="feed_shade_color">Gölgelendirme rengi</string>
+    <string name="feed_show_media">Medya oynatılırken göster</string>
+    <string name="cards_media_title">Medya kontrolleri</string>
+    <string name="feed_show_calendar">Yaklaşan etkinlikleri göster</string>
+    <string name="feed_show_contacts">Yıldızlı kişileri göster</string>
+    <string name="feed_media_needs_access">Bildirim erişimi gerekli</string>
+    <string name="feed_media_needs_access_summary">Kartın çalanı gösterebilmesi için dokunup izin verin</string>
+    <string name="feed_disabled_hint">Önce Ayarlar\'da akış sayfasını etkinleştirin</string>
+    <string name="feed_calendar_title">Takvim</string>
+    <string name="feed_calendar_permission">Yaklaşan etkinlikleri görmek için takvim erişimine izin verin</string>
+    <string name="feed_contacts_title">Yıldızlı kişiler</string>
+    <string name="feed_contacts_permission">Yıldızlı kişileri görmek için kişilere erişime izin verin</string>
+    <string name="feed_grant_access">Erişim izni ver</string>
+    <string name="calendar_permission_needed">Takvim kartı için takvim izni gerekli</string>
+    <string name="contacts_permission_feed_needed">Kişiler kartı için kişiler izni gerekli</string>
+    <string name="media_play_pause">Oynat veya duraklat</string>
+    <string name="media_next">Sonraki parça</string>
+    <string name="media_previous">Önceki parça</string>
+    <string name="feed_settings">Akış ayarları</string>
+    <string name="feed_empty_title">Akışınız</string>
+    <string name="feed_empty_text">En sık kullandığınız widget\'ları, uygulamaları ve kısayolları ana ekrandan bir kaydırma uzakta tutun.</string>
+    <string name="feed_add_title">Akışa ekle</string>
+    <string name="feed_add_widget">Widget ekle</string>
+    <string name="feed_add_widget_short">Widget</string>
+    <string name="feed_add_widget_desc">Her boyutta, tam sayfaya kadar</string>
+    <string name="feed_add_shortcuts">Uygulamalar ve kısayollar</string>
+    <string name="feed_add_shortcuts_cta">Uygulama ve kısayol ekle</string>
+    <string name="feed_add_shortcuts_desc">Bir kartta altıya kadar</string>
+    <string name="feed_ready_made">Hazır kartlar</string>
+    <string name="card_menu_remove">Kaldır</string>
+    <string name="card_removed">Kart kaldırıldı</string>
+    <string name="card_name_optional">Ad (isteğe bağlı)</string>
+    <!-- What a card holds. -->
+    <string name="card_widget_kind">Widget</string>
+    <string name="card_widget_change">Değiştir</string>
+    <string name="card_items_label">Uygulamalar ve kısayollar</string>
+    <string name="card_widget_items">Widget\'ın altındaki kısayollar</string>
+    <string name="card_items_count">%1$d / %2$d</string>
+    <!-- Button. Keep the plus. -->
+    <string name="card_items_add">+  Ekle</string>
+    <string name="card_item_earlier">Öne taşı</string>
+    <string name="card_item_later">Arkaya taşı</string>
+    <string name="card_item_remove">Kaldır: %1$s</string>
+    <string name="card_large_tile">İlkini büyük kutu olarak göster</string>
+    <string name="card_summary_widget">Widget</string>
+    <string name="card_summary_fills">Widget · Tam ekran</string>
+    <plurals name="card_items_summary">
+        <item quantity="one">%d uygulama veya kısayol</item>
+        <item quantity="other">%d uygulama ve kısayol</item>
+    </plurals>
+    <string name="card_frame">Kart arka planı</string>
+    <string name="card_frame_desc">Kapalıyken widget tek başına gösterilir</string>
+    <string name="card_reorder">Yeniden sıralamak için sürükleyin</string>
+    <string name="card_add_action">Eylem ekle</string>
+    <string name="card_menu_edit">Düzenle</string>
+    <string name="card_fullscreen_note">Tüm ekranı kaplar. Kartın adı, kısayolları ve arka planı gösterilmez.</string>
+    <string name="card_menu_add">Kart ekle</string>
+    <string name="card_menu_resize">Yeniden boyutlandır</string>
+    <string name="card_menu_fullscreen">Tam ekran</string>
+    <string name="card_menu_fullscreen_off">Tam ekrandan çık</string>
+    <string name="card_untitled">Kart</string>
+    <string name="card_widget_unavailable">Widget kullanılamıyor</string>
+    <string name="search_cards">Kartlarınızda arayın</string>
+    <string name="settings_section_cards">Kartlar</string>
+    <string name="cards_add">Kart ekle</string>
+    <string name="today">Bugün</string>
+    <string name="tomorrow">Yarın</string>
+
+    <!-- Onboarding: the first run - welcome, then six choices over a live
+         preview of the home screen, then the finished home. -->
+    <string name="onboarding_welcome_to">Hoş geldiniz</string>
+    <string name="onboarding_tagline">Sonsuz özelleştirilebilir ana ekran</string>
+    <string name="onboarding_design_home">Ana ekranımı tasarla</string>
+    <string name="onboarding_import_lead">Başka bir başlatıcıdan mı geliyorsunuz?</string>
+    <!-- Keep the u tags: they underline it as a link. -->
+    <string name="onboarding_import_action"><u>Ayarlarınızı içe aktarın</u></string>
+    <string name="onboarding_privacy_line">Supernova hiç veri toplamaz. Hiçbir şey telefonunuzdan çıkmaz.</string>
+    <string name="onboarding_privacy_link"><u>Gizlilik politikası</u></string>
+    <string name="onboarding_previous">Önceki</string>
+    <string name="onboarding_skip">Atla</string>
+    <string name="onboarding_look_title">Bir başlangıç noktası seçin</string>
+    <string name="onboarding_look_summary">Tek dokunuş tüm ekranın stilini değiştirir. Sonraki adımlarda ince ayar yapın.</string>
+    <!-- Ready-made looks for the home screen. -->
+    <string name="onboarding_look_classic">Klasik</string>
+    <string name="onboarding_look_glass">Cam</string>
+    <string name="onboarding_look_quiet">Sakin</string>
+    <string name="onboarding_look_bold">Cesur</string>
+    <!-- Button: makes up a random look. -->
+    <string name="onboarding_shuffle">Kimsede olmayan rastgele bir görünüm</string>
+    <string name="onboarding_color_title">Renginizi seçin</string>
+    <string name="onboarding_color_summary">Arama, menüler ve tonlu simgeler bu rengi alır.</string>
+    <string name="onboarding_shape_title">Simgelerinize şekil verin</string>
+    <string name="onboarding_finish_title">Bir kaplama seçin</string>
+    <string name="onboarding_finish_summary">Cam, duvar kağıdınızın görünmesini sağlar.</string>
+    <!-- How icons are finished: their own colors, or tinted in one. -->
+    <string name="onboarding_finish_original">Orijinal</string>
+    <string name="onboarding_finish_tinted">Tonlu</string>
+    <string name="onboarding_finish_glass">Cam</string>
+    <string name="onboarding_density_title">Bir sayfaya ne kadar sığsın?</string>
+    <string name="onboarding_density_summary">Daha az ve büyük simgeler ya da daha çok ve küçük simgeler.</string>
+    <!-- How many icons fit on a page, fewest first. -->
+    <string name="onboarding_density_roomy">Ferah</string>
+    <string name="onboarding_density_balanced">Dengeli</string>
+    <string name="onboarding_density_packed">Yoğun</string>
+    <!-- A grid's size: rows by columns, as Settings shows it. -->
+    <string name="onboarding_grid_size">%1$d × %2$d</string>
+    <string name="onboarding_names_title">Uygulama adları</string>
+    <string name="onboarding_names_summary">Bir yazı stili seçin veya adları gizleyin.</string>
+    <!-- Letterings for the app names. -->
+    <string name="onboarding_names_standard">Standart</string>
+    <string name="onboarding_names_narrow">Dar</string>
+    <string name="onboarding_names_serif">Serif</string>
+    <string name="onboarding_names_mono">Mono</string>
+    <string name="onboarding_names_hidden">Gizli</string>
+    <!-- The sample a lettering is shown with. -->
+    <string name="onboarding_names_sample">Aa</string>
+    <string name="onboarding_done_title">İşte ana ekranınız.</string>
+    <string name="onboarding_done_later">Hepsini daha sonra Ayarlar\'da, Hızlı başlangıç altında değiştirebilirsiniz.</string>
+    <string name="onboarding_set_home">Ana ekranım olarak ayarla</string>
+    <string name="onboarding_done_rerun">Bitti</string>
+    <!-- One choice in a step's list, as a screen reader reads it. -->
+    <string name="onboarding_selected">%1$s, seçili</string>
+    <string name="next">İleri</string>
+
+    <!-- Phase 8: backup extras -->
+    <string name="share_backup">Yedeği paylaş</string>
+    <string name="reset_to_default">Varsayılana sıfırla</string>
+    <string name="reset_to_default_subtitle">Düzeni ve tüm tercihleri temizle</string>
+    <string name="reset_to_default_message">Bu işlem ana ekran düzenini temizler ve tüm tercihleri sıfırlar. Önce Otomatik yedeklere bir anlık görüntü kaydedilir, böylece geri yüklenebilir.</string>
+    <string name="reset_done">Başlatıcı varsayılanlara sıfırlandı</string>
+    <string name="reset_failed">Sıfırlama başarısız: %1$s</string>
+    <string name="quick_start">Hızlı başlangıç</string>
+    <string name="quick_start_subtitle">İlk kurulumu yeniden çalıştır</string>
+    <string name="restart_supernova">Supernova\'yı yeniden başlat</string>
+    <!-- The root list sits under the Supernova header (#360); Backup keeps the long form. -->
+    <string name="restart_link">Yeniden başlat</string>
+    <string name="restart_supernova_subtitle">Başlatıcıyı kapatıp yeniden aç</string>
+    <!-- Settings > Language (#462): Supernova's own language, or the phone's. -->
+    <string name="app_language">Dil</string>
+    <string name="app_language_system">Sistem varsayılanı</string>
+    <string name="restart_launcher_q">Supernova yeniden başlatılsın mı?</string>
+    <string name="restart_launcher_message">Ayarlar ve ana ekran kapanıp yeniden açılır. Hiçbir şey kaybolmaz.</string>
+    <string name="restart">Yeniden başlat</string>
+    <!-- Popup row jumping straight to one app's widgets. -->
+    <string name="widgets_row">Widget\'lar</string>
+    <!-- Switch: shows badges on folders too. -->
+    <string name="folder_badges">Klasör rozetleri</string>
+    <string name="themed_icons">Temalı simgeler</string>
+    <string name="icon_variant">Simge stili</string>
+    <!-- One app's icon style. -->
+    <string name="variant_default">Varsayılan</string>
+    <string name="variant_themed">Temalı</string>
+    <string name="variant_original">Orijinal</string>
+    <string name="variant_default_hint">Başlatıcıyı izler: simge şekli, cam ve temalı simgeler.</string>
+    <string name="variant_themed_hint">Tonlu bir zemin üzerinde tek renkli simge; temalı simgeler kapalıyken bile.</string>
+    <string name="variant_original_hint">Simge, uygulamanın tasarladığı gibi. Yalnızca burada seçilen şekil uygulanır.</string>
+    <!-- Edit sheet preview: the icon as it will look, and what differs from the default. -->
+    <string name="edit_preview">Önizleme</string>
+    <string name="edit_name">Ad</string>
+    <string name="edit_no_changes">Değişiklik yok</string>
+    <string name="edit_change_renamed">Yeniden adlandırıldı</string>
+    <string name="edit_change_hidden">Ad gizlendi</string>
+    <string name="edit_change_icon">Simge: %1$s</string>
+    <string name="edit_shape_default">Varsayılan (başlatıcının şekli)</string>
+    <plurals name="save_changes">
+        <item quantity="one">%d değişikliği kaydet</item>
+        <item quantity="other">%d değişikliği kaydet</item>
+    </plurals>
+    <!-- Home edit mode -->
+    <string name="edit_widgets_title">Widget\'lar</string>
+    <string name="search_widgets_hint">Widget ara</string>
+    <string name="edit_home_page">Ana sayfa</string>
+    <string name="edit_make_home_page">Bunu ana sayfa yap</string>
+    <string name="edit_home_page_set">Ana sayfa olarak ayarlı</string>
+    <string name="shortcut_row_subtitle">Kısayol</string>
+    <string name="launcher_action_row_subtitle">Başlatıcı eylemi</string>
+    <!-- An activity is one screen of an app, as Android calls it. -->
+    <string name="activities_row_subtitle">Herhangi bir uygulama etkinliği</string>
+    <plurals name="shortcut_count">
+        <item quantity="one">%d kısayol</item>
+        <item quantity="other">%d kısayol</item>
+    </plurals>
+    <!-- Add to home surface (Phase 1) -->
+    <string name="add_category_activities">Etkinlikler</string>
+    <string name="no_activities">Etkinlik yok</string>
+    <string name="search_activities_hint">Etkinlik ara</string>
+    <!-- Under an app in the Activities picker: how many of its activities it offers. -->
+    <plurals name="activity_count">
+        <item quantity="one">%d etkinlik</item>
+        <item quantity="other">%d etkinlik</item>
+    </plurals>
+    <string name="launch_failed">Açılamadı</string>
+    <!-- Screen reader actions on a home screen widget: moving it a cell without a drag. -->
+    <string name="a11y_move_left">Sola taşı</string>
+    <string name="a11y_move_right">Sağa taşı</string>
+    <string name="a11y_move_up">Yukarı taşı</string>
+    <string name="a11y_move_down">Aşağı taşı</string>
+    <!-- Move item (#607): a screen reader's way to pick where a home, dock or
+         folder icon goes. The spots it explores say where they are; a double
+         tap drops the icon and says where it landed. -->
+    <string name="a11y_move_item">Öğeyi taşı</string>
+    <string name="a11y_cancel_move">Taşımayı iptal et</string>
+    <string name="a11y_move_cancelled">Taşıma iptal edildi</string>
+    <string name="a11y_moving">%1$s taşınıyor. Nereye gideceğini seçin veya iptal etmek için geri gidin.</string>
+    <string name="a11y_spot_cell">Satır %1$d, Sütun %2$d</string>
+    <string name="a11y_moved_to_cell">Taşındı: Satır %1$d, Sütun %2$d</string>
+    <string name="a11y_spot_dock">Dock konumu %1$d</string>
+    <string name="a11y_moved_to_dock">Taşındı: dock konumu %1$d</string>
+    <string name="a11y_spot_new_folder">%1$s ile klasör oluştur</string>
+    <string name="a11y_folder_created">%1$s ile klasör oluşturuldu</string>
+    <string name="a11y_spot_into_folder">%1$s klasörüne ekle</string>
+    <string name="a11y_added_to_folder">%1$s klasörüne eklendi</string>
+    <string name="a11y_spot_position">Konum %1$d, toplam %2$d</string>
+    <string name="a11y_moved_to_position">Taşındı: konum %1$d, toplam %2$d</string>
+    <string name="a11y_swatch_tone">%1$s, ton %2$d</string>
+    <string name="a11y_expanded">Genişletildi</string>
+    <string name="a11y_collapsed">Daraltıldı</string>
+    <string name="a11y_expand">Genişlet</string>
+    <string name="a11y_collapse">Daralt</string>
+    <string name="a11y_decrease">Azalt: %1$s</string>
+    <string name="a11y_increase">Artır: %1$s</string>
+    <string name="a11y_preview">Bu ayarların önizlemesi</string>
+    <string name="a11y_resized">Yeniden boyutlandırıldı</string>
+    <string name="a11y_wider">Daha geniş yap</string>
+    <string name="a11y_narrower">Daha dar yap</string>
+    <string name="a11y_taller">Daha uzun yap</string>
+    <string name="a11y_shorter">Daha kısa yap</string>
+    <string name="a11y_no_room">Orada boş yer yok</string>
+</resources>
