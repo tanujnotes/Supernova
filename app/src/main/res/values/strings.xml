@@ -436,14 +436,22 @@
         <item quantity="other">%1$s, folder, %2$d notifications</item>
     </plurals>
     <string name="page_desc">Page %1$d of %2$d</string>
-    <!-- Said by a screen reader as the home screen moves to another page. -->
+    <!-- Said by a screen reader as the home screen moves to another page, and as the user comes back to it. -->
     <string name="home_page_pane_title">Home screen, page %1$d of %2$d</string>
     <!-- Said by a screen reader as a folder opens; %1$s is the folder's name. -->
-    <string name="folder_pane_title">%1$s folder</string>
-    <!-- As folder_pane_title, for a folder of more than one page, and again as its page changes. -->
+    <string name="folder_opened_pane_title">%1$s folder opened</string>
+    <!-- As folder_opened_pane_title, for a folder of more than one page: the page it opens on and how many. -->
+    <string name="folder_opened_pane_title_page">%1$s folder opened, page %2$d of %3$d</string>
+    <!-- As folder_opened_pane_title, for a folder with no name. -->
+    <string name="folder_opened_pane_title_unnamed">Folder opened</string>
+    <!-- As folder_opened_pane_title_page, for a folder with no name. -->
+    <string name="folder_opened_pane_title_page_unnamed">Folder opened, page %1$d of %2$d</string>
+    <!-- Said by a screen reader as an open folder moves to another page; %1$s is the folder's name. -->
     <string name="folder_pane_title_page">%1$s folder, page %2$d of %3$d</string>
     <!-- As folder_pane_title_page, for a folder with no name. -->
     <string name="folder_pane_title_page_unnamed">Folder, page %1$d of %2$d</string>
+    <!-- Said by a screen reader as the app drawer opens in the Horizontal pages style, and again as its page changes. -->
+    <string name="drawer_pane_title_page">App drawer, page %1$d of %2$d</string>
     <string name="auto_backups">Automatic backups</string>
     <string name="no_auto_backups">No automatic backups yet</string>
     <string name="auto_backups_latest">Latest %1$s</string>

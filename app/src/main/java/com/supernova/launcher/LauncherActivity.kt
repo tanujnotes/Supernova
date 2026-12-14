@@ -1197,6 +1197,7 @@ class LauncherActivity :
         // open is one they came back to, not one parked behind an app.
         drawerKeptBehindLaunch = false
         reopenDockIfAutoClosed()
+        refreshHomePaneTitle()
         // The bars' tints again, set or not: the wallpaper may have changed
         // with nothing announced while an app was in front, and the window
         // may not have kept what was set before it was shown (#502). Edit
@@ -1681,11 +1682,7 @@ class LauncherActivity :
                 // A pane title, not an announcement: a screen reader says
                 // it as the page changes, where an announcement was cut off
                 // by its focus landing on the new page's first icon (#605).
-                binding.workspacePager.accessibilityPaneTitle = if (addPage) {
-                    getString(R.string.add_page)
-                } else {
-                    getString(R.string.home_page_pane_title, page + 1, pages)
-                }
+                refreshHomePaneTitle()
             }
 
             override fun onPageScrolled(position: Int, positionOffset: Float, positionOffsetPixels: Int) {
@@ -1791,6 +1788,7 @@ class LauncherActivity :
         // is also triggered directly from openDrawer for immediacy.
         drawer.onFolderTouched = folderPopup::onFolderTouched
         drawer.onOpenStateChanged = { open ->
+            refreshWindowTitle()
             animateWallpaperZoom(if (open) 1f else 0f)
             drawerOverBars = open
             applyBarIcons(viewModel.state.value.prefs)
@@ -2419,9 +2417,40 @@ class LauncherActivity :
         }
     }
 
+    // "Home screen, page 2 of 3", or edit mode's add-page slot: the home
+    // pager's pane title, and what the window says as the user comes back.
+    // Kept on a single page too, where no page change ever sets it (#613).
+    private fun homePaneTitle(): String {
+        val position = binding.workspacePager.currentItem
+        val pages = workspaceAdapter.realPageCount.coerceAtLeast(1)
+        if (workspaceAdapter.isAddPage(position)) return getString(R.string.add_page)
+        val page = workspaceAdapter.realPage(position).coerceIn(0, pages - 1)
+        return getString(R.string.home_page_pane_title, page + 1, pages)
+    }
+
+    private fun refreshHomePaneTitle() {
+        if (!::binding.isInitialized || !::workspaceAdapter.isInitialized) return
+        binding.workspacePager.accessibilityPaneTitle = homePaneTitle()
+        refreshWindowTitle()
+    }
+
+    // TalkBack names a window by its title as the window comes to the front,
+    // a popup over it closing included: the app's name, said as the user came
+    // home from an app. The title is the place instead, "Home screen, page 1
+    // of 3" or the drawer, as the reference launcher's window says where it
+    // is (it fills in the window's event text, which TalkBack no longer
+    // reads); a pane title alone is said only as it changes (#613).
+    private fun refreshWindowTitle() {
+        if (!::binding.isInitialized || !::workspaceAdapter.isInitialized) return
+        title = binding.drawerSheet.accessibilityPaneTitle ?: homePaneTitle()
+    }
+
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) focusGainedAt = SystemClock.uptimeMillis()
+        // Pages added or removed away from home, or a single page, which no
+        // page change has titled.
+        if (hasFocus) refreshHomePaneTitle()
         if (!hasFocus) dialogDims.onFocusLost()
         // A launched app can restore the status bar; re-hide on return.
         if (hasFocus && (viewModel.state.value.prefs.hideStatusBar || feedHidesStatusBar)) {
