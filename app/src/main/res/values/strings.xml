@@ -1248,7 +1248,7 @@
     <!-- Popup row jumping straight to one app's widgets. -->
     <string name="widgets_row">Widgets</string>
     <!-- Switch: shows badges on folders too. -->
-    <string name="folder_badges">Badge folders</string>
+    <string name="folder_badges">Folder badges</string>
     <string name="themed_icons">Themed icons</string>
     <string name="icon_variant">Icon style</string>
     <!-- One app's icon style. -->

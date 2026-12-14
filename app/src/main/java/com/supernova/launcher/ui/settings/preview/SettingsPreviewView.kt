@@ -901,7 +901,7 @@ class SettingsPreviewView @JvmOverloads constructor(
                 glass = FolderIconDrawable.glassFor(prefs),
                 shadow = prefs.iconShadow
             )
-        // Badge folders: the members' count on the folder's icon.
+        // Folder badges: the members' count on the folder's icon.
         val first = sample.firstOrNull()?.first
         image.setImageDrawable(
             if (prefs.badges && prefs.folderBadges && first != null) {
