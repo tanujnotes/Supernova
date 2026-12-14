@@ -1321,13 +1321,13 @@ class LauncherViewModel(
     fun setGroupHideLabel(id: String, hide: Boolean) = editGroup(id) { it.copy(hideLabel = hide, smart = false) }
 
     fun hiddenLabels(): HiddenLabels.Count {
-        val count = HiddenLabels.count(state.value.model)
+        val count = HiddenLabels.count(state.value.model, state.value.apps)
         return count.copy(folders = count.folders + drawerGroups().count { it.hideLabel })
     }
 
     // Drawer folders go with the placed ones.
     fun resetHiddenLabels() = persist {
-        repository.resetHiddenLabels()
+        repository.resetHiddenLabels(state.value.apps)
         preferences.updateDrawerGroups { groups -> groups.map { it.copy(hideLabel = false) } }
     }
 
@@ -1851,6 +1851,7 @@ class LauncherViewModel(
                 preferences.snapshot(),
                 LayoutConverter.Phone(
                     activityFor = catalog::launchActivity,
+                    appName = appNames(),
                     encodeIcon = { bytes ->
                         android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
                             ?.let(com.supernova.launcher.data.GalleryIconCodec::encode)
@@ -1873,6 +1874,16 @@ class LauncherViewModel(
         val packs = app.appGraph.iconPacks.availablePacks().map { it.packageName }.toSet()
         val resolved = com.supernova.launcher.data.imports.PhonePalette.applied(app, layout)
         return resolved.copy(iconLook = resolved.iconLook?.withPacks { it in packs })
+    }
+
+    // Installed apps' names, for imported icons that come with none (#610):
+    // the loaded list, or the phone's when onboarding imports before it is.
+    private fun appNames(): (String, String, Long) -> String? {
+        val names by lazy {
+            state.value.apps.ifEmpty { catalog.listLaunchableApps() }
+                .associate { "${it.userSerial}/${it.packageName}/${it.className}" to it.label }
+        }
+        return { packageName, className, userSerial -> names["$userSerial/$packageName/$className"] }
     }
 
     private fun importGroupNames(): com.supernova.launcher.data.imports.GroupNames {

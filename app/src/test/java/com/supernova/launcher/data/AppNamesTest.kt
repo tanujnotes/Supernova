@@ -42,4 +42,34 @@ class AppNamesTest {
         assertSame(model, AppNames.followed(model, emptyList(), listOf(app("Horloge"))))
         assertSame(model, AppNames.followed(model, listOf(app("Clock")), listOf(app(" "))))
     }
+
+    // #610: an older import left folder apps with no name.
+    @Test
+    fun appIconsWithNoNameTakeTheirAppsName() {
+        val model = LauncherModel(
+            items = listOf(
+                icon("blank", "").copy(container = ContainerType.FOLDER, folderId = "f"),
+                icon("space", " "),
+                icon("named", "Alarm"),
+                icon("shortcut", "", ItemType.SHORTCUT),
+                icon("work", "", user = 10L),
+                icon("gone", "").copy(packageName = "com.gone")
+            ),
+            pageCount = 1
+        )
+        val apps = listOf(app("Clock"))
+        assertEquals(2, AppNames.blanks(model, apps))
+
+        val filled = AppNames.filled(model, apps)
+        assertEquals(
+            mapOf(
+                "blank" to "Clock", "space" to "Clock", "named" to "Alarm", "shortcut" to "", "work" to "", "gone" to ""
+            ),
+            labels(filled)
+        )
+        assertEquals(0, AppNames.blanks(filled, apps))
+        assertSame(filled, AppNames.filled(filled, apps))
+        // An app with no name of its own gives none.
+        assertSame(model, AppNames.filled(model, listOf(app(""))))
+    }
 }

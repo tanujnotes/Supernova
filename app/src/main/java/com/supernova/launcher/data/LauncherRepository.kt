@@ -369,15 +369,19 @@ class LauncherRepository(private val context: Context) {
     // The app list went from [before] to [now]: see AppNames and
     // AppRetargets. Icons left on a switched-off activity are looked for on
     // every scan, not only on a change: one may have been left so while the
-    // launcher wasn't running, or by an older version.
+    // launcher wasn't running, or by an older version. So are app icons an
+    // older import left with no name (AppNames.filled, #610).
     suspend fun followApps(
         before: List<LaunchableApp>,
         now: List<LaunchableApp>,
         main: (packageName: String, userSerial: Long) -> String?
     ) {
         AppKeyMoves.moves(before, now).takeIf { it.isNotEmpty() }?.let { moveAppKeys(it) }
-        if (before == now && !AppRetargets.needed(modelFlow.first(), now)) return
-        mutate { current -> AppNames.followed(AppRetargets.followed(current, before, now, main), before, now) }
+        val model = modelFlow.first()
+        if (before == now && !AppRetargets.needed(model, now) && AppNames.blanks(model, now) == 0) return
+        mutate { current ->
+            AppNames.filled(AppNames.followed(AppRetargets.followed(current, before, now, main), before, now), now)
+        }
     }
 
     // What the drawer keeps by activity, moved to the one an app swapped to:
@@ -821,8 +825,8 @@ class LauncherRepository(private val context: Context) {
         mutate { CustomIcons.reset(it, kinds) }
     }
 
-    suspend fun resetHiddenLabels() {
-        mutate { HiddenLabels.reset(it) }
+    suspend fun resetHiddenLabels(apps: List<LaunchableApp>) {
+        mutate { HiddenLabels.reset(it, apps) }
     }
 
     // Feed cards (model v5). Upsert-by-id so the editor's save path is one

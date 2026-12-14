@@ -75,6 +75,10 @@ private object FavoritesLayout {
     // "screen" is the slot, and pages are ids.
     private const val STACKING = "zOrder"
 
+    // The item's own flags: one of them marks a title the user gave it.
+    private const val FLAGS = "novaFlags"
+    private const val OWN_TITLE = 2L
+
     private const val INFO_GRID = 7
     private const val GRID_SIZE = 1
     private const val GRID_DOCK = 2
@@ -128,6 +132,7 @@ private object FavoritesLayout {
                 spanY = row.float("spanY") ?: 1f,
                 rank = row.int("rank") ?: 0,
                 title = row.text("title").orEmpty(),
+                ownTitle = row.long(FLAGS)?.let { (it and OWN_TITLE) != 0L },
                 intent = intent,
                 shortcutId = intent?.extras?.get(SHORTCUT_ID),
                 widgetProvider = row.text("appWidgetProvider"),

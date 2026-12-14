@@ -36,6 +36,10 @@ internal data class ForeignItem(
     // Order inside a folder.
     val rank: Int = 0,
     val title: String = "",
+    // Whether the title is a name the user gave it, not a copy of its app's
+    // that the launcher keeps; null where the backup doesn't say. A blank
+    // name of the user's own showed no label.
+    val ownTitle: Boolean? = null,
     val intent: IntentText? = null,
     // For ForeignKind.APP_SHORTCUT: the shortcut's id inside its package.
     val shortcutId: String? = null,

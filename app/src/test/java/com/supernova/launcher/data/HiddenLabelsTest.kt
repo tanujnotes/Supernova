@@ -83,4 +83,27 @@ class HiddenLabelsTest {
         val plain = HiddenLabels.reset(model)
         assertEquals(plain, HiddenLabels.reset(plain))
     }
+
+    // #610: a folder app an older import left with no name shows no label
+    // though nothing hides it. Reset counts it and gives it its app's name.
+    @Test
+    fun resetNamesAppIconsLeftWithNoName() {
+        val stray = LauncherModel(
+            version = CURRENT_MODEL_VERSION,
+            items = listOf(
+                LauncherItem(id = "folder", itemType = ItemType.FOLDER, label = "Social"),
+                LauncherItem(
+                    id = "chat", itemType = ItemType.APP, container = ContainerType.FOLDER, folderId = "folder",
+                    packageName = "com.chat", className = "com.chat.Main"
+                )
+            )
+        )
+        val apps = listOf(LaunchableApp("com.chat", "com.chat.Main", "Chat"))
+        assertEquals(HiddenLabels.Count(apps = 1, shortcuts = 0), HiddenLabels.count(stray, apps))
+
+        val reset = HiddenLabels.reset(stray, apps)
+
+        assertEquals("Chat", reset.items.single { it.id == "chat" }.label)
+        assertEquals(HiddenLabels.Count(0, 0), HiddenLabels.count(reset, apps))
+    }
 }

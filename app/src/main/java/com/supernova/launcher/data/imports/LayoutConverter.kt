@@ -1,5 +1,6 @@
 package com.supernova.launcher.data.imports
 
+import com.supernova.launcher.data.AppOverride
 import com.supernova.launcher.data.ContainerType
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LauncherItem
@@ -33,11 +34,15 @@ internal object LayoutConverter {
         val missing: Int
     )
 
-    // What the conversion has to ask the phone.
+    // What the conversion has to ask the phone: one question each, every
+    // one with an answer for tests.
+    @Suppress("LongParameterList")
     class Phone(
         // The activity to launch for an app whose own is gone or unnamed.
         val activityFor: (packageName: String, className: String?, userSerial: Long) -> String? =
             { _, className, _ -> className },
+        // An installed app's own name, null where it isn't known.
+        val appName: (packageName: String, className: String, userSerial: Long) -> String? = { _, _, _ -> null },
         // A kept icon as the text LauncherItem.iconBase64 holds.
         val encodeIcon: (ByteArray) -> String? = { null },
         // The widget's name, null where its app is not installed.
@@ -230,7 +235,15 @@ internal object LayoutConverter {
             val start = LauncherItem(
                 id = phone.newId(), itemType = ItemType.APP, label = item.title, userSerial = item.userSerial
             )
-            return when (item.kind) {
+            return made(item, start)?.let { made ->
+                // A shortcut the user gave a blank name showed no label.
+                val hidden = made.itemType == ItemType.SHORTCUT && item.ownTitle == true && item.title.isBlank()
+                if (hidden) made.copy(shortcutEdit = AppOverride(hideLabel = true)) else made
+            }
+        }
+
+        private fun made(item: ForeignItem, start: LauncherItem): LauncherItem? =
+            when (item.kind) {
                 // A folder keeps an icon only where it was given one.
                 ForeignKind.FOLDER ->
                     start.copy(itemType = ItemType.FOLDER, iconBase64 = item.icon?.let(phone.encodeIcon))
@@ -239,7 +252,6 @@ internal object LayoutConverter {
                 ForeignKind.APP_SHORTCUT -> appShortcut(item, start)
                 ForeignKind.INTENT -> intent(item, start)
             }
-        }
 
         private fun widget(item: ForeignItem, start: LauncherItem): LauncherItem? {
             val provider = item.widgetProvider?.takeIf { IntentText.component(it) != null }
@@ -250,10 +262,21 @@ internal object LayoutConverter {
             }
         }
 
+        // A blank title is its app's name (#610), unless it is a name the
+        // user gave it: a blank one of those hid the label, which here is the
+        // copy's Hide label.
         private fun app(item: ForeignItem, start: LauncherItem): LauncherItem? {
             val pkg = item.intent?.targetPackage
             val cls = pkg?.let { phone.activityFor(it, item.intent?.component?.second, item.userSerial) }
-            return cls?.let { start.copy(packageName = pkg, className = it) }
+            return cls?.let {
+                val blank = item.title.isBlank()
+                start.copy(
+                    packageName = pkg,
+                    className = it,
+                    label = if (blank) phone.appName(pkg, it, item.userSerial).orEmpty() else item.title,
+                    appEdit = AppOverride(hideLabel = true).takeIf { blank && item.ownTitle == true }
+                )
+            }
         }
 
         private fun appShortcut(item: ForeignItem, start: LauncherItem): LauncherItem? {
