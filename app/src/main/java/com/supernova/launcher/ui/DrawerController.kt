@@ -2647,23 +2647,7 @@ class DrawerController(
     // Reconfigures layout manager, cell sizing, background, and scrubber when
     // the drawer-affecting prefs change; guarded so emissions are cheap.
     private fun applyStyle(prefs: LauncherPrefs) {
-        val key = listOf(
-            prefs.drawerStyle, prefs.drawerColumns, prefs.drawerRows,
-            prefs.drawerColumnsLand, prefs.drawerRowsLand,
-            prefs.drawerBgOpacity,
-            prefs.drawerFastScroller, prefs.drawerBgColor,
-            prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.themedIcons,
-            prefs.searchBarConfig, prefs.drawerTabBar, prefs.drawerTabStyle, prefs.drawerTabAlign,
-            prefs.drawerScrubberColor,
-            prefs.drawerActionButtons, prefs.drawerTransition,
-            prefs.drawerInfiniteScroll, prefs.drawerPageEffect,
-            // The scrubber's visibility and direction follow the sort.
-            prefs.drawerSort,
-            // The automatic column count and the page rows follow the icon
-            // size (columnCount, syncPages).
-            iconScale(prefs),
-            prefs.drawerPaddingH, prefs.drawerPaddingV
-        )
+        val key = DrawerStyleKey.of(prefs, iconScale(prefs))
         if (key == appliedStyle) return
         appliedStyle = key
 
