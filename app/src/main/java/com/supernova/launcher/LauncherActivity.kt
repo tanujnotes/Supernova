@@ -101,6 +101,7 @@ import com.supernova.launcher.ui.DesktopPreviewsOverlay
 import com.supernova.launcher.ui.LaunchAnimation
 import com.supernova.launcher.ui.PopupExtraRow
 import com.supernova.launcher.ui.IconAction
+import com.supernova.launcher.ui.IconActionPlan.Kind as ActionKind
 import com.supernova.launcher.ui.PopupRows
 import com.supernova.launcher.ui.HomeOrientation
 import com.supernova.launcher.ui.WallpaperScrollMode
@@ -331,8 +332,6 @@ class LauncherActivity :
         object : com.supernova.launcher.ui.ItemMoveActions.Host {
             override fun state(): LauncherUiState = viewModel.state.value
 
-            override fun startMove(itemId: String) = moveMode.start(itemId)
-
             override fun placeWidget(
                 itemId: String,
                 rect: com.supernova.launcher.data.WorkspaceGeometry.CellRect,
@@ -358,10 +357,8 @@ class LauncherActivity :
 
                 override fun pageCanvas(): ViewGroup? = binding.workspacePager.currentWorkspaceCanvas()
 
-                override fun showPage(page: Int): Boolean {
-                    binding.workspacePager.setCurrentItem(workspaceAdapter.centerPosition(page), false)
-                    return true
-                }
+                override fun turnPage(forward: Boolean, shown: (Int) -> Unit): Boolean =
+                    movePages.turn(forward, shown)
 
                 override fun dockSlots(): List<Pair<Int, View>> = (0 until binding.dockBar.childCount).mapNotNull { i ->
                     val slot = binding.dockBar.getChildAt(i)
@@ -388,9 +385,40 @@ class LauncherActivity :
                 override fun labelOf(item: LauncherItem): String = shownLabel(item)
 
                 override fun announce(text: CharSequence) = binding.root.announceForAccessibility(text)
+
+                // As a drag's end (onDragFinished): a page it emptied goes,
+                // and a page it added for nothing.
+                override fun moveEnded(dropped: Boolean, fromPage: Int?) {
+                    movePages.ended(dropped)
+                    if (dropped) binding.root.post { removeEmptyPages(emptied = fromPage) }
+                }
             }
         )
     }
+    // Move item's page turns, a new page past the last among them (#616).
+    private val movePages = com.supernova.launcher.ui.MovePages(
+        object : com.supernova.launcher.ui.MovePages.Host {
+            override val shownPage: Int get() = workspaceAdapter.realPage(binding.workspacePager.currentItem)
+
+            override val pageCount: Int get() = workspaceAdapter.realPageCount
+
+            override fun model(): com.supernova.launcher.data.LauncherModel = viewModel.state.value.model
+
+            override fun showPage(page: Int) =
+                binding.workspacePager.setCurrentItem(workspaceAdapter.centerPosition(page), false)
+
+            override fun addPage() = viewModel.addPage()
+
+            // The pager steps back off it, as off a page edit mode removes.
+            override fun removePage(page: Int) {
+                val count = workspaceAdapter.realPageCount
+                val inView = shownPage
+                viewModel.removePage(page) {
+                    if (inView >= page) followRemovedPages(count - 1, (inView - 1).coerceAtLeast(0))
+                }
+            }
+        }
+    )
     private lateinit var pageDrag: com.supernova.launcher.ui.PageDragController
     // What a drag over a page previews and what its drop does there.
     private val workspaceDrops by lazy {
@@ -2241,6 +2269,7 @@ class LauncherActivity :
                     workspaceAdapter.refresh()
                     workspaceAdapter.recenterIfNeeded(binding.workspacePager)
                     drag.carryOverToNewPage()
+                    movePages.pagesChanged()
                     pendingPageAfterRemoval?.let { pending ->
                         pendingPageAfterRemoval = null
                         if (workspaceAdapter.realPageCount == pending.pageCount) landOnPage(pending.page)
@@ -3839,20 +3868,42 @@ class LauncherActivity :
         AppEditSheet.show(this, lifecycleScope, viewModel, app, ::pickPhoto, fromDrawer = true)
     }
 
-    // The drawer menu's Edit, App info and Uninstall as a screen reader's
-    // actions on the app (#607), each running its row's code. Uninstall is
-    // left out where the menu has no row for it, and for an app that came
-    // with the phone, whose row only says it can't.
+    // The drawer menu's Add to Home, Uninstall, App info and Edit as a screen
+    // reader's actions on the app (#607, #615), each running its row's code.
+    // Add to Home only where the menu has it; Uninstall is left out where
+    // the menu has no row for it, and for an app that came with the phone,
+    // whose row only says it can't.
     private fun drawerAppActions(app: LaunchableApp, source: android.widget.PopupWindow? = null): List<IconAction> {
         val extras = PopupRows.decode(viewModel.state.value.prefs.popupItemsDrawer, PopupRows.drawerDefaults)
-        return listOfNotNull(
-            IconAction(R.id.a11y_edit, R.string.edit) { editDrawerApp(app, source) },
-            IconAction(R.id.a11y_app_info, R.string.app_info) {
-                viewModel.appCatalog().openAppInfo(app.packageName, app.className, app.userSerial)
-            },
-            IconAction(R.id.a11y_uninstall, R.string.uninstall) { uninstallApp(app, system = false) }
-                .takeIf { PopupExtraRow.UNINSTALL in extras && !isSystemApp(app) }
+        val kinds = com.supernova.launcher.ui.IconActionPlan.drawer(
+            toHome = !desktopLocked && !app.privateSpace,
+            uninstallable = PopupExtraRow.UNINSTALL in extras && !isSystemApp(app)
         )
+        return kinds.mapNotNull { kind ->
+            when (kind) {
+                ActionKind.ADD_TO_HOME -> IconAction(R.id.a11y_add_to_home, R.string.add_to_home) {
+                    addDrawerAppToHome(app, source)
+                }
+                ActionKind.UNINSTALL -> IconAction(R.id.a11y_uninstall, R.string.uninstall) {
+                    uninstallApp(app, system = false)
+                }
+                ActionKind.APP_INFO -> IconAction(R.id.a11y_app_info, R.string.app_info) {
+                    viewModel.appCatalog().openAppInfo(app.packageName, app.className, app.userSerial)
+                }
+                ActionKind.EDIT -> IconAction(R.id.a11y_edit, R.string.edit) { editDrawerApp(app, source) }
+                ActionKind.MOVE_ITEM, ActionKind.REMOVE -> null
+            }
+        }
+    }
+
+    // The drawer menu's Add to Home: the app goes to the first free cell
+    // from the page in view, and the drawer closes onto it.
+    private fun addDrawerAppToHome(app: LaunchableApp, source: android.widget.PopupWindow?) {
+        placeTapped(viewModel.state.value.currentPage) { spot ->
+            viewModel.addAppToWorkspace(app, spot.page, spot.cellX, spot.cellY)
+            source?.dismiss()
+            closeItemSources()
+        }
     }
 
     private fun drawerFolderMemberActions(
@@ -3899,13 +3950,7 @@ class LauncherActivity :
         // Nothing of a private space app goes home (longPressNewApp).
         val homeClosed = desktopLocked || app.privateSpace
         if (!homeClosed) {
-            menu.addRow(getString(R.string.add_to_home), R.drawable.ic_menu_add) {
-                placeTapped(viewModel.state.value.currentPage) { spot ->
-                    viewModel.addAppToWorkspace(app, spot.page, spot.cellX, spot.cellY)
-                    source?.dismiss()
-                    closeItemSources()
-                }
-            }
+            menu.addRow(getString(R.string.add_to_home), R.drawable.ic_menu_add) { addDrawerAppToHome(app, source) }
         }
         menu.addRow(getString(R.string.app_info), R.drawable.ic_menu_info, MenuPlace.APP_INFO) {
             viewModel.appCatalog().openAppInfo(app.packageName, app.className, app.userSerial)
@@ -4545,7 +4590,7 @@ class LauncherActivity :
         viewModel.state.value.prefs.removeEmptyPages &&
             !drag.isArmed && !drag.isActive && drag.settlingItemId == null &&
             !(::editMode.isInitialized && editMode.isOpen) &&
-            !desktopPreviews.isShowing && pendingEditAddPage == null && !undoBar.isUp &&
+            !desktopPreviews.isShowing && pendingEditAddPage == null && !undoBar.isUp && !moveMode.isActive &&
             binding.workspacePager.scrollState == androidx.viewpager2.widget.ViewPager2.SCROLL_STATE_IDLE &&
             workspaceAdapter.realPageCount > 1 && !workspaceAdapter.isAddPage(binding.workspacePager.currentItem)
 
@@ -4695,30 +4740,51 @@ class LauncherActivity :
         applied(before)
     }
 
-    // A folder member's Edit, App info and Remove as a screen reader's
-    // actions on its tile (#607): the code folderMemberMenu's rows run.
+    // A folder member's Move item, Remove, Uninstall, App info and Edit as a
+    // screen reader's actions on its tile (#607, #615): the code
+    // folderMemberMenu's rows run, and the drawer's Uninstall. move: its
+    // Move item, when it has places to go; remove: its Remove row's code.
     private fun folderMemberActions(
-        folder: LauncherItem,
         member: LauncherItem,
-        memberView: View,
-        closeFolder: () -> Unit,
-        applied: (com.supernova.launcher.data.LauncherModel) -> Unit
+        move: IconAction?,
+        remove: () -> Unit,
+        closeFolder: () -> Unit
     ): List<IconAction> {
         val locked = desktopLocked
-        return listOfNotNull(
-            IconAction(R.id.a11y_edit, R.string.edit) {
-                closeFolder()
-                editItem(member, allowSwipe = !locked)
-            },
-            member.packageName?.let { pkg ->
-                IconAction(R.id.a11y_app_info, R.string.app_info) {
-                    viewModel.appCatalog().openAppInfo(pkg, member.className, member.userSerial)
-                }
-            },
-            IconAction(R.id.a11y_remove, R.string.remove) { removeFolderMember(folder, member, memberView, applied) }
-                .takeUnless { locked }
+        val app = member.toLaunchableApp()
+        val kinds = com.supernova.launcher.ui.IconActionPlan.placed(
+            member.itemType, locked, moves = move != null, hasAppInfo = member.packageName != null,
+            uninstallable = uninstallable(member)
         )
+        return kinds.mapNotNull { kind ->
+            when (kind) {
+                ActionKind.MOVE_ITEM -> move
+                ActionKind.REMOVE -> IconAction(R.id.a11y_remove, R.string.remove, remove)
+                ActionKind.UNINSTALL -> app?.let(::uninstallAction)
+                ActionKind.APP_INFO -> member.packageName?.let { pkg ->
+                    IconAction(R.id.a11y_app_info, R.string.app_info) {
+                        viewModel.appCatalog().openAppInfo(pkg, member.className, member.userSerial)
+                    }
+                }
+                ActionKind.EDIT -> IconAction(R.id.a11y_edit, R.string.edit) {
+                    closeFolder()
+                    editItem(member, allowSwipe = !locked)
+                }
+                ActionKind.ADD_TO_HOME -> null
+            }
+        }
     }
+
+    // An app on the home screen, in the dock or a folder that can be
+    // uninstalled: one that is installed and didn't come with the phone
+    // (#615). isSystemApp would count one it can't find as the user's own.
+    private fun uninstallable(item: LauncherItem): Boolean =
+        item.itemType == ItemType.APP && item.toLaunchableApp()?.let {
+            SystemApps.isSystem(this, it.packageName, viewModel.appCatalog().userForSerial(it.userSerial)) == false
+        } == true
+
+    private fun uninstallAction(app: LaunchableApp) =
+        IconAction(R.id.a11y_uninstall, R.string.uninstall) { uninstallApp(app, system = false) }
 
     // An icon's name as it shows under it, for what a screen reader says.
     private fun shownLabel(item: LauncherItem): String =
@@ -4748,31 +4814,41 @@ class LauncherActivity :
         }
     }
 
-    // A home or dock icon's Edit, App info and Remove, and a widget's App
-    // info and Remove, as a screen reader's actions on it (#607): the code
-    // showWorkspaceItemMenu's rows run, offered where it offers them.
+    // A home or dock icon's Move item, Remove, Uninstall, App info and Edit,
+    // and a widget's Remove and App info, as a screen reader's actions on it
+    // (#607, #615): the code showWorkspaceItemMenu's rows run, offered where
+    // it offers them, Move item opening MoveItemMode, and the drawer's
+    // Uninstall for an app that can be.
     private fun homeItemActions(item: LauncherItem): List<IconAction> {
         val locked = desktopLocked
-        val edit = when (item.itemType) {
-            ItemType.FOLDER, ItemType.APP, ItemType.SHORTCUT ->
-                IconAction(R.id.a11y_edit, R.string.edit) { editItem(item, allowSwipe = !locked) }
-            ItemType.WIDGET -> null
-        }
-        val appInfo = when (item.itemType) {
-            ItemType.APP, ItemType.SHORTCUT -> item.packageName?.let { pkg ->
-                IconAction(R.id.a11y_app_info, R.string.app_info) {
-                    viewModel.appCatalog().openAppInfo(pkg, item.className, item.userSerial)
-                }
-            }
-            ItemType.WIDGET -> item.widgetProvider?.let(ComponentName::unflattenFromString)?.let { provider ->
-                IconAction(R.id.a11y_app_info, R.string.app_info) {
-                    viewModel.appCatalog().openAppInfo(provider.packageName, provider.className, item.userSerial)
-                }
-            }
+        // The app App info shows: an icon's, a widget's provider's.
+        val infoOf: Pair<String, String?>? = when (item.itemType) {
+            ItemType.APP, ItemType.SHORTCUT -> item.packageName?.let { it to item.className }
+            ItemType.WIDGET -> item.widgetProvider?.let(ComponentName::unflattenFromString)
+                ?.let { it.packageName to it.className }
             ItemType.FOLDER -> null
         }
-        val remove = IconAction(R.id.a11y_remove, R.string.remove) { removeItemWithUndo(item) }.takeUnless { locked }
-        return listOfNotNull(edit, appInfo, remove)
+        val kinds = com.supernova.launcher.ui.IconActionPlan.placed(
+            item.itemType, locked,
+            moves = item.container == ContainerType.WORKSPACE || item.container == ContainerType.DOCK,
+            hasAppInfo = infoOf != null, uninstallable = uninstallable(item)
+        )
+        return kinds.mapNotNull { kind ->
+            when (kind) {
+                ActionKind.MOVE_ITEM -> IconAction(R.id.a11y_move_item, R.string.a11y_move_item) {
+                    moveMode.start(item.id)
+                }
+                ActionKind.REMOVE -> IconAction(R.id.a11y_remove, R.string.remove) { removeItemWithUndo(item) }
+                ActionKind.UNINSTALL -> item.toLaunchableApp()?.let(::uninstallAction)
+                ActionKind.APP_INFO -> infoOf?.let { (pkg, cls) ->
+                    IconAction(R.id.a11y_app_info, R.string.app_info) {
+                        viewModel.appCatalog().openAppInfo(pkg, cls, item.userSerial)
+                    }
+                }
+                ActionKind.EDIT -> IconAction(R.id.a11y_edit, R.string.edit) { editItem(item, allowSwipe = !locked) }
+                ActionKind.ADD_TO_HOME -> null
+            }
+        }
     }
 
     // An app in a home folder: its home icon's rows, with Move to Home
@@ -4986,8 +5062,10 @@ class LauncherActivity :
             bindOpenFolderAction(tile, member, openInPlace)
         }
         adapter.actions = { tile, member ->
-            folderMemberActions(folder, member, tile, { popup?.dismiss() }, ::applied) +
-                listOfNotNull(folderMoveAction(folder, member, popup, adapter).takeIf { adapter.itemCount > 1 })
+            val move = folderMoveAction(folder, member, popup, adapter).takeIf { adapter.itemCount > 1 }
+            folderMemberActions(
+                member, move, { removeFolderMember(folder, member, tile, ::applied) }, { popup?.dismiss() }
+            )
         }
         folderAdapter = adapter
 

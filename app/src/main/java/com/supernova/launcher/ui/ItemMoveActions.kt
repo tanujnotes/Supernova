@@ -8,49 +8,31 @@ import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat
 import com.supernova.launcher.R
 import com.supernova.launcher.data.ContainerType
-import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.WorkspaceGeometry
 import kotlin.math.roundToInt
 
 // Moving a home screen icon is a long-press and a drag, which a screen
 // reader or a switch can't perform. Each dock and desktop icon offers Move
-// item instead, which lets it pick the spot (MoveItemMode), as the reference
-// launcher's does (#607); a widget, a cell over in each direction and a
-// size. The actions are listed only when an accessibility service asks for
-// the item, so they cost a bound one nothing.
+// item instead (among the host's quickActions), which lets it pick the spot
+// (MoveItemMode), as the reference launcher's does (#607); a widget, a cell
+// over in each direction and a size. The actions are listed only when an
+// accessibility service asks for the item, so they cost a bound one nothing.
 class ItemMoveActions(private val host: Host) {
 
     interface Host {
         fun state(): LauncherUiState
-        // Move item: the spots to pick from.
-        fun startMove(itemId: String)
         // A widget's new cells; done says whether there was room for them.
         fun placeWidget(itemId: String, rect: WorkspaceGeometry.CellRect, done: (Boolean) -> Unit)
         fun announce(text: CharSequence)
-        // The item's everyday menu rows, offered alongside its moves.
+        // The item's everyday menu rows (IconActionPlan), an icon's Move
+        // item first among them; a widget's are offered before its moves.
         fun quickActions(itemId: String): List<IconAction>
     }
 
-    fun attach(view: View, itemId: String) {
-        ViewCompat.setAccessibilityDelegate(view, object : AccessibilityDelegateCompat() {
-            override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
-                super.onInitializeAccessibilityNodeInfo(host, info)
-                IconActions.addTo(host, info, this@ItemMoveActions.host.quickActions(itemId))
-                if (movesIcon(itemId)) {
-                    val label = host.context.getString(R.string.a11y_move_item)
-                    info.addAction(AccessibilityActionCompat(R.id.a11y_move_item, label))
-                }
-            }
-
-            override fun performAccessibilityAction(host: View, action: Int, args: Bundle?): Boolean {
-                val moves = action == R.id.a11y_move_item && movesIcon(itemId)
-                if (moves) this@ItemMoveActions.host.startMove(itemId)
-                return moves || IconActions.perform(this@ItemMoveActions.host.quickActions(itemId), action) ||
-                    super.performAccessibilityAction(host, action, args)
-            }
-        })
-    }
+    // Move item leads the icon's actions (the host's quickActions), as it
+    // leads its menu's everyday rows (#615).
+    fun attach(view: View, itemId: String) = IconActions.attach(view) { host.quickActions(itemId) }
 
     // A widget is moved and resized by dragging its frame. As actions: a
     // cell over in each direction, and a cell wider, narrower, taller or
@@ -125,14 +107,7 @@ class ItemMoveActions(private val host: Host) {
     private fun movable(state: LauncherUiState, itemId: String): LauncherItem? =
         state.model.items.firstOrNull { it.id == itemId }.takeUnless { state.prefs.desktopLocked }
 
-    // A dock or desktop icon, on a desktop that isn't locked.
-    private fun movesIcon(itemId: String): Boolean = movable(host.state(), itemId)?.let {
-        it.itemType != ItemType.WIDGET && it.container in ICON_PLACES
-    } == true
-
     companion object {
-        private val ICON_PLACES = setOf(ContainerType.WORKSPACE, ContainerType.DOCK)
-
         // The row and column a widget's top left is said at, counted from one.
         fun landed(rect: WorkspaceGeometry.CellRect): Pair<Int, Int> =
             rect.top.roundToInt() + 1 to rect.left.roundToInt() + 1

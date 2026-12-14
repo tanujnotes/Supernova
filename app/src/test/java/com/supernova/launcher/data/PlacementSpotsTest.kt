@@ -112,4 +112,16 @@ class PlacementSpotsTest {
         val landed = com.supernova.launcher.ui.ItemMoveActions.landed(WorkspaceGeometry.CellRect(2f, 1f, 4f, 3f))
         assertEquals(2 to 3, landed)
     }
+
+    @Test
+    fun `the spot the icon stands at is its own cell or its own empty dock slot`() {
+        val onPage = app("a", 1, 2, page = 1)
+        assertTrue(PlacementSpots.isWhere(Cell(1, 1, 2), onPage))
+        assertFalse(PlacementSpots.isWhere(Cell(0, 1, 2), onPage))
+        assertFalse(PlacementSpots.isWhere(Dock(0, 1, null), onPage))
+        val docked = LauncherItem(id = "d", itemType = ItemType.APP, container = ContainerType.DOCK, rank = 2)
+        assertTrue(PlacementSpots.isWhere(Dock(2, 3, null), docked))
+        assertFalse(PlacementSpots.isWhere(Dock(2, 3, onPage), docked))
+        assertFalse(PlacementSpots.isWhere(Cell(0, 0, 0), docked))
+    }
 }

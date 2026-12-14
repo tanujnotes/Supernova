@@ -4,6 +4,7 @@ import android.graphics.Rect
 import android.view.View
 import android.view.ViewGroup
 import com.supernova.launcher.R
+import com.supernova.launcher.data.ContainerType
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.PlacementSpots
 import com.supernova.launcher.data.PlacementSpots.Spot
@@ -14,8 +15,9 @@ import kotlin.math.roundToInt
 // on the page shown and in the dock it can go to becomes a spot that says
 // where it is ("Row 2, Column 3", "Dock position 1", "Create folder with
 // Maps"), and a double tap on one drops it there through the drag's own drop
-// code and says where it landed. A scroll turns the page; Back, Home or the
-// layer's Cancel put everything back as it was.
+// code and says where it landed. A scroll turns the page, past the last one
+// onto a new page (MovePages, #616); Back, Home or the layer's Cancel put
+// everything back as it was.
 class MoveItemMode(private val root: ViewGroup, private val host: Host) {
 
     interface Host {
@@ -24,8 +26,9 @@ class MoveItemMode(private val root: ViewGroup, private val host: Host) {
         val shownPage: Int
         val pageCount: Int
         fun pageCanvas(): ViewGroup?
-        // Turns to the page; false when there is none.
-        fun showPage(page: Int): Boolean
+        // Turns a page (MovePages.turn): shown hears the page once it is in
+        // view; false when there is none.
+        fun turnPage(forward: Boolean, shown: (Int) -> Unit): Boolean
         // The dock's slots shown, by rank.
         fun dockSlots(): List<Pair<Int, View>>
         fun canMergeIntoDock(itemId: String, rank: Int): Boolean
@@ -35,6 +38,9 @@ class MoveItemMode(private val root: ViewGroup, private val host: Host) {
         // An icon's name as it is shown.
         fun labelOf(item: LauncherItem): String
         fun announce(text: CharSequence)
+        // The move is over: dropped, from the home page it left (null for
+        // the dock), or not (MovePages.ended).
+        fun moveEnded(dropped: Boolean, fromPage: Int?)
     }
 
     // A drop on a page as a drag makes it: the cell, and the point let go
@@ -70,19 +76,28 @@ class MoveItemMode(private val root: ViewGroup, private val host: Host) {
         layer.post {
             refresh()
             // From where the icon is now, when that is in view.
-            layer.focus(spots.indexOfFirst { it.isWhere(item) }.coerceAtLeast(0))
+            layer.focus(spots.indexOfFirst { PlacementSpots.isWhere(it, item) }.coerceAtLeast(0))
         }
     }
 
-    // Puts everything back, the icon where it was.
+    // Puts everything back, the icon where it was, and takes away a page
+    // the move added.
     fun cancel(silently: Boolean = false) {
-        val layer = overlay ?: return
+        if (!close()) return
+        host.moveEnded(dropped = false, fromPage = null)
+        if (!silently) host.announce(root.context.getString(R.string.a11y_move_cancelled))
+    }
+
+    // The layer gone and the screen as the screen reader saw it; false when
+    // no move was under way.
+    private fun close(): Boolean {
+        val layer = overlay ?: return false
         overlay = null
         itemId = null
         root.removeView(layer)
         hidden.forEach { (view, mode) -> view.importantForAccessibility = mode }
         hidden.clear()
-        if (!silently) host.announce(root.context.getString(R.string.a11y_move_cancelled))
+        return true
     }
 
     private var spots: List<Spot> = emptyList()
@@ -175,25 +190,18 @@ class MoveItemMode(private val root: ViewGroup, private val host: Host) {
     }
 
     private fun drop(said: String, run: () -> Boolean) {
-        cancel(silently = true)
-        host.announce(if (run()) said else root.context.getString(R.string.a11y_no_room))
+        val from = itemId?.let(::item)?.takeIf { it.container == ContainerType.WORKSPACE }?.page
+        close()
+        val dropped = run()
+        host.announce(if (dropped) said else root.context.getString(R.string.a11y_no_room))
+        host.moveEnded(dropped, from)
     }
 
-    private fun turn(forward: Boolean): Boolean {
-        val page = host.shownPage + if (forward) 1 else -1
-        if (page !in 0 until host.pageCount || !host.showPage(page)) return false
+    private fun turn(forward: Boolean): Boolean = host.turnPage(forward) { page ->
+        val layer = overlay ?: return@turnPage
         host.announce(root.context.getString(R.string.page_desc, page + 1, host.pageCount))
         // Once the page turned to is laid out.
-        overlay?.postDelayed({ refresh() }, PAGE_SETTLE_MS)
-        return true
-    }
-
-    private fun Spot.isWhere(item: LauncherItem): Boolean = when (this) {
-        is PlacementSpots.Cell -> item.container == com.supernova.launcher.data.ContainerType.WORKSPACE &&
-            page == item.page && cellX == item.cellX && cellY == item.cellY
-        is PlacementSpots.Dock -> target == null && rank == item.rank &&
-            item.container == com.supernova.launcher.data.ContainerType.DOCK
-        else -> false
+        layer.postDelayed({ refresh() }, PAGE_SETTLE_MS)
     }
 
     private companion object {

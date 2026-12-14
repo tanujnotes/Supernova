@@ -127,6 +127,14 @@ object PlacementSpots {
         else -> false
     }
 
+    // The spot the icon stands at now, where the screen reader starts.
+    fun isWhere(spot: Spot, item: LauncherItem): Boolean = when (spot) {
+        is Cell -> item.container == ContainerType.WORKSPACE &&
+            spot.page == item.page && spot.cellX == item.cellX && spot.cellY == item.cellY
+        is Dock -> spot.target == null && spot.rank == item.rank && item.container == ContainerType.DOCK
+        else -> false
+    }
+
     private fun Float.toCell(count: Int): Int = (this - HALF).roundToInt().coerceIn(0, count - 1)
 
     private const val HALF = 0.5f
