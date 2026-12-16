@@ -17,6 +17,8 @@ import androidx.core.widget.ImageViewCompat
 import androidx.core.widget.doAfterTextChanged
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LaunchableApp
+import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.SearchWindowMode
 import com.supernova.launcher.databinding.ActivityLauncherBinding
 import com.supernova.launcher.databinding.ViewSearchOverlayBinding
 import com.supernova.launcher.runLogged
@@ -33,6 +35,16 @@ import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+
+private const val WINDOW_HISTORY_LIMIT = 3
+
+// Leave room for shortcuts and apps above the keyboard in the floating
+// window (#662). Keep the full newest-first list for Clear all.
+internal fun LauncherPrefs.visibleRecentQueries(queries: List<String>): List<String> = when {
+    !searchHistory -> emptyList()
+    searchWindowMode == SearchWindowMode.WINDOW -> queries.take(WINDOW_HISTORY_LIMIT)
+    else -> queries
+}
 
 // Owns the global search overlay: ViewStub-lazy inflation, the orchestrator
 // and its providers, the results adapter, and IME choreography. Launch paths
@@ -304,7 +316,7 @@ class SearchController(
     }
 
     private fun windowMode(): Boolean =
-        viewModel.state.value.prefs.searchWindowMode == com.supernova.launcher.data.SearchWindowMode.WINDOW
+        viewModel.state.value.prefs.searchWindowMode == SearchWindowMode.WINDOW
 
     // The window rotated or was resized. The tiles' columns follow the
     // drawer's, which follow the width, and a query's rows were cut to the
@@ -642,7 +654,7 @@ class SearchController(
         // Suggested apps covers the tabs too.
         val tab = appTab.tab.takeIf { windowMode() && prefs.searchRecentApps }
         val frequent = if (prefs.searchRecentApps) viewModel.suggestedApps(tab, gridColumns()) else emptyList()
-        val queries = if (prefs.searchHistory) recentQueries else emptyList()
+        val queries = prefs.visibleRecentQueries(recentQueries)
         // Suggested shortcuts are app shortcuts too: "Search app shortcuts"
         // off leaves them out (#510).
         val shortcuts = if (prefs.searchShortcuts) {
