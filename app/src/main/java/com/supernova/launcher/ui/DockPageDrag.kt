@@ -42,6 +42,7 @@ class DockPageDrag(private val slide: DockSlide, private val host: Host) {
 
     private var downX = Float.NaN
     private var downY = 0f
+    private var downTime = 0L
     private var pointerId = MotionEvent.INVALID_POINTER_ID
     private var velocity: VelocityTracker? = null
     // The finger's x the offset counts from: the press, moved on by the slop
@@ -61,6 +62,7 @@ class DockPageDrag(private val slide: DockSlide, private val host: Host) {
         if (!canStart) return
         downX = ev.x
         downY = ev.y
+        downTime = ev.downTime
         pointerId = ev.getPointerId(0)
         velocity = VelocityTracker.obtain().also { it.addMovement(ev) }
     }
@@ -68,7 +70,13 @@ class DockPageDrag(private val slide: DockSlide, private val host: Host) {
     // A move before the drag has the stream. True when it takes it: the
     // caller cancels the views underneath and routes the rest here (onOwned).
     fun onMoveBeforeOwned(ev: MotionEvent): Boolean {
-        val index = if (downX.isNaN()) -1 else ev.findPointerIndex(pointerId)
+        // Dismissing an icon menu consumes the new down but lets moves
+        // through. They can reuse the long press's pointer id (#653).
+        if (downX.isNaN() || ev.downTime != downTime) {
+            reset()
+            return false
+        }
+        val index = ev.findPointerIndex(pointerId)
         if (index >= 0) {
             velocity?.addMovement(ev)
             val dx = ev.getX(index) - downX
