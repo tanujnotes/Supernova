@@ -36,6 +36,7 @@ object AppLanguage {
         Language("tr", "Türkçe"),
         Language("el", "Ελληνικά"),
         Language("ru", "Русский"),
+        Language("ja", "日本語"),
         Language("zh-CN", "简体中文")
     )
 
