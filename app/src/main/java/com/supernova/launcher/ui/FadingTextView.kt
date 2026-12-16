@@ -61,6 +61,20 @@ class FadingTextView @JvmOverloads constructor(
         super.setEllipsize(null)
     }
 
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        // A wrapped icon label can report only one line's height even though
+        // its layout contains both (#654). Use the same line boundary as
+        // drawing and the workspace anchor, within the tile's height limit.
+        if (maxLines != 2 || MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.EXACTLY) return
+        val textLayout = layout
+        if (textLayout == null || textLayout.lineCount < 2) return
+        val needed = compoundPaddingTop + textLayout.getLineTop(2) + compoundPaddingBottom
+        if (needed > measuredHeight) {
+            setMeasuredDimension(measuredWidthAndState, resolveSizeAndState(needed, heightMeasureSpec, 0))
+        }
+    }
+
     override fun onDraw(canvas: Canvas) {
         val layout = layout
         val room = width - compoundPaddingLeft - compoundPaddingRight

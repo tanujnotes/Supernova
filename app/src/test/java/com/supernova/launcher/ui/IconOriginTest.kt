@@ -6,6 +6,17 @@ import org.junit.Test
 class IconOriginTest {
 
     @Test
+    fun clippedLabelDoesNotLowerTheIcon() {
+        for (room in listOf(40, 55, 80)) {
+            val height = 160 + room
+            val anchor = height - hangingLabelHeight(room, firstBottom = 40, lastBottom = 80)
+            assertEquals(400, iconOrigin(0.5f, 1000, height, anchor))
+        }
+        assertEquals(0, hangingLabelHeight(30, 40, 80))
+        assertEquals(40, hangingLabelHeight(100, 40, 80))
+    }
+
+    @Test
     fun centresTheIconOnItsPoint() {
         assertEquals(400, iconOrigin(0.5f, 1000, 200))
         // Contacts on the Galaxy: 0.7917 down a 1462px canvas, 203px tall.
