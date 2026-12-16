@@ -103,6 +103,7 @@ import com.supernova.launcher.ui.PopupExtraRow
 import com.supernova.launcher.ui.IconAction
 import com.supernova.launcher.ui.IconActionPlan.Kind as ActionKind
 import com.supernova.launcher.ui.PopupRows
+import com.supernova.launcher.ui.PopupShortcuts
 import com.supernova.launcher.ui.HomeOrientation
 import com.supernova.launcher.ui.WallpaperScrollMode
 import com.supernova.launcher.ui.MenuPlace
@@ -3788,6 +3789,14 @@ class LauncherActivity :
         }
     }
 
+    private fun menuShortcuts(packageName: String, userSerial: Long): List<ShortcutInfo> =
+        PopupShortcuts.select(
+            viewModel.appCatalog().appShortcuts(packageName, userSerial),
+            manifest = { it.isDeclaredInManifest },
+            rank = { it.rank },
+            id = { it.id }
+        )
+
     // A shortcut's icon in a menu: one published without any shows its
     // app's, the picture a drag of it lifts. `appEdit`: a placed icon's own.
     private fun menuShortcutIcon(
@@ -4016,7 +4025,7 @@ class LauncherActivity :
         // to be put on the home screen); held, it drags out onto the home
         // screen unless that takes nothing new. The card or search window it
         // came from closes as after any launch from them.
-        viewModel.appCatalog().appShortcuts(app.packageName, app.userSerial).take(4).forEach { shortcut ->
+        menuShortcuts(app.packageName, app.userSerial).forEach { shortcut ->
             menu.addShortcut(
                 shortcut.shortLabel ?: shortcut.longLabel ?: shortcut.id,
                 menuShortcutIcon(shortcut),
@@ -4269,7 +4278,7 @@ class LauncherActivity :
                 addExportPngRow(menu, anchor, item.label)
                 // Workspace semantics: tapping a shortcut launches it.
                 item.packageName?.let { pkg ->
-                    viewModel.appCatalog().appShortcuts(pkg, item.userSerial).take(4).forEach { shortcut ->
+                    menuShortcuts(pkg, item.userSerial).forEach { shortcut ->
                         menu.addShortcut(
                             shortcut.shortLabel ?: shortcut.longLabel ?: shortcut.id,
                             menuShortcutIcon(shortcut, item.appEdit),
@@ -4923,7 +4932,7 @@ class LauncherActivity :
         }
         addExportPngRow(menu, memberView, member.label)
         member.packageName?.let { pkg ->
-            viewModel.appCatalog().appShortcuts(pkg, member.userSerial).take(4).forEach { shortcut ->
+            menuShortcuts(pkg, member.userSerial).forEach { shortcut ->
                 // Held, a row drags out onto the home screen or the dock, as
                 // from a home icon's menu; the card closes as the drag starts.
                 menu.addShortcut(
