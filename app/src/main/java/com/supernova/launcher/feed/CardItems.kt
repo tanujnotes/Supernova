@@ -12,6 +12,11 @@ object CardItems {
 
     fun isWidget(card: FeedCard): Boolean = FeaturedType.fromName(card.featuredType) == FeaturedType.WIDGET
 
+    // The card menu configures the hosted instance. A restored card can
+    // still have a featured target while it waits to be bound again.
+    fun widgetSettingsId(card: FeedCard, isReconfigurable: (Int) -> Boolean): Int? =
+        if (isWidget(card)) card.appWidgetId?.takeIf(isReconfigurable) else null
+
     // The featured app or shortcut, as an item, when there is one.
     private fun tile(card: FeedCard): CardAction? {
         val type = FeaturedType.fromName(card.featuredType)
