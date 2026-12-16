@@ -23,6 +23,7 @@ import android.widget.TextView
 import androidx.annotation.DrawableRes
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.children
 import androidx.core.view.isEmpty
@@ -31,6 +32,17 @@ import com.supernova.launcher.R
 import com.supernova.launcher.data.SettingEnumSerializer
 import com.supernova.launcher.ui.theme.ResolvedSurface
 import android.os.Build
+
+// The visible card stays between the system bars. Only its shadow gutter
+// can extend beyond those bounds (#647).
+internal class PopupMenuBounds(windowHeight: Int, insetTop: Int, insetBottom: Int, edge: Int, pad: Int) {
+    private val top = insetTop + edge
+    val bottom = windowHeight - insetBottom
+    val maxWindowHeight = minOf(windowHeight, (bottom - top).coerceAtLeast(0) + 2 * pad)
+
+    fun cardTop(preferred: Int, height: Int): Int =
+        preferred.coerceIn(top, maxOf(top, bottom - height))
+}
 
 // The optional extra rows an item popup can carry, configured per surface by
 // the popupItemsHome / popupItemsDrawer prefs.
@@ -651,10 +663,15 @@ class SupernovaPopupMenu(
         // touch must not.
         val window = anchor.rootView
         val pad = context.dp(SHADOW_PAD_DP)
+        val edge = context.dp(8)
+        val bars = ViewCompat.getRootWindowInsets(anchor)?.getInsets(
+            WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+        )
+        val bounds = PopupMenuBounds(window.height, bars?.top ?: 0, bars?.bottom ?: 0, edge, pad)
         val root = popup.contentView
         root.measure(
             View.MeasureSpec.makeMeasureSpec(window.width, View.MeasureSpec.AT_MOST),
-            View.MeasureSpec.makeMeasureSpec(window.height, View.MeasureSpec.AT_MOST)
+            View.MeasureSpec.makeMeasureSpec(bounds.maxWindowHeight, View.MeasureSpec.AT_MOST)
         )
         // The measurement includes the shadow gutter; the menu people see is
         // what sits inside it.
@@ -671,20 +688,14 @@ class SupernovaPopupMenu(
         popup.width = cardWidth + pad * 2
         popup.height = cardHeight + pad * 2
 
-        val edge = context.dp(8)
         val originX = touchX ?: (location[0] + anchor.width / 2f)
         val cardLeft = (touchX?.toInt() ?: location[0])
             .coerceIn(edge, maxOf(edge, window.width - cardWidth - edge))
         val gap = context.dp(2)
-        // The window runs under the navigation bar, whose buttons draw over
-        // anything there: a menu reaching into it (one off the drawer's
-        // bottom tab bar) had its last row under them.
-        val navBar = androidx.core.view.ViewCompat.getRootWindowInsets(anchor)
-            ?.getInsets(androidx.core.view.WindowInsetsCompat.Type.navigationBars())?.bottom ?: 0
-        val spaceBelow = window.height - navBar - (location[1] + anchor.height)
-        val above = spaceBelow < cardHeight + gap
-        val cardTop = (if (above) location[1] - cardHeight - gap else location[1] + anchor.height + gap)
-            .coerceAtLeast(edge)
+        val anchorBottom = location[1] + anchor.height
+        val above = bounds.bottom - anchorBottom < cardHeight + gap
+        val preferredTop = if (above) location[1] - cardHeight - gap else anchorBottom + gap
+        val cardTop = bounds.cardTop(preferredTop, cardHeight)
         // The application window's token, never the anchor's own: a folder
         // card is itself a panel window, and the window manager refuses a
         // panel whose parent is another panel (BadTokenException on a member
@@ -709,7 +720,7 @@ class SupernovaPopupMenu(
         ) {
             popup.showAtLocation(appWindow, Gravity.NO_GRAVITY, cardLeft - pad, cardTop - pad)
         }
-        placed = Placement(cardLeft, cardTop, cardHeight, above, window.height)
+        placed = Placement(cardLeft, cardTop, cardHeight, above, bounds.maxWindowHeight)
         // Once the window has its first layout: the screen reader's focus
         // goes to the first row, and leaves the item behind the menu.
         if (reader) {
