@@ -143,23 +143,23 @@ class AppDrawerAdapter(
     var tileCompactPx: Int = 0
 
     // A tile's content height at the current icon size and label style
-    // (tileContentPx, then tileCompactPx), taken from the app whose label
-    // runs longest, the likeliest to wrap; null with no apps or no column
-    // width yet. Measured without the tile's padding and its minimum
+    // (tileContentPx, then tileCompactPx). Use the longest visible app
+    // label, or a folder on a folder-only tab, so both grids can fit their
+    // rows before a tab switch. Measured without the tile's padding and its minimum
     // height: a tile whose icon the column's width shrank is shorter than
     // that minimum, and a row only has to hold what the tile draws.
     fun measureTile(parent: ViewGroup): IntArray? {
-        val longest = allEntries.filterNot { it.app.hideLabel }.maxByOrNull { it.app.label.length }
-            ?: allEntries.firstOrNull()
         val width = tileWidthPx
-        if (longest == null || width <= 0) return null
+        val app = allEntries.asSequence().map { it.app }.filterNot { it.hideLabel }
+            .maxByOrNull { it.label.length } ?: allEntries.firstOrNull()?.app
+        val label = app?.label ?: folderEntries.maxByOrNull { it.group.shownLabel.length }?.group?.shownLabel
+        if (width <= 0 || label == null) return null
         val binding = ItemDrawerAppBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-        val holder = TileHolder(binding)
-        val fixed = tileHeightPx
-        tileHeightPx = 0
-        holder.bind(longest.app)
-        tileHeightPx = fixed
         val root = binding.root
+        // Measure the unscaled content without applying the previous row's
+        // fit or attaching a live folder drawable to the temporary view.
+        bindTileLabel(binding, label, app?.hideLabel == true)
+        sizeIcon(root, binding.appIcon, binding.appIcon.layoutParams.width, keepInsideTile = true)
         root.minimumHeight = 0
         root.setPadding(root.paddingLeft, 0, root.paddingRight, 0)
         fun measured(): Int {
@@ -620,14 +620,18 @@ class AppDrawerAdapter(
         }
     }
 
+    private fun bindTileLabel(binding: ItemDrawerAppBinding, label: String, hidden: Boolean = false) {
+        binding.appLabel.text = label
+        labelPrefs?.let { LabelStyler.apply(binding.appLabel, it, onWallpaper = false, context = LabelContext.DRAWER) }
+        binding.appLabel.visibility = if (showLabels && !hidden) View.VISIBLE else View.GONE
+    }
+
     inner class TileHolder(private val binding: ItemDrawerAppBinding) : RecyclerView.ViewHolder(binding.root) {
         private val baseIconPx = binding.appIcon.layoutParams.width
 
         fun bind(app: LaunchableApp) {
             applyTileWidth(binding.root)
-            binding.appLabel.text = app.label
-            labelPrefs?.let { LabelStyler.apply(binding.appLabel, it, onWallpaper = false, context = LabelContext.DRAWER) }
-            binding.appLabel.visibility = if (showLabels && !app.hideLabel) View.VISIBLE else View.GONE
+            bindTileLabel(binding, app.label, app.hideLabel)
             binding.appIcon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             applyTileFit(binding, baseIconPx)
             bindIcon(binding.appIcon, app, binding.root)
@@ -667,9 +671,7 @@ class AppDrawerAdapter(
 
         fun bind(folder: FolderEntry) {
             applyTileWidth(binding.root)
-            binding.appLabel.text = folder.group.shownLabel
-            labelPrefs?.let { LabelStyler.apply(binding.appLabel, it, onWallpaper = false, context = LabelContext.DRAWER) }
-            binding.appLabel.visibility = if (showLabels) View.VISIBLE else View.GONE
+            bindTileLabel(binding, folder.group.shownLabel)
             binding.appIcon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             applyTileFit(binding, baseIconPx)
             binding.appIcon.setImageDrawable(decorateFolderIcon(folder.icon, folder))
