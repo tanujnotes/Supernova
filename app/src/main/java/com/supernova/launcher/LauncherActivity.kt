@@ -5260,7 +5260,7 @@ class LauncherActivity :
         when (pick) {
             is com.supernova.launcher.data.GroupPick.App -> pick.app.let { app ->
                 LauncherItem(
-                    id = "drawer-folder/${app.userSerial}/${app.packageName}/${app.className}",
+                    id = viewModel.memberKey(pick),
                     itemType = ItemType.APP,
                     label = app.label,
                     packageName = app.packageName,
@@ -5272,7 +5272,7 @@ class LauncherActivity :
                 )
             }
             is com.supernova.launcher.data.GroupPick.Folder -> {
-                val id = "drawer-folder/folder/${pick.group.id}"
+                val id = viewModel.memberKey(pick)
                 held[id] = pick.group
                 LauncherItem(
                     id = id, itemType = ItemType.FOLDER, label = pick.group.name, hideLabel = pick.group.hideLabel
@@ -5288,6 +5288,7 @@ class LauncherActivity :
         // Its apps, and the drawer folders inside it (#229) as folder tiles.
         val held = HashMap<String, DrawerGroup>()
         val items = drawerFolderItems(group, members, held)
+        var reorder: FolderReorderDrag? = null
         var popup: android.widget.PopupWindow? = null
         // An app's menu open over the card, if any: it closes with the card.
         var memberMenu: SupernovaPopupMenu? = null
@@ -5307,8 +5308,8 @@ class LauncherActivity :
                 child?.let { showDrawerFolderPopup(anchor, it, viewModel.drawerFolderApps(it)) }
                 item.toLaunchableApp()?.let { launchApp(it) }
             },
-            // An app in a drawer folder is a drawer icon like any other: its
-            // menu, and a drag to the home screen once the finger moves. The
+            // As in a home folder, a drag reorders inside the card and
+            // carries the drawer item to the home screen past its edge. The
             // card is its own window, so the gesture's touches come in
             // through its interceptor (below), not dispatchTouchEvent.
             onLongPress = { memberView, item ->
@@ -5327,6 +5328,7 @@ class LauncherActivity :
                         showDrawerItemMenu(memberView, app, source = popup).also { memberMenu = it }
                     }
                 }
+                reorder?.let(drag::armWindowDrag)
             }
         )
         adapter.onFolderTouched = { item, down ->
@@ -5395,8 +5397,20 @@ class LauncherActivity :
         // app held there, the drag it becomes, and the press that closes its
         // menu once modal (without also launching the app it lands on).
         popup?.let { window -> window.setTouchInterceptor { _, ev -> drag.routeGesture(ev, window) } }
+        reorder = drawerFolderDrag(popup, adapter, group)
         activeFolderPopup = popup
         activeFolderAdapter = adapter
+    }
+
+    private fun drawerFolderDrag(
+        popup: android.widget.PopupWindow?,
+        adapter: FolderMemberAdapter,
+        group: DrawerGroup
+    ): FolderReorderDrag? {
+        val content = popup?.contentView as? ViewGroup ?: return null
+        return FolderReorderDrag(content, adapter, { viewModel.state.value.prefs }) { order ->
+            viewModel.reorderDrawerFolder(group.id, order)
+        }
     }
 
     // Full screen over the desktop, the search window keeps it faded as the

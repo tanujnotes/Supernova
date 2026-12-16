@@ -1446,20 +1446,30 @@ class LauncherViewModel(
     private fun hasFolderContent(group: DrawerGroup, folders: List<DrawerGroup>): Boolean =
         TabFolders.hasContent(group, folders) { drawerFolderApps(it).isNotEmpty() }
 
-    // A drawer folder's card and preview: its folders and apps, in A-Z
-    // together as the drawer lists them, or its folders first where the
-    // drawer puts folders first or isn't sorted by name.
-    fun drawerFolderContents(group: DrawerGroup, apps: List<LaunchableApp>): List<GroupPick> {
-        val folders = drawerFolderFolders(group).map(GroupPick::Folder)
-        if (folders.isEmpty()) return apps.map(GroupPick::App)
+    // The card and preview share the manual order. For unranked members
+    // keep the drawer's usual sort, mixing folders with apps only when
+    // sorted by name without folders first.
+    fun drawerFolderContents(
+        group: DrawerGroup,
+        apps: List<LaunchableApp>,
+        nested: Boolean = true
+    ): List<GroupPick> {
+        val folders = if (nested) drawerFolderFolders(group).map(GroupPick::Folder) else emptyList()
+        val items = apps.map(GroupPick::App)
+        if (folders.isEmpty()) return DrawerGroupOrder.orderedMembers(group, items, ::memberKey)
         val prefs = state.value.prefs
         val byName = prefs.drawerSort == DrawerSort.ALPHA || prefs.drawerSort == DrawerSort.ALPHA_REVERSE
-        return if (byName && !prefs.drawerFoldersFirst) {
+        val defaults = if (byName && !prefs.drawerFoldersFirst) {
             val descending = prefs.drawerSort == DrawerSort.ALPHA_REVERSE
-            LabelOrder.sorted(folders + apps.map(GroupPick::App), descending) { it.label }
+            LabelOrder.sorted(folders + items, descending) { it.label }
         } else {
-            LabelOrder.sorted(folders) { it.label } + apps.map(GroupPick::App)
+            LabelOrder.sorted(folders) { it.label } + items
         }
+        return DrawerGroupOrder.orderedMembers(group, defaults, ::memberKey)
+    }
+
+    fun reorderDrawerFolder(id: String, keys: List<String>) {
+        editGroup(id) { DrawerGroupOrder.reorderMembers(it, keys) }
     }
 
     // Like any edit, it makes a smart folder the user's: regenerating the
@@ -1581,7 +1591,7 @@ class LauncherViewModel(
 
     fun isPicked(pick: GroupPick, group: DrawerGroup): Boolean = memberKey(pick) in group.members
 
-    private fun memberKey(pick: GroupPick): String = when (pick) {
+    fun memberKey(pick: GroupPick): String = when (pick) {
         is GroupPick.App -> hiddenKey(pick.app)
         is GroupPick.Folder -> TabFolders.keyOf(pick.group.id)
     }

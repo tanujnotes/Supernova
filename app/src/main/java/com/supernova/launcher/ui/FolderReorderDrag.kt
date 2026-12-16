@@ -13,7 +13,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 
-// An app held in an open home or dock folder and moved: it stays in the
+// An app held in an open folder and moved: it stays in the
 // card as a picture under the finger, and once it rests over another place
 // for a moment the others shift to make room there. Let go inside the card,
 // it settles into that place and the folder keeps the new order. Taken past

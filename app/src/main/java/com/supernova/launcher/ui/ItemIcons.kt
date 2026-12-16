@@ -277,7 +277,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         customFolderIcon(group.iconBase64, group.iconPack, group.iconName, group.iconRaw, isFolder = true)
             ?: composedFolderIcon(
                 previewMembers(
-                    if (nested) viewModel.drawerFolderContents(group, members) else members.map(GroupPick::App)
+                    viewModel.drawerFolderContents(group, members, nested)
                 ).mapNotNull { pick ->
                     when (pick) {
                         is GroupPick.App -> PausedIcon.of(

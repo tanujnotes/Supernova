@@ -30,7 +30,10 @@ object AppKeyMoves {
 
     fun movedGroups(groups: List<DrawerGroup>, moves: Map<String, String>): List<DrawerGroup> =
         groups.map { group ->
-            if (group.members.none { it in moves }) group else group.copy(members = movedSet(group.members, moves))
+            if (group.members.none { it in moves }) group else group.copy(
+                members = movedSet(group.members, moves),
+                memberOrder = group.memberOrder.map { moves[it] ?: it }.distinct()
+            )
         }
 
     // A drawer edit the new activity already has stays; the old one goes.
