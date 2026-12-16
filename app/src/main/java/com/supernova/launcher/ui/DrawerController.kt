@@ -209,10 +209,7 @@ class DrawerController(
     private var drawerHomeProgress = 0f
     private var searchHold = 0f
     private var searchHoldAnimator: android.animation.ValueAnimator? = null
-    // ZOOM/FADE park the sheet at STATE_EXPANDED and toggle its visibility
-    // instead of sliding, so the settle we trigger to re-park must not read
-    // as the drawer opening.
-    private var suppressExpandCallback = false
+    private val expansion = DrawerExpansion()
     private var selectedTab: Any? = null
     // The tab showing, by position, so a newly picked one knows which side
     // it slides in from; -1 before the bar has one.
@@ -1180,10 +1177,6 @@ class DrawerController(
         }
         behavior.addBottomSheetCallback(object : BottomSheetBehavior.BottomSheetCallback() {
             override fun onStateChanged(bottomSheet: View, newState: Int) {
-                if (suppressExpandCallback && newState == BottomSheetBehavior.STATE_EXPANDED) {
-                    suppressExpandCallback = false
-                    return
-                }
                 when (newState) {
                     // A swipe-down dismissal never routes through hide(), so
                     // the keyboard has to follow the finger from here or it
@@ -1197,6 +1190,7 @@ class DrawerController(
                         }
                     }
                     BottomSheetBehavior.STATE_EXPANDED -> {
+                        if (!expansion.onExpanded(bottomSheet.visibility == View.VISIBLE)) return
                         // The drag settled back open instead of dismissing.
                         if (imeSuspended) {
                             imeSuspended = false
@@ -1563,7 +1557,7 @@ class DrawerController(
 
     private fun ensureParkedExpanded() {
         if (behavior.state != BottomSheetBehavior.STATE_EXPANDED) {
-            suppressExpandCallback = true
+            expansion.parking()
             behavior.state = BottomSheetBehavior.STATE_EXPANDED
         }
     }
@@ -3458,5 +3452,22 @@ class DrawerController(
         const val ZOOM_FROM = DrawerOpenCurve.ZOOM_FROM
         const val PULL_TO_SEARCH_DP = 56f
         const val VELOCITY_UNITS_MS = 1000
+    }
+}
+
+// The closed drawer is parked expanded and GONE. Its settle can finish
+// after the sheet has been shown again, and a later EXPANDED while still
+// parked must never fade the desktop behind an absent drawer (#665).
+internal class DrawerExpansion {
+    private var parkingPending = false
+
+    fun parking() {
+        parkingPending = true
+    }
+
+    fun onExpanded(visible: Boolean): Boolean {
+        val opened = visible && !parkingPending
+        parkingPending = false
+        return opened
     }
 }
