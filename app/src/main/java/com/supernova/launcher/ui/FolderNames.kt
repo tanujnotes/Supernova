@@ -19,11 +19,3 @@ internal fun Context.folderOpenedPaneTitle(label: String, pages: Int): String = 
     label.isBlank() -> getString(R.string.folder_opened_pane_title_unnamed)
     else -> getString(R.string.folder_opened_pane_title, label)
 }
-
-// What it says as an open folder's page changes: "Games folder, page 2 of 3".
-internal fun Context.folderPagePaneTitle(label: String, page: Int, pages: Int): String =
-    if (label.isBlank()) {
-        getString(R.string.folder_pane_title_page_unnamed, page + 1, pages)
-    } else {
-        getString(R.string.folder_pane_title_page, label, page + 1, pages)
-    }

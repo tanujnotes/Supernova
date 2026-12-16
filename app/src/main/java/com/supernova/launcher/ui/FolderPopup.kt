@@ -19,10 +19,34 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnLayout
 import androidx.core.view.doOnPreDraw
 import androidx.recyclerview.widget.GridLayoutManager
+import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherItem
 import kotlin.math.ceil
 import kotlin.math.min
 import kotlin.math.sqrt
+
+// Back is handled by PopupWindow itself. Speak while its content still
+// has focus, before dismiss hands the window back to the launcher (#650).
+private class FolderWindow(private val content: View, private var announceClose: Boolean) :
+    PopupWindow(content, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT, true) {
+
+    override fun dismiss() {
+        if (announceClose && isShowing) {
+            content.announceForAccessibility(content.context.getString(R.string.folder_closed))
+        }
+        super.dismiss()
+    }
+
+    fun dismissSilently(animate: Boolean) {
+        announceClose = false
+        dismiss(animate)
+    }
+}
+
+// Launches, replacements and cleanup are not a manual return to the launcher.
+internal fun PopupWindow.dismissForAction(animate: Boolean = true) {
+    if (this is FolderWindow) dismissSilently(animate) else dismiss(animate)
+}
 
 // Opens a folder in place over the workspace instead of in a modal dialog.
 // WINDOW mode is the classic anchored card; IMMERSIVE fills the screen over a
@@ -185,6 +209,7 @@ class FolderPopup(private val context: Context) {
         } ?: 0
         adapter.cellWidthPx = gridWidth / columns
 
+        var closing = false
         when (scroll) {
             FolderScroll.VERTICAL -> {
                 binding.folderGrid.layoutManager = GridLayoutManager(context, columns)
@@ -205,7 +230,10 @@ class FolderPopup(private val context: Context) {
                     height = visibleRows * cellHeight
                 }
                 attachColumnPaging(binding.folderGrid, gridWidth, smooth = animate) { page, pages ->
-                    binding.folderCard.accessibilityPaneTitle = context.folderPagePaneTitle(title, page, pages)
+                    if (!closing && binding.folderCard.hasWindowFocus()) {
+                        val description = context.getString(R.string.page_desc, page + 1, pages)
+                        binding.folderCard.announceForAccessibility(description)
+                    }
                 }
             }
         }
@@ -256,12 +284,7 @@ class FolderPopup(private val context: Context) {
             binding.folderEditButton.setOnClickListener { onMenu(it) }
         }
 
-        val popup = PopupWindow(
-            binding.root,
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            true
-        ).apply {
+        val popup = FolderWindow(binding.root, announceClose = titleEditable).apply {
             setBackgroundDrawable(ColorDrawable(0))
             elevation = 16f
             isOutsideTouchable = true
@@ -308,7 +331,6 @@ class FolderPopup(private val context: Context) {
         // Out of the folder icon and back into it, set once the card is laid
         // out. Closed before that, there is nothing to see go.
         var reveal: FolderReveal? = null
-        var closing = false
 
         // The blur onto the card as it is drawn now: its outline's box, through
         // its scale and move, on screen. Out of its icon and back into it,
@@ -547,9 +569,23 @@ class FolderPopup(private val context: Context) {
         onPage: (page: Int, pages: Int) -> Unit
     ) {
         if (pageWidth <= 0) return
-        // With animations off a page lands at once.
-        fun scrollBy(rv: androidx.recyclerview.widget.RecyclerView, dx: Int) =
-            if (smooth) rv.smoothScrollBy(dx, 0) else rv.scrollBy(dx, 0)
+        val announcements = PageAnnouncements(initialPage = 0)
+        fun settled(offset: Int) {
+            val page = offset / pageWidth
+            val pages = (grid.computeHorizontalScrollRange() + pageWidth - 1) / pageWidth
+            if (announcements.select(page, pages) == PageAnnouncements.Change.TURN) onPage(page, pages)
+        }
+        fun snap(offset: Int, target: Int) {
+            if (offset == target) {
+                settled(offset)
+            } else if (smooth) {
+                grid.smoothScrollBy(target - offset, 0)
+            } else {
+                // An instant fling or snap need not send another idle callback.
+                grid.scrollBy(target - offset, 0)
+                if (grid.computeHorizontalScrollOffset() == target) settled(target)
+            }
+        }
         fun maxOffset(rv: androidx.recyclerview.widget.RecyclerView) =
             (rv.computeHorizontalScrollRange() - rv.computeHorizontalScrollExtent()).coerceAtLeast(0)
         grid.onFlingListener = object : androidx.recyclerview.widget.RecyclerView.OnFlingListener() {
@@ -557,7 +593,7 @@ class FolderPopup(private val context: Context) {
                 val offset = grid.computeHorizontalScrollOffset()
                 val page = offset / pageWidth
                 val target = (if (velocityX > 0) page + 1 else page) * pageWidth
-                scrollBy(grid, target.coerceIn(0, maxOffset(grid)) - offset)
+                snap(offset, target.coerceIn(0, maxOffset(grid)))
                 return true
             }
         }
@@ -567,11 +603,7 @@ class FolderPopup(private val context: Context) {
                 // A drag let go without a fling settles on the nearer page.
                 val offset = rv.computeHorizontalScrollOffset()
                 val target = (((offset + pageWidth / 2) / pageWidth) * pageWidth).coerceIn(0, maxOffset(rv))
-                if (target != offset) {
-                    scrollBy(rv, target - offset)
-                } else {
-                    onPage(offset / pageWidth, (rv.computeHorizontalScrollRange() + pageWidth - 1) / pageWidth)
-                }
+                snap(offset, target)
             }
         })
     }

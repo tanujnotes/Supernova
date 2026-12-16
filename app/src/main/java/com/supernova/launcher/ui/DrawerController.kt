@@ -143,7 +143,12 @@ class DrawerController(
     // its focus reached them. A pull still under the finger is neither (#605).
     private fun openStateChanged(open: Boolean) {
         val sheet = binding.drawerSheet
-        sheet.accessibilityPaneTitle = if (open) paneTitle() else null
+        if (open) {
+            updatePageTitle(entering = sheet.accessibilityPaneTitle == null)
+        } else {
+            sheet.accessibilityPaneTitle = null
+            windowTitle = null
+        }
         if (open && homeReaderImportance.isEmpty()) {
             for (view in homeViews) {
                 homeReaderImportance[view] = view.importantForAccessibility
@@ -156,15 +161,23 @@ class DrawerController(
         onOpenStateChanged?.invoke(open)
     }
 
-    // "App drawer", and in the paged style "App drawer, page 2 of 5": said
-    // as it opens and again as its page changes (#613). One page has no page
-    // to say, as a folder of one doesn't.
-    private fun paneTitle(): String {
+    private val drawerPages = PageAnnouncements()
+    var onPageTitleChanged: (() -> Unit)? = null
+    var windowTitle: String? = null
+        private set
+
+    private fun updatePageTitle(entering: Boolean) {
         val pages = pagerAdapter.pages.size
         val paged = currentStyle == DrawerStyle.PAGED_GRID && binding.drawerPager.visibility == View.VISIBLE
-        if (!paged || pages <= 1) return context.getString(R.string.settings_section_drawer)
-        val page = binding.drawerPager.currentItem % pages
-        return context.getString(R.string.drawer_pane_title_page, page + 1, pages)
+        val page = if (paged && pages > 1) binding.drawerPager.currentItem % pages else null
+        val change = drawerPages.select(page, pages, entering)
+        if (change == PageAnnouncements.Change.SAME) return
+        windowTitle = if (page == null) context.getString(R.string.settings_section_drawer) else {
+            context.getString(R.string.drawer_pane_title_page, page + 1, pages)
+        }
+        binding.drawerSheet.accessibilityPaneTitle = if (page != null && change == PageAnnouncements.Change.TURN) {
+            context.getString(R.string.page_desc, page + 1, pages)
+        } else windowTitle
     }
 
     // A folder of this many was touched, or let go of.
@@ -1069,7 +1082,10 @@ class DrawerController(
                 // Open, a screen reader says the new page (#613).
                 override fun onPageSelected(position: Int) {
                     val sheet = binding.drawerSheet
-                    if (sheet.accessibilityPaneTitle != null) sheet.accessibilityPaneTitle = paneTitle()
+                    if (sheet.accessibilityPaneTitle != null) {
+                        updatePageTitle(entering = false)
+                        onPageTitleChanged?.invoke()
+                    }
                 }
 
                 override fun onPageScrollStateChanged(state: Int) {

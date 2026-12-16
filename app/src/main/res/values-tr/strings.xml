@@ -433,7 +433,7 @@
         <item quantity="other">%1$s, klasör, %2$d bildirim</item>
     </plurals>
     <string name="page_desc">Sayfa %1$d, toplam %2$d</string>
-    <!-- Said by a screen reader as the home screen moves to another page, and as the user comes back to it. -->
+    <!-- Said by a screen reader as the user comes back to the home screen. -->
     <string name="home_page_pane_title">Ana ekran, sayfa %1$d, toplam %2$d</string>
     <!-- Said by a screen reader as a folder opens; %1$s is the folder's name. -->
     <string name="folder_opened_pane_title">%1$s klasörü açıldı</string>
@@ -443,11 +443,9 @@
     <string name="folder_opened_pane_title_unnamed">Klasör açıldı</string>
     <!-- As folder_opened_pane_title_page, for a folder with no name. -->
     <string name="folder_opened_pane_title_page_unnamed">Klasör açıldı, sayfa %1$d, toplam %2$d</string>
-    <!-- Said by a screen reader as an open folder moves to another page; %1$s is the folder's name. -->
-    <string name="folder_pane_title_page">%1$s klasörü, sayfa %2$d, toplam %3$d</string>
-    <!-- As folder_pane_title_page, for a folder with no name. -->
-    <string name="folder_pane_title_page_unnamed">Klasör, sayfa %1$d, toplam %2$d</string>
-    <!-- Said by a screen reader as the app drawer opens in the Horizontal pages style, and again as its page changes. -->
+    <!-- Said when the user closes a folder with Back, Home or a tap outside. -->
+    <string name="folder_closed">Klasör kapatıldı</string>
+    <!-- Said by a screen reader as the app drawer opens in the Horizontal pages style. -->
     <string name="drawer_pane_title_page">Uygulama çekmecesi, sayfa %1$d, toplam %2$d</string>
     <string name="auto_backups">Otomatik yedekler</string>
     <string name="no_auto_backups">Henüz otomatik yedek yok</string>

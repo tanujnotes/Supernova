@@ -616,7 +616,7 @@ class LiveDragController(
     private fun releaseDragWindow() {
         val window = dragWindow ?: return
         dragWindow = null
-        window.dismiss()
+        window.dismissForAction()
     }
 
     // Whether a gesture in this window is the engine's: an item armed in it,

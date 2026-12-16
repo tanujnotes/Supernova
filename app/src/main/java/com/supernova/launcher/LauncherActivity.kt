@@ -62,7 +62,7 @@ import com.supernova.launcher.ui.LiveDragController
 import com.supernova.launcher.ui.WidgetController
 import com.supernova.launcher.ui.clampAnchor
 import com.supernova.launcher.ui.currentWorkspaceCanvas
-import com.supernova.launcher.ui.dismiss
+import com.supernova.launcher.ui.dismissForAction
 import com.supernova.launcher.ui.describeIcon
 import com.supernova.launcher.ui.redescribeIcon
 import com.supernova.launcher.ui.screenRect
@@ -125,6 +125,7 @@ import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.BottomChrome
 import com.supernova.launcher.ui.BottomChrome.BarSlot
 import com.supernova.launcher.ui.PageSwipeGuard
+import com.supernova.launcher.ui.PageAnnouncements
 import com.supernova.launcher.ui.PageTransformers
 import com.supernova.launcher.ui.pagePaddingVPx
 import com.supernova.launcher.ui.CustomCardEditorSheet
@@ -262,7 +263,7 @@ class LauncherActivity :
                         !(::editMode.isInitialized && editMode.isOpen)
 
                 override fun closeOtherCards() {
-                    activeFolderPopup?.dismiss()
+                    activeFolderPopup?.dismissForAction()
                     activeFolderPopup = null
                 }
 
@@ -891,7 +892,7 @@ class LauncherActivity :
         homeMenuDialog = null
         drag.activeItemPopup?.dismiss()
         drag.activeItemPopup = null
-        activeFolderPopup?.dismiss(animate = false)
+        activeFolderPopup?.dismissForAction(animate = false)
         activeFolderPopup = null
         widgets.dismissResizeFrame()
         if (desktopPreviews.isShowing) desktopPreviews.dismiss(instant = true)
@@ -1727,7 +1728,7 @@ class LauncherActivity :
                 // A pane title, not an announcement: a screen reader says
                 // it as the page changes, where an announcement was cut off
                 // by its focus landing on the new page's first icon (#605).
-                refreshHomePaneTitle()
+                refreshHomePaneTitle(entering = false)
             }
 
             override fun onPageScrolled(position: Int, positionOffset: Float, positionOffsetPixels: Int) {
@@ -1832,6 +1833,7 @@ class LauncherActivity :
         // Covers every close path (back, close button, drag-dismiss); opening
         // is also triggered directly from openDrawer for immediacy.
         drawer.onFolderTouched = folderPopup::onFolderTouched
+        drawer.onPageTitleChanged = ::refreshWindowTitle
         drawer.onOpenStateChanged = { open ->
             refreshWindowTitle()
             animateWallpaperZoom(if (open) 1f else 0f)
@@ -2463,20 +2465,26 @@ class LauncherActivity :
         }
     }
 
-    // "Home screen, page 2 of 3", or edit mode's add-page slot: the home
-    // pager's pane title, and what the window says as the user comes back.
-    // Kept on a single page too, where no page change ever sets it (#613).
-    private fun homePaneTitle(): String {
-        val position = binding.workspacePager.currentItem
-        val pages = workspaceAdapter.realPageCount.coerceAtLeast(1)
-        if (workspaceAdapter.isAddPage(position)) return getString(R.string.add_page)
-        val page = workspaceAdapter.realPage(position).coerceIn(0, pages - 1)
-        return getString(R.string.home_page_pane_title, page + 1, pages)
-    }
+    private val homePages = PageAnnouncements()
+    private var homeWindowTitle: String? = null
 
-    private fun refreshHomePaneTitle() {
+    private fun refreshHomePaneTitle(entering: Boolean = true) {
         if (!::binding.isInitialized || !::workspaceAdapter.isInitialized) return
-        binding.workspacePager.accessibilityPaneTitle = homePaneTitle()
+        val pager = binding.workspacePager
+        val position = pager.currentItem
+        val pages = workspaceAdapter.realPageCount.coerceAtLeast(1)
+        val page = if (workspaceAdapter.isAddPage(position)) null else {
+            workspaceAdapter.realPage(position).coerceIn(0, pages - 1)
+        }
+        val change = homePages.select(page, pages, entering)
+        if (change != PageAnnouncements.Change.SAME) {
+            homeWindowTitle = if (page == null) getString(R.string.add_page) else {
+                getString(R.string.home_page_pane_title, page + 1, pages)
+            }
+            pager.accessibilityPaneTitle = if (page != null && change == PageAnnouncements.Change.TURN) {
+                getString(R.string.page_desc, page + 1, pages)
+            } else homeWindowTitle
+        }
         refreshWindowTitle()
     }
 
@@ -2488,7 +2496,8 @@ class LauncherActivity :
     // reads); a pane title alone is said only as it changes (#613).
     private fun refreshWindowTitle() {
         if (!::binding.isInitialized || !::workspaceAdapter.isInitialized) return
-        title = binding.drawerSheet.accessibilityPaneTitle ?: homePaneTitle()
+        val drawerTitle = if (::drawer.isInitialized) drawer.windowTitle else null
+        title = drawerTitle ?: homeWindowTitle ?: return
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -3239,7 +3248,7 @@ class LauncherActivity :
         }
         drag.activeItemPopup = null
         activeFolderPopup?.let {
-            it.dismiss(animateFolder)
+            if (animateFolder) it.dismiss() else it.dismissForAction(animate = false)
             closed = true
         }
         activeFolderPopup = null
@@ -3801,7 +3810,7 @@ class LauncherActivity :
         // A folder card is a window of its own: a shortcut dragged out of a
         // member's menu left it standing over the home screen. Not the card
         // a drag is carried by, which closes with the drop.
-        activeFolderPopup?.takeUnless { drag.ownsGestureIn(it) }?.dismiss()
+        activeFolderPopup?.takeUnless { drag.ownsGestureIn(it) }?.dismissForAction()
         hideDrawer()
         if (::search.isInitialized && search.isOpen) search.hide()
         if (::feed.isInitialized && feed.isOpen) feed.close()
@@ -3881,7 +3890,7 @@ class LauncherActivity :
     }
 
     private fun editDrawerApp(app: LaunchableApp, source: android.widget.PopupWindow?) {
-        source?.dismiss()
+        source?.dismissForAction()
         AppEditSheet.show(this, lifecycleScope, viewModel, app, ::pickPhoto, fromDrawer = true)
     }
 
@@ -3918,7 +3927,7 @@ class LauncherActivity :
     private fun addDrawerAppToHome(app: LaunchableApp, source: android.widget.PopupWindow?) {
         placeTapped(viewModel.state.value.currentPage) { spot ->
             viewModel.addAppToWorkspace(app, spot.page, spot.cellX, spot.cellY)
-            source?.dismiss()
+            source?.dismissForAction()
             closeItemSources()
         }
     }
@@ -3985,12 +3994,12 @@ class LauncherActivity :
         if (viewModel.isAppHidden(app)) {
             menu.addRow(getString(R.string.unhide_app), R.drawable.ic_menu_hide) {
                 viewModel.setAppHidden(app, false)
-                source?.dismiss()
+                source?.dismissForAction()
             }
         } else if (PopupExtraRow.HIDE in extras) {
             menu.addRow(getString(R.string.hide_app), R.drawable.ic_menu_hide) {
                 viewModel.setAppHidden(app, true)
-                source?.dismiss()
+                source?.dismissForAction()
                 // Where it went, and the way back.
                 // Raised over the drawer and the search window it was hidden
                 // from: at its own elevation it drew under them, and a tap
@@ -4014,7 +4023,7 @@ class LauncherActivity :
                 onLongPress = shortcutDrag(menu, app.packageName, shortcut, app.userSerial).takeUnless { homeClosed }
             ) {
                 launchShortcut(app.packageName, shortcut.id, app.userSerial, anchor)
-                if (viewModel.state.value.prefs.folderCloseOnLaunch) source?.dismiss()
+                if (viewModel.state.value.prefs.folderCloseOnLaunch) source?.dismissForAction()
                 if (::search.isInitialized && search.isOpen) search.hide()
             }
         }
@@ -5035,7 +5044,7 @@ class LauncherActivity :
             lifecycleScope.launch {
                 withTimeoutOrNull(FOLDER_SAVE_WAIT_MS) { viewModel.state.first { it.model !== before } }
                 val remaining = viewModel.folderMembers(folder.id)
-                if (remaining.isEmpty()) popup?.dismiss() else folderAdapter?.submit(remaining)
+                if (remaining.isEmpty()) popup?.dismissForAction() else folderAdapter?.submit(remaining)
             }
         }
 
@@ -5045,7 +5054,7 @@ class LauncherActivity :
             showLabels = folderPrefs.folderLabels,
             labelPrefs = folderPrefs,
             iconScale = if (folderPrefs.folderMatchDesktop) folderPrefs.iconScale else folderPrefs.folderIconScale,
-            onClick = { openFolderMember(anchor, it) { popup?.dismiss() } },
+            onClick = { openFolderMember(anchor, it) { popup?.dismissForAction() } },
             // An app in a home folder is a home icon like any other: its
             // menu while the finger is held, and a drag once it moves - to
             // another place in the folder, or out past the card's edge onto
@@ -5055,7 +5064,7 @@ class LauncherActivity :
             onLongPress = { memberView, member ->
                 memberMenu?.dismiss()
                 drag.arm(memberView, DragPayload.ExistingItem(member.id), window = popup) {
-                    folderMemberMenu(folder, member, memberView, { popup?.dismiss() }, ::applied).also {
+                    folderMemberMenu(folder, member, memberView, { popup?.dismissForAction() }, ::applied).also {
                         it.show(memberView, menuTouchX)
                         memberMenu = it
                     }
@@ -5069,19 +5078,19 @@ class LauncherActivity :
         // app's, and a folder inside's from its Edit sheet. A swipe-to-open
         // folder's swipe up opens it in place of this card.
         val openInPlace: (LauncherItem) -> Unit = {
-            popup?.dismiss()
+            popup?.dismissForAction()
             showFolderPopup(anchor, it)
         }
         adapter.attachSwipe = { tile, member ->
             attachIconSwipe(tile, member, openFolder = openInPlace) {
-                if (viewModel.state.value.prefs.folderCloseOnLaunch) popup?.dismiss()
+                if (viewModel.state.value.prefs.folderCloseOnLaunch) popup?.dismissForAction()
             }
             bindOpenFolderAction(tile, member, openInPlace)
         }
         adapter.actions = { tile, member ->
             val move = folderMoveAction(folder, member, popup, adapter).takeIf { adapter.itemCount > 1 }
             folderMemberActions(
-                member, move, { removeFolderMember(folder, member, tile, ::applied) }, { popup?.dismiss() }
+                member, move, { removeFolderMember(folder, member, tile, ::applied) }, { popup?.dismissForAction() }
             )
         }
         folderAdapter = adapter
@@ -5125,7 +5134,7 @@ class LauncherActivity :
                     // the IME target even under the dialog, so the checklist's
                     // rename field could never summon the keyboard while it
                     // was up.
-                    popup?.dismiss(animate = false)
+                    popup?.dismissForAction(animate = false)
                     showFolderChecklist(folder)
                 }
                 menu.addRow(getString(R.string.sort), R.drawable.ic_menu_sort) {
@@ -5133,7 +5142,7 @@ class LauncherActivity :
                     // Undo bar shows in the folder's own window.
                     sortFolderWithUndo(folder.id, popup?.contentView, ::applied)
                 }
-                addMoveToDrawerRow(menu, folder) { popup?.dismiss(animate = false) }
+                addMoveToDrawerRow(menu, folder) { popup?.dismissForAction(animate = false) }
                 drag.activeItemPopup = menu
                 menu.show(button)
                 menu.makeModal()
@@ -5285,7 +5294,7 @@ class LauncherActivity :
                 // A folder inside opens in this card's place; Back then
                 // closes it, not back to this one.
                 val child = held[item.id]
-                if (child != null || viewModel.state.value.prefs.folderCloseOnLaunch) popup?.dismiss()
+                if (child != null || viewModel.state.value.prefs.folderCloseOnLaunch) popup?.dismissForAction()
                 child?.let { showDrawerFolderPopup(anchor, it, viewModel.drawerFolderApps(it)) }
                 item.toLaunchableApp()?.let { launchApp(it) }
             },
@@ -5352,7 +5361,7 @@ class LauncherActivity :
             onMenu = {
                 // The group editor rewrites the members pref; the drawer
                 // rebuilds from the emission, so close the stale popup.
-                popup?.dismiss(animate = false)
+                popup?.dismissForAction(animate = false)
                 // Titled with the name it has now: a rename in the title may
                 // not be stored yet.
                 showDrawerGroupChecklist(group, groupName)
