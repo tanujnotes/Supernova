@@ -124,6 +124,7 @@ import com.supernova.launcher.ui.LauncherUiState
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.BottomChrome
 import com.supernova.launcher.ui.BottomChrome.BarSlot
+import com.supernova.launcher.ui.PageSwipeGuard
 import com.supernova.launcher.ui.PageTransformers
 import com.supernova.launcher.ui.pagePaddingVPx
 import com.supernova.launcher.ui.CustomCardEditorSheet
@@ -198,7 +199,7 @@ class LauncherActivity :
         )
     }
     // A home swipe turns the page or swipes up or down, never both (#82).
-    private val pageSwipeGuard by lazy { com.supernova.launcher.ui.PageSwipeGuard(binding.workspacePager) }
+    private val pageSwipeGuard by lazy { PageSwipeGuard(binding.workspacePager) }
     // A tap on a page indicator dot goes to its page (#453).
     private val indicatorTaps by lazy {
         com.supernova.launcher.ui.IndicatorTaps(
@@ -1260,10 +1261,20 @@ class LauncherActivity :
         if (::drawer.isInitialized) drawer.onPress()
     }
 
-    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+    private fun observePageTouch(ev: MotionEvent) {
         // Ahead of every route below: it has to see each stream's lift.
-        if (::binding.isInitialized) pageSwipeGuard.onTouch(ev)
+        if (::binding.isInitialized) {
+            pageSwipeGuard.onTouch(ev, openingDrawer = drawerPullArmed)
+            if (::drawer.isInitialized) drawer.onPageTouch(ev)
+        }
         if (ev.actionMasked == MotionEvent.ACTION_DOWN) onPress()
+    }
+
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        observePageTouch(ev)
+        // Move item's layer owns the swipe, including at a page edge
+        // where a home gesture or the feed could otherwise take it.
+        if (::binding.isInitialized && moveMode.isActive) return super.dispatchTouchEvent(ev)
         if (::pageDrag.isInitialized && pageDrag.isActive) {
             pageDrag.onTouch(ev)
             return true
@@ -1442,27 +1453,32 @@ class LauncherActivity :
 
     // A quick horizontal flick across the dock switches dock pages. Observed,
     // never consumed: slower or shorter motion stays a tap/long-press.
+    private fun armDrawerPull(ev: MotionEvent) {
+        drawerPullArmed = drawerPullAllowed(ev)
+        if (drawerPullArmed) {
+            drawerPullDownX = ev.x
+            drawerPullDownY = ev.y
+            drawerPullVelocity?.recycle()
+            drawerPullVelocity = android.view.VelocityTracker.obtain().also { it.addMovement(ev) }
+        }
+    }
+
     // Arms on a down that could become a swipe-up while the drawer is the
     // swipe-up binding; returns true at the moment the drag qualifies, when
     // the caller cancels the views underneath and the pull takes the stream.
     private fun trackDrawerPull(ev: MotionEvent): Boolean {
         when (ev.actionMasked) {
-            MotionEvent.ACTION_DOWN -> {
-                drawerPullArmed = drawerPullAllowed(ev)
-                if (drawerPullArmed) {
-                    drawerPullDownX = ev.x
-                    drawerPullDownY = ev.y
-                    drawerPullVelocity?.recycle()
-                    drawerPullVelocity = android.view.VelocityTracker.obtain().also { it.addMovement(ev) }
-                }
-            }
+            MotionEvent.ACTION_DOWN -> armDrawerPull(ev)
             MotionEvent.ACTION_POINTER_DOWN -> drawerPullArmed = false
             MotionEvent.ACTION_MOVE -> if (drawerPullArmed) {
                 drawerPullVelocity?.addMovement(ev)
                 val dx = ev.x - drawerPullDownX
                 val dy = ev.y - drawerPullDownY
                 val slop = android.view.ViewConfiguration.get(this).scaledTouchSlop
-                if (-dy > slop && -dy > kotlin.math.abs(dx) * DRAWER_PULL_BIAS) {
+                val bias = if (pageSwipeGuard.exploring) {
+                    PageSwipeGuard.EXPLORATION_PULL_BIAS
+                } else DRAWER_PULL_BIAS
+                if (-dy > slop && -dy > kotlin.math.abs(dx) * bias) {
                     // The second press of a double tap. A bound double-tap
                     // swipe up owns it outright: the pull took it at the
                     // slop, long before the swipe's own distance, so that
@@ -1500,7 +1516,8 @@ class LauncherActivity :
                     }
                     return true
                 }
-                if (dy > slop || (kotlin.math.abs(dx) > slop && kotlin.math.abs(dx) > -dy)) {
+                val sideways = kotlin.math.abs(dx) * minOf(bias, 1f) > -dy
+                if (dy > slop || (kotlin.math.abs(dx) > slop && sideways)) {
                     drawerPullArmed = false
                 }
             }

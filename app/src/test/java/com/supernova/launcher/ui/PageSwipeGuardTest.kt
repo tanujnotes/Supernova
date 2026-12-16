@@ -28,6 +28,16 @@ class PageSwipeGuardTest {
     }
 
     @Test
+    fun explorationPullsAllowDriftInBothDirectionsWithoutTakingPageSwipes() {
+        for (dy in listOf(-28f, 28f)) {
+            assertEquals(false, vertical(30f, dy))
+            assertEquals(true, PageSwipeGuard.isVerticalSwipe(30f, dy, slop, explorationPull = true))
+            assertEquals(false, PageSwipeGuard.isVerticalSwipe(-60f, dy, slop, explorationPull = true))
+        }
+        assertNull(PageSwipeGuard.isVerticalSwipe(slop, slop, slop, explorationPull = true))
+    }
+
+    @Test
     fun nothingIsSettledInsideTheSlop() {
         assertNull(vertical(dx = 0f, dy = 0f))
         assertNull(vertical(dx = slop, dy = slop))

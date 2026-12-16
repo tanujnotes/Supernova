@@ -615,6 +615,12 @@ class DrawerController(
         binding.drawerRecycler.addOnItemTouchListener(newPullToSearchListener())
     }
 
+    // Observe before the parent pager can intercept a diagonal move and
+    // cancel the page's close listener. Always deliver the lift to release it.
+    private val pageGuard = PageSwipeGuard(binding.drawerPager, drawer = true)
+
+    fun onPageTouch(event: MotionEvent) = pageGuard.onTouch(event)
+
     // The paged style's swipe down to close. The sheet behavior closes the
     // other styles through their list's nested scrolls, but a page doesn't
     // scroll, and the behavior's own grab never finds the sheet under the
@@ -670,7 +676,10 @@ class DrawerController(
                         val dx = e.rawX - downX
                         val dy = e.rawY - downY
                         val closeSlop = if (transition == DrawerTransition.SLIDE_UP) slop else outrightSlop
-                        if (dy > closeSlop && dy > abs(dx) && beginClosePull()) {
+                        if (dy > closeSlop &&
+                            PageSwipeGuard.isVerticalSwipe(dx, dy, closeSlop.toFloat(), pageGuard.exploring) == true &&
+                            beginClosePull()
+                        ) {
                             pulling = true
                             rv.parent?.requestDisallowInterceptTouchEvent(true)
                             pullTo(-dy)
@@ -688,7 +697,9 @@ class DrawerController(
                     MotionEvent.ACTION_MOVE -> {
                         val dx = e.rawX - downX
                         val dy = e.rawY - downY
-                        if (pulling && PageSwipeGuard.isVerticalSwipe(dx, dy, slop.toFloat()) == false) {
+                        if (pulling &&
+                            PageSwipeGuard.isVerticalSwipe(dx, dy, slop.toFloat(), pageGuard.exploring) == false
+                        ) {
                             // The page keeps the touch until the lift. Let
                             // go of now, the hidden widget sheet (edit
                             // mode's) could take it and slide up.
