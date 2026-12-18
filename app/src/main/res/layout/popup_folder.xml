@@ -13,7 +13,7 @@
         android:background="@drawable/bg_folder"
         android:elevation="8dp"
         android:orientation="vertical"
-        android:padding="@dimen/space_ms">
+        android:paddingBottom="@dimen/space_xs">
 
         <!-- The weight makes the grid the part that gives way when the card
              is short of room (a window the keyboard resized): without it
@@ -21,18 +21,35 @@
              so a long folder's name could not be seen or typed into. Its
              height stays wrap_content: the card wraps, so 0dp would fold
              the grid away. -->
-        <com.supernova.launcher.ui.BoundedRecyclerView
-            android:id="@+id/folderGrid"
+        <!-- A corner badge can extend past both its tile and the grid
+             (#669). Clip at the padded frame instead, so scrolling items
+             still stop before the title and the card edges. -->
+        <FrameLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
             android:layout_weight="1"
-            tools:ignore="InefficientWeight" />
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:paddingHorizontal="@dimen/space_ms"
+            android:paddingTop="@dimen/space_ms"
+            android:paddingBottom="@dimen/space_sm"
+            tools:ignore="InefficientWeight">
+
+            <com.supernova.launcher.ui.BoundedRecyclerView
+                android:id="@+id/folderGrid"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:clipChildren="false" />
+        </FrameLayout>
 
         <!-- The title sits under the grid, at the foot of the card. -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/space_ms"
+            android:layout_marginBottom="@dimen/space_sm"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
