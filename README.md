@@ -13,7 +13,7 @@ You can import your settings from Lawnchair, Nova or Smart Launcher to get start
 ### Install
 * [F-Droid](https://f-droid.org/packages/com.supernova.launcher)
 * [Download APK](https://github.com/tanujnotes/Supernova/releases)
-* Play Store: Currently under testing. Releasing this month.
+* [Play Store](https://play.google.com/store/apps/details?id=com.supernova.launcher) - Currently under closed beta testing. Releasing this month.
 
 ### Translate
 * Help translate Supernova: see [TRANSLATING.md](TRANSLATING.md).
