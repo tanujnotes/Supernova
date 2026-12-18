@@ -1,5 +1,7 @@
 package com.supernova.launcher.data.imports
 
+import com.supernova.launcher.ui.SearchBarPlacement
+
 // A home screen as another launcher's backup describes it, before any of it
 // is turned into Supernova's own items: positions are that launcher's cells
 // (fractions where it places on half cells), ids are its row ids.
@@ -20,6 +22,8 @@ internal enum class ForeignPlace {
     DOCK,
     FOLDER
 }
+
+internal data class ForeignSwipe(val intent: IntentText, val label: String?, val userSerial: Long)
 
 internal data class ForeignItem(
     val id: Long,
@@ -48,7 +52,11 @@ internal data class ForeignItem(
     // 0 is the phone's owner; a work profile carries its serial number.
     val userSerial: Long = 0L,
     // The icon the launcher kept for it, as an image file's bytes.
-    val icon: ByteArray? = null
+    val icon: ByteArray? = null,
+    val widgetPadded: Boolean? = null,
+    val swipeToOpen: Boolean = false,
+    val swipeUp: ForeignSwipe? = null,
+    val swipeDown: ForeignSwipe? = null
 )
 
 // What the backup says about sizes; null where it says nothing, which keeps
@@ -110,5 +118,6 @@ internal data class ForeignLayout(
     val folderWindow: ForeignFolderWindow? = null,
     // Icon sizes, labels and the icon pack; null where the backup doesn't
     // say.
-    val iconLook: ForeignIconLook? = null
+    val iconLook: ForeignIconLook? = null,
+    val searchPlacement: SearchBarPlacement? = null
 )

@@ -30,6 +30,8 @@ class IconLookPrefsTest {
         assertFalse(prefs.showLabels)
         // The dock and the folder follow the home pages' size.
         assertEquals(0.8f, prefs.dockIconScale, 0.001f)
+        assertTrue(prefs.dockMatchDesktop)
+        assertFalse(prefs.drawerMatchDesktop)
         assertFalse(prefs.dockLabels)
         assertEquals(1.1f, prefs.drawerIconScale, 0.001f)
         assertTrue(prefs.drawerLabels)
@@ -48,7 +50,26 @@ class IconLookPrefsTest {
 
     @Test
     fun aScaleTooSmallForSupernovaIsItsSmallest() {
-        assertEquals(0.7f, applied(mapOf("desktop_cellspecs" to "0.5:true")).iconScale, 0.001f)
+        assertEquals(0.5f, applied(mapOf("desktop_cellspecs" to "0.3:true")).iconScale, 0.001f)
+    }
+
+    @Test
+    fun smallIndependentIconsKeepTheirScaleAndNormalization() {
+        val prefs = applied(
+            mapOf(
+                "desktop_cellspecs" to "0.6:true",
+                "dock_cellspecs" to "0.5:false:12:0:true:{sans-serif:NORMAL}:true:false",
+                "drawer_cellspecs" to "0.9:true:12:0:true:{sans-serif:NORMAL}:true:true",
+                "icon_normalization" to "false"
+            ),
+            LauncherPrefs(drawerMatchDesktop = false)
+        )
+        assertFalse(prefs.iconNormalization)
+        assertEquals(0.6f, prefs.iconScale)
+        assertEquals(0.5f, prefs.dockIconScale)
+        assertFalse(prefs.dockMatchDesktop)
+        assertTrue(prefs.drawerMatchDesktop)
+        assertEquals(0.6f, prefs.drawerIconScale)
     }
 
     @Test

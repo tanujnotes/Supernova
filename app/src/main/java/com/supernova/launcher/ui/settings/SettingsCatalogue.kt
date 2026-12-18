@@ -425,7 +425,7 @@ object SettingsCatalogue {
                 // follow both unless they are given their own.
                 SettingItem.Slider(
                     R.string.icon_size,
-                    min = 70, max = 200,
+                    min = Pref.ICON_PERCENT_MIN, max = 200,
                     step = 5,
                     get = { (it.iconScale * 100f).roundToInt() },
                     set = { viewModel.set(Pref.iconScale, it / 100f) },
@@ -736,7 +736,7 @@ object SettingsCatalogue {
                 ).waitsOn(R.string.dock_enabled, dockOff),
                 SettingItem.Slider(
                     R.string.dock_icon_scale,
-                    min = 70, max = 200,
+                    min = Pref.ICON_PERCENT_MIN, max = 200,
                     step = 5,
                     get = { (it.dockIconScale * 100f).roundToInt() },
                     set = { viewModel.set(Pref.dockIconScale, it / 100f) },
@@ -752,9 +752,9 @@ object SettingsCatalogue {
                     // own whatever those are, and hiding the switch with
                     // them left no way to turn the dock's off.
                 ).waitsOn(R.string.dock_enabled, dockOff),
-                *labelOverrideItems(context, viewModel, actions, LabelContext.DOCK) {
-                    needsOn(R.string.dock_labels, !it.dockLabels)
-                }.map { it.waitsOn(R.string.dock_enabled, dockOff) }.toTypedArray(),
+            ) + labelOverrideItems(context, viewModel, actions, LabelContext.DOCK) {
+                needsOn(R.string.dock_labels, !it.dockLabels)
+            }.map { it.waitsOn(R.string.dock_enabled, dockOff) } + listOf(
                 SettingItem.Slider(
                     R.string.dock_padding_h,
                     min = 0, max = 48,
@@ -916,7 +916,7 @@ object SettingsCatalogue {
                 ),
                 SettingItem.Slider(
                     R.string.drawer_icon_scale,
-                    min = 70, max = 200,
+                    min = Pref.ICON_PERCENT_MIN, max = 200,
                     step = 5,
                     get = { (it.drawerIconScale * 100f).roundToInt() },
                     set = { viewModel.set(Pref.drawerIconScale, it / 100f) },
@@ -1531,7 +1531,7 @@ object SettingsCatalogue {
                 ),
                 SettingItem.Slider(
                     R.string.folder_icon_scale,
-                    min = 70, max = 200,
+                    min = Pref.ICON_PERCENT_MIN, max = 200,
                     step = 5,
                     get = { (it.folderIconScale * 100f).roundToInt() },
                     set = { viewModel.set(Pref.folderIconScale, it / 100f) },
@@ -1543,9 +1543,9 @@ object SettingsCatalogue {
                     get = { it.folderLabels },
                     set = { viewModel.set(Pref.folderLabels, it) }
                 ),
-                *labelOverrideItems(context, viewModel, actions, LabelContext.FOLDER) {
-                    needsOn(R.string.folder_labels, !it.folderLabels)
-                }.toTypedArray(),
+            ) + labelOverrideItems(context, viewModel, actions, LabelContext.FOLDER) {
+                needsOn(R.string.folder_labels, !it.folderLabels)
+            } + listOf(
                 evenRowsItem(viewModel, LabelContext.FOLDER) { needsOn(R.string.folder_labels, !it.folderLabels) },
                 SettingItem.Toggle(
                     R.string.folder_close_on_launch,

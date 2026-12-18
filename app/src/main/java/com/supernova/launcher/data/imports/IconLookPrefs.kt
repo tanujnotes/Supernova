@@ -20,7 +20,8 @@ internal data class ForeignIconLook(
     val drawer: ForeignCells? = null,
     val folder: ForeignCells? = null,
     // The icon pack's package; "" for the apps' own icons.
-    val iconPack: String? = null
+    val iconPack: String? = null,
+    val normalize: Boolean? = null
 )
 
 // Each place kept as one preference, "scale:labels:size:n:shadow:font:
@@ -45,7 +46,8 @@ internal object IconLookPrefs {
             dock = cells(prefs["dock_cellspecs"]),
             drawer = cells(prefs["drawer_cellspecs"]),
             folder = cells(prefs["folder_cellspecs"]),
-            iconPack = prefs[PACK]?.let(::pack)
+            iconPack = prefs[PACK]?.let(::pack),
+            normalize = StoredFields.bool(prefs["icon_normalization"])
         )
         return look.takeIf { it != ForeignIconLook() }
     }
@@ -73,23 +75,25 @@ internal object IconLookPrefs {
 internal fun ForeignIconLook.withPacks(hasPack: (String) -> Boolean): ForeignIconLook =
     if (iconPack.isNullOrEmpty() || hasPack(iconPack)) this else copy(iconPack = null)
 
+private fun ForeignCells?.scaleOr(current: Float, home: Float): Float =
+    if (this?.matchDesktop == true) home else this?.scale?.let(Pref.iconScale::clamped) ?: current
+
 // The settings with the backup's icon sizes, labels and icon pack in place.
 internal fun ForeignIconLook.appliedTo(prefs: LauncherPrefs): LauncherPrefs {
     val home = desktop?.scale?.let(Pref.iconScale::clamped) ?: prefs.iconScale
-    fun scale(cells: ForeignCells?, current: Float): Float = when {
-        cells?.matchDesktop == true -> home
-        else -> cells?.scale?.let(Pref.iconScale::clamped) ?: current
-    }
     return prefs.copy(
         iconScale = home,
         showLabels = desktop?.labels ?: prefs.showLabels,
-        dockIconScale = scale(dock, prefs.dockIconScale),
+        dockIconScale = dock.scaleOr(prefs.dockIconScale, home),
+        dockMatchDesktop = dock?.matchDesktop ?: prefs.dockMatchDesktop,
         dockLabels = dock?.labels ?: prefs.dockLabels,
-        drawerIconScale = scale(drawer, prefs.drawerIconScale),
+        drawerIconScale = drawer.scaleOr(prefs.drawerIconScale, home),
+        drawerMatchDesktop = drawer?.matchDesktop ?: prefs.drawerMatchDesktop,
         drawerLabels = drawer?.labels ?: prefs.drawerLabels,
-        folderIconScale = scale(folder, prefs.folderIconScale),
+        folderIconScale = folder.scaleOr(prefs.folderIconScale, home),
         folderMatchDesktop = folder?.matchDesktop ?: prefs.folderMatchDesktop,
         folderLabels = folder?.labels ?: prefs.folderLabels,
+        iconNormalization = normalize ?: prefs.iconNormalization,
         iconPack = iconPack ?: prefs.iconPack
     )
 }

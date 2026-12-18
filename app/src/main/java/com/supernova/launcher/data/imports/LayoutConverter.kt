@@ -10,6 +10,7 @@ import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefSpec
 import com.supernova.launcher.gesture.ActionShortcut
 import com.supernova.launcher.gesture.GestureAction
+import com.supernova.launcher.ui.SearchBarConfig
 import java.util.UUID
 import kotlin.math.abs
 import kotlin.math.ceil
@@ -47,6 +48,9 @@ internal object LayoutConverter {
         val encodeIcon: (ByteArray) -> String? = { null },
         // The widget's name, null where its app is not installed.
         val widgetName: (provider: String, userSerial: Long) -> String? = { provider, _ -> provider },
+        // The default inset in dp for a widget with padding enabled.
+        val widgetPadding: (provider: String) -> Int? = { null },
+        val actionLabel: (GestureAction) -> String = { it.name },
         // Whether the app is on this phone, for the drawer's tabs and folders.
         val installed: (packageName: String, userSerial: Long) -> Boolean = { _, _ -> true },
         val groupNames: GroupNames = GroupNames(),
@@ -111,7 +115,12 @@ internal object LayoutConverter {
             val looked = layout.folderLook?.appliedTo(base) ?: base
             val windowed = layout.folderWindow?.appliedTo(looked) ?: looked
             val iconed = layout.iconLook?.appliedTo(windowed) ?: windowed
+            val search = layout.searchPlacement?.let { placement ->
+                val bars = SearchBarConfig.decode(base.searchBarConfig)
+                bars.copy(desktop = bars.desktop.copy(placement = placement.name)).encode()
+            }
             return iconed.copy(
+                searchBarConfig = search ?: base.searchBarConfig,
                 gridCols = cols,
                 gridRows = rows,
                 dockCount = dockCount,
@@ -238,8 +247,54 @@ internal object LayoutConverter {
             return made(item, start)?.let { made ->
                 // A shortcut the user gave a blank name showed no label.
                 val hidden = made.itemType == ItemType.SHORTCUT && item.ownTitle == true && item.title.isBlank()
-                if (hidden) made.copy(shortcutEdit = AppOverride(hideLabel = true)) else made
+                val titled = if (hidden) made.copy(shortcutEdit = AppOverride(hideLabel = true)) else made
+                withSwipes(titled, item)
             }
+        }
+
+        private fun withSwipes(made: LauncherItem, item: ForeignItem): LauncherItem {
+            val opens = made.itemType == ItemType.FOLDER && item.swipeToOpen
+            val hasSwipe = opens || item.swipeUp != null || item.swipeDown != null
+            if (!hasSwipe || made.itemType == ItemType.WIDGET) return made
+            val up = item.swipeUp?.let(::swipe)
+            val down = item.swipeDown?.let(::swipe)
+            return made.copy(
+                swipeToOpen = opens,
+                swipeAction = up?.target, swipeLabel = up?.label,
+                swipeActionDown = down?.target, swipeLabelDown = down?.label
+            )
+        }
+
+        private class Swipe(val target: String, val label: String)
+
+        // As the swipe picker stores them: a launcher action, an app or
+        // shortcut with its profile, or an intent made by another app.
+        private fun swipe(source: ForeignSwipe): Swipe? {
+            val intent = source.intent
+            val name = intent.extras[OWN_ACTION]
+            return if (name != null) {
+                ownAction(name, intent.extras[PAGE_NUMBER])?.let { target ->
+                    val action = ActionShortcut.decode(target) ?: return null
+                    Swipe(target, source.label ?: phone.actionLabel(action.action))
+                }
+            } else {
+                intent.targetPackage?.takeIf { phone.installed(it, source.userSerial) }?.let { appSwipe(source, it) }
+            }
+        }
+
+        private fun appSwipe(source: ForeignSwipe, pkg: String): Swipe? {
+            val intent = source.intent
+            val serial = source.userSerial
+            val shortcut = intent.extras["shortcut_id"]?.takeIf { it.isNotBlank() }
+            val cls = phone.activityFor(pkg, intent.component?.second, serial)
+            val label = source.label ?: cls?.let { phone.appName(pkg, it, serial) } ?: pkg
+            val target = when {
+                shortcut != null -> "$pkg|$shortcut@$serial"
+                intent.action == ACTION_MAIN || intent.action == null -> cls?.let { "$pkg/$it@$serial" }
+                serial == 0L -> intent.uri
+                else -> null
+            }
+            return target?.let { Swipe(it, label) }
         }
 
         private fun made(item: ForeignItem, start: LauncherItem): LauncherItem? =
@@ -258,7 +313,15 @@ internal object LayoutConverter {
             val name = provider?.let { phone.widgetName(it, item.userSerial) }
             if (provider != null && name == null) missing++
             return name?.let {
-                start.copy(itemType = ItemType.WIDGET, widgetProvider = provider, label = item.title.ifEmpty { it })
+                val padding = when (item.widgetPadded) {
+                    true -> phone.widgetPadding(provider)?.let(Pref.widgetPadding::clamped)
+                    false -> 0
+                    null -> null
+                }
+                start.copy(
+                    itemType = ItemType.WIDGET, widgetProvider = provider, widgetPadding = padding,
+                    label = item.title.ifEmpty { it }
+                )
             }
         }
 
@@ -267,7 +330,7 @@ internal object LayoutConverter {
         // copy's Hide label.
         private fun app(item: ForeignItem, start: LauncherItem): LauncherItem? {
             val pkg = item.intent?.targetPackage
-            val cls = pkg?.let { phone.activityFor(it, item.intent?.component?.second, item.userSerial) }
+            val cls = pkg?.let { phone.activityFor(it, item.intent.component?.second, item.userSerial) }
             return cls?.let {
                 val blank = item.title.isBlank()
                 start.copy(
@@ -288,7 +351,7 @@ internal object LayoutConverter {
                 start.copy(
                     itemType = ItemType.SHORTCUT,
                     packageName = pkg,
-                    className = phone.activityFor(pkg, item.intent?.component?.second, item.userSerial),
+                    className = phone.activityFor(pkg, item.intent.component?.second, item.userSerial),
                     shortcutId = id,
                     iconBase64 = item.icon?.let(phone.encodeIcon)
                 )

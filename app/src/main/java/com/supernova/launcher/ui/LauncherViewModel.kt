@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui
 
 import android.app.Application
+import android.appwidget.AppWidgetHostView
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -74,6 +75,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlin.math.roundToInt
 
 class LauncherViewModel(
     application: Application,
@@ -1867,6 +1869,10 @@ class LauncherViewModel(
                             ?.let(com.supernova.launcher.data.GalleryIconCodec::encode)
                     },
                     widgetName = ::widgetName,
+                    widgetPadding = ::defaultWidgetPadding,
+                    actionLabel = {
+                        getApplication<Application>().getString(com.supernova.launcher.ui.settings.EnumLabels.of(it))
+                    },
                     installed = ::isInstalled,
                     groupNames = importGroupNames()
                 ),
@@ -1923,6 +1929,15 @@ class LauncherViewModel(
             ?.let { android.appwidget.AppWidgetManager.getInstance(app).getInstalledProvidersForProfile(it) }
             ?.firstOrNull { it.provider == component }
             ?.loadLabel(app.packageManager)
+    }
+
+    // The backup stores a toggle for Android's default widget padding.
+    // Supernova's host removes that padding and uses a single inset in dp.
+    private fun defaultWidgetPadding(provider: String): Int? {
+        val component = android.content.ComponentName.unflattenFromString(provider) ?: return null
+        val app = getApplication<Application>()
+        val padding = AppWidgetHostView.getDefaultPaddingForWidget(app, component, null)
+        return (padding.left / app.resources.displayMetrics.density).roundToInt()
     }
 
     // Whether a widget id is still bound here, to that provider.
