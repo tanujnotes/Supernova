@@ -4,17 +4,18 @@ import android.content.Context
 import android.content.pm.LauncherApps
 import android.content.pm.ShortcutInfo
 import android.graphics.drawable.Drawable
+import android.os.Looper
 import android.os.UserHandle
 import android.util.LruCache
+import com.supernova.launcher.runLogged
 
 // App shortcuts as menus, search and cards list them, their icons in their
 // app's icon shape and badged for their profile. The icons are never to be
 // stored: a home item's picture is shaped when it is drawn
 // (AppCatalog.renderShortcutItem).
 //
-// A flat picture takes 15 ms or more to shape, too long for the main thread
-// as a menu opens or a query is typed: it comes as a LateIcon the first
-// time, and from a cache after that.
+// A menu opening on the main thread gets a LateIcon on a cache miss. Search
+// already runs on a worker, so it can publish the row with its icon ready.
 internal class ListedShortcuts(
     private val context: Context,
     private val renderer: IconRenderer,
@@ -44,7 +45,7 @@ internal class ListedShortcuts(
         // A copy: a menu and a list can show it at once, at different sizes.
         return drawn.get(key)?.let { it.constantState?.newDrawable(context.resources) ?: it }
             ?: published(shortcut)?.let { own ->
-                drawLate(own) {
+                drawIcon(own) {
                     val shaped = locked { renderer.renderShortcut(own, shape, customShape) }
                     badge.on(shaped, shortcut.userHandle).also { drawn.put(key, it) }
                 }
@@ -58,7 +59,10 @@ internal class ListedShortcuts(
 
     fun clear() = drawn.evictAll()
 
-    private fun drawLate(fallback: Drawable, draw: () -> Drawable): Drawable {
+    private fun drawIcon(fallback: Drawable, draw: () -> Drawable): Drawable {
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            return runLogged("render shortcut icon", draw).getOrDefault(fallback)
+        }
         val late = LateIcon()
         IconThread.render(draw) { late.drawable = it ?: fallback }
         return late

@@ -51,6 +51,33 @@ private fun View.openContact(contact: SearchResult.Contact) {
     runLogged("open contact") { context.startActivity(contact.viewIntent()) }
 }
 
+// Inline completion: when the best match starts with what was
+// typed, its remaining letters appear after the caret, dimmed. Enter
+// already launches that app. The ghost keeps the typed letters as
+// transparent text so the remainder lands exactly where the field's
+// own text ends; it stays hidden when the line would not fit, since the
+// field would scroll and the ghost would not.
+private fun showCompletion(ghost: android.widget.TextView, query: String, results: List<SearchResult>) {
+    val app = (results.firstOrNull { it is SearchResult.App } as? SearchResult.App)?.app
+    val label = app?.label
+    if (label == null || label.length <= query.length || !label.startsWith(query, ignoreCase = true)) {
+        ghost.text = null
+        return
+    }
+    val full = query + label.substring(query.length)
+    val available = ghost.width - ghost.paddingLeft - ghost.paddingRight
+    if (available > 0 && ghost.paint.measureText(full) > available) {
+        ghost.text = null
+        return
+    }
+    ghost.text = android.text.SpannableString(full).apply {
+        setSpan(
+            android.text.style.ForegroundColorSpan(android.graphics.Color.TRANSPARENT),
+            0, query.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        )
+    }
+}
+
 // Owns the global search overlay: ViewStub-lazy inflation, the orchestrator
 // and its providers, the results adapter, and IME choreography. Launch paths
 // route back through LauncherActivity so reveal animations and launch counts
@@ -135,6 +162,7 @@ class SearchController(
         }
 
         var lastResults: List<SearchResult> = emptyList()
+        var pendingDrawerSwap: (() -> Unit)? = null
         var appliedStyle: List<Any?>? = null
         val topHitShortcuts = TopHitShortcuts(scope, viewModel.appCatalog())
         val orchestrator: SearchOrchestrator = buildOrchestrator(cards != null)
@@ -152,7 +180,7 @@ class SearchController(
     // The app drawer's hand-off: it forwards its field's text and the IME's
     // search action, and shows the results list while a query is typed.
     interface DrawerSearch {
-        fun query(text: String)
+        fun query(text: String, onReady: () -> Unit = {})
 
         fun submit()
     }
@@ -172,7 +200,7 @@ class SearchController(
         surface.adapter.showNoMatches = false
         drawerSurface = surface
         return object : DrawerSearch {
-            override fun query(text: String) {
+            override fun query(text: String, onReady: () -> Unit) {
                 // The drawer hides its recent apps immediately after the first
                 // query. Keep their icon position through subsequent keystrokes.
                 val row = binding.drawerFrequentRow
@@ -182,6 +210,7 @@ class SearchController(
                     val cell = row.getChildAt(0)
                     surface.adapter.drawerIconTop = cell?.let { row.top + it.top + it.paddingTop }
                 }
+                surface.pendingDrawerSwap = onReady.takeIf { text.isNotBlank() }
                 onQueryChanged(surface, text)
             }
 
@@ -349,6 +378,10 @@ class SearchController(
     // their own menus: a surface showing results runs its query again. Left
     // as they were, a renamed folder's row opened nothing (it goes by name).
     fun refresh() {
+        // After a visibility or profile change, don't reuse the previous
+        // query's shortcuts while the new set of apps is being searched.
+        overlaySurface?.orchestrator?.cancel()
+        drawerSurface?.orchestrator?.cancel()
         overlaySurface?.let { surface ->
             if (isOpen) onQueryChanged(surface, surface.input.text?.toString().orEmpty())
         }
@@ -486,10 +519,18 @@ class SearchController(
             surface.onEmptyQuery(surface)
         } else {
             styleSurface(surface)
-            surface.orchestrator.search(query) { results ->
+            // Autocomplete and Enter follow the new text immediately. The
+            // provider footer must never occupy a pending shortcut's slot.
+            fun preview(results: List<SearchResult>) {
                 surface.lastResults = results
+                showCompletion(surface.ghost, query, results)
+            }
+            val swap = surface.pendingDrawerSwap
+            surface.orchestrator.search(query, onPreview = if (swap != null) ::preview else null) { results ->
+                surface.pendingDrawerSwap = null
+                preview(results)
                 submitResults(surface, query.trim())
-                showCompletion(surface, query, results)
+                swap?.invoke()
             }
         }
     }
@@ -521,43 +562,14 @@ class SearchController(
         surface.cards?.setAppearance(cards.surface, cards.text, cards.accent)
     }
 
-    // Inline completion: when the best match starts with what was
-    // typed, its remaining letters appear after the caret, dimmed. Enter
-    // already launches that app. The ghost keeps the typed letters as
-    // transparent text so the remainder lands exactly where the field's
-    // own text ends; it stays hidden when the line would not fit, since the
-    // field would scroll and the ghost would not.
-    private fun showCompletion(surface: Surface, query: String, results: List<SearchResult>) {
-        val ghost = surface.ghost
-        val app = (results.firstOrNull { it is SearchResult.App } as? SearchResult.App)?.app
-        val label = app?.label
-        if (query.isEmpty() || label == null || label.length <= query.length ||
-            !label.startsWith(query, ignoreCase = true)
-        ) {
-            ghost.text = null
-            return
-        }
-        val full = query + label.substring(query.length)
-        val available = ghost.width - ghost.paddingLeft - ghost.paddingRight
-        if (available > 0 && ghost.paint.measureText(full) > available) {
-            ghost.text = null
-            return
-        }
-        ghost.text = android.text.SpannableString(full).apply {
-            setSpan(
-                android.text.style.ForegroundColorSpan(android.graphics.Color.TRANSPARENT),
-                0, query.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-            )
-        }
-    }
-
     // Top hit: once the query is a few letters and the best match
     // starts with it, that app becomes a card carrying its own shortcuts.
     private fun topHit(surface: Surface, query: String): SearchResultsAdapter.TopHit? {
         val app = (surface.lastResults.firstOrNull { it is SearchResult.App } as? SearchResult.App)?.app
             ?.takeIf { query.length >= TOP_HIT_MIN_CHARS && it.label.startsWith(query, ignoreCase = true) }
         val shortcuts = surface.topHitShortcuts.forApp(app) {
-            submitResults(surface, surface.input.text.toString().trim())
+            // An earlier card can finish loading while a new query is pending.
+            if (surface.pendingDrawerSwap == null) submitResults(surface, surface.input.text.toString().trim())
         }
         return app?.let { SearchResultsAdapter.TopHit(it, shortcuts) }
     }

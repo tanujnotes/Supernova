@@ -833,6 +833,10 @@ class DrawerController(
         }
         updatePrivateBar()
         updateWorkViews()
+        // Hiding the recents header before hiding the grid shifts all its
+        // rows up for a frame and changes the scroll position on return.
+        updateFrequentRow()
+        updateFastScrollerVisibility()
     }
 
     // Exactly one of the three lists shows: the results while searching,
@@ -1138,14 +1142,16 @@ class DrawerController(
             val query = text?.toString().orEmpty()
             val external = externalSearch
             if (external != null) {
-                showSearchResults(query.isNotBlank())
-                external.query(query)
+                // Keep the grid or the last complete list in place until
+                // this query can replace it in one layout pass.
+                if (query.isBlank()) showSearchResults(false)
+                external.query(query) { showSearchResults(true) }
             } else {
                 adapter.filter(query)
                 syncPages()
+                updateFastScrollerVisibility()
+                updateFrequentRow()
             }
-            updateFastScrollerVisibility()
-            updateFrequentRow()
         }
         // Global-on-tap mode makes the field non-focusable, so the tap never
         // reaches the IME; the click routes to the global overlay instead.
@@ -2396,7 +2402,7 @@ class DrawerController(
 
     private fun updateFrequentRow() {
         val prefs = viewModel.state.value.prefs
-        val searching = !binding.drawerSearch.text.isNullOrBlank()
+        val searching = if (externalSearch != null) searchingExternally else !binding.drawerSearch.text.isNullOrBlank()
         if (!prefs.drawerFrequentRow || selectedTab != null || searching) {
             setFrequentRowVisible(prefs, false, list = !searching)
             return

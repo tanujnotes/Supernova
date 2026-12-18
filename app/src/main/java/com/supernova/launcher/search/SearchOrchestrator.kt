@@ -10,8 +10,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 // Two-tier fan-out for the global search overlay. The immediate tier (apps,
-// calculator, web fallback) runs synchronously on the caller so
-// every keystroke paints without a frame of latency; the async tier
+// calculator, web fallback) runs synchronously for completion and Enter.
+// The drawer uses onPreview for these and paints the list just once, when
+// all providers have answered. The overlay paints both passes. The async tier
 // (shortcuts, contacts - binder and content-provider backed) runs in a
 // cancel-and-restart coroutine and re-delivers the merged list. A new query
 // cancels the previous async pass; a stale pass that already finished is
@@ -29,34 +30,46 @@ class SearchOrchestrator(
 
     private var asyncJob: Job? = null
     private var generation = 0
+    private var shortcuts: List<SearchResult.Shortcut> = emptyList()
 
     // Must be called from the main thread (the generation guard relies on
     // callbacks and searches sharing the main dispatcher).
-    fun search(query: String, onResults: (List<SearchResult>) -> Unit) {
+    fun search(
+        query: String,
+        onPreview: ((List<SearchResult>) -> Unit)? = null,
+        onResults: (List<SearchResult>) -> Unit
+    ) {
         asyncJob?.cancel()
         generation++
         val startedGeneration = generation
 
         val trimmed = query.trim()
         if (trimmed.isEmpty()) {
+            shortcuts = emptyList()
             onResults(emptyList())
             return
         }
 
         val immediate = collect(immediateProviders, trimmed)
-        onResults(sectioned(immediate))
-
         val active = asyncProviders.filter { isEnabled(it.id) }
+        // Keep matching rows attached while the next lookup runs. Otherwise
+        // every keystroke removes the whole section for one or more frames.
+        if (active.none { it.id == ShortcutSearchProvider.ID }) shortcuts = emptyList()
+        val retained = ShortcutSearchProvider.matching(shortcuts, trimmed, immediate)
+        val first = if (active.isEmpty()) onResults else onPreview ?: onResults
+        first(sectioned(immediate + retained))
         if (active.isEmpty()) return
         asyncJob = scope.launch(backgroundDispatcher) {
             val async = active.flatMap { provider ->
                 runLogged("search provider") { provider.search(trimmed) }.getOrDefault(emptyList())
             }
             ensureActive()
-            if (async.isEmpty()) return@launch
             withContext(mainDispatcher) {
                 if (generation == startedGeneration) {
-                    onResults(sectioned(immediate + async))
+                    shortcuts = async.filterIsInstance<SearchResult.Shortcut>()
+                    // A batched list needs its single delivery even if the
+                    // preview was already correct or no shortcut matched.
+                    if (onPreview != null || async != retained) onResults(sectioned(immediate + async))
                 }
             }
         }
@@ -65,6 +78,7 @@ class SearchOrchestrator(
     fun cancel() {
         asyncJob?.cancel()
         asyncJob = null
+        shortcuts = emptyList()
         // Orphans any async pass already past its ensureActive check.
         generation++
     }
