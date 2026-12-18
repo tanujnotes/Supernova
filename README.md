@@ -20,7 +20,6 @@ You can import your settings from Lawnchair, Nova or Smart Launcher to get start
 
 ### Follow
 * X/Twitter [@SupernovaLaunch](https://x.com/supernovalaunch)
-* Telegram [Supernova](https://t.me/+-ornWySV8v5mODRl)
 
 ### License
 * AGPL-3.0
