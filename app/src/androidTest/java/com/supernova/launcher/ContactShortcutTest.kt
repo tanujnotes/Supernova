@@ -2,6 +2,8 @@ package com.supernova.launcher
 
 import android.content.Intent
 import android.provider.ContactsContract
+import android.view.ContextThemeWrapper
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -25,8 +27,8 @@ class ContactShortcutTest {
     fun longPressPicksUpTheBoundContactAndKeepsItsLookupUri() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         instrumentation.runOnMainSync {
-            val context = instrumentation.targetContext
-            val parent = RecyclerView(context)
+            val context = ContextThemeWrapper(instrumentation.targetContext, R.style.Theme_Supernova)
+            val parent = RecyclerView(context).apply { layoutManager = LinearLayoutManager(context) }
             val contact = SearchResult.Contact(42, "lookup_key", "Ada", LetterTileDrawable('A'), "123")
             var tapped = false
             var picked: SearchResult.Contact? = null
