@@ -1663,18 +1663,14 @@ class DrawerController(
         }
     }
 
-    // The desktop fades out and drifts up under the rising sheet, and a scrim
-    // dims the wallpaper in step with it, so a translucent drawer opens onto
-    // dimmed wallpaper rather than the home screen.
+    // The desktop fades out and drifts up under the rising sheet.
     private fun applyHome(p: Float) {
         drawerHomeProgress = p
         drawHome()
     }
 
-    // The search window over the desktop wears the drawer's surface, so a
-    // translucent one needs what the drawer has under it: the desktop faded
-    // and the wallpaper dimmed. Held while it is up, whatever the drawer
-    // does meanwhile (pull to search closes the drawer under it).
+    // Keep the desktop faded and the wallpaper dimmed while the search
+    // window is up, even when pull to search closes the drawer under it.
     fun holdHomeForSearch(hold: Boolean) {
         val target = if (hold) 1f else 0f
         searchHoldAnimator?.cancel()
@@ -1698,6 +1694,10 @@ class DrawerController(
 
     private fun drawHome() {
         val p = maxOf(drawerHomeProgress, searchHold)
+        // The search window can fade in or out over a fully open drawer
+        // without moving the desktop at all.
+        val scrim = binding.drawerScrim
+        scrim.alpha = DrawerOpenCurve.scrimAlpha(drawerHomeProgress, searchHold)
         if (p == homeProgress) return
         homeProgress = p
         val alpha = DrawerOpenCurve.homeAlpha(p)
@@ -1706,12 +1706,8 @@ class DrawerController(
             view.alpha = alpha
             view.translationY = shift
         }
-        val scrim = binding.drawerScrim
-        // One color fill: its alpha needs no offscreen pass, which a
-        // full-screen view at half opacity otherwise takes every frame the
-        // drawer draws (scrolling included).
+        // Keep intercepting taps through the sheet even at zero opacity.
         scrim.forceHasOverlappingRendering(false)
-        scrim.alpha = DrawerOpenCurve.scrimAlpha(p)
         scrim.visibility = if (p > 0f) View.VISIBLE else View.GONE
         wallpaperBlur.setProgress(p)
     }

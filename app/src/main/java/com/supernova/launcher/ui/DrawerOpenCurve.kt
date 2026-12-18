@@ -10,8 +10,7 @@ import kotlin.math.pow
 // Tuned frame by frame (2026-09-19, a swipe-up flick and a 1.2 s drag
 // on the Galaxy): the desktop drifts up at about a
 // quarter of the finger's pace and is gone after roughly 700 px of the
-// 1870 px travel, dropping fastest at the start; a scrim over the
-// wallpaper darkens linearly to about half; and the sheet's content is
+// 1870 px travel, dropping fastest at the start. The sheet's content is
 // invisible until the sheet is nearly half way up, then fades in over the
 // next 40% - until then the sheet is a bare panel with the search row on
 // its top edge. The fling settles in about 240 ms, decelerating.
@@ -59,5 +58,11 @@ object DrawerOpenCurve {
     fun contentAlpha(progress: Float): Float =
         ((progress - CONTENT_FADE_START) / (CONTENT_FADE_END - CONTENT_FADE_START)).coerceIn(0f, 1f)
 
-    fun scrimAlpha(progress: Float): Float = SCRIM_MAX * progress.coerceIn(0f, 1f)
+    // Dim the wallpaper only during the transition. Once the apps are in,
+    // the drawer surface alone sets the opacity, just as in Settings.
+    // A search window keeps its own dimming while the drawer closes.
+    fun scrimAlpha(progress: Float, searchHold: Float = 0f): Float {
+        val p = progress.coerceIn(0f, 1f)
+        return SCRIM_MAX * maxOf(p * (1f - contentAlpha(p)), searchHold.coerceIn(0f, 1f))
+    }
 }

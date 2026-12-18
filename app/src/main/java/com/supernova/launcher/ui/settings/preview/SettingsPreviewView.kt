@@ -16,6 +16,7 @@ import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.BadgeLook
+import com.supernova.launcher.ui.BottomChrome
 import com.supernova.launcher.ui.DockBgStyle
 import com.supernova.launcher.ui.DrawerTabSlot
 import com.supernova.launcher.ui.FolderIconDrawable
@@ -730,9 +731,10 @@ class SettingsPreviewView @JvmOverloads constructor(
         styleAlpha = StyleConfig.decode(prefs.styleConfig).styleFor(SurfaceId.DOCK).alpha
 
         val bg = prefs.dockBgStyle != DockBgStyle.NONE
-        val behindNav = bg && prefs.dockBgBehindNav
-        val fullBleed = bg && !prefs.dockBgPadding && !behindNav
-        dockSquareBottom = behindNav || fullBleed
+        val slot = BottomChrome.barSlot(SearchBarConfig.decode(prefs.searchBarConfig).desktop, prefs.dockEnabled)
+        dockSquareBottom = BottomChrome.edgeToEdge(prefs, slot)
+        val behindNav = dockSquareBottom && prefs.dockBgBehindNav
+        val fullBleed = dockSquareBottom && !behindNav
         val nav = navBarInset()
         val bar = newRow()
         val bgPadV = if (bg) dp(DOCK_BG_PADDING_V_DP) else 0
@@ -751,11 +753,10 @@ class SettingsPreviewView @JvmOverloads constructor(
         val apps by lazy { sampleApps(viewModel, slots) }
         repeat(slots) { index ->
             val (label, icon) = dockSlot(index, own) { apps } ?: return@repeat
-            // A dock item's own padding, which its box stays inside, so a
-            // big icon stops growing where the dock's does.
+            // The whole slot width is available to the icon, as in the dock.
             val column = iconColumn(icon, label, keepInsideSlot = true)
             val padV = dp(DOCK_SLOT_PADDING_V_DP + DOCK_ITEM_PADDING_V_DP)
-            column.setPadding(dp(DOCK_ITEM_PADDING_H_DP), padV, dp(DOCK_ITEM_PADDING_H_DP), padV)
+            column.setPadding(0, padV, 0, padV)
             slotViews += column
             bar.addView(column, slotParams())
         }
@@ -1769,8 +1770,6 @@ class SettingsPreviewView @JvmOverloads constructor(
         // every surface's icon size scales, and the top of the icon size bars.
         const val ICON_BASE_DP = 48
         const val MAX_ICON_SCALE = 2f
-        // A dock item's side padding (LauncherActivity.DOCK_ITEM_PADDING_H_DP).
-        const val DOCK_ITEM_PADDING_H_DP = 2
         // The apps the closed icon shows, which the window's automatic
         // column count is worked out for.
         const val FOLDER_SAMPLE_APPS = 9

@@ -6,8 +6,8 @@ import org.junit.Test
 
 // The open choreography is a set of curves over progress. What matters is
 // that both rest states are clean (nothing left half faded or shifted once
-// the drawer is open or closed) and that each part moves one way between
-// them.
+// the drawer is open or closed) and the desktop and content fade in one
+// direction between them.
 class DrawerOpenCurveTest {
     private val steps = (0..100).map { it / 100f }
 
@@ -20,7 +20,7 @@ class DrawerOpenCurveTest {
         assertEquals(0f, DrawerOpenCurve.contentAlpha(0f), 0f)
         assertEquals(1f, DrawerOpenCurve.contentAlpha(1f), 0f)
         assertEquals(0f, DrawerOpenCurve.scrimAlpha(0f), 0f)
-        assertEquals(DrawerOpenCurve.SCRIM_MAX, DrawerOpenCurve.scrimAlpha(1f), 0f)
+        assertEquals(0f, DrawerOpenCurve.scrimAlpha(1f), 0f)
     }
 
     @Test
@@ -32,7 +32,7 @@ class DrawerOpenCurveTest {
         assertEquals(0f, DrawerOpenCurve.contentAlpha(-1f), 0f)
         assertEquals(1f, DrawerOpenCurve.contentAlpha(2f), 0f)
         assertEquals(0f, DrawerOpenCurve.scrimAlpha(-1f), 0f)
-        assertEquals(DrawerOpenCurve.SCRIM_MAX, DrawerOpenCurve.scrimAlpha(2f), 0f)
+        assertEquals(0f, DrawerOpenCurve.scrimAlpha(2f), 0f)
     }
 
     @Test
@@ -50,11 +50,20 @@ class DrawerOpenCurveTest {
     }
 
     @Test
-    fun eachPartMovesOneWay() {
+    fun theDrawerDimsOnlyDuringMotionAndSearchKeepsItsOwnDim() {
+        assertTrue(DrawerOpenCurve.scrimAlpha(0.2f) > 0f)
+        assertEquals(0f, DrawerOpenCurve.scrimAlpha(DrawerOpenCurve.CONTENT_FADE_END), 0f)
+        for (p in steps) {
+            assertEquals(DrawerOpenCurve.SCRIM_MAX, DrawerOpenCurve.scrimAlpha(p, 1f), 0f)
+            assertEquals(p * DrawerOpenCurve.SCRIM_MAX, DrawerOpenCurve.scrimAlpha(1f, p), 0f)
+        }
+    }
+
+    @Test
+    fun desktopAndContentFadeOneWay() {
         steps.zipWithNext { a, b ->
             assertTrue(DrawerOpenCurve.homeAlpha(b) <= DrawerOpenCurve.homeAlpha(a))
             assertTrue(DrawerOpenCurve.contentAlpha(b) >= DrawerOpenCurve.contentAlpha(a))
-            assertTrue(DrawerOpenCurve.scrimAlpha(b) >= DrawerOpenCurve.scrimAlpha(a))
         }
     }
 
