@@ -522,7 +522,6 @@ class LauncherActivity :
     // folder previews, shortcut pictures, and the badges on all of them.
     private val itemIcons by lazy { com.supernova.launcher.ui.ItemIcons(this, viewModel) }
     private var reportedFullyDrawn = false
-    private var lastWallpaperPages = -1
 
     // Which dock page is showing (transient) and the applied dock chrome guard.
     // Page 0 is the main one, drawn in the middle (DockPages).
@@ -924,11 +923,7 @@ class LauncherActivity :
         workspaceAdapter.invalidateAll()
         if (::drawer.isInitialized) drawer.onWindowResized()
         if (::search.isInitialized) search.onWindowResized()
-        // The wallpaper's scroll step is per-page across the new width.
-        lastWallpaperPages = -1
-        binding.workspacePager.post {
-            updateWallpaperOffset(binding.workspacePager.currentItem.toFloat())
-        }
+        binding.workspacePager.post { syncWallpaperToPage() }
     }
 
     private fun observeBadges() {
@@ -1783,14 +1778,18 @@ class LauncherActivity :
         val token = binding.root.windowToken ?: return
         val pages = workspaceAdapter.realPageCount
         val offset = mode.offset(scrollPosition, pages)
-        // Steps depend only on the page count, so they go only when it moves.
-        val step = if (pages != lastWallpaperPages) {
-            lastWallpaperPages = pages
-            if (pages <= 1) 0f else 1f / (pages - 1)
-        } else {
-            null
-        }
+        val step = if (pages <= 1) 0f else 1f / (pages - 1)
         com.supernova.launcher.ui.WallpaperOffsets.send(this, token, offset, step)
+    }
+
+    // An instant page jump behind another app can finish before our
+    // wallpaper is visible again. No further scroll callback follows (#679).
+    private fun syncWallpaperToPage() {
+        if (!::workspaceAdapter.isInitialized) return
+        val pager = binding.workspacePager
+        if (pager.scrollState == androidx.viewpager2.widget.ViewPager2.SCROLL_STATE_IDLE) {
+            updateWallpaperOffset(workspaceAdapter.realPage(pager.currentItem).toFloat())
+        }
     }
 
     private fun setupDrawer() {
@@ -2506,7 +2505,10 @@ class LauncherActivity :
         if (hasFocus) focusGainedAt = SystemClock.uptimeMillis()
         // Pages added or removed away from home, or a single page, which no
         // page change has titled.
-        if (hasFocus) refreshHomePaneTitle()
+        if (hasFocus) {
+            refreshHomePaneTitle()
+            syncWallpaperToPage()
+        }
         if (!hasFocus) dialogDims.onFocusLost()
         // A launched app can restore the status bar; re-hide on return.
         if (hasFocus && (viewModel.state.value.prefs.hideStatusBar || feedHidesStatusBar)) {
