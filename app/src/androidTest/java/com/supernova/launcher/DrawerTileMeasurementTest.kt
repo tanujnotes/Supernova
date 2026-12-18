@@ -53,7 +53,8 @@ class DrawerTileMeasurementTest {
             val search = SearchResultsAdapter(catalog, callbacks)
             search.tileLook = drawer.tileLook(context)
             val shortcut = SearchResult.Shortcut(app.packageName, "id", "Test", 0L, null)
-            search.submitResults(listOf(SearchResult.App(app), shortcut), "Te", null, prefs)
+            val second = shortcut.copy(shortcutId = "second")
+            search.submitResults(listOf(SearchResult.App(app), shortcut, second), "Te", null, prefs)
             fun row(index: Int): View {
                 val holder = search.createViewHolder(parent, search.getItemViewType(index))
                 search.bindViewHolder(holder, index)
@@ -69,6 +70,14 @@ class DrawerTileMeasurementTest {
             val left = (icon.parent as View).left + icon.left
             assertEquals(side + (cell - expected) / 2, left)
             assertEquals(left, action.left)
+            // Only the first shortcut gets a gap, even when the row is reused.
+            val holder = search.createViewHolder(parent, search.getItemViewType(1))
+            fun topMargin(index: Int): Int {
+                search.onBindViewHolder(holder, index)
+                return (holder.itemView.layoutParams as RecyclerView.LayoutParams).topMargin
+            }
+            assertEquals(context.resources.getDimensionPixelSize(R.dimen.space_ms), topMargin(1))
+            assertEquals(0, topMargin(2))
             val recentTop = context.dp(12) + context.dp(6)
             search.drawerIconTop = recentTop
             val result = row(0).findViewById<View>(R.id.appIcon)

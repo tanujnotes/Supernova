@@ -79,7 +79,7 @@ class SearchResultsAdapter(
     class TopHit(val app: LaunchableApp, val shortcuts: List<SearchResult.Shortcut>)
 
     private sealed interface Row {
-        data class Result(val result: SearchResult) : Row
+        data class Result(val result: SearchResult, val sectionStart: Boolean = false) : Row
         data class Header(@StringRes val title: Int) : Row
         data class Frequent(val apps: List<LaunchableApp>) : Row
         // The WINDOW card's tabs: the picked one and its apps.
@@ -217,7 +217,7 @@ class SearchResultsAdapter(
         // The card already lists the top hit's shortcuts.
         results.filterIsInstance<SearchResult.Shortcut>()
             .filter { topHit == null || it.packageName != topHit.app.packageName }
-            .mapTo(rows) { Row.Result(it) }
+            .mapIndexedTo(rows) { index, shortcut -> Row.Result(shortcut, sectionStart = index == 0) }
         results.filterIsInstance<SearchResult.Contact>().mapTo(rows) { Row.Result(it) }
         // Nothing on the phone matched: said, above the ways to search on.
         if (rows.isEmpty() && showNoMatches) rows.add(Row.Header(R.string.search_no_matches))
@@ -327,7 +327,14 @@ class SearchResultsAdapter(
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        when (val row = rows[position]) {
+        val row = rows[position]
+        if (holder is RowHolder) {
+            val view = holder.itemView
+            val gap = row is Row.Result && row.sectionStart
+            (view.layoutParams as ViewGroup.MarginLayoutParams).topMargin =
+                if (gap) view.resources.getDimensionPixelSize(R.dimen.space_ms) else 0
+        }
+        when (row) {
             is Row.Header -> (holder as HeaderHolder).bind(row.title)
             is Row.Frequent -> (holder as FrequentHolder).bind(row.apps)
             is Row.AppTabs -> (holder as AppTabsHolder).bind(row)
