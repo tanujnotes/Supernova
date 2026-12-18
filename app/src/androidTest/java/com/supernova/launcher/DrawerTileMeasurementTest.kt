@@ -1,8 +1,14 @@
 package com.supernova.launcher
 
+import android.content.res.Configuration
+import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.view.ContextThemeWrapper
 import android.view.View
+import android.view.ViewGroup
+import androidx.core.graphics.ColorUtils
+import androidx.core.graphics.createBitmap
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -15,6 +21,8 @@ import com.supernova.launcher.search.SearchResult
 import com.supernova.launcher.ui.AppDrawerAdapter
 import com.supernova.launcher.ui.SearchResultsAdapter
 import com.supernova.launcher.ui.dp
+import com.supernova.launcher.ui.theme.Styles
+import com.supernova.launcher.ui.theme.SurfaceId
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -24,6 +32,57 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class DrawerTileMeasurementTest {
+    private val callbacks = SearchResultsAdapter.Callbacks(
+        onApp = { _, _ -> }, onShortcut = { _, _ -> }, onContact = {},
+        onContactCall = {}, onContactMessage = {}, onChip = { _, _ -> }, onWeb = {},
+        onCopyCalculation = {}, onFrequentApp = { _, _ -> }, onFolder = {}, onAppInfo = {}
+    )
+
+    @Test
+    fun appCardAndShortcutPillsInvertOnRebindAndKeepTheDividerBorder() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        instrumentation.runOnMainSync {
+            val context = ContextThemeWrapper(instrumentation.targetContext, R.style.Theme_Supernova)
+            val parent = RecyclerView(context).apply { layoutManager = GridLayoutManager(context, 4) }
+            val search = SearchResultsAdapter(context.appGraph.catalog, callbacks)
+            val app = LaunchableApp(context.packageName, LauncherActivity::class.java.name, "Test")
+            val shortcut = SearchResult.Shortcut(app.packageName, "id", "Test", 0L, null)
+            fun submit(shortcuts: List<SearchResult.Shortcut>) {
+                val hit = SearchResultsAdapter.TopHit(app, shortcuts)
+                search.submitResults(listOf(SearchResult.App(app)), "Test", hit, LauncherPrefs())
+            }
+            submit(listOf(shortcut))
+            val holder = search.createViewHolder(parent, search.getItemViewType(0))
+            val card = holder.itemView
+            val divider = card.findViewById<View>(R.id.topHitDivider)
+            val pills = card.findViewById<ViewGroup>(R.id.topHitShortcuts)
+            val size = context.dp(100)
+            fun checkColors(mode: Int, fill: Int, hasShortcut: Boolean = true) {
+                val themed = context.createConfigurationContext(Configuration().apply { uiMode = mode })
+                val colors = Styles.resolve(themed, LauncherPrefs()).of(SurfaceId.CARDS)
+                search.setAppearance(colors.accent, colors.text, colors.surface, colors.text)
+                search.onBindViewHolder(holder, 0)
+                val line = ColorUtils.setAlphaComponent(colors.text, 0x33)
+                assertEquals(line, (divider.background as ColorDrawable).color)
+                val pixels = createBitmap(size, size)
+                card.background.setBounds(0, 0, size, size)
+                card.background.draw(Canvas(pixels))
+                val center = size / 2
+                val plate = ColorUtils.setAlphaComponent(fill, 0x4D)
+                assertEquals(plate, pixels.getPixel(center, center))
+                assertTrue(pixels.getPixel(center, 0) != plate)
+                assertEquals(plate, pixels.getPixel(center, divider.layoutParams.height))
+                assertEquals(if (hasShortcut) View.VISIBLE else View.GONE, divider.visibility)
+                assertEquals(if (hasShortcut) 1 else 0, pills.childCount)
+                if (hasShortcut) assertEquals(fill, pills.getChildAt(0).backgroundTintList?.defaultColor)
+            }
+            checkColors(Configuration.UI_MODE_NIGHT_YES, Color.BLACK)
+            checkColors(Configuration.UI_MODE_NIGHT_NO, Color.WHITE)
+            submit(emptyList())
+            checkColors(Configuration.UI_MODE_NIGHT_YES, Color.BLACK, hasShortcut = false)
+        }
+    }
+
     @Test
     fun searchMatchesDrawerIconSizeAndAlignsShortcutAndProviderLeftEdges() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -45,11 +104,6 @@ class DrawerTileMeasurementTest {
             val tile = drawer.createViewHolder(parent, drawer.getItemViewType(0))
             drawer.bindViewHolder(tile, 0)
             val expected = tile.itemView.findViewById<View>(R.id.appIcon).layoutParams.width
-            val callbacks = SearchResultsAdapter.Callbacks(
-                onApp = { _, _ -> }, onShortcut = { _, _ -> }, onContact = {},
-                onContactCall = {}, onContactMessage = {}, onChip = { _, _ -> }, onWeb = {},
-                onCopyCalculation = {}, onFrequentApp = { _, _ -> }, onFolder = {}, onAppInfo = {}
-            )
             val search = SearchResultsAdapter(catalog, callbacks)
             search.tileLook = drawer.tileLook(context)
             val shortcut = SearchResult.Shortcut(app.packageName, "id", "Test", 0L, null)

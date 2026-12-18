@@ -3,6 +3,7 @@ package com.supernova.launcher.ui
 import android.content.Context
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.os.SystemClock
 import android.util.TypedValue
 import android.view.MotionEvent
@@ -198,6 +199,7 @@ class DrawerController(
     // Set when a drag took the keyboard away; the sheet settling back open
     // (rather than dismissing) puts it back.
     private var imeSuspended = false
+    private var swipeKeyboard: DrawerImeAnimation? = null
     // A keyboard request still waiting on the field (see showKeyboard): the
     // tries left before it gives up, and until when (uptime ms) a window
     // that had no focus yet may still pick it up when focus arrives.
@@ -781,13 +783,12 @@ class DrawerController(
         }
     }
 
-    // The first drag on the list sends the keyboard away so
-    // the whole list is readable while scrolling. Only a touch drag reaches
-    // DRAGGING, so the scroll-to-top on open never triggers it.
+    // The list enters DRAGGING even when the sheet consumes the whole
+    // gesture. Only dismiss the keyboard independently if rows actually move.
     private fun newScrollKeyboardHider(): RecyclerView.OnScrollListener =
         object : RecyclerView.OnScrollListener() {
-            override fun onScrollStateChanged(rv: RecyclerView, newState: Int) {
-                if (newState == RecyclerView.SCROLL_STATE_DRAGGING &&
+            override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) {
+                if (dy != 0 && rv.scrollState == RecyclerView.SCROLL_STATE_DRAGGING &&
                     binding.drawerSearch.hasFocus()
                 ) {
                     hideKeyboard()
@@ -1115,6 +1116,12 @@ class DrawerController(
             val windowKeyboard = (searchOver || searchLeaving) && !binding.drawerSearch.hasFocus()
             val ime = if (windowKeyboard) 0 else raw
             imeVisible = ime > 0
+            // A quick Back can hide the keyboard before the first verification.
+            // Once it appeared, a later dismissal must stick.
+            if (imeVisible && keyboardChecksLeft > 0) {
+                keyboardChecksLeft = 0
+                binding.drawerSearch.removeCallbacks(keyboardCheck)
+            }
             if (ime != keyboardHeight) {
                 keyboardHeight = ime
                 applyInsetPadding()
@@ -1215,22 +1222,16 @@ class DrawerController(
                     // A swipe-down dismissal never routes through hide(), so
                     // the keyboard has to follow the finger from here or it
                     // outlives the sheet and sits over the workspace.
-                    BottomSheetBehavior.STATE_DRAGGING -> {
-                        // ime() insets only report from API 30 on, so a
-                        // focused field stands in for them below that.
-                        if (imeVisible || binding.drawerSearch.hasFocus()) {
-                            imeSuspended = true
-                            hideKeyboard()
-                        }
-                    }
+                    BottomSheetBehavior.STATE_DRAGGING -> beginKeyboardDismissal()
                     BottomSheetBehavior.STATE_EXPANDED -> {
                         if (!expansion.onExpanded(bottomSheet.visibility == View.VISIBLE)) return
                         // The drag settled back open instead of dismissing.
+                        setProgress(1f, translate = false)
+                        finishSwipeKeyboard(open = true)
                         if (imeSuspended) {
                             imeSuspended = false
                             if (viewModel.state.value.prefs.drawerAutoKeyboard) showKeyboard()
                         }
-                        setProgress(1f, translate = false)
                         if (transition != DrawerTransition.SLIDE_UP) dragInPlace(bottomSheet, 1f)
                         openStateChanged(true)
                     }
@@ -1259,7 +1260,14 @@ class DrawerController(
                 if (state != BottomSheetBehavior.STATE_DRAGGING &&
                     state != BottomSheetBehavior.STATE_SETTLING
                 ) return
-                val open = slideOffset.coerceIn(0f, 1f)
+                // Material's slideOffset reaches zero at its collapsed
+                // position, which can be above the bottom navigation inset.
+                // Use the sheet's actual travel, as the opening pull does.
+                val open = if (transition == DrawerTransition.SLIDE_UP) {
+                    (1f - bottomSheet.top / sheetHeight()).coerceIn(0f, 1f)
+                } else {
+                    slideOffset.coerceIn(0f, 1f)
+                }
                 // Let go and on its way down. One that comes back up says
                 // so as it settles open (STATE_EXPANDED).
                 if (state == BottomSheetBehavior.STATE_SETTLING && open < progress) openStateChanged(false)
@@ -1366,12 +1374,12 @@ class DrawerController(
         val turnRound = isClosing && transition == DrawerTransition.SLIDE_UP
         isClosing = false
         if (!isVisible || turnRound) {
-            // Focus (and the keyboard it may bring) waits for the settle:
-            // the IME coming up mid-slide stalls the sheet's last pixels.
-            val settled = { focusOnOpen(prefs, forSearch) }
             when (transition) {
-                DrawerTransition.SLIDE_UP -> slideIn(prefs, settled)
-                DrawerTransition.ZOOM, DrawerTransition.FADE -> revealInPlace(prefs, settled)
+                DrawerTransition.SLIDE_UP -> slideIn(prefs, forSearch)
+                DrawerTransition.ZOOM, DrawerTransition.FADE -> {
+                    revealInPlace(prefs)
+                    if (wantsKeyboard(prefs, forSearch)) showKeyboard()
+                }
             }
         }
     }
@@ -1454,14 +1462,9 @@ class DrawerController(
     // would cover the whole app list (DrawerKeyboardRoom). A tablet in
     // landscape is tall enough and keeps it (#472). The field stays
     // focusable - one tap still brings the keyboard up.
-    private fun focusOnOpen(prefs: LauncherPrefs, forSearch: Boolean) {
-        val wanted = (prefs.drawerAutoKeyboard || forSearch) &&
+    private fun wantsKeyboard(prefs: LauncherPrefs, forSearch: Boolean = false): Boolean =
+        searchTypable && (prefs.drawerAutoKeyboard || forSearch) &&
             DrawerKeyboardRoom.hasRoom(isLandscape(), context.resources.configuration.screenHeightDp)
-        if (searchFieldVisible && !searchGlobalOnTap && wanted) {
-            binding.drawerSearch.requestFocus()
-            showKeyboard()
-        }
-    }
 
     // instant: close with no animation at all, whatever the transition and the
     // animation prefs say. For a close nobody is watching - the screen has
@@ -1469,7 +1472,11 @@ class DrawerController(
     fun hide(instant: Boolean = false) {
         imeSuspended = false
         isPulling = false
-        hideKeyboard()
+        if (!instant && isVisible && transition == DrawerTransition.SLIDE_UP) {
+            beginKeyboardDismissal()
+        } else {
+            hideKeyboard()
+        }
         val sheet = binding.drawerSheet
         if (sheet.visibility == View.VISIBLE && behavior.state != BottomSheetBehavior.STATE_HIDDEN) {
             when (transition) {
@@ -1528,6 +1535,27 @@ class DrawerController(
         sheet.scaleY = 1f
         setProgress(pullBase)
         sheet.visibility = View.VISIBLE
+        if (wantsKeyboard(prefs) && Animations.enabled(prefs)) startSwipeKeyboard(opening = true)
+    }
+
+    private fun startSwipeKeyboard(opening: Boolean) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || swipeKeyboard != null) return
+        val field = binding.drawerSearch
+        if (opening && (imeVisible || !field.requestFocus())) return
+        cancelKeyboardRequest()
+        val animation = DrawerImeAnimation(field)
+        swipeKeyboard = animation
+        animation.move(progress)
+        animation.start(opening)
+    }
+
+    private fun beginKeyboardDismissal() {
+        if (swipeKeyboard != null || !binding.drawerSearch.hasFocus()) return
+        if (imeVisible && transition == DrawerTransition.SLIDE_UP) startSwipeKeyboard(opening = false)
+        if (swipeKeyboard == null) {
+            imeSuspended = imeVisible || Build.VERSION.SDK_INT < Build.VERSION_CODES.R
+            hideKeyboard()
+        }
     }
 
     // distance = how far the finger has travelled upward since the pull began.
@@ -1543,10 +1571,10 @@ class DrawerController(
     // the swipe closes them outright, as Back does.
     fun beginClosePull(): Boolean {
         val open = isVisible && !isPulling && !isClosing
-        if (open) hideKeyboard()
         val slides = open && transition == DrawerTransition.SLIDE_UP
         if (open && !slides) hide()
         if (slides) {
+            beginKeyboardDismissal()
             isPulling = true
             pullBase = 1f
             binding.drawerSheet.animate().cancel()
@@ -1575,9 +1603,16 @@ class DrawerController(
         val nominal = Animations.duration(prefs, SwipeSettle.NOMINAL_MS)
         if (open) {
             val settle = SwipeSettle.of(sheet.translationY, -velocityY, nominal)
-            animateProgress(1f, settle.durationMs, settle) { focusOnOpen(prefs, forSearch = false) }
+            // A cancelled close should leave a manually dismissed keyboard down.
+            val requestKeyboard = if (pullBase == 1f) imeSuspended else wantsKeyboard(prefs)
+            if (swipeKeyboard == null && requestKeyboard) showKeyboard()
+            imeSuspended = false
+            animateProgress(1f, settle.durationMs, settle) {
+                finishSwipeKeyboard(open = true)
+            }
             openStateChanged(true)
         } else {
+            imeSuspended = false
             slideOut(prefs, settle = SwipeSettle.of(height - sheet.translationY, velocityY, nominal))
         }
     }
@@ -1618,6 +1653,7 @@ class DrawerController(
     // whole sheet instead.
     private fun setProgress(p: Float, translate: Boolean = true, content: Boolean = true) {
         progress = p
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) swipeKeyboard?.move(p)
         if (translate) binding.drawerSheet.translationY = (1f - p) * sheetHeight()
         if (content) applyContentAlpha(DrawerOpenCurve.contentAlpha(p))
         applyHome(p)
@@ -1731,7 +1767,7 @@ class DrawerController(
 
     // SLIDE_UP open: the parked sheet slides in along the same choreography
     // as the finger pull, under the animation speed pref.
-    private fun slideIn(prefs: LauncherPrefs, onSettled: (() -> Unit)? = null) {
+    private fun slideIn(prefs: LauncherPrefs, forSearch: Boolean) {
         val sheet = binding.drawerSheet
         sheet.animate().cancel()
         ensureParkedExpanded()
@@ -1740,11 +1776,12 @@ class DrawerController(
         sheet.scaleY = 1f
         if (sheet.visibility != View.VISIBLE) setProgress(0f)
         sheet.visibility = View.VISIBLE
-        animateProgress(
-            1f, Animations.duration(prefs, SLIDE_MS),
-            Motion.OUT,
-            end = onSettled
-        )
+        val duration = Animations.duration(prefs, SLIDE_MS)
+        if (wantsKeyboard(prefs, forSearch)) {
+            if (duration > 0L) startSwipeKeyboard(opening = true)
+            if (swipeKeyboard == null) showKeyboard()
+        }
+        animateProgress(1f, duration, Motion.OUT) { finishSwipeKeyboard(open = true) }
         // The sheet never changes state here, so the callback that normally
         // announces an open never fires.
         openStateChanged(true)
@@ -1765,8 +1802,10 @@ class DrawerController(
             settle ?: Motion.OUT
         ) {
             isClosing = false
-            parkSheet()
+            // Release the drawer's input connection before GONE clears
+            // focus, even if Android declined control of the IME.
             resetSearch()
+            parkSheet()
         }
     }
 
@@ -1806,6 +1845,7 @@ class DrawerController(
     // settle on the next open, and a pull can place it anywhere instantly)
     // and leaves the screen by going GONE.
     private fun parkSheet() {
+        finishSwipeKeyboard(open = false)
         val sheet = binding.drawerSheet
         sheet.animate().cancel()
         progressAnimator?.cancel()
@@ -1851,7 +1891,7 @@ class DrawerController(
             (state == BottomSheetBehavior.STATE_DRAGGING || state == BottomSheetBehavior.STATE_SETTLING)
     }
 
-    private fun revealInPlace(prefs: LauncherPrefs, onSettled: (() -> Unit)? = null) {
+    private fun revealInPlace(prefs: LauncherPrefs) {
         val sheet = binding.drawerSheet
         sheet.animate().cancel()
         ensureParkedExpanded()
@@ -1876,7 +1916,7 @@ class DrawerController(
         // The sheet fades in whole, so only the desktop and scrim follow.
         animateProgress(
             1f, duration, Motion.OUT,
-            translate = false, content = false, end = onSettled
+            translate = false, content = false
         )
         // The sheet never changes state here, so the callback that normally
         // announces an open never fires.
@@ -1958,7 +1998,7 @@ class DrawerController(
         val shown = (imm.isActive(field) || lastTry) && imm.showSoftInput(field, 0)
         if (!shown && !lastTry) {
             field.postDelayed(keyboardRetry, KEYBOARD_RETRY_MS)
-        } else if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !imeVisible) {
             keyboardChecksLeft = KEYBOARD_CHECKS
             field.postDelayed(keyboardCheck, KEYBOARD_CHECK_MS)
         }
@@ -2004,7 +2044,16 @@ class DrawerController(
     private fun keyboardStillWanted(field: View, asking: Boolean = false): Boolean =
         isVisible && field.hasFocus() && field.hasWindowFocus() && (asking || keyboardChecksLeft > 0)
 
+    private fun finishSwipeKeyboard(open: Boolean) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+        val animation = swipeKeyboard ?: return
+        swipeKeyboard = null
+        val show = open && binding.drawerSearch.hasFocus()
+        if (!animation.finish(show) && show) showKeyboard()
+    }
+
     private fun cancelKeyboardRequest() {
+        finishSwipeKeyboard(open = false)
         keyboardTriesLeft = 0
         keyboardFocusDeadline = 0L
         binding.drawerSearch.removeCallbacks(keyboardRetry)

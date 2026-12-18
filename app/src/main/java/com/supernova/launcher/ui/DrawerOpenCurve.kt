@@ -58,6 +58,10 @@ object DrawerOpenCurve {
     fun contentAlpha(progress: Float): Float =
         ((progress - CONTENT_FADE_START) / (CONTENT_FADE_END - CONTENT_FADE_START)).coerceIn(0f, 1f)
 
+    // The keyboard travels its full height over the top half of the screen,
+    // on the same curve whether the drawer is opening or closing.
+    fun keyboardProgress(progress: Float): Float = (2f * progress - 1f).coerceIn(0f, 1f)
+
     // Dim the wallpaper only during the transition. Once the apps are in,
     // the drawer surface alone sets the opacity, just as in Settings.
     // A search window keeps its own dimming while the drawer closes.

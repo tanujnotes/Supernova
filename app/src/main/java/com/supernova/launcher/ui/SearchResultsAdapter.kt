@@ -1,7 +1,9 @@
 package com.supernova.launcher.ui
 
 import android.content.res.ColorStateList
+import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.text.SpannableString
 import android.text.Spanned
@@ -11,6 +13,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.annotation.StringRes
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.graphics.ColorUtils
 import androidx.core.widget.ImageViewCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.supernova.launcher.R
@@ -26,6 +29,7 @@ import com.supernova.launcher.databinding.ItemSearchRowBinding
 import com.supernova.launcher.databinding.ItemSearchTopHitBinding
 import com.supernova.launcher.search.SearchChip
 import com.supernova.launcher.search.SearchResult
+import com.supernova.launcher.ui.theme.Contrast
 import kotlin.math.roundToInt
 
 // The search window's list. Empty query: suggested-shortcut
@@ -382,18 +386,21 @@ class SearchResultsAdapter(
         // long-press, out from under the finger.
         private var pillsKey: List<Any>? = null
 
-        // The colour the card's ripple was made in: a re-bind with the same
-        // colour keeps a ripple under way.
-        private var rippleColor: Int? = null
+        private val plate = binding.root.background.mutate() as GradientDrawable
+        private var appliedText: Int? = null
+        private var pillColor = 0
 
         fun bind(hit: TopHit) {
             val context = binding.root.context
-            val plate = binding.root.background as? android.graphics.drawable.GradientDrawable
-            // The whole card ripples, to its own corners: on the inner row
-            // the ripple stopped short of the card's padding and the pills.
-            if (rippleColor != cardTextColor) {
-                rippleColor = cardTextColor
-                binding.root.foreground = PressScale.ripple(cardTextColor, plate?.cornerRadius ?: 0f)
+            if (appliedText != cardTextColor) {
+                appliedText = cardTextColor
+                // Follow the resolved card text so custom themes invert the fills too.
+                pillColor = Contrast.readableOn(cardTextColor, Color.BLACK, Color.WHITE)
+                val line = ColorUtils.setAlphaComponent(cardTextColor, TOP_HIT_LINE_ALPHA)
+                plate.setColor(ColorUtils.setAlphaComponent(pillColor, TOP_HIT_FILL_ALPHA))
+                plate.setStroke(binding.topHitDivider.layoutParams.height, line)
+                binding.topHitDivider.setBackgroundColor(line)
+                binding.root.foreground = PressScale.ripple(cardTextColor, plate.cornerRadius)
             }
             tileLook?.let { look ->
                 binding.topHitIcon.layoutParams = binding.topHitIcon.layoutParams.apply {
@@ -420,7 +427,6 @@ class SearchResultsAdapter(
                 true
             }
             IconActions.attach(binding.root) { callbacks.appActions(hit.app) }
-            binding.topHitDivider.setBackgroundColor((0x33 shl 24) or (cardTextColor and 0xFFFFFF))
             val flow = binding.topHitShortcuts
             val key = hit.shortcuts.map { listOf(it.userSerial, it.packageName, it.shortcutId, it.label) } +
                 cardTextColor
@@ -435,7 +441,7 @@ class SearchResultsAdapter(
                         ) { view ->
                             callbacks.onShortcut(view, shortcut)
                         }.apply {
-                            backgroundTintList = ColorStateList.valueOf(TOP_HIT_PILL_COLOR)
+                            backgroundTintList = ColorStateList.valueOf(pillColor)
                         }
                     )
                 }
@@ -868,7 +874,8 @@ class SearchResultsAdapter(
         const val TYPE_APP_TABS = 12
         // The calculator's expression, a step back from its result.
         const val CALC_EXPRESSION_ALPHA = 0xB3
-        const val TOP_HIT_PILL_COLOR = android.graphics.Color.BLACK
+        private const val TOP_HIT_LINE_ALPHA = 0x33
+        private const val TOP_HIT_FILL_ALPHA = 0x4D
         private const val APP_NAME_ALPHA = 0xB3
     }
 }

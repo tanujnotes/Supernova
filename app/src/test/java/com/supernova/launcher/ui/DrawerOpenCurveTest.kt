@@ -12,6 +12,17 @@ class DrawerOpenCurveTest {
     private val steps = (0..100).map { it / 100f }
 
     @Test
+    fun keyboardTracksTheUpperHalfInBothDirections() {
+        val positions = listOf(
+            -0.1f to 0f, 0f to 0f, 0.49f to 0f, 0.5f to 0f,
+            0.625f to 0.25f, 0.75f to 0.5f, 0.875f to 0.75f, 1f to 1f, 1.1f to 1f
+        )
+        for ((drawer, keyboard) in positions + positions.asReversed()) {
+            assertEquals(keyboard, DrawerOpenCurve.keyboardProgress(drawer), 0f)
+        }
+    }
+
+    @Test
     fun restStatesAreClean() {
         assertEquals(1f, DrawerOpenCurve.homeAlpha(0f), 0f)
         assertEquals(0f, DrawerOpenCurve.homeAlpha(1f), 0f)
