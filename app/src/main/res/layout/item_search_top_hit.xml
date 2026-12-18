@@ -13,7 +13,7 @@
     android:background="@drawable/bg_search_top_hit"
     android:orientation="vertical"
     android:paddingHorizontal="@dimen/space_md"
-    android:paddingTop="@dimen/space_ms"
+    android:paddingTop="@dimen/space_md"
     android:paddingBottom="@dimen/space_ms">
 
     <LinearLayout

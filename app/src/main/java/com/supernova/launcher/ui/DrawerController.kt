@@ -904,12 +904,13 @@ class DrawerController(
         // fit couldn't be dragged otherwise (#284, #594). A field at the
         // bottom already sits the sheet above it.
         val resultsInset = if (rowBelowList) listInset else maxOf(listInset, keyboardHeight)
-        binding.drawerSearchResults.setPadding(0, listTopInset, 0, context.dp(18) + resultsInset)
+        val listTop = topPad + listTopInset
+        binding.drawerSearchResults.setPadding(0, listTop, 0, context.dp(18) + resultsInset)
         // clipToPadding is false, so the list scrolls under the navigation bar
         // and comes to rest above it.
         binding.drawerRecycler.setPadding(
             sidePad,
-            topPad + listTopInset,
+            listTop,
             sidePad,
             context.dp(18) + listInset + bottomPad
         )
@@ -917,7 +918,7 @@ class DrawerController(
         // list comes to rest, and cuts them to fit there (syncPages). The
         // sides pad each page instead (PageHolder), so a page effect still
         // runs edge to edge.
-        binding.drawerPager.setPadding(0, topPad + listTopInset, 0, context.dp(18) + listInset + bottomPad)
+        binding.drawerPager.setPadding(0, listTop, 0, context.dp(18) + listInset + bottomPad)
         // Rows fade out towards both ends of the list. The bottom fade takes
         // in the navigation bar the list scrolls under, so a row is all but
         // gone by the time it is behind the buttons.
@@ -2481,7 +2482,7 @@ class DrawerController(
     private fun frequentRowSizes(prefs: LauncherPrefs, columns: Int): Pair<Int, Float> {
         val tileLook = if (currentStyle == DrawerStyle.VERTICAL_GRID) adapter.tileLook(context) else null
         if (tileLook != null) {
-            return (tileLook.iconPx * tileLook.fit.iconScale).roundToInt().coerceAtLeast(1) to tileLook.fit.labelScale
+            return tileLook.drawnIconPx to tileLook.fit.labelScale
         }
         val baseDp = if (currentStyle == DrawerStyle.VERTICAL_LIST) ROW_ICON_DP else TILE_ICON_DP
         val iconSizePx = (context.dp(baseDp) * drawnIconScale(prefs)).toInt()
@@ -3034,9 +3035,11 @@ class DrawerController(
     // For search's app tiles, which line up with the drawer's grid.
     fun columns(): Int = columnCount(viewModel.state.value.prefs)
 
-    // And sit in rows as close as its own (the vertical grid with Rows set).
-    fun tileLook(): AppDrawerAdapter.TileLook? =
-        if (currentStyle == DrawerStyle.VERTICAL_GRID) adapter.tileLook(context) else null
+    fun tileLook(): AppDrawerAdapter.TileLook = when (currentStyle) {
+        DrawerStyle.VERTICAL_GRID -> adapter.tileLook(context)
+        DrawerStyle.PAGED_GRID -> adapter.tileLook(context, pageTileHeightPx, pageTileContentPx, pageTileCompactPx)
+        DrawerStyle.VERTICAL_LIST -> adapter.tileLook(context, row = 0, baseDp = ROW_ICON_DP)
+    }
 
     // The drawer's own icon size, or the desktop's when it follows that.
     // This is the size asked for: the grid is laid out against it, so a

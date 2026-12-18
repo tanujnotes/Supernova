@@ -1116,11 +1116,10 @@ class SettingsPreviewView @JvmOverloads constructor(
     private fun searchMarks(prefs: LauncherPrefs, resolved: com.supernova.launcher.ui.theme.ResolvedSurface): View? {
         if (com.supernova.launcher.search.SearchChip.decode(prefs.searchChips).isEmpty()) return null
         val marks = com.supernova.launcher.ui.FrequentAppsRowView(context)
-        marks.bind(
+        marks.bindProviders(
             com.supernova.launcher.ui.SearchMarks.entries(
                 context, prefs, com.supernova.launcher.data.IconRenderer(context), resolved.accent
-            ) {},
-            com.supernova.launcher.ui.SearchMarks.MARK_DP
+            ) {}
         )
         return marks
     }

@@ -3,6 +3,8 @@
      sizes and their paddings and margins from here rather than inline
      numbers, so sibling screens agree. -->
 <resources>
+    <dimen name="search_result_icon">40dp</dimen>
+
     <!-- Text: six steps. -->
     <dimen name="text_caption">12sp</dimen>
     <dimen name="text_secondary">14sp</dimen>

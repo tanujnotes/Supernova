@@ -6,6 +6,7 @@ import android.util.AttributeSet
 import android.view.View
 import android.widget.ImageView
 import android.widget.LinearLayout
+import androidx.core.view.isNotEmpty
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LaunchableApp
 
@@ -45,11 +46,51 @@ class FrequentAppsRowView @JvmOverloads constructor(
         onTap: (View, LaunchableApp) -> Unit
     ) = bind(apps.map { app -> Entry(app.label, iconFor(app)) { view -> onTap(view, app) } })
 
-    // iconSizeDp lets the "Search with" marks sit smaller than app icons, so a
-    // row of providers never reads as a row of apps.
-    fun bind(entries: List<Entry>, iconSizeDp: Int = APP_ICON_DP) {
+    private var providerAlignment: SearchGridAlignment? = null
+
+    internal fun bindProviders(entries: List<Entry>, alignment: SearchGridAlignment? = null) {
+        providerAlignment = alignment
+        bindIcons(entries, resources.getDimensionPixelSize(R.dimen.search_result_icon))
+    }
+
+    // Spread the smaller marks between the grid edges. Give up horizontal
+    // padding before shrinking the marks in a narrow window.
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val alignment = providerAlignment
+        if (alignment != null && isNotEmpty()) {
+            val width = MeasureSpec.getSize(widthMeasureSpec)
+            val first = getChildAt(0)
+            val inset = alignment.inset(this, width)
+            val mark = first.layoutParams.height - 2 * first.paddingTop
+            val inner = width - 2 * inset
+            val gap = (inner - mark * childCount) / (childCount - 1).coerceAtLeast(1)
+            val pad = minOf(first.paddingTop, inset, (gap / 2).coerceAtLeast(0))
+            val size = minOf(mark + 2 * pad, width / childCount)
+            val margin = (inset - pad).coerceAtMost((width - size * childCount) / 2)
+            setPadding(margin, paddingTop, margin, paddingBottom)
+            val free = width - margin * 2 - size * childCount
+            val gaps = (childCount - 1).coerceAtLeast(1)
+            for (index in 0 until childCount) {
+                val child = getChildAt(index)
+                val params = child.layoutParams as LayoutParams
+                params.weight = 0f
+                params.width = size
+                val spacing = if (index == 0) 0 else free * index / gaps - free * (index - 1) / gaps
+                params.leftMargin = if (layoutDirection == LAYOUT_DIRECTION_RTL) 0 else spacing
+                params.rightMargin = if (layoutDirection == LAYOUT_DIRECTION_RTL) spacing else 0
+                child.setPadding(pad, child.paddingTop, pad, child.paddingBottom)
+            }
+        }
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+    }
+
+    fun bind(entries: List<Entry>) {
+        providerAlignment = null
+        bindIcons(entries, dp(APP_ICON_DP))
+    }
+
+    private fun bindIcons(entries: List<Entry>, iconSize: Int) {
         removeAllViews()
-        val iconSize = dp(iconSizeDp)
         val cellPadding = dp(8)
         entries.take(MAX_ITEMS).forEach { entry ->
             val cell = ImageView(context).apply {

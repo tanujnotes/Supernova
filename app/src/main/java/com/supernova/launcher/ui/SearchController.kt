@@ -12,6 +12,7 @@ import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import androidx.core.widget.ImageViewCompat
 import androidx.core.widget.doAfterTextChanged
 import com.supernova.launcher.R
@@ -75,9 +76,7 @@ class SearchController(
     // The drawer's column count, which the app tiles share so they line up
     // with the drawer's grid in either orientation.
     private val drawerColumns: (() -> Int)? = null,
-    // The drawer's grid tile with Rows set (its row height, icon box and
-    // fit), which the app tiles copy so their rows sit as close as the
-    // drawer's; null keeps the tiles at their own height.
+    // Match the drawer's icon size and row fit, including automatic rows.
     private val drawerTiles: (() -> AppDrawerAdapter.TileLook?)? = null,
     // The overlay has opened, full screen or as the inset window.
     private val onShown: (fullScreen: Boolean) -> Unit = {},
@@ -173,7 +172,18 @@ class SearchController(
         surface.adapter.showNoMatches = false
         drawerSurface = surface
         return object : DrawerSearch {
-            override fun query(text: String) = onQueryChanged(surface, text)
+            override fun query(text: String) {
+                // The drawer hides its recent apps immediately after the first
+                // query. Keep their icon position through subsequent keystrokes.
+                val row = binding.drawerFrequentRow
+                if (text.isBlank()) {
+                    surface.adapter.drawerIconTop = null
+                } else if (row.isVisible && row.isLaidOut) {
+                    val cell = row.getChildAt(0)
+                    surface.adapter.drawerIconTop = cell?.let { row.top + it.top + it.paddingTop }
+                }
+                onQueryChanged(surface, text)
+            }
 
             override fun submit() = onSearchAction(surface)
         }
@@ -310,7 +320,7 @@ class SearchController(
                 .setInterpolator(Motion.OUT)
                 .withEndAction { if (!isOpen) ui.root.visibility = View.GONE }
                 .start()
-            if (backdrop.visibility == View.VISIBLE) {
+            if (backdrop.isVisible) {
                 backdrop.animate().alpha(0f).setDuration(duration).setInterpolator(Motion.OUT)
                     .withEndAction { if (!isOpen) backdrop.visibility = View.GONE }
                     .start()

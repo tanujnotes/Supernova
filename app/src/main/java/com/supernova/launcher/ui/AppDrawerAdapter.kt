@@ -183,18 +183,24 @@ class AppDrawerAdapter(
         iconPx
     )
 
-    // A grid tile as the drawer draws it, for the search window's tiles,
-    // which line up with the drawer's grid: the row, the icon box the
-    // column leaves it and the fit. Null before the drawer has measured a
-    // tile, or while its rows are the tiles' own height.
-    class TileLook(val rowPx: Int, val iconPx: Int, val fit: DrawerTileFit)
+    // Search uses the same scaled icon box even when rows have automatic height.
+    class TileLook(val rowPx: Int, val iconPx: Int, val fit: DrawerTileFit) {
+        val drawnIconPx = (iconPx * fit.iconScale).roundToInt().coerceAtLeast(1)
+    }
 
-    fun tileLook(context: android.content.Context): TileLook? {
-        if (tileHeightPx <= 0 || tileContentPx <= 0) return null
+    fun tileLook(
+        context: android.content.Context,
+        row: Int = tileHeightPx,
+        content: Int = tileContentPx,
+        compact: Int = tileCompactPx,
+        baseDp: Int = TILE_ICON_DP
+    ): TileLook {
         val density = context.resources.displayMetrics.density
-        val side = (TILE_PADDING_H_DP * density).toInt()
-        val box = iconBoxPx((TILE_ICON_DP * density).roundToInt(), side, side, keepInsideTile = true)
-        return TileLook(tileHeightPx, box, tileFit(density, box))
+        val side = (TILE_PADDING_H_DP * density).roundToInt()
+        val box = iconBoxPx((baseDp * density).roundToInt(), side, side, keepInsideTile = true)
+        val height = if (content > 0) row else 0
+        val fit = DrawerTileFit.of(height, context.dp(TILE_PADDING_V_DP), content, compact, box)
+        return TileLook(height, box, fit)
     }
 
     // A grid's spare tiles: RecyclerView keeps five of a kind by default, and
@@ -778,11 +784,10 @@ class AppDrawerAdapter(
         private val view: FrequentAppsRowView
     ) : RecyclerView.ViewHolder(view) {
         fun bind() {
-            view.bind(
+            view.bindProviders(
                 SearchMarks.entries(view.context, labelPrefs, renderer(view.context), accent(view.context)) { chip ->
                     onChip(chip, query)
-                },
-                SearchMarks.MARK_DP
+                }
             )
         }
     }
