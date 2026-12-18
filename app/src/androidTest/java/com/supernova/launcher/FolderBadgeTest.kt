@@ -4,6 +4,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Rect
 import android.graphics.drawable.ColorDrawable
+import android.view.ContextThemeWrapper
 import android.view.View
 import android.view.View.MeasureSpec
 import androidx.core.graphics.createBitmap
@@ -25,7 +26,8 @@ import org.junit.runner.RunWith
 class FolderBadgeTest {
     @Test
     fun cornerCountsReachAboveBothTheGridAndTheNextRow() = InstrumentationRegistry.getInstrumentation().runOnMainSync {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val target = InstrumentationRegistry.getInstrumentation().targetContext
+        val context = ContextThemeWrapper(target, R.style.Theme_Supernova)
         val density = context.resources.displayMetrics.density
         val popup = FolderParts(context).takeCard()
         val grid = popup.folderGrid
