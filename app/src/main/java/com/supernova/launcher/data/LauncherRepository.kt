@@ -1126,22 +1126,16 @@ class LauncherRepository(private val context: Context) {
         ShortcutPins.repin(context, model.items)
     }
 
-    // The fresh-install layout (see DefaultLayoutBuilder), written only into a
-    // model that holds nothing at all: an upgrade from an older version, a
-    // restored backup, or anything the user has already placed keeps its own
-    // layout untouched. Being once-per-install is the caller's business -
-    // LauncherPreferences.claimDefaultLayoutSeed.
+    // Both checks run under the layout lock, after the apps for the new
+    // grid have been resolved. A home edit or import may have landed since.
+    private val defaultLayout = DefaultLayoutSeed()
+
     suspend fun seedDefaultLayout(items: List<LauncherItem>) {
-        if (items.isEmpty()) return
-        mutate { current -> if (current.items.isEmpty()) current.copy(items = items) else current }
+        mutate { current -> defaultLayout.plant(current, items) }
     }
 
-    // The first run's grid step: the planted layout again, built for the
-    // grid just picked. Only ever over the layout the wizard planted, which
-    // nobody can have touched under it.
     suspend fun replantDefaultLayout(items: List<LauncherItem>) {
-        if (items.isEmpty()) return
-        mutate { current -> current.copy(items = items) }
+        mutate { current -> defaultLayout.replant(current, items) }
     }
 
     // Settings > Reset to default. The auto-backup snapshot goes first so the
