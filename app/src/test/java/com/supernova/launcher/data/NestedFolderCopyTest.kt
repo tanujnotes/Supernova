@@ -136,6 +136,8 @@ class NestedFolderCopyTest {
         assertEquals(setOf("0/p.a/c.a", "0/p.z/c.z", TabFolders.keyOf(m.id)), o.members)
         assertEquals(setOf("0/p.b/c.b", TabFolders.keyOf(d.id)), m.members)
         assertEquals(setOf("0/p.c/c.c"), d.members)
+        assertEquals(listOf("0/p.a/c.a", TabFolders.keyOf(m.id), "0/p.z/c.z"), o.memberOrder)
+        assertEquals(listOf("0/p.b/c.b", TabFolders.keyOf(d.id)), m.memberOrder)
         assertEquals("photo", m.iconBase64)
         assertNull(o.iconBase64)
         assertEquals(0, moved.move.leftBehind)
@@ -148,6 +150,7 @@ class NestedFolderCopyTest {
             listOf(DrawerGroupType.TAB, DrawerGroupType.FOLDER, DrawerGroupType.FOLDER), moved.groups.map { it.type }
         )
         val folders = moved.groups.drop(1)
+        assertTrue(moved.groups.first().memberOrder.isEmpty())
         assertEquals(listOf("Folder M"), TabFolders.inTab(moved.groups.first(), folders).map { it.name })
     }
 

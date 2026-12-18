@@ -59,11 +59,12 @@ class FolderToDrawerTest {
 
     @Test
     fun aDrawerFolderInATabKeepsItsAppsAndIcon() {
-        val members = listOf(app("a", 0), shortcut("s", 1), app("w", 2, serial = 10L))
+        val members = listOf(app("a", 2), shortcut("s", 1), app("w", 0, serial = 10L))
         val groups = groups(listOf(tab), members, DrawerTarget.InTab("Fun"))
         val added = groups.single { it.id == "#0" }
         assertEquals("Games", added.name)
         assertEquals(setOf("0/p.a/c.a", "10/p.w/c.w"), added.members)
+        assertEquals(listOf("10/p.w/c.w", "0/p.a/c.a"), added.memberOrder)
         assertEquals(DrawerGroupType.FOLDER, added.type)
         assertEquals(false, added.keepInMain)
         assertEquals("pack", added.iconPack)

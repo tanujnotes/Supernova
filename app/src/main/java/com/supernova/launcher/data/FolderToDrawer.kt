@@ -10,8 +10,10 @@ package com.supernova.launcher.data
 object FolderToDrawer {
     // The items a drawer group can hold as apps: launchable apps, keyed as
     // the drawer keys them ("serial/package/class").
-    fun movable(items: List<LauncherItem>): List<LauncherItem> =
-        items.filter { it.itemType == ItemType.APP && it.packageName != null && it.className != null }
+    private fun isMovable(item: LauncherItem): Boolean =
+        item.itemType == ItemType.APP && item.packageName != null && item.className != null
+
+    fun movable(items: List<LauncherItem>): List<LauncherItem> = items.filter(::isMovable)
 
     fun memberKey(item: LauncherItem): String = "${item.userSerial}/${item.packageName}/${item.className}"
 
@@ -58,13 +60,19 @@ object FolderToDrawer {
             type: DrawerGroupType,
             path: Set<String> = setOf(folder.id)
         ): List<DrawerGroup> {
-            val members = NestedFolders.members(items, folder.id).sortedBy { it.rank }
-            val inside = members.filter { it.itemType == ItemType.FOLDER && it.id !in path }
-                .map { of(it, DrawerGroupType.FOLDER, path + it.id) }
-                .filter { it.isNotEmpty() }
-            val keys = movable(members).mapTo(linkedSetOf(), ::memberKey)
-            inside.mapTo(keys) { TabFolders.keyOf(it.first().id) }
-            return if (keys.isEmpty()) emptyList() else listOf(group(folder, type, keys)) + inside.flatten()
+            val keys = linkedSetOf<String>()
+            val inside = mutableListOf<DrawerGroup>()
+            for (item in NestedFolders.members(items, folder.id).sortedBy { it.rank }) {
+                if (isMovable(item)) {
+                    keys.add(memberKey(item))
+                } else if (item.itemType == ItemType.FOLDER && item.id !in path) {
+                    val nested = of(item, DrawerGroupType.FOLDER, path + item.id)
+                    if (nested.isEmpty()) continue
+                    keys.add(TabFolders.keyOf(nested.first().id))
+                    inside.addAll(nested)
+                }
+            }
+            return if (keys.isEmpty()) emptyList() else listOf(group(folder, type, keys)) + inside
         }
 
         private fun group(folder: LauncherItem, type: DrawerGroupType, keys: Set<String>): DrawerGroup {
@@ -73,6 +81,7 @@ object FolderToDrawer {
             return DrawerGroup(
                 name = groupName(folder.label, unnamed),
                 members = keys,
+                memberOrder = if (asFolder) keys.toList() else emptyList(),
                 type = type,
                 // As New tab and New folder start: the apps leave the main list.
                 keepInMain = false,
