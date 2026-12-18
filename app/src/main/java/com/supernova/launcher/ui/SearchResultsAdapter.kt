@@ -72,6 +72,7 @@ class SearchResultsAdapter(
     ) {
         // An app's menu rows a screen reader also gets as actions on it.
         var appActions: (LaunchableApp) -> List<IconAction> = { emptyList() }
+        var onContactLongPress: (View, SearchResult.Contact) -> Unit = { _, _ -> }
     }
 
     // The best match, shown as a card with the app's own shortcuts.
@@ -637,6 +638,10 @@ class SearchResultsAdapter(
             binding.resultLabel.text = contact.name
             binding.root.contentDescription = contact.name
             binding.root.setOnClickListener { callbacks.onContact(contact) }
+            binding.root.setOnLongClickListener {
+                callbacks.onContactLongPress(it, contact)
+                true
+            }
             // Card view (D4): call/message actions when a number is known.
             contact.phoneNumber?.let { number ->
                 addActionButton(R.drawable.ic_action_phone, R.string.contact_call) {

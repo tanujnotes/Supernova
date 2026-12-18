@@ -4,7 +4,6 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
 import android.content.res.ColorStateList
-import android.provider.ContactsContract
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
@@ -31,6 +30,7 @@ import com.supernova.launcher.search.ShortcutSearchProvider
 import com.supernova.launcher.search.WebProvider
 import com.supernova.launcher.search.SearchChip
 import com.supernova.launcher.search.WebSearchProvider
+import com.supernova.launcher.search.viewIntent
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
 import kotlinx.coroutines.CoroutineScope
@@ -44,6 +44,10 @@ internal fun LauncherPrefs.visibleRecentQueries(queries: List<String>): List<Str
     !searchHistory -> emptyList()
     searchWindowMode == SearchWindowMode.WINDOW -> queries.take(WINDOW_HISTORY_LIMIT)
     else -> queries
+}
+
+private fun View.openContact(contact: SearchResult.Contact) {
+    runLogged("open contact") { context.startActivity(contact.viewIntent()) }
 }
 
 // Owns the global search overlay: ViewStub-lazy inflation, the orchestrator
@@ -93,6 +97,9 @@ class SearchController(
 
     // An app's menu rows a screen reader also gets as actions on it.
     var appActions: (LaunchableApp) -> List<IconAction> = { emptyList() }
+
+    // A contact long-press offers Add to Home and a drag to a chosen cell.
+    var onContactLongPress: (View, SearchResult.Contact) -> Unit = { _, _ -> }
 
     private var overlay: ViewSearchOverlayBinding? = null
     private var overlaySurface: Surface? = null
@@ -574,7 +581,7 @@ class SearchController(
                 surface.afterLaunch()
             }
             is SearchResult.Contact -> {
-                openContact(first)
+                binding.root.openContact(first)
                 surface.dismiss()
             }
             else -> {
@@ -594,7 +601,7 @@ class SearchController(
             surface.afterLaunch()
         },
         onContact = { contact ->
-            openContact(contact)
+            binding.root.openContact(contact)
             surface.dismiss()
         },
         onContactCall = { number ->
@@ -638,7 +645,10 @@ class SearchController(
         onRecent = ::runRecentQuery,
         onRemoveRecent = ::removeRecentQuery,
         onClearRecents = ::clearRecentQueries
-    ).also { it.appActions = { app -> appActions(app) } }
+    ).also {
+        it.appActions = { app -> appActions(app) }
+        it.onContactLongPress = { view, contact -> onContactLongPress(view, contact) }
+    }
 
     // The empty search window: recent searches, suggested shortcuts, the
     // recently opened apps, then - under a hairline - the drawer's folders
@@ -689,13 +699,6 @@ class SearchController(
         surface.adapter.submitZeroState(
             prefs, shortcuts, frequent, allApps, folders, queries, tab
         )
-    }
-
-    private fun openContact(contact: SearchResult.Contact) {
-        val uri = ContactsContract.Contacts.getLookupUri(contact.contactId, contact.lookupKey)
-        runLogged("open contact") {
-            binding.root.context.startActivity(Intent(Intent.ACTION_VIEW, uri))
-        }
     }
 
     private fun copyToClipboard(value: String) {
