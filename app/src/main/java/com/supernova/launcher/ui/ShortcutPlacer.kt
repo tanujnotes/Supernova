@@ -15,9 +15,10 @@ import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.gesture.ActionShortcut
 import com.supernova.launcher.gesture.GestureAction
 import com.supernova.launcher.runLogged
+import com.supernova.launcher.search.viewIntent
 import com.supernova.launcher.ui.settings.EnumLabels
 
-// A shortcut picked from the add sheet, placed as an icon: one an app makes
+// A shortcut picked from search or the add sheet, placed as an icon: one an app makes
 // on its own shortcut screen, a launcher action, or any exported activity of
 // an app. A tapped row's icon goes on the first free cell of the page in
 // view, a dragged row's on the cell it was dropped on. A field of the
@@ -66,6 +67,13 @@ class ShortcutPlacer(
                         viewModel().pendingShortcutCell = null
                         Toast.makeText(activity, R.string.launch_failed, Toast.LENGTH_SHORT).show()
                     }
+            }
+            is ShortcutTarget.Contact -> {
+                val contact = target.contact
+                addIntentItem(
+                    contact.viewIntent().toUri(Intent.URI_INTENT_SCHEME),
+                    contact.name, contact.photo?.let { GalleryIconCodec.encode(it) }, cell
+                )
             }
             is ShortcutTarget.Action -> pickAction(target.action, cell)
             ShortcutTarget.Activities -> showActivitiesPicker(cell)

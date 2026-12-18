@@ -1940,6 +1940,7 @@ class LauncherActivity :
             privateSpaceIcon = ::privateSpaceSearchIcon
         )
         search.appActions = { drawerAppActions(it) }
+        search.onContactLongPress = ::longPressContact
         // The drawer search is the search window: the drawer's field feeds
         // the same results (top hit, bold tiles, "Search with") and completes
         // inline. An app or shortcut launched from there behaves like any
@@ -4149,6 +4150,21 @@ class LauncherActivity :
         drawer.hideKeyboardIfShowing()
         drag.arm(view, shortcut, draggable = !viewModel.isPrivateSerial(shortcut.userSerial)) {
             showShortcutItemMenu(view, shortcut)
+        }
+    }
+
+    private fun longPressContact(view: View, contact: com.supernova.launcher.search.SearchResult.Contact) {
+        if (com.supernova.launcher.ui.DesktopLock.refused(this, viewModel)) return
+        drawer.hideKeyboardIfShowing()
+        val target = com.supernova.launcher.ui.ShortcutTarget.Contact(contact)
+        drag.arm(view, DragPayload.NewShortcut(target)) {
+            val menu = newItemPopup()
+            menu.addRow(getString(R.string.add_to_home), R.drawable.ic_menu_add) {
+                shortcutPlacer.pick(target)
+                closeItemSources()
+            }
+            menu.show(view, menuTouchX)
+            menu
         }
     }
 

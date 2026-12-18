@@ -2,6 +2,7 @@ package com.supernova.launcher.search
 
 import android.Manifest
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -17,6 +18,11 @@ import android.provider.ContactsContract
 import androidx.core.graphics.drawable.RoundedBitmapDrawableFactory
 import com.supernova.launcher.runLogged
 import kotlin.math.min
+
+// A home shortcut opens the same card as a tap in search. The lookup key
+// lets Contacts find it even if the numeric id changes after a sync.
+internal fun SearchResult.Contact.viewIntent(): Intent =
+    Intent(Intent.ACTION_VIEW, ContactsContract.Contacts.getLookupUri(contactId, lookupKey))
 
 // Contact results for the async tier, via the contacts provider's own filter
 // matching (name, nickname, organization). Runs only with READ_CONTACTS
