@@ -146,7 +146,7 @@
                  wants a full-radius background with no floating label or
                  underline, and the controller paints it from the resolved
                  DRAWER surface. -->
-            <LinearLayout
+            <com.supernova.launcher.ui.DrawerSearchField
                 android:id="@+id/drawerSearchField"
                 android:layout_width="0dp"
                 android:layout_height="56dp"
@@ -200,7 +200,7 @@
                         android:singleLine="true"
                         android:textSize="@dimen/text_body" />
                 </FrameLayout>
-            </LinearLayout>
+            </com.supernova.launcher.ui.DrawerSearchField>
         </LinearLayout>
 
         <!-- No press ripple on a tab: the indicator (underline or bubble)
