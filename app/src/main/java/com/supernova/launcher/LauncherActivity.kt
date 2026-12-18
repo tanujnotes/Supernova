@@ -554,8 +554,7 @@ class LauncherActivity :
     // and pads its own chrome out of the bars; this is the single source those
     // paddings read, so a bar appearing or hiding re-lays everything out.
     private var systemInsets: Insets = Insets.NONE
-    // The screen's own bottom corners, which a dock drawn behind the
-    // navigation bar takes for its own (ScreenCorners).
+    // The drawer follows the top corners and the dock the bottom ones.
     private var screenCorners = com.supernova.launcher.ui.ScreenCorners.NONE
     // Overlay auto-close: hidden after a launch until home is re-entered.
     private var dockAutoClosed = false
@@ -2858,7 +2857,7 @@ class LauncherActivity :
         binding.scrimBottom.updateLayoutParams { height = dp(96) + systemInsets.bottom }
         binding.statusBarBand.updateLayoutParams { height = systemInsets.top }
         binding.navBarBand.updateLayoutParams { height = systemInsets.bottom }
-        if (::drawer.isInitialized) drawer.setSystemInsets(systemInsets)
+        if (::drawer.isInitialized) drawer.setSystemInsets(systemInsets, screenCorners)
         binding.dropTargetBar.updateLayoutParams<ViewGroup.MarginLayoutParams> {
             topMargin = systemInsets.top + dp(16)
         }
@@ -2934,7 +2933,7 @@ class LauncherActivity :
         val dockPadLeft = dp(prefs.dockPaddingH) + if (dockBehindNav) systemInsets.left else 0
         val dockPadRight = dp(prefs.dockPaddingH) + if (dockBehindNav) systemInsets.right else 0
         // Behind the navigation bar the dock's corners are the screen's own.
-        val screenCornered = dockBehindNav && screenCorners.known
+        val screenCornered = dockBehindNav && screenCorners.hasBottomCorners
         val padTop = dp(prefs.dockPaddingV) + bgPadV
         val cornerRoom = if (screenCornered) dockCornerRoomPx(prefs, padTop, dockPadLeft, dockPadRight) else 0
         binding.dockBar.setPadding(
