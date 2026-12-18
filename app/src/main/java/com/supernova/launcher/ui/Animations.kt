@@ -79,10 +79,8 @@ enum class LaunchAnimation {
     // The icon's color fills the screen from it as a circle, then the app
     // fades in (LaunchPrelude.circle).
     CIRCLE,
-    // The icon lifts toward the screen's center and fades, and the system
-    // scales the app up out of it (LaunchPrelude.liftIcon). One UI plays
-    // that as its own splash, whose centered icon takes over from the
-    // lifted one.
+    // The tapped icon lifts on launch and settles in place on Back.
+    // Supply its position when the system handles the return.
     ADAPTIVE_ICON,
     // The clip reveal from the icon (Marshmallow style).
     REVEAL,

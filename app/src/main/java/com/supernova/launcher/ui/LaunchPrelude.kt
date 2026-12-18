@@ -14,19 +14,20 @@ import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.view.View
 import android.view.ViewGroup
+import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.animation.DecelerateInterpolator
 import android.view.animation.LinearInterpolator
 import android.view.animation.PathInterpolator
+import androidx.core.view.OneShotPreDrawListener
+import androidx.core.view.doOnPreDraw
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-// The two launch animations that begin on the launcher's side, before the
-// app is started. Both draw
-// on the root's overlay, over the drawer and every other layer, and call
-// back when it's the app's turn. Rects are in the root's coordinates.
+// The launcher's part of Circle and Adaptive icon. Rects are in the root's
+// coordinates. Android owns the app window throughout the transition.
 class LaunchPrelude(private val root: ViewGroup) {
 
     private var animator: ValueAnimator? = null
@@ -38,6 +39,14 @@ class LaunchPrelude(private val root: ViewGroup) {
     private var hiddenIcon: View? = null
     private var hiddenIconAlpha = 1f
     private val clearLater = Runnable { clear() }
+    private var beforeReturn: OneShotPreDrawListener? = null
+    private var landing: IconLanding? = null
+    private val clearAtEnd = object : AnimatorListenerAdapter() {
+        override fun onAnimationEnd(animation: Animator) {
+            animator = null
+            clear()
+        }
+    }
 
     // A prelude is playing and hasn't finished with the screen: a second
     // launch waits it out rather than stacking another over it.
@@ -81,18 +90,14 @@ class LaunchPrelude(private val root: ViewGroup) {
         }
     }
 
-    // Adaptive icon: [snapshot], a picture of [icon], lifts off from
-    // [iconRect] toward the root's center while the icon itself hides, and
-    // [onHandOff] starts the app from the lifted picture's bounds once it has
-    // nearly faded (IconLift). [speed] scales the timeline, as the animation
-    // speed setting scales the launcher's own animations.
+    // Lift the tapped icon as the app starts. Its original stays hidden
+    // until the app covers home, or the animation ends for a floating app.
     fun liftIcon(
         icon: View,
         iconRect: RectF,
         snapshot: Bitmap,
         cellHeight: Float,
-        speed: Float,
-        onHandOff: (Rect) -> Unit
+        speed: Float
     ) {
         clear()
         val lift = IconLift(
@@ -105,7 +110,7 @@ class LaunchPrelude(private val root: ViewGroup) {
         hiddenIcon = icon
         hiddenIconAlpha = icon.alpha
         icon.alpha = 0f
-        launched = false
+        launched = true
         val bounds = Rect()
         fun place(ms: Float) {
             val scale = 1f + (lift.endScale - 1f) * EXAGGERATED_EASE.getInterpolation(lift.scaleProgress(ms))
@@ -126,33 +131,48 @@ class LaunchPrelude(private val root: ViewGroup) {
             interpolator = LinearInterpolator()
             addUpdateListener {
                 val ms = it.animatedFraction * IconLift.TOTAL_MS
-                place(ms)
-                if (!launched && lift.alpha(ms) < IconLift.HAND_OFF_ALPHA) {
-                    launched = true
-                    onHandOff(Rect(bounds))
-                }
+                if (drawable.alpha > 0) place(ms)
             }
-            addListener(object : AnimatorListenerAdapter() {
-                override fun onAnimationEnd(animation: Animator) {
-                    animator = null
-                    // The app has had the screen since the hand-off; the
-                    // icon comes back under it.
-                    clear()
-                }
-            })
-            start()
+            addListener(clearAtEnd)
         }
+        animator?.start()
+    }
+
+    // Wait for layout so the returning app can find its original icon.
+    fun settleIcon(speed: Float, measureTarget: () -> View?) {
+        clear()
+        beforeReturn = root.doOnPreDraw {
+            beforeReturn = null
+            val icon = measureTarget() ?: return@doOnPreDraw
+            val motion = IconLanding(icon)
+            landing = motion
+            animator = ValueAnimator.ofFloat(0f, 1f).apply {
+                duration = (IconLanding.SETTLE_MS * speed).toLong()
+                interpolator = LinearInterpolator()
+                addUpdateListener { motion.place(it.animatedFraction) }
+                addListener(clearAtEnd)
+            }
+            animator?.start()
+        }
+    }
+
+    // Restore hit targets before a new touch, even during the first frame.
+    fun finishReturn() {
+        if (beforeReturn != null || landing != null) clear()
     }
 
     // Pressing home (or anything else that pauses the launcher) before the
     // app has been asked for calls the launch off.
     fun cancelPending() {
+        finishReturn()
         if (!launched) animator?.cancel()
     }
 
     // Everything off the screen and the tapped icon back: once the app covers
     // the launcher, or when a launch failed.
     fun clear() {
+        beforeReturn?.removeListener()
+        beforeReturn = null
         root.removeCallbacks(clearLater)
         animator?.let {
             animator = null
@@ -161,6 +181,8 @@ class LaunchPrelude(private val root: ViewGroup) {
         }
         circle?.let { root.overlay.remove(it) }
         circle = null
+        landing?.place(1f)
+        landing = null
         floating?.let { root.overlay.remove(it) }
         floating = null
         hiddenIcon?.alpha = hiddenIconAlpha
@@ -220,11 +242,29 @@ class LaunchPrelude(private val root: ViewGroup) {
     }
 }
 
+// On button Back the system fades the task over home. Let the original
+// icon settle in its slot without moving its label or the grid.
+internal class IconLanding(private val icon: View) {
+    private val scaleX = icon.scaleX
+    private val scaleY = icon.scaleY
+
+    fun place(progress: Float) {
+        val scale = 1f + EXTRA_SCALE * (1f - EASE.getInterpolation(progress))
+        icon.scaleX = scaleX * scale
+        icon.scaleY = scaleY * scale
+    }
+
+    companion object {
+        const val SETTLE_MS = 450L
+        private val EASE = AccelerateDecelerateInterpolator()
+        private const val EXTRA_SCALE = 0.1f
+    }
+}
+
 // The Adaptive icon timeline: Launcher3 QuickStep's app-open curves, run on
 // the launcher's side as a launcher can't move the app's window. The
 // icon heads for the screen's center, growing toward covering the screen's
-// short side, and fades out fast; once it's nearly gone the app takes over,
-// the system scaling it up from wherever the icon has got to. The fractions
+// short side, and fades out fast as the system scales up the app. The fractions
 // are before easing; times are in ms at normal speed.
 class IconLift(
     iconLeft: Float,
@@ -249,10 +289,6 @@ class IconLift(
         min(windowWidth, windowHeight) / iconHeight
     )
 
-    // When the app is started: the first moment the icon's alpha is under
-    // HAND_OFF_ALPHA.
-    val handOffMs = FADE_DELAY_MS + fadeMs * (1f - HAND_OFF_ALPHA)
-
     fun xProgress(ms: Float) = fraction(ms, 0f, xMs)
     fun yProgress(ms: Float) = fraction(ms, 0f, yMs)
     fun scaleProgress(ms: Float) = fraction(ms, 0f, TOTAL_MS)
@@ -264,6 +300,5 @@ class IconLift(
     companion object {
         const val TOTAL_MS = 450f
         const val FADE_DELAY_MS = 25f
-        const val HAND_OFF_ALPHA = 0.13f
     }
 }

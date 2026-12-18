@@ -13,6 +13,7 @@ import android.view.animation.PathInterpolator
 import android.widget.FrameLayout
 import android.widget.ImageView
 import com.supernova.launcher.R
+import com.supernova.launcher.ui.IconLanding
 import com.supernova.launcher.ui.LaunchAnimation
 import kotlin.math.hypot
 import kotlin.math.max
@@ -23,13 +24,14 @@ import kotlin.math.max
 // open (LaunchPreviewView keeps the clock and the anim-resource styles).
 internal class LaunchStage(
     private val host: FrameLayout,
-    private val home: View,
+    home: View,
     private val target: View?,
     appColor: Int
 ) {
     private val context: Context = host.context
     private val density = context.resources.displayMetrics.density
     private val targetIcon = (target as? ImageView)?.drawable
+    private val landing = target?.let(::IconLanding)
     private val circle = CircleView(context, appColor)
     val window: FrameLayout = appWindow(appColor)
     private val lift = ImageView(context).apply {
@@ -53,7 +55,7 @@ internal class LaunchStage(
     // Everything at rest: the home page alone, its tapped icon at `press`
     // of its size.
     fun reset(press: Float = 1f) {
-        listOf(home, window, lift, circle, target).forEach { view ->
+        listOf(window, lift, circle, target).forEach { view ->
             view ?: return@forEach
             view.alpha = 1f
             view.scaleX = 1f
@@ -85,12 +87,17 @@ internal class LaunchStage(
         }
     }
 
-    // The app fading off the home page, `alpha` of the way back in.
-    fun closing(alpha: Float) {
-        window.alpha = alpha
-        circle.alpha = alpha
+    // Preview button Back, with the app fading over the home page.
+    fun closing(style: LaunchAnimation, elapsed: Long) {
+        window.visibility = View.VISIBLE
+        window.alpha = 1f - (elapsed / FADE_OUT_MS).coerceAtMost(1f)
+        circle.alpha = window.alpha
         lift.visibility = View.INVISIBLE
         target?.alpha = 1f
+        if (style == LaunchAnimation.ADAPTIVE_ICON) {
+            val progress = (elapsed / IconLanding.SETTLE_MS.toFloat()).coerceIn(0f, 1f)
+            landing?.place(progress)
+        }
     }
 
     private fun fraction(o: Long, duration: Long, curve: TimeInterpolator): Float =
@@ -125,11 +132,8 @@ internal class LaunchStage(
         lift.scaleX = grow
         lift.scaleY = grow
         lift.alpha = 1f - ((o - LIFT_FADE_AT) / LIFT_FADE_MS.toFloat()).coerceIn(0f, 1f)
-        if (o < SCALE_UP_AT) {
-            window.visibility = View.INVISIBLE
-        } else {
-            scaleUp(fraction(o - SCALE_UP_AT, ZOOM_MS, decelerate), icon)
-        }
+        window.alpha = 1f - lift.alpha
+        scaleUp(fraction(o, ZOOM_MS, decelerate), icon)
     }
 
     // The icon's colour fills the screen as a circle from it, then the app
@@ -177,15 +181,14 @@ internal class LaunchStage(
     }
 
     private companion object {
+        const val FADE_OUT_MS = 240f
         const val REVEAL_MS = 350L
         const val ZOOM_MS = 300L
-        // Launcher3's floating icon: 450ms on its aggressive ease, gone
-        // 25-75ms in, the app scaling up from it at about 60ms.
+        // The floating icon fades as the window grows from the same spot.
         const val LIFT_MS = 450L
         const val LIFT_FADE_AT = 25L
         const val LIFT_FADE_MS = 50L
         const val LIFT_COVER = 0.5f
-        const val SCALE_UP_AT = 60L
         const val AGGRESSIVE_X1 = 0.2f
         // LauncherActivity's CIRCLE_FILL_MS and launch_fade_enter's length.
         const val CIRCLE_MS = 280L

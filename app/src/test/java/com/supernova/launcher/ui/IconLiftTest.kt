@@ -7,7 +7,7 @@ import org.junit.Test
 
 // The Adaptive icon launch's timeline, a port of Launcher3 QuickStep's
 // app-open curves: which way the icon travels, how long each part takes, and
-// when the app takes over.
+// when the lifted icon fades away.
 class IconLiftTest {
 
     // A 1080x2340 screen and a 150px icon, as on the test phone.
@@ -21,8 +21,7 @@ class IconLiftTest {
         assertEquals(250f, dock.xMs)
         assertEquals(450f, dock.yMs)
         assertEquals(50f, dock.fadeMs)
-        // 25ms in, the icon starts to fade, and at 87% gone the app is asked for.
-        assertEquals(68.5f, dock.handOffMs, 0.001f)
+        assertEquals(0f, dock.alpha(75f), 0f)
     }
 
     @Test
@@ -32,7 +31,7 @@ class IconLiftTest {
         assertEquals(360f, top.xMs)
         assertEquals(200f, top.yMs)
         assertEquals(40f, top.fadeMs)
-        assertEquals(59.8f, top.handOffMs, 0.001f)
+        assertEquals(0f, top.alpha(65f), 0f)
     }
 
     @Test
@@ -57,7 +56,6 @@ class IconLiftTest {
         assertEquals(1f, icon.alpha(25f), 0f)
         assertEquals(0.5f, icon.alpha(50f), 0.001f)
         assertEquals(0f, icon.alpha(75f), 0f)
-        assertTrue(icon.alpha(icon.handOffMs + 0.1f) < IconLift.HAND_OFF_ALPHA)
     }
 
     @Test

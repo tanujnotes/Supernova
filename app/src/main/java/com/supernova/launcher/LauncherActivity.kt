@@ -97,6 +97,7 @@ import com.supernova.launcher.notification.NotificationPreview
 import com.supernova.launcher.notification.SupernovaNotificationListener
 import com.supernova.launcher.ui.Animations
 import com.supernova.launcher.ui.AppEditSheet
+import com.supernova.launcher.ui.AppReturn
 import com.supernova.launcher.ui.DesktopPreviewsOverlay
 import com.supernova.launcher.ui.LaunchAnimation
 import com.supernova.launcher.ui.PopupExtraRow
@@ -183,6 +184,7 @@ class LauncherActivity :
     private var drawerKeptBehindLaunch = false
     // Circle's and Adaptive icon's launcher-side part (launchWithAnimation).
     private val launchPrelude by lazy { com.supernova.launcher.ui.LaunchPrelude(binding.root) }
+    private var appReturn: AppReturn? = null
     // The wallpaper's blur behind the drawer and the feed: one per window,
     // each page holding a source of its own.
     private val windowBlur by lazy { com.supernova.launcher.ui.WindowBlur(window) }
@@ -1143,6 +1145,7 @@ class LauncherActivity :
     // Return to default page is on.
     private val screenOffReceiver = object : android.content.BroadcastReceiver() {
         override fun onReceive(context: android.content.Context, intent: Intent) {
+            appReturn = null
             privateSpaceCard.cancelPending()
             com.supernova.launcher.ui.DesktopLock.relockIfPending(viewModel)
             val keepPage = !viewModel.state.value.prefs.homeReturnToDefaultPage
@@ -1217,6 +1220,10 @@ class LauncherActivity :
     override fun onResume() {
         super.onResume()
         // Cleared after onNewIntent, which runs first on the way back in.
+        val returning = appReturn.takeIf { startedSinceResume }
+        // A quick Back can resume us before onStop clears the lift.
+        if (appReturn != null && !startedSinceResume) launchPrelude.clear()
+        appReturn = null
         startedSinceResume = false
         // The launcher is what the user is looking at again, so a drawer still
         // open is one they came back to, not one parked behind an app.
@@ -1233,6 +1240,16 @@ class LauncherActivity :
         // while the launcher was away; its key skips it otherwise. Only once
         // the dock has been set up from the saved settings.
         if (appliedDockChrome != null) applyDockChrome(viewModel.state.value.prefs)
+        if (returning != null) animateAppReturn(returning)
+    }
+
+    private fun animateAppReturn(returning: AppReturn) {
+        val prefs = viewModel.state.value.prefs
+        if (!Animations.enabled(prefs) || prefs.launchAnimation != LaunchAnimation.ADAPTIVE_ICON) return
+        if (drawer.isVisible || search.isOpen || feed.isOpen) return
+        launchPrelude.settleIcon(Animations.factor(prefs)) {
+            returning.landingIcon(binding, viewModel.state.value.model.items)
+        }
     }
 
     override fun onPause() {
@@ -1249,6 +1266,7 @@ class LauncherActivity :
 
     // Every press, before it finds its view.
     private fun onPress() {
+        if (::binding.isInitialized) launchPrelude.finishReturn()
         // A press on the home screen: a home press after it is the user's
         // own, not the close of an unlock prompt that just went (#135).
         privateSpaceCard.prompt.onHomeTouched()
@@ -3272,6 +3290,7 @@ class LauncherActivity :
             runExternalAction()
         } else {
             onHomeIntent(intent)
+            if (startedSinceResume) appReturn?.readGesture(intent)
         }
     }
 
@@ -3386,6 +3405,12 @@ class LauncherActivity :
             runLogged("launch app") {
                 viewModel.appCatalog().launchFollowing(app, bounds, options)
             }.onSuccess {
+                val prefs = viewModel.state.value.prefs
+                appReturn = if (bounds != null && prefs.launchAnimation == LaunchAnimation.ADAPTIVE_ICON &&
+                    Animations.enabled(prefs)
+                ) {
+                    AppReturn.fromHome(app, anchor)
+                } else null
                 viewModel.noteLaunch(app)
                 maybeAutoCloseDock()
                 maybeAutoCloseDrawer()
@@ -3455,11 +3480,12 @@ class LauncherActivity :
     // intent launch routes through here, so the launchAnimation pref and the
     // disable-animations switch apply everywhere. [launch] starts the app
     // with the icon's screen bounds and the transition's options, and says
-    // whether it did. Circle and Adaptive icon play their launcher-side part
-    // first (LaunchPrelude) and launch as it ends.
+    // whether it did. Circle fills first. Adaptive icon moves with the launch.
     private fun launchWithAnimation(item: View?, launch: (Rect?, android.os.Bundle?) -> Boolean) {
+        launchPrelude.finishReturn()
         // A tap while another launch's prelude plays.
         if (launchPrelude.isBusy) return
+        appReturn = null
         // A layout unlocked with Relock automatically on locks again as an
         // app opens (#539).
         com.supernova.launcher.ui.DesktopLock.relockIfPending(viewModel)
@@ -3503,13 +3529,16 @@ class LauncherActivity :
                 it.isPressed = false
                 it.jumpDrawablesToCurrentState()
             }
-            // The tapped item's height stands in for Launcher3's cell height.
-            val cellHeight = (item ?: anchor).height.toFloat()
-            launchPrelude.liftIcon(anchor, rect, snapshot, cellHeight, Animations.factor(prefs)) { from ->
-                val scaleUp = android.app.ActivityOptions.makeScaleUpAnimation(
-                    binding.root, from.left, from.top, from.width(), from.height()
+            // Ask immediately, from the pressed icon. The system gets the same
+            // origin even when the next animation frame arrives late.
+            val scaleUp = runLogged("build launch options") {
+                android.app.ActivityOptions.makeScaleUpAnimation(
+                    binding.root, rect.left.toInt(), rect.top.toInt(), bounds.width(), bounds.height()
                 ).toBundle()
-                if (!launch(bounds, scaleUp)) launchPrelude.clear()
+            }.getOrNull()
+            if (launch(bounds, scaleUp)) {
+                val cellHeight = (item ?: anchor).height.toFloat()
+                launchPrelude.liftIcon(anchor, rect, snapshot, cellHeight, Animations.factor(prefs))
             }
         }
     }
