@@ -118,6 +118,8 @@ class BadgeCountingTest {
         assertEquals(1, badges.sum(listOf(ann, ann)))
         // Beside its app, whose count has the shortcut's already.
         assertEquals(3, badges.sum(listOf(ann, app, bob)))
+        // Two launcher activities from one app share one notification count.
+        assertEquals(3, badges.sum(listOf(app, app, ann)))
         assertEquals(0, badges.sum(emptyList()))
     }
 }

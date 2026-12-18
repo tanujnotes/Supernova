@@ -72,7 +72,7 @@ data class BadgeState(
     fun sum(targets: List<BadgeTarget>): Int {
         val (apps, shortcuts) = targets.partition { it.shortcutId == null }
         val appKeys = apps.mapTo(HashSet()) { it.appKey }
-        return apps.sumOf(::count) + shortcuts.distinct().filter { it.appKey !in appKeys }.sumOf(::count)
+        return apps.distinct().sumOf(::count) + shortcuts.distinct().filter { it.appKey !in appKeys }.sumOf(::count)
     }
 }
 
