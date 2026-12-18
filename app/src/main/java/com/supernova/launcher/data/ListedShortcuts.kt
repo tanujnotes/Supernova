@@ -35,8 +35,8 @@ internal class ListedShortcuts(
         return runCatching { launcherApps.getShortcuts(query, user) }.getOrNull().orEmpty()
     }
 
-    // Null for a shortcut published without an icon. In the system's shape
-    // one stays as it comes, already cut to that.
+    // Even a system-shaped shortcut can have padding inside its drawable.
+    // Fit the artwork before the profile badge can affect its bounds.
     fun icon(shortcut: ShortcutInfo, shape: IconShape, customShape: CustomShapeSpec?): Drawable? {
         val key = "${shortcut.userHandle}/${shortcut.`package`}/${shortcut.id}|${shortcut.lastChangedTimestamp}|" +
             "$shape|${customShape?.encode()}|${renderer.reshapeLegacy}|${renderer.normalizeSize}|" +
@@ -44,13 +44,9 @@ internal class ListedShortcuts(
         // A copy: a menu and a list can show it at once, at different sizes.
         return drawn.get(key)?.let { it.constantState?.newDrawable(context.resources) ?: it }
             ?: published(shortcut)?.let { own ->
-                if (shape == IconShape.SYSTEM) {
-                    badge.on(own, shortcut.userHandle)
-                } else {
-                    drawLate(own) {
-                        val shaped = locked { renderer.renderShortcut(own, shape, customShape) }
-                        badge.on(shaped, shortcut.userHandle).also { drawn.put(key, it) }
-                    }
+                drawLate(own) {
+                    val shaped = locked { renderer.renderShortcut(own, shape, customShape) }
+                    badge.on(shaped, shortcut.userHandle).also { drawn.put(key, it) }
                 }
             }
     }
