@@ -42,6 +42,20 @@ class IconSizeTableTest {
             resolutionScale = 2f
         }
 
+    @Test
+    fun fullyTransparentPictureStaysClearEvenWithLegacyPlates() {
+        val renderer = renderer(reshape = ReshapeLegacy.ON)
+        val picture = createBitmap(64, 64)
+        val icon = renderer.renderPicture(picture, IconShape.SYSTEM, null)
+            ?: renderer.render(picture.toDrawable(context.resources))
+        val output = createBitmap(64, 64)
+        icon.setBounds(0, 0, output.width, output.height)
+        icon.draw(Canvas(output))
+        val pixels = IntArray(output.width * output.height)
+        output.getPixels(pixels, 0, output.width, 0, 0, output.width, output.height)
+        assertTrue(pixels.all { Color.alpha(it) == 0 })
+    }
+
     private fun adaptiveWidth(renderer: IconRenderer, shape: IconShape = IconShape.SYSTEM): Int =
         width(renderer.render(AdaptiveIconDrawable(ColorDrawable(ADAPTIVE), null), null, shape), ADAPTIVE)
 
