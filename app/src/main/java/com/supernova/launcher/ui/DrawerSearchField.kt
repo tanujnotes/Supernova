@@ -8,6 +8,7 @@ import android.graphics.PorterDuffXfermode
 import android.util.AttributeSet
 import android.view.View
 import android.widget.LinearLayout
+import androidx.core.graphics.withSave
 import kotlin.math.roundToInt
 
 private const val OPAQUE = 255
@@ -40,18 +41,20 @@ class DrawerSearchField(context: Context, attrs: AttributeSet) : LinearLayout(co
         // Add the two weighted images in an isolated layer. Ordinary overlapping
         // fades make even a solid pill translucent halfway through the gesture.
         val mixing = blend.alpha > 0
-        val checkpoint = canvas.save()
-        if (mixing) {
-            canvas.saveLayer(0f, 0f, width.toFloat(), height.toFloat(), null)
-            canvas.saveLayerAlpha(0f, 0f, width.toFloat(), height.toFloat(), OPAQUE - blend.alpha)
+        val fieldWidth = width.toFloat()
+        val fieldHeight = height.toFloat()
+        canvas.withSave {
+            if (mixing) {
+                saveLayer(0f, 0f, fieldWidth, fieldHeight, null)
+                saveLayerAlpha(0f, 0f, fieldWidth, fieldHeight, OPAQUE - blend.alpha)
+            }
+            scale(fieldWidth / home.width, fieldHeight / home.height)
+            home.draw(this)
+            if (mixing) {
+                restore()
+                saveLayer(0f, 0f, fieldWidth, fieldHeight, blend)
+                super.draw(this)
+            }
         }
-        canvas.scale(width.toFloat() / home.width, height.toFloat() / home.height)
-        home.draw(canvas)
-        if (mixing) {
-            canvas.restore()
-            canvas.saveLayer(0f, 0f, width.toFloat(), height.toFloat(), blend)
-            super.draw(canvas)
-        }
-        canvas.restoreToCount(checkpoint)
     }
 }

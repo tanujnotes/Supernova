@@ -14,6 +14,7 @@ import android.view.View
 import androidx.core.animation.doOnEnd
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import androidx.core.view.isVisible
 import androidx.customview.widget.ExploreByTouchHelper
 import androidx.viewpager2.widget.ViewPager2
 import com.supernova.launcher.R
@@ -98,14 +99,14 @@ class PageIndicatorView @JvmOverloads constructor(
         }
 
         override fun getVirtualViewAt(x: Float, y: Float): Int {
-            if (visibility != VISIBLE || y < 0 || y >= height) return INVALID_ID
+            if (!isVisible || y < 0 || y >= height) return INVALID_ID
             val (_, first, spacing) = slots()
             val along = if (layoutDirection == LAYOUT_DIRECTION_RTL) width - x else x
             return PageIndicatorMath.dotAt(along, first, spacing, pageCount).takeIf { it >= 0 } ?: INVALID_ID
         }
 
         override fun getVisibleVirtualViews(ids: MutableList<Int>) {
-            if (visibility == VISIBLE) ids.addAll(0 until pageCount)
+            if (isVisible) ids.addAll(0 until pageCount)
         }
 
         override fun onPopulateNodeForVirtualView(id: Int, node: AccessibilityNodeInfoCompat) {
@@ -125,7 +126,7 @@ class PageIndicatorView @JvmOverloads constructor(
 
         override fun onPerformActionForVirtualView(id: Int, action: Int, arguments: Bundle?): Boolean {
             val goTo = onPageClick
-            val valid = visibility == VISIBLE && id in 0 until pageCount
+            val valid = isVisible && id in 0 until pageCount
             if (!valid || action != AccessibilityNodeInfoCompat.ACTION_CLICK || goTo == null) return false
             goTo(id)
             return true
@@ -144,7 +145,7 @@ class PageIndicatorView @JvmOverloads constructor(
         this.style = style
         this.color = color
         this.motion = motion
-        visibility = if (style == IndicatorStyle.NONE || count <= 1) GONE else VISIBLE
+        isVisible = style != IndicatorStyle.NONE && count > 1
         if (changed) pages.invalidateRoot()
         if (!configured) {
             configured = true
@@ -156,7 +157,7 @@ class PageIndicatorView @JvmOverloads constructor(
             if (autoHide) scheduleHide() else fadeTo(1f, FADE_IN_MS)
         }
         // A style picked in settings shows itself for a moment on the way back.
-        if (restyled && visibility == VISIBLE) scheduleHide(showNow = true)
+        if (restyled && isVisible) scheduleHide(showNow = true)
         invalidate()
     }
 
@@ -174,7 +175,7 @@ class PageIndicatorView @JvmOverloads constructor(
         // wakes. Faded out with the rest of the home screen (edit mode, the
         // drawer, the feed), it keeps up with the pages but stays out of sight.
         val jump = scroll == scroll.toInt().toFloat() && previous == previous.toInt().toFloat()
-        if (!jump && alpha > 0f && visibility == VISIBLE) scheduleHide(showNow = true)
+        if (!jump && alpha > 0f && isVisible) scheduleHide(showNow = true)
     }
 
     // Straight from the pager's onPageScrollStateChanged: held under a finger
