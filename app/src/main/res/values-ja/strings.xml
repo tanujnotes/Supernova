@@ -1265,11 +1265,6 @@
         <item quantity="other">%d個のアクティビティ</item>
     </plurals>
     <string name="launch_failed">起動できませんでした</string>
-    <!-- Screen reader actions on a home screen widget: moving it a cell without a drag. -->
-    <string name="a11y_move_left">左に移動</string>
-    <string name="a11y_move_right">右に移動</string>
-    <string name="a11y_move_up">上に移動</string>
-    <string name="a11y_move_down">下に移動</string>
     <!-- Move item (#607): a screen reader's way to pick where a home, dock or
          folder icon goes. The spots it explores say where they are; a double
          tap drops the icon and says where it landed. -->

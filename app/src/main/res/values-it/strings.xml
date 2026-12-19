@@ -1116,10 +1116,6 @@
         <item quantity="other">%d attività</item>
     </plurals>
     <string name="launch_failed">Impossibile avviare l’elemento</string>
-    <string name="a11y_move_left">Sposta a sinistra</string>
-    <string name="a11y_move_right">Sposta a destra</string>
-    <string name="a11y_move_up">Sposta in alto</string>
-    <string name="a11y_move_down">Sposta in basso</string>
     <string name="a11y_swatch_tone">%1$s, tonalità %2$d</string>
     <string name="a11y_expanded">Visualizzazione espansa</string>
     <string name="a11y_collapsed">Visualizzazione compressa</string>

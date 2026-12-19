@@ -1289,11 +1289,6 @@
         <item quantity="other">%d etkinlik</item>
     </plurals>
     <string name="launch_failed">Açılamadı</string>
-    <!-- Screen reader actions on a home screen widget: moving it a cell without a drag. -->
-    <string name="a11y_move_left">Sola taşı</string>
-    <string name="a11y_move_right">Sağa taşı</string>
-    <string name="a11y_move_up">Yukarı taşı</string>
-    <string name="a11y_move_down">Aşağı taşı</string>
     <!-- Move item (#607): a screen reader's way to pick where a home, dock or
          folder icon goes. The spots it explores say where they are; a double
          tap drops the icon and says where it landed. -->

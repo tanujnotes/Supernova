@@ -1072,10 +1072,6 @@
         <item quantity="other">%d 个活动</item>
     </plurals>
     <string name="launch_failed">无法打开此项</string>
-    <string name="a11y_move_left">左移</string>
-    <string name="a11y_move_right">右移</string>
-    <string name="a11y_move_up">上移</string>
-    <string name="a11y_move_down">下移</string>
     <string name="a11y_swatch_tone">%1$s，色调 %2$d</string>
     <string name="a11y_expanded">已展开</string>
     <string name="a11y_collapsed">已收起</string>

@@ -1116,10 +1116,6 @@
         <item quantity="other">%d atividades</item>
     </plurals>
     <string name="launch_failed">Não foi possível abrir o item</string>
-    <string name="a11y_move_left">Mover para a esquerda</string>
-    <string name="a11y_move_right">Mover para a direita</string>
-    <string name="a11y_move_up">Mover para cima</string>
-    <string name="a11y_move_down">Mover para baixo</string>
     <string name="a11y_swatch_tone">%1$s, tom %2$d</string>
     <string name="a11y_expanded">Expandido</string>
     <string name="a11y_collapsed">Recolhido</string>

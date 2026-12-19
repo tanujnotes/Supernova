@@ -1244,11 +1244,6 @@
         <item quantity="other">%d δραστηριότητες</item>
     </plurals>
     <string name="launch_failed">Δεν ήταν δυνατή η εκκίνηση</string>
-    <!-- Screen reader actions on a home screen icon: moving it without a drag. -->
-    <string name="a11y_move_left">Μετακίνηση αριστερά</string>
-    <string name="a11y_move_right">Μετακίνηση δεξιά</string>
-    <string name="a11y_move_up">Μετακίνηση πάνω</string>
-    <string name="a11y_move_down">Μετακίνηση κάτω</string>
     <string name="a11y_swatch_tone">%1$s, τόνος %2$d</string>
     <string name="a11y_expanded">Ανεπτυγμένο</string>
     <string name="a11y_collapsed">Συμπτυγμένο</string>
