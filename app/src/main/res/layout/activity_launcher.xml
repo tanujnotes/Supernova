@@ -63,7 +63,7 @@
         android:layout_height="24dp"
         android:layout_gravity="bottom"
         android:layout_marginBottom="94dp"
-        android:importantForAccessibility="no" />
+        android:importantForAccessibility="yes" />
 
     <!-- The swipe indicator, a small arrow above the dock that hints a
          swipe up opens the drawer. applyDockChrome places it, shows it and

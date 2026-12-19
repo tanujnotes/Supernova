@@ -42,8 +42,9 @@ class IconActionPlanTest {
     }
 
     @Test
-    fun `a widget has Remove and App info, its moves being its own`() {
-        assertEquals(listOf(REMOVE, APP_INFO), placed(type = ItemType.WIDGET))
+    fun `a widget moves like an icon and keeps Remove and App info`() {
+        assertEquals(listOf(MOVE_ITEM, REMOVE, APP_INFO), placed(type = ItemType.WIDGET))
+        assertEquals(listOf(APP_INFO), placed(type = ItemType.WIDGET, locked = true))
     }
 
     @Test

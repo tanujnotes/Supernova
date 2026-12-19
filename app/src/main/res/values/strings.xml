@@ -200,7 +200,7 @@
     <string name="drawer_tab_bar_hidden_note">Hidden — the drawer shows all apps</string>
     <string name="drawer_tab_bar_no_tabs">%1$s · add tabs in Drawer groups</string>
     <string name="drawer_frequent_row">Top row</string>
-    <string name="drawer_frequent_row_summary">A row of apps above the app list</string>
+    <string name="drawer_frequent_row_summary">Show recently opened apps above the sorted list</string>
     <string name="drawer_sort_buttons">Sort buttons</string>
     <string name="drawer_sort_buttons_summary">Change the order from the top of the app list</string>
     <string name="drawer_sort_apps_desc">App order: %1$s</string>
@@ -771,7 +771,7 @@
     <!-- Dragging on (upwards) past the end of the app list opens search. -->
     <string name="drawer_pull_to_search">Pull to search</string>
     <string name="folder_prioritize_first">Prioritize first icon</string>
-    <string name="folder_prioritize_first_summary">The first app large in the folder icon, the rest small</string>
+    <string name="folder_prioritize_first_summary">Make the first app larger in folder previews. Swipe-to-open folders show only the first app.</string>
     <string name="label_customize">Customize labels</string>
     <string name="folder_icon_scale">Icon size</string>
 
@@ -1308,6 +1308,7 @@
     <!-- Move item (#607): a screen reader's way to pick where a home, dock or
          folder icon goes. The spots it explores say where they are; a double
          tap drops the icon and says where it landed. -->
+    <string name="a11y_edit_home">Edit Home</string>
     <string name="a11y_move_item">Move item</string>
     <string name="a11y_cancel_move">Cancel move</string>
     <string name="a11y_move_cancelled">Move cancelled</string>

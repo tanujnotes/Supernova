@@ -23,7 +23,7 @@ object IconActionPlan {
         hasAppInfo: Boolean,
         uninstallable: Boolean
     ): List<Kind> = listOfNotNull(
-        Kind.MOVE_ITEM.takeIf { moves && !locked && type != ItemType.WIDGET },
+        Kind.MOVE_ITEM.takeIf { moves && !locked },
         Kind.REMOVE.takeUnless { locked },
         Kind.UNINSTALL.takeIf { uninstallable && type == ItemType.APP },
         Kind.APP_INFO.takeIf { hasAppInfo && type != ItemType.FOLDER },

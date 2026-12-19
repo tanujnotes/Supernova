@@ -202,7 +202,12 @@ class LauncherActivity :
         )
     }
     // A home swipe turns the page or swipes up or down, never both (#82).
-    private val pageSwipeGuard by lazy { PageSwipeGuard(binding.workspacePager) }
+    private val pageSwipeGuard by lazy {
+        PageSwipeGuard(binding.workspacePager) {
+            ::drawer.isInitialized && !drawer.isVisible && !search.isOpen && !feed.isOpen &&
+                !editMode.isOpen && !desktopPreviews.isShowing && !moveMode.isActive && !drag.isActive
+        }
+    }
     // A tap on a page indicator dot goes to its page (#453).
     private val indicatorTaps by lazy {
         com.supernova.launcher.ui.IndicatorTaps(
@@ -1695,6 +1700,13 @@ class LauncherActivity :
     private fun setupWorkspace() {
         workspaceAdapter = WorkspacePagerAdapter(this)
         binding.workspacePager.adapter = workspaceAdapter
+        binding.pageIndicator.onPageClick = ::showPageFromIndicator
+        ViewCompat.addAccessibilityAction(
+            binding.workspacePager, getString(R.string.a11y_edit_home)
+        ) { _, _ ->
+            editMode.enter()
+            true
+        }
         // Build the neighbour page before the fling starts instead of during
         // it, and stop the default cross-fade on page rebinds.
         binding.workspacePager.offscreenPageLimit = 1
@@ -1849,7 +1861,6 @@ class LauncherActivity :
         // Covers every close path (back, close button, drag-dismiss); opening
         // is also triggered directly from openDrawer for immediacy.
         drawer.onFolderTouched = folderPopup::onFolderTouched
-        drawer.onPageTitleChanged = ::refreshWindowTitle
         drawer.onOpenStateChanged = { open ->
             refreshWindowTitle()
             animateWallpaperZoom(if (open) 1f else 0f)
@@ -2093,6 +2104,12 @@ class LauncherActivity :
             }
         )
         feed.wallpaperBlur = windowBlur.source()
+        feed.onOpenStateChanged = { open ->
+            if (open) {
+                binding.workspacePager.accessibilityPaneTitle = null
+                refreshWindowTitle()
+            } else refreshHomePaneTitle()
+        }
         feed.setStatusBarHidden = { hidden ->
             if (feedHidesStatusBar != hidden) {
                 feedHidesStatusBar = hidden
@@ -2498,11 +2515,16 @@ class LauncherActivity :
             homeWindowTitle = if (page == null) getString(R.string.add_page) else {
                 getString(R.string.home_page_pane_title, page + 1, pages)
             }
-            pager.accessibilityPaneTitle = if (page != null && change == PageAnnouncements.Change.TURN) {
-                getString(R.string.page_desc, page + 1, pages)
-            } else homeWindowTitle
+            pager.accessibilityPaneTitle = when {
+                ::feed.isInitialized && feed.isOpen -> null
+                page != null && change == PageAnnouncements.Change.TURN ->
+                    getString(R.string.page_desc, page + 1, pages)
+                else -> homeWindowTitle
+            }
         }
-        refreshWindowTitle()
+        // Changing the activity title during a turn speaks the full name
+        // over the short pane title. Publish it on entry and focus return.
+        if (change == PageAnnouncements.Change.ENTRY) refreshWindowTitle()
     }
 
     // TalkBack names a window by its title as the window comes to the front,
@@ -2514,7 +2536,8 @@ class LauncherActivity :
     private fun refreshWindowTitle() {
         if (!::binding.isInitialized || !::workspaceAdapter.isInitialized) return
         val drawerTitle = if (::drawer.isInitialized) drawer.windowTitle else null
-        title = drawerTitle ?: homeWindowTitle ?: return
+        val feedTitle = if (::feed.isInitialized && feed.isOpen) getString(R.string.settings_section_feed) else null
+        title = drawerTitle ?: feedTitle ?: homeWindowTitle ?: return
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -4842,7 +4865,9 @@ class LauncherActivity :
 
     // An icon's name as it shows under it, for what a screen reader says.
     private fun shownLabel(item: LauncherItem): String =
-        viewModel.overrideFor(item)?.customLabel ?: item.label.ifEmpty { getString(R.string.folder) }
+        viewModel.overrideFor(item)?.customLabel ?: item.label.ifEmpty {
+            getString(if (item.itemType == ItemType.WIDGET) R.string.widget else R.string.folder)
+        }
 
     // Move item on an app in an open folder (#607): its places to pick
     // from, and the order then kept as a drag inside the card keeps it.
@@ -4869,7 +4894,7 @@ class LauncherActivity :
     }
 
     // A home or dock icon's Move item, Remove, Uninstall, App info and Edit,
-    // and a widget's Remove and App info, as a screen reader's actions on it
+    // and a widget's Move item, Remove and App info, as screen reader actions
     // (#607, #615): the code showWorkspaceItemMenu's rows run, offered where
     // it offers them, Move item opening MoveItemMode, and the drawer's
     // Uninstall for an app that can be.
@@ -4902,7 +4927,7 @@ class LauncherActivity :
                 ActionKind.EDIT -> IconAction(R.id.a11y_edit, R.string.edit) { editItem(item, allowSwipe = !locked) }
                 ActionKind.ADD_TO_HOME -> null
             }
-        }
+        } + IconAction(R.id.a11y_edit_home, R.string.a11y_edit_home) { editMode.enter() }
     }
 
     // An app in a home folder: its home icon's rows, with Move to Home
@@ -5163,7 +5188,7 @@ class LauncherActivity :
                     // rename field could never summon the keyboard while it
                     // was up.
                     popup?.dismissForAction(animate = false)
-                    showFolderChecklist(folder)
+                    showFolderChecklist(folder, reopenAt = anchor)
                 }
                 menu.addRow(getString(R.string.sort), R.drawable.ic_menu_sort) {
                     // The folder's window covers the activity's, so its
@@ -5219,10 +5244,8 @@ class LauncherActivity :
     }
 
     // The folder-popup Edit checklist: every visible app, checked = member.
-    // Newly checked apps become fresh items inside the folder; unchecked
-    // members move out to a free workspace cell (or are removed when no page
-    // has room).
-    private fun showFolderChecklist(folder: LauncherItem) {
+    // Only a checklist opened inside the folder returns to the card.
+    private fun showFolderChecklist(folder: LauncherItem, reopenAt: View? = null) {
         val apps = viewModel.visibleApps()
         if (apps.isEmpty()) return
         fun keyOf(pkg: String?, cls: String?, serial: Long) = "$serial/$pkg/$cls"
@@ -5250,8 +5273,29 @@ class LauncherActivity :
                     !ticks[index] && member != null -> removed += member.id
                 }
             }
-            if (added.isNotEmpty() || removed.isNotEmpty()) {
-                viewModel.applyFolderChecklist(folder.id, added, removed)
+            val changed = added.isNotEmpty() || removed.isNotEmpty()
+            val before = viewModel.folderMembers(folder.id)
+            if (changed) viewModel.applyFolderChecklist(folder.id, added, removed)
+            if (reopenAt != null) reopenAfterChecklist(folder.id, reopenAt, before.takeIf { changed })
+        }
+    }
+
+    private fun reopenAfterChecklist(folderId: String, anchor: View, before: List<LauncherItem>?) {
+        lifecycleScope.launch {
+            if (before != null) {
+                withTimeoutOrNull(FOLDER_SAVE_WAIT_MS) {
+                    viewModel.state.first { viewModel.folderMembers(folderId) != before }
+                } ?: return@launch
+            }
+            // Let the dialog release its window before opening the card.
+            binding.root.post {
+                if (!lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return@post
+                val current = viewModel.state.value.model.items.firstOrNull {
+                    it.id == folderId && it.itemType == ItemType.FOLDER
+                } ?: return@post
+                if (viewModel.folderMembers(folderId).isEmpty()) return@post
+                val target = anchor.takeIf { it.isAttachedToWindow } ?: binding.workspacePager
+                showFolderPopup(target, current)
             }
         }
     }

@@ -166,7 +166,6 @@ class DrawerController(
     }
 
     private val drawerPages = PageAnnouncements()
-    var onPageTitleChanged: (() -> Unit)? = null
     var windowTitle: String? = null
         private set
 
@@ -643,7 +642,9 @@ class DrawerController(
 
     // Observe before the parent pager can intercept a diagonal move and
     // cancel the page's close listener. Always deliver the lift to release it.
-    private val pageGuard = PageSwipeGuard(binding.drawerPager, drawer = true)
+    private val pageGuard = PageSwipeGuard(binding.drawerPager, drawer = true) {
+        windowTitle != null && binding.drawerPager.isShown && !isClosing
+    }
 
     fun onPageTouch(event: MotionEvent) = pageGuard.onTouch(event)
 
@@ -1131,7 +1132,6 @@ class DrawerController(
                     val sheet = binding.drawerSheet
                     if (sheet.accessibilityPaneTitle != null) {
                         updatePageTitle(entering = false)
-                        onPageTitleChanged?.invoke()
                     }
                 }
 

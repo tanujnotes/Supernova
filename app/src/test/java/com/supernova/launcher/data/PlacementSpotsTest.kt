@@ -108,9 +108,24 @@ class PlacementSpotsTest {
     }
 
     @Test
-    fun `a widget's landing is said at its top left, counted from one`() {
-        val landed = com.supernova.launcher.ui.ItemMoveActions.landed(WorkspaceGeometry.CellRect(2f, 1f, 4f, 3f))
-        assertEquals(2 to 3, landed)
+    fun `widget moves fit the entire footprint and never join icons or use the dock`() {
+        val widget = app("w", 2, 1).copy(itemType = ItemType.WIDGET, spanX = 2, spanY = 2)
+        val model = LauncherModel(items = listOf(widget, app("other", 1, 1, page = 1)), pageCount = 2)
+        val own = spots(model, "w").filterIsInstance<Cell>().single { PlacementSpots.isWhere(it, widget) }
+        assertEquals(2 to 3, own.row to own.column)
+        val next = spots(model, "w", 1)
+        assertEquals(8, next.size)
+        assertTrue(next.all { it is Cell && it.cellX <= 2 && it.cellY <= 3 })
+        assertFalse(Cell(1, 0, 0) in next)
+        assertTrue(PlacementSpots.dock(model, widget, listOf(0, 1)) { true }.isEmpty())
+    }
+
+    @Test
+    fun `half-cell widget spans and starting position are in grid units`() {
+        val widget = app("w", 4, 2).copy(itemType = ItemType.WIDGET, halfCells = true, spanX = 3, spanY = 4)
+        val cells = spots(LauncherModel(items = listOf(widget)), "w")
+        assertEquals(12, cells.size)
+        assertTrue(PlacementSpots.isWhere(Cell(0, 2, 1), widget))
     }
 
     @Test

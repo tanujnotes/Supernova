@@ -6,6 +6,16 @@ import org.junit.Test
 
 class PageSwipeGuardTest {
 
+    @Test
+    fun onlyAnOutwardSwipeAtAnEdgeRepeatsThePage() {
+        assertEquals(true, PageSwipeGuard.atBoundary(0, 4, forward = false))
+        assertEquals(false, PageSwipeGuard.atBoundary(0, 4, forward = true))
+        assertEquals(false, PageSwipeGuard.atBoundary(2, 4, forward = true))
+        assertEquals(false, PageSwipeGuard.atBoundary(3, 4, forward = false))
+        assertEquals(true, PageSwipeGuard.atBoundary(3, 4, forward = true))
+        assertEquals(false, PageSwipeGuard.atBoundary(0, 0, forward = false))
+    }
+
     private val slop = 24f
 
     private fun vertical(dx: Float, dy: Float) = PageSwipeGuard.isVerticalSwipe(dx, dy, slop)

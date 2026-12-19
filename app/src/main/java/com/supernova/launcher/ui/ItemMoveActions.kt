@@ -10,14 +10,12 @@ import com.supernova.launcher.R
 import com.supernova.launcher.data.ContainerType
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.WorkspaceGeometry
-import kotlin.math.roundToInt
 
 // Moving a home screen icon is a long-press and a drag, which a screen
-// reader or a switch can't perform. Each dock and desktop icon offers Move
+// reader or a switch can't perform. Each dock and desktop item offers Move
 // item instead (among the host's quickActions), which lets it pick the spot
-// (MoveItemMode), as the reference launcher's does (#607); a widget, a cell
-// over in each direction and a size. The actions are listed only when an
-// accessibility service asks for the item, so they cost a bound one nothing.
+// (MoveItemMode), as the reference launcher's does (#607). Widgets also
+// offer resize actions. Only build the list when a service asks for it.
 class ItemMoveActions(private val host: Host) {
 
     interface Host {
@@ -25,8 +23,7 @@ class ItemMoveActions(private val host: Host) {
         // A widget's new cells; done says whether there was room for them.
         fun placeWidget(itemId: String, rect: WorkspaceGeometry.CellRect, done: (Boolean) -> Unit)
         fun announce(text: CharSequence)
-        // The item's everyday menu rows (IconActionPlan), an icon's Move
-        // item first among them; a widget's are offered before its moves.
+        // The item's everyday menu rows (IconActionPlan), Move item first.
         fun quickActions(itemId: String): List<IconAction>
     }
 
@@ -34,10 +31,7 @@ class ItemMoveActions(private val host: Host) {
     // leads its menu's everyday rows (#615).
     fun attach(view: View, itemId: String) = IconActions.attach(view) { host.quickActions(itemId) }
 
-    // A widget is moved and resized by dragging its frame. As actions: a
-    // cell over in each direction, and a cell wider, narrower, taller or
-    // shorter (from its right and bottom edges), each only where the grid
-    // has room for it.
+    // Resize from the right and bottom edges, one cell at a time.
     fun attachWidget(view: View, itemId: String) {
         ViewCompat.setAccessibilityDelegate(view, object : AccessibilityDelegateCompat() {
             override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
@@ -53,14 +47,8 @@ class ItemMoveActions(private val host: Host) {
                     ?: return IconActions.perform(this@ItemMoveActions.host.quickActions(itemId), action) ||
                         super.performAccessibilityAction(host, action, args)
                 this@ItemMoveActions.host.placeWidget(itemId, change.rect) { placed ->
-                    val context = host.context
-                    val (row, column) = landed(change.rect)
-                    val said = when {
-                        !placed -> context.getString(R.string.a11y_no_room)
-                        change.resizes -> context.getString(R.string.a11y_resized)
-                        else -> context.getString(R.string.a11y_moved_to_cell, row, column)
-                    }
-                    this@ItemMoveActions.host.announce(said)
+                    val message = if (placed) R.string.a11y_resized else R.string.a11y_no_room
+                    this@ItemMoveActions.host.announce(host.context.getString(message))
                 }
                 return true
             }
@@ -70,8 +58,7 @@ class ItemMoveActions(private val host: Host) {
     private class WidgetChange(
         val action: Int,
         val label: Int,
-        val rect: WorkspaceGeometry.CellRect,
-        val resizes: Boolean
+        val rect: WorkspaceGeometry.CellRect
     )
 
     private fun widgetChanges(itemId: String): List<WidgetChange> {
@@ -83,22 +70,14 @@ class ItemMoveActions(private val host: Host) {
         val r = WorkspaceGeometry.itemRect(widget, cols, rows)
         val width = r.right - r.left
         val height = r.bottom - r.top
-        fun moved(dx: Float, dy: Float) =
-            WorkspaceGeometry.CellRect(r.left + dx, r.top + dy, r.right + dx, r.bottom + dy)
         return listOfNotNull(
-            WidgetChange(R.id.a11y_move_left, R.string.a11y_move_left, moved(-1f, 0f), false).takeIf { r.left >= 1f },
-            WidgetChange(R.id.a11y_move_right, R.string.a11y_move_right, moved(1f, 0f), false)
+            WidgetChange(R.id.a11y_wider, R.string.a11y_wider, r.copy(right = r.right + 1f))
                 .takeIf { r.right <= cols - 1f },
-            WidgetChange(R.id.a11y_move_up, R.string.a11y_move_up, moved(0f, -1f), false).takeIf { r.top >= 1f },
-            WidgetChange(R.id.a11y_move_down, R.string.a11y_move_down, moved(0f, 1f), false)
-                .takeIf { r.bottom <= rows - 1f },
-            WidgetChange(R.id.a11y_wider, R.string.a11y_wider, r.copy(right = r.right + 1f), true)
-                .takeIf { r.right <= cols - 1f },
-            WidgetChange(R.id.a11y_narrower, R.string.a11y_narrower, r.copy(right = r.right - 1f), true)
+            WidgetChange(R.id.a11y_narrower, R.string.a11y_narrower, r.copy(right = r.right - 1f))
                 .takeIf { width >= 2f },
-            WidgetChange(R.id.a11y_taller, R.string.a11y_taller, r.copy(bottom = r.bottom + 1f), true)
+            WidgetChange(R.id.a11y_taller, R.string.a11y_taller, r.copy(bottom = r.bottom + 1f))
                 .takeIf { r.bottom <= rows - 1f },
-            WidgetChange(R.id.a11y_shorter, R.string.a11y_shorter, r.copy(bottom = r.bottom - 1f), true)
+            WidgetChange(R.id.a11y_shorter, R.string.a11y_shorter, r.copy(bottom = r.bottom - 1f))
                 .takeIf { height >= 2f }
         )
     }
@@ -106,10 +85,4 @@ class ItemMoveActions(private val host: Host) {
     // Nothing while the desktop is locked: it refuses a drag, and so these.
     private fun movable(state: LauncherUiState, itemId: String): LauncherItem? =
         state.model.items.firstOrNull { it.id == itemId }.takeUnless { state.prefs.desktopLocked }
-
-    companion object {
-        // The row and column a widget's top left is said at, counted from one.
-        fun landed(rect: WorkspaceGeometry.CellRect): Pair<Int, Int> =
-            rect.top.roundToInt() + 1 to rect.left.roundToInt() + 1
-    }
 }

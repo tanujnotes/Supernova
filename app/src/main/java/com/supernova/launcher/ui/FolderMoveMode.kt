@@ -23,7 +23,9 @@ object FolderMoveMode {
             .associateWith { it.importantForAccessibility }
         val layer = PlacementOverlay(context)
         var shown = emptyList<Int>()
+        lateinit var listener: RecyclerView.OnScrollListener
         fun close() {
+            grid.removeOnScrollListener(listener)
             content.removeView(layer)
             hidden.forEach { (view, mode) -> view.importantForAccessibility = mode }
         }
@@ -46,6 +48,19 @@ object FolderMoveMode {
                 }
             )
         }
+        // A page scroll can lay out both pages, then snap again on idle.
+        // Only expose destinations from the final settled layout.
+        fun refreshAtRest() {
+            grid.post {
+                if (layer.parent === content && grid.scrollState == RecyclerView.SCROLL_STATE_IDLE) refresh()
+            }
+        }
+        listener = object : RecyclerView.OnScrollListener() {
+            override fun onScrollStateChanged(rv: RecyclerView, newState: Int) {
+                if (newState == RecyclerView.SCROLL_STATE_IDLE) refreshAtRest() else layer.show(emptyList())
+            }
+        }
+        grid.addOnScrollListener(listener)
         layer.cancelLabel = context.getString(R.string.a11y_cancel_move)
         layer.onCancel = {
             close()
@@ -58,7 +73,7 @@ object FolderMoveMode {
                 AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
             }
             grid.performAccessibilityAction(action, null).also { turned ->
-                if (turned) grid.post { refresh() }
+                if (turned && grid.scrollState == RecyclerView.SCROLL_STATE_IDLE) refreshAtRest()
             }
         }
         hidden.keys.forEach { it.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS }

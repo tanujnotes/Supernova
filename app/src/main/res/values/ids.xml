@@ -55,6 +55,7 @@
     <item name="a11y_add_to_home" type="id" />
     <!-- Move item (#607): the action on an icon, and the placement layer's
          cancel (PlacementOverlay). -->
+    <item name="a11y_edit_home" type="id" />
     <item name="a11y_move_item" type="id" />
     <item name="a11y_cancel_move" type="id" />
 </resources>

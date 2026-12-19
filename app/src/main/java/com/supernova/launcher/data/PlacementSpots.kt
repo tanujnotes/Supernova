@@ -62,7 +62,12 @@ object PlacementSpots {
         val cols: Int,
         val rows: Int
     ) {
-        private val span = if (moving.isLargeIcon) moving.spanX to moving.spanY else 1 to 1
+        // A widget may span half cells. Check the exact footprint that
+        // widgetDropRect will place at the chosen top-left cell.
+        private val units = if (moving.halfCells) 2f else 1f
+        private val multi = moving.itemType == ItemType.WIDGET || moving.isLargeIcon
+        private val width = if (multi) moving.spanX / units else 1f
+        private val height = if (multi) moving.spanY / units else 1f
 
         fun spotAt(cellX: Int, cellY: Int, shown: Map<LauncherItem, WorkspaceGeometry.CellRect>): Spot? {
             val cx = cellX + HALF
@@ -71,7 +76,9 @@ object PlacementSpots {
                 cx > r.left && cx < r.right && cy > r.top && cy < r.bottom
             }
             if (under == null) {
-                val area = WorkspaceGeometry.cellRect(cellX, cellY, span.first, span.second)
+                val area = WorkspaceGeometry.CellRect(
+                    cellX.toFloat(), cellY.toFloat(), cellX + width, cellY + height
+                )
                 val free = WorkspaceGeometry.isAreaFree(model, page, area, cols, rows, setOf(moving.id))
                 return if (free) Cell(page, cellX, cellY) else null
             }
@@ -129,8 +136,11 @@ object PlacementSpots {
 
     // The spot the icon stands at now, where the screen reader starts.
     fun isWhere(spot: Spot, item: LauncherItem): Boolean = when (spot) {
-        is Cell -> item.container == ContainerType.WORKSPACE &&
-            spot.page == item.page && spot.cellX == item.cellX && spot.cellY == item.cellY
+        is Cell -> {
+            val units = if (item.halfCells) 2 else 1
+            item.container == ContainerType.WORKSPACE && spot.page == item.page &&
+                spot.cellX == item.cellX / units && spot.cellY == item.cellY / units
+        }
         is Dock -> spot.target == null && spot.rank == item.rank && item.container == ContainerType.DOCK
         else -> false
     }
