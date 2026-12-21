@@ -10,8 +10,8 @@ import com.supernova.launcher.R
 import com.supernova.launcher.SettingsActivity
 import com.supernova.launcher.ui.BadgeLook
 
-// "Test notification badge": one notification from Supernova itself,
-// so a badge turns up on the Supernova Settings icon in the drawer. It
+// "Test notification badge": one notification from Super Launcher itself,
+// so a badge turns up on the Super Settings icon in the drawer. It
 // carries a picture, which is what a Dynamic badge shows.
 object BadgeTestNotification {
 
@@ -19,7 +19,7 @@ object BadgeTestNotification {
     private const val NOTIFICATION_ID = 0x5B
     private const val PICTURE_PX = 192
 
-    // False when Supernova may not post notifications (the permission, or
+    // False when Super Launcher may not post notifications (the permission, or
     // the user switched them off for the app).
     fun post(context: Context): Boolean {
         val manager = context.getSystemService(NotificationManager::class.java)

@@ -61,7 +61,7 @@ object ActionShortcut {
     fun offered(actions: List<GestureAction>, hasPrivateSpace: Boolean): List<GestureAction> =
         if (hasPrivateSpace) actions else actions - GestureAction.PRIVATE_SPACE
 
-    // The "Supernova action" shortcut screen other apps list (KWGT, Tasker,
+    // The "Super Launcher action" shortcut screen other apps list (KWGT, Tasker,
     // other launchers' shortcut pickers, #591): the home icons' own actions,
     // as the reference's list has them, Jump to page with its page.
     val external: List<GestureAction> = homeChoices

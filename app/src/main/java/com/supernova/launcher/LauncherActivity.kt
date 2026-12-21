@@ -660,7 +660,7 @@ class LauncherActivity :
             viewModel.pendingExportPng = runLogged("draw icon for PNG export") {
                 view.drawToBitmap()
             }.getOrNull() ?: return@addRow
-            val file = name.replace(Regex("[\\\\/:*?\"<>|]"), "_").trim().ifEmpty { "supernova" }
+            val file = name.replace(Regex("[\\\\/:*?\"<>|]"), "_").trim().ifEmpty { "super-launcher" }
             exportPngLauncher.launch("$file.png")
         }
     }
@@ -1265,7 +1265,7 @@ class LauncherActivity :
 
     override fun onPostResume() {
         super.onPostResume()
-        Log.i("Supernova", "startup_ms=${SystemClock.elapsedRealtime() - launchStartMs}")
+        Log.i("Super Launcher", "startup_ms=${SystemClock.elapsedRealtime() - launchStartMs}")
     }
 
     // Every press, before it finds its view.
@@ -3203,7 +3203,7 @@ class LauncherActivity :
         val statusBarManagerClass = runCatching {
             Class.forName("android.app.StatusBarManager")
         }.getOrElse { error ->
-            Log.w("Supernova", "Unable to resolve StatusBarManager", error)
+            Log.w("Super Launcher", "Unable to resolve StatusBarManager", error)
             return
         }
 
@@ -3226,7 +3226,7 @@ class LauncherActivity :
             }
         }
 
-        Log.w("Supernova", "Unable to expand notification shade from launcher", lastError)
+        Log.w("Super Launcher", "Unable to expand notification shade from launcher", lastError)
     }
 
     private fun hideDrawer(instant: Boolean = false) {
@@ -3305,7 +3305,7 @@ class LauncherActivity :
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        // Another app's "Supernova action" (#591) is not a home press. One that
+        // Another app's "Super Launcher action" (#591) is not a home press. One that
         // isn't an action offered to other apps only brings the launcher up.
         if (intent.action == com.supernova.launcher.ui.ExternalActions.ACTION_RUN) {
             pendingExternalAction = com.supernova.launcher.ui.ExternalActions.read(intent)
@@ -5929,7 +5929,7 @@ class LauncherActivity :
             .showTracked()
     }
 
-    // The picked image opens in Supernova's own crop screen, which asks
+    // The picked image opens in Super Launcher's own crop screen, which asks
     // whether it goes on the home screen, the lock screen or both. With the
     // wallpaper scrolling it is told where the home page sits across it, so
     // the home page shows what is framed.

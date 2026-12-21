@@ -17,7 +17,7 @@ import com.supernova.launcher.ui.theme.ThemeEngine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 
-// "Supernova action", the shortcut screen (ACTION_CREATE_SHORTCUT) other apps
+// "Super Launcher action", the shortcut screen (ACTION_CREATE_SHORTCUT) other apps
 // list: KWGT's and Tasker's shortcut pickers, other launchers' (#591). The
 // launcher's actions in a sheet over the app that asked; the one picked goes
 // back as a shortcut that opens the launcher and runs it (ExternalActions).

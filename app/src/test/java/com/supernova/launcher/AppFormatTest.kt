@@ -9,7 +9,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 // #485: the process default locale stays the phone's for other apps'
-// widgets, so what Supernova formats itself names its own language.
+// widgets, so what Super Launcher formats itself names its own language.
 class AppFormatTest {
 
     private val saved = Locale.getDefault()
@@ -49,7 +49,7 @@ class AppFormatTest {
     }
 
     // Formatters that read the process default would show the phone's
-    // language beside Supernova's own: they go through AppFormat instead.
+    // language beside Super Launcher's own: they go through AppFormat instead.
     @Test
     fun `no own formatting reads the process default locale`() {
         val src = listOf(File("src/main/java"), File("app/src/main/java")).first { it.isDirectory }

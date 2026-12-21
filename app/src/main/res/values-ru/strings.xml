@@ -63,7 +63,7 @@
     <string name="widget_finish_setup">%1$s\nНажмите, чтобы завершить настройку</string>
     <string name="export_backup">Экспорт резервной копии</string>
     <string name="import_backup">Импорт резервной копии</string>
-    <string name="import_backup_subtitle">Копия Supernova или файл резервной копии другого лаунчера</string>
+    <string name="import_backup_subtitle">Копия Super Launcher или файл резервной копии другого лаунчера</string>
     <string name="backup_exported">Резервная копия экспортирована</string>
     <plurals name="backup_imported_count">
         <item quantity="one">Восстановлен %1$d элемент.</item>
@@ -90,10 +90,10 @@
         <item quantity="other">Возможно, потребуется заново настроить %1$d виджета.</item>
     </plurals>
     <plurals name="backup_left_out">
-        <item quantity="one">Не перенесён %1$d элемент, для которого в Supernova нет места.</item>
-        <item quantity="few">Не перенесено %1$d элемента, для которых в Supernova нет места.</item>
-        <item quantity="many">Не перенесено %1$d элементов, для которых в Supernova нет места.</item>
-        <item quantity="other">Не перенесено %1$d элемента, для которых в Supernova нет места.</item>
+        <item quantity="one">Не перенесён %1$d элемент, для которого в Super Launcher нет места.</item>
+        <item quantity="few">Не перенесено %1$d элемента, для которых в Super Launcher нет места.</item>
+        <item quantity="many">Не перенесено %1$d элементов, для которых в Super Launcher нет места.</item>
+        <item quantity="other">Не перенесено %1$d элемента, для которых в Super Launcher нет места.</item>
     </plurals>
     <string name="backup_export_failed">Не удалось экспортировать: %1$s</string>
     <string name="backup_import_failed">Не удалось импортировать: %1$s</string>
@@ -121,16 +121,16 @@
     <string name="badges_need_access_summary">Нажмите, чтобы разрешить доступ: он нужен для показа бейджей</string>
     <string name="popup_needs_access_summary">Нажмите, чтобы разрешить доступ: он нужен для списка уведомлений в меню</string>
     <string name="notification_access_title">Разрешите доступ к уведомлениям</string>
-    <string name="notification_access_badges">Бейджи подсчитываются по вашим уведомлениям, поэтому Supernova нужен доступ к уведомлениям. Уведомления считываются только на этом телефоне.</string>
-    <string name="notification_access_popup">В контекстном меню приложения перечислены его уведомления, поэтому Supernova нужен доступ к уведомлениям. Уведомления считываются только на этом телефоне.</string>
-    <string name="notification_access_media">Карточка мультимедиа показывает, что воспроизводится, на основе ваших уведомлений, поэтому Supernova нужен доступ к уведомлениям. Уведомления считываются только на этом телефоне.</string>
+    <string name="notification_access_badges">Бейджи подсчитываются по вашим уведомлениям, поэтому Super Launcher нужен доступ к уведомлениям. Уведомления считываются только на этом телефоне.</string>
+    <string name="notification_access_popup">В контекстном меню приложения перечислены его уведомления, поэтому Super Launcher нужен доступ к уведомлениям. Уведомления считываются только на этом телефоне.</string>
+    <string name="notification_access_media">Карточка мультимедиа показывает, что воспроизводится, на основе ваших уведомлений, поэтому Super Launcher нужен доступ к уведомлениям. Уведомления считываются только на этом телефоне.</string>
     <string name="permission_in_app_info">Android больше не будет спрашивать. Дайте разрешение здесь, в разделе «Разрешения»</string>
-    <string name="notification_access_restricted">Если переключатель доступа к уведомлениям неактивен, его блокирует Android, так как приложение Supernova установлено не из Google Play. Откройте экран «О приложении», нажмите на меню ⋮ справа вверху, выберите «Разрешить доступ к настройкам», а затем снова откройте экран доступа к уведомлениям.</string>
+    <string name="notification_access_restricted">Если переключатель доступа к уведомлениям неактивен, его блокирует Android, так как приложение Super Launcher установлено не из Google Play. Откройте экран «О приложении», нажмите на меню ⋮ справа вверху, выберите «Разрешить доступ к настройкам», а затем снова откройте экран доступа к уведомлениям.</string>
     <string name="open_settings">Открыть настройки</string>
     <string name="not_now">Не сейчас</string>
     <string name="continue_label">Продолжить</string>
     <string name="accessibility_needed_title">Использовать API специальных возможностей?</string>
-    <string name="accessibility_needed_message">Supernova использует API специальных возможностей Android только для того, чтобы блокировать экран, открывать недавние приложения и открывать быстрые настройки, когда вы выполняете жест, которому назначено одно из этих действий.\n\nSupernova не считывает ни содержимое экрана, ни то, что вы вводите, и не собирает никаких данных. У Supernova нет доступа к интернету, поэтому с этого телефона ничего не передаётся.\n\nЕсли вы согласны, включите Supernova на следующем экране. Там же Supernova можно отключить в любой момент.</string>
+    <string name="accessibility_needed_message">Super Launcher использует API специальных возможностей Android только для того, чтобы блокировать экран, открывать недавние приложения и открывать быстрые настройки, когда вы выполняете жест, которому назначено одно из этих действий.\n\nSuper Launcher не считывает ни содержимое экрана, ни то, что вы вводите, и не собирает никаких данных. У Super Launcher нет доступа к интернету, поэтому с этого телефона ничего не передаётся.\n\nЕсли вы согласны, включите Super Launcher на следующем экране. Там же Super Launcher можно отключить в любой момент.</string>
     <string name="accessibility_agree">Согласиться</string>
     <string name="accessibility_decline">Отказаться</string>
     <string name="gestures_need_accessibility">Нужен сервис специальных возможностей</string>
@@ -172,7 +172,7 @@
         <item quantity="other">%d ярлыка</item>
     </plurals>
     <string name="gestures">Жесты</string>
-    <string name="accessibility_description">Позволяет Supernova блокировать экран, открывать недавние приложения и открывать быстрые настройки по вашим жестам. Сервис не считывает содержимое экрана и не собирает никаких данных. Необязательно.</string>
+    <string name="accessibility_description">Позволяет Super Launcher блокировать экран, открывать недавние приложения и открывать быстрые настройки по вашим жестам. Сервис не считывает содержимое экрана и не собирает никаких данных. Необязательно.</string>
     <string name="hidden_apps">Скрытые приложения</string>
     <string name="drawer_groups">Группы приложений</string>
     <string name="drawer_style">Стиль меню приложений</string>
@@ -342,8 +342,8 @@
     <string name="badge_test_summary">Показать уведомление, чтобы у иконки настроек появился бейдж</string>
     <string name="badge_test_channel">Тестовые уведомления</string>
     <string name="badge_test_title">Тестовое уведомление</string>
-    <string name="badge_test_text">Теперь у иконки «Настройки Supernova» есть бейдж. Нажмите, чтобы убрать его.</string>
-    <string name="badge_test_blocked">У Supernova нет разрешения показывать уведомления</string>
+    <string name="badge_test_text">Теперь у иконки «Настройки Super» есть бейдж. Нажмите, чтобы убрать его.</string>
+    <string name="badge_test_blocked">У Super Launcher нет разрешения показывать уведомления</string>
     <string name="shortcut_unusable">Не удалось использовать этот ярлык</string>
     <string name="pos_top_right">Справа сверху</string>
     <string name="pos_top_left">Слева сверху</string>
@@ -582,7 +582,7 @@
     <string name="about_whats_new_none">В этой сборке нет описания изменений.</string>
     <string name="about_report_issue">Сообщить о проблеме</string>
     <string name="about_report_issue_summary">Открывает новое обращение на GitHub</string>
-    <string name="about_device_details">Supernova %1$s, Android %2$s (API %3$d), %4$s</string>
+    <string name="about_device_details">Super Launcher %1$s, Android %2$s (API %3$d), %4$s</string>
     <string name="about_no_browser">Нет приложения для открытия ссылок</string>
     <string name="about_source">Исходный код</string>
     <string name="about_privacy">Политика конфиденциальности</string>
@@ -605,9 +605,9 @@
     <string name="crash_log_share">Отправить журнал сбоев</string>
     <string name="crash_log_share_button">Отправить</string>
     <string name="crash_log_clear">Очистить</string>
-    <string name="crash_log_subject">Журнал сбоев Supernova</string>
+    <string name="crash_log_subject">Журнал сбоев Super Launcher</string>
     <string name="crash_log_share_failed">Не удалось отправить журнал сбоев: %1$s</string>
-    <string name="about_license_text">Supernova — свободная программа, выпущенная под лицензией GNU Affero General Public License v3.0. Вы можете распространять и изменять её на условиях этой лицензии; гарантии не предоставляются. Полный текст находится в файле LICENSE в репозитории исходного кода.</string>
+    <string name="about_license_text">Super Launcher — свободная программа, выпущенная под лицензией GNU Affero General Public License v3.0. Вы можете распространять и изменять её на условиях этой лицензии; гарантии не предоставляются. Полный текст находится в файле LICENSE в репозитории исходного кода.</string>
     <string name="section_home_subtitle">Сетка, иконки, подписи и страницы</string>
     <string name="section_dock_subtitle">Иконки, фон и страницы</string>
     <string name="section_drawer_subtitle">Макет, стиль и группы</string>
@@ -780,7 +780,7 @@
     <string name="export_png">Экспорт PNG</string>
     <string name="export_png_saved">PNG сохранён</string>
     <string name="export_png_failed">Не удалось сохранить PNG: %1$s</string>
-    <string name="export_png_lost">Не удалось сохранить PNG: пока было открыто окно выбора файла, произошёл перезапуск Supernova</string>
+    <string name="export_png_lost">Не удалось сохранить PNG: пока было открыто окно выбора файла, произошёл перезапуск Super Launcher</string>
     <string name="labs_export_icons">Экспорт иконок</string>
     <string name="labs_export_icons_summary">Сохранить все иконки приложений и appfilter.xml в ZIP-архив</string>
     <string name="labs_export_icons_failed">Не удалось экспортировать иконки: %1$s</string>
@@ -906,11 +906,11 @@
     <string name="action_open_feed">Страница ленты</string>
     <string name="action_voice_search">Голосовой поиск</string>
     <string name="action_private_space">Частное пространство</string>
-    <string name="settings_launcher_label">Настройки Supernova</string>
+    <string name="settings_launcher_label">Настройки Super</string>
     <string name="lock_method">Способ блокировки экрана</string>
     <string name="lock_method_accessibility">Сервис специальных возможностей</string>
     <string name="lock_method_device_admin">Администратор устройства</string>
-    <string name="lock_admin_explanation">Позволяет Supernova блокировать экран. Supernova никогда не стирает данные и не управляет паролями.</string>
+    <string name="lock_admin_explanation">Позволяет Super Launcher блокировать экран. Super Launcher никогда не стирает данные и не управляет паролями.</string>
     <string name="lock_admin_note">Администратор устройства блокирует экран мгновенно, но сразу после этого разблокировка по биометрии недоступна; перед удалением приложения отключите администратора.</string>
     <string name="voice_search_unavailable">Приложение для голосового поиска не найдено</string>
     <string name="page_number">Страница %1$d</string>
@@ -1036,7 +1036,7 @@
     <string name="onboarding_design_home">Оформить главный экран</string>
     <string name="onboarding_import_lead">Переходите с другого лаунчера?</string>
     <string name="onboarding_import_action"><u>Импортировать настройки</u></string>
-    <string name="onboarding_privacy_line">Supernova не собирает данных. С вашего телефона ничего не передаётся.</string>
+    <string name="onboarding_privacy_line">Super Launcher не собирает данных. С вашего телефона ничего не передаётся.</string>
     <string name="onboarding_privacy_link"><u>Политика конфиденциальности</u></string>
     <string name="onboarding_previous">Назад</string>
     <string name="onboarding_skip">Пропустить</string>
@@ -1083,12 +1083,12 @@
     <string name="reset_failed">Не удалось выполнить сброс: %1$s</string>
     <string name="quick_start">Быстрый старт</string>
     <string name="quick_start_subtitle">Ещё раз пройти начальную настройку</string>
-    <string name="restart_supernova">Перезапустить Supernova</string>
+    <string name="restart_launcher">Перезапустить Super Launcher</string>
     <string name="restart_link">Перезапустить</string>
-    <string name="restart_supernova_subtitle">Закрыть и снова открыть лаунчер</string>
+    <string name="restart_launcher_subtitle">Закрыть и снова открыть лаунчер</string>
     <string name="app_language">Язык</string>
     <string name="app_language_system">Как в системе</string>
-    <string name="restart_launcher_q">Перезапустить Supernova?</string>
+    <string name="restart_launcher_q">Перезапустить Super Launcher?</string>
     <string name="restart_launcher_message">Настройки и главный экран закроются и откроются снова. Ничего не будет потеряно.</string>
     <string name="restart">Перезапустить</string>
     <string name="widgets_row">Виджеты</string>

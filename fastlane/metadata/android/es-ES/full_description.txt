@@ -1,4 +1,4 @@
-<p>Supernova es una pantalla de inicio que puedes adaptar a tu forma de usar el teléfono. Funciona totalmente sin conexión: sin cuenta, sin rastreo, sin anuncios y sin permiso de internet.</p>
+<p>Super Launcher es una pantalla de inicio que puedes adaptar a tu forma de usar el teléfono. Funciona totalmente sin conexión: sin cuenta, sin rastreo, sin anuncios y sin permiso de internet.</p>
 
 <p><b>Pantalla de inicio y dock</b></p>
 <ul>

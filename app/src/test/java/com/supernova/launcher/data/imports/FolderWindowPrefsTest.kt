@@ -73,7 +73,7 @@ class FolderWindowPrefsTest {
         val style = styleOf(prefs)
         assertEquals(ColorSpec(fixed = "#FF203040"), style.surface)
         assertEquals(0.8f, style.alpha!!, 0.001f)
-        // Supernova's corners go to 32dp.
+        // Super Launcher's corners go to 32dp.
         assertEquals(listOf(32f, 32f, 32f, 32f), style.cornerRadii)
         assertEquals(FolderMode.IMMERSIVE, prefs.folderMode)
         assertEquals(FolderScroll.VERTICAL, prefs.folderScroll)

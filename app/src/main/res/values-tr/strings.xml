@@ -2,7 +2,7 @@
 <resources>
     <!-- The shortcut screen other apps list (KWGT, Tasker, other launchers'
          shortcut pickers) for placing a launcher action; debug builds rename it. -->
-    <string name="action_shortcut_label">Supernova eylemi</string>
+    <string name="action_shortcut_label">Super Launcher eylemi</string>
     <string name="settings">Ayarlar</string>
     <string name="default_launcher">Varsayılan başlatıcı</string>
     <string name="add_page">Sayfa ekle</string>
@@ -69,7 +69,7 @@
     <string name="widget_finish_setup">%1$s\nKurulumu bitirmek için dokunun</string>
     <string name="export_backup">Yedeği dışa aktar</string>
     <string name="import_backup">Yedeği içe aktar</string>
-    <string name="import_backup_subtitle">Bir Supernova yedeği veya başka bir başlatıcının yedek dosyası</string>
+    <string name="import_backup_subtitle">Bir Super Launcher yedeği veya başka bir başlatıcının yedek dosyası</string>
     <string name="backup_exported">Yedek dışa aktarıldı</string>
     <!-- These four follow each other in one message, so each is a sentence of its own. -->
     <plurals name="backup_imported_count">
@@ -90,8 +90,8 @@
         <item quantity="other">%1$d widget\'ın yeniden kurulması gerekebilir.</item>
     </plurals>
     <plurals name="backup_left_out">
-        <item quantity="one">Supernova\'da yeri olmayan %1$d öğe dışarıda bırakıldı.</item>
-        <item quantity="other">Supernova\'da yeri olmayan %1$d öğe dışarıda bırakıldı.</item>
+        <item quantity="one">Super Launcher\'da yeri olmayan %1$d öğe dışarıda bırakıldı.</item>
+        <item quantity="other">Super Launcher\'da yeri olmayan %1$d öğe dışarıda bırakıldı.</item>
     </plurals>
     <string name="backup_export_failed">Dışa aktarma başarısız: %1$s</string>
     <string name="backup_import_failed">İçe aktarma başarısız: %1$s</string>
@@ -122,16 +122,16 @@
     <string name="badges_need_access_summary">Rozetlerin görünmesi için dokunup izin verin</string>
     <string name="popup_needs_access_summary">Menünün bildirimleri listelemesi için dokunup izin verin</string>
     <string name="notification_access_title">Bildirim erişimine izin ver</string>
-    <string name="notification_access_badges">Rozetler bildirimlerinizden sayılır, bu yüzden Supernova\'nın bildirim erişimine ihtiyacı var. Bildirimler yalnızca bu telefonda okunur.</string>
-    <string name="notification_access_popup">Uzun basma menüsü bir uygulamanın bildirimlerini listeler, bu yüzden Supernova\'nın bildirim erişimine ihtiyacı var. Bildirimler yalnızca bu telefonda okunur.</string>
-    <string name="notification_access_media">Medya kartı, çalan içeriği bildirimlerinizden gösterir, bu yüzden Supernova\'nın bildirim erişimine ihtiyacı var. Bildirimler yalnızca bu telefonda okunur.</string>
+    <string name="notification_access_badges">Rozetler bildirimlerinizden sayılır, bu yüzden Super Launcher\'ın bildirim erişimine ihtiyacı var. Bildirimler yalnızca bu telefonda okunur.</string>
+    <string name="notification_access_popup">Uzun basma menüsü bir uygulamanın bildirimlerini listeler, bu yüzden Super Launcher\'ın bildirim erişimine ihtiyacı var. Bildirimler yalnızca bu telefonda okunur.</string>
+    <string name="notification_access_media">Medya kartı, çalan içeriği bildirimlerinizden gösterir, bu yüzden Super Launcher\'ın bildirim erişimine ihtiyacı var. Bildirimler yalnızca bu telefonda okunur.</string>
     <string name="permission_in_app_info">Android tekrar sormayacak. Buradan, İzinler altında izin verin</string>
-    <string name="notification_access_restricted">Bildirim erişimi anahtarı griyse, Supernova Play Store\'dan yüklenmediği için Android onu engelliyordur. Uygulama bilgileri ekranını açın, sağ üstteki \u22ee menüsüne dokunun, Kısıtlanmış ayarlara izin ver\'i seçin, ardından bildirim erişimi ekranını tekrar açın.</string>
+    <string name="notification_access_restricted">Bildirim erişimi anahtarı griyse, Super Launcher Play Store\'dan yüklenmediği için Android onu engelliyordur. Uygulama bilgileri ekranını açın, sağ üstteki \u22ee menüsüne dokunun, Kısıtlanmış ayarlara izin ver\'i seçin, ardından bildirim erişimi ekranını tekrar açın.</string>
     <string name="open_settings">Ayarları aç</string>
     <string name="not_now">Şimdi değil</string>
     <string name="continue_label">Devam</string>
     <string name="accessibility_needed_title">Erişilebilirlik API\'si kullanılsın mı?</string>
-    <string name="accessibility_needed_message">Supernova, Android\'in Erişilebilirlik API\'sini yalnızca bunlardan birine ayarlı bir hareketi kullandığınızda ekranı kilitlemek, Son uygulamalar\'ı açmak ve Hızlı Ayarlar\'ı açmak için kullanır.\n\nEkrandakileri veya yazdıklarınızı okumaz ve hiçbir veri toplamaz. Supernova\'nın internet erişimi yoktur, bu yüzden hiçbir şey bu telefondan dışarı çıkmaz.\n\nKabul ediyorsanız sonraki ekranda Supernova\'yı açın. İstediğiniz zaman oradan kapatabilirsiniz.</string>
+    <string name="accessibility_needed_message">Super Launcher, Android\'in Erişilebilirlik API\'sini yalnızca bunlardan birine ayarlı bir hareketi kullandığınızda ekranı kilitlemek, Son uygulamalar\'ı açmak ve Hızlı Ayarlar\'ı açmak için kullanır.\n\nEkrandakileri veya yazdıklarınızı okumaz ve hiçbir veri toplamaz. Super Launcher\'ın internet erişimi yoktur, bu yüzden hiçbir şey bu telefondan dışarı çıkmaz.\n\nKabul ediyorsanız sonraki ekranda Super Launcher\'ı açın. İstediğiniz zaman oradan kapatabilirsiniz.</string>
     <string name="accessibility_agree">Kabul et</string>
     <string name="accessibility_decline">Reddet</string>
     <string name="gestures_need_accessibility">Erişilebilirlik hizmeti gerekli</string>
@@ -169,7 +169,7 @@
         <item quantity="other">%d kısayol</item>
     </plurals>
     <string name="gestures">Hareketler</string>
-    <string name="accessibility_description">Supernova\'nın hareketlerinizle ekranı kilitlemesini, Son uygulamalar\'ı ve Hızlı Ayarlar\'ı açmasını sağlar. Ekranı okumaz ve veri toplamaz. İsteğe bağlı.</string>
+    <string name="accessibility_description">Super Launcher\'ın hareketlerinizle ekranı kilitlemesini, Son uygulamalar\'ı ve Hızlı Ayarlar\'ı açmasını sağlar. Ekranı okumaz ve veri toplamaz. İsteğe bağlı.</string>
     <string name="hidden_apps">Gizli uygulamalar</string>
     <string name="drawer_groups">Çekmece grupları</string>
     <string name="drawer_style">Çekmece stili</string>
@@ -358,8 +358,8 @@
     <string name="badge_test_summary">Ayarlar simgesine rozet koyan bir bildirim gönderir</string>
     <string name="badge_test_channel">Test bildirimleri</string>
     <string name="badge_test_title">Test bildirimi</string>
-    <string name="badge_test_text">Supernova Ayarlar simgesinde artık rozet var. Temizlemek için dokunun.</string>
-    <string name="badge_test_blocked">Supernova\'nın bildirim göndermesine izin verilmiyor</string>
+    <string name="badge_test_text">Super Ayarlar simgesinde artık rozet var. Temizlemek için dokunun.</string>
+    <string name="badge_test_blocked">Super Launcher\'ın bildirim göndermesine izin verilmiyor</string>
     <string name="shortcut_unusable">Bu kısayol kullanılamadı</string>
     <string name="pos_top_right">Sağ üst</string>
     <string name="pos_top_left">Sol üst</string>
@@ -636,7 +636,7 @@
     <string name="about_whats_new_none">Bu derlemede sürüm notu yok.</string>
     <string name="about_report_issue">Sorun bildir</string>
     <string name="about_report_issue_summary">GitHub\'da yeni bir sorun kaydı açar</string>
-    <string name="about_device_details">Supernova %1$s, Android %2$s (API %3$d), %4$s</string>
+    <string name="about_device_details">Super Launcher %1$s, Android %2$s (API %3$d), %4$s</string>
     <string name="about_no_browser">Bağlantıları açabilecek uygulama yok</string>
     <string name="about_source">Kaynak kodu</string>
     <string name="about_privacy">Gizlilik politikası</string>
@@ -657,9 +657,9 @@
     <string name="crash_log_share_button">Paylaş</string>
     <!-- Button: deletes the crash log. Keep it short. -->
     <string name="crash_log_clear">Temizle</string>
-    <string name="crash_log_subject">Supernova çökme günlüğü</string>
+    <string name="crash_log_subject">Super Launcher çökme günlüğü</string>
     <string name="crash_log_share_failed">Çökme günlüğü paylaşılamadı: %1$s</string>
-    <string name="about_license_text">Supernova, GNU Affero Genel Kamu Lisansı v3.0 kapsamında yayımlanan özgür bir yazılımdır. Bu lisansın koşulları altında yeniden dağıtabilir ve değiştirebilirsiniz; hiçbir garanti olmadan sunulur. Tam metin, kaynak deposundaki LICENSE dosyasında yer alır.</string>
+    <string name="about_license_text">Super Launcher, GNU Affero Genel Kamu Lisansı v3.0 kapsamında yayımlanan özgür bir yazılımdır. Bu lisansın koşulları altında yeniden dağıtabilir ve değiştirebilirsiniz; hiçbir garanti olmadan sunulur. Tam metin, kaynak deposundaki LICENSE dosyasında yer alır.</string>
     <string name="section_home_subtitle">Izgara, simgeler, etiketler ve sayfalar</string>
     <string name="section_dock_subtitle">Simgeler, arka plan ve sayfalar</string>
     <string name="section_drawer_subtitle">Düzen, stil ve gruplar</string>
@@ -865,7 +865,7 @@
     <string name="export_png">PNG olarak dışa aktar</string>
     <string name="export_png_saved">PNG kaydedildi</string>
     <string name="export_png_failed">PNG kaydedilemedi: %1$s</string>
-    <string name="export_png_lost">PNG kaydedilemedi: Dosya seçici açıkken Supernova yeniden başladı</string>
+    <string name="export_png_lost">PNG kaydedilemedi: Dosya seçici açıkken Super Launcher yeniden başladı</string>
     <string name="labs_export_icons">Simgeleri dışa aktar</string>
     <string name="labs_export_icons_summary">Tüm uygulama simgelerini ve bir appfilter.xml dosyasını zip olarak kaydet</string>
     <string name="labs_export_icons_failed">Simgeler dışa aktarılamadı: %1$s</string>
@@ -1018,11 +1018,11 @@
     <string name="action_open_feed">Akış sayfası</string>
     <string name="action_voice_search">Sesli arama</string>
     <string name="action_private_space">Özel alan</string>
-    <string name="settings_launcher_label">Supernova Ayarları</string>
+    <string name="settings_launcher_label">Super Ayarları</string>
     <string name="lock_method">Ekran kilitleme yöntemi</string>
     <string name="lock_method_accessibility">Erişilebilirlik hizmeti</string>
     <string name="lock_method_device_admin">Cihaz yöneticisi</string>
-    <string name="lock_admin_explanation">Supernova\'nın ekranı kilitlemesine izin verir. Hiçbir zaman veri silmez veya şifreleri yönetmez.</string>
+    <string name="lock_admin_explanation">Super Launcher\'ın ekranı kilitlemesine izin verir. Hiçbir zaman veri silmez veya şifreleri yönetmez.</string>
     <string name="lock_admin_note">Cihaz yöneticisi anında kilitler, ancak hemen ardından biyometrik kilit açma devre dışı kalır; yüklemeyi kaldırmadan önce yöneticiyi kapatın.</string>
     <string name="lock_method_root">Root</string>
     <string name="root_asking">Root erişimi isteniyor…</string>
@@ -1173,7 +1173,7 @@
     <string name="onboarding_import_lead">Başka bir başlatıcıdan mı geliyorsunuz?</string>
     <!-- Keep the u tags: they underline it as a link. -->
     <string name="onboarding_import_action"><u>Ayarlarınızı içe aktarın</u></string>
-    <string name="onboarding_privacy_line">Supernova hiç veri toplamaz. Hiçbir şey telefonunuzdan çıkmaz.</string>
+    <string name="onboarding_privacy_line">Super Launcher hiç veri toplamaz. Hiçbir şey telefonunuzdan çıkmaz.</string>
     <string name="onboarding_privacy_link"><u>Gizlilik politikası</u></string>
     <string name="onboarding_previous">Önceki</string>
     <string name="onboarding_skip">Atla</string>
@@ -1230,14 +1230,14 @@
     <string name="reset_failed">Sıfırlama başarısız: %1$s</string>
     <string name="quick_start">Hızlı başlangıç</string>
     <string name="quick_start_subtitle">İlk kurulumu yeniden çalıştır</string>
-    <string name="restart_supernova">Supernova\'yı yeniden başlat</string>
-    <!-- The root list sits under the Supernova header (#360); Backup keeps the long form. -->
+    <string name="restart_launcher">Super Launcher\'ı yeniden başlat</string>
+    <!-- The root list sits under the Super Launcher header (#360); Backup keeps the long form. -->
     <string name="restart_link">Yeniden başlat</string>
-    <string name="restart_supernova_subtitle">Başlatıcıyı kapatıp yeniden aç</string>
-    <!-- Settings > Language (#462): Supernova's own language, or the phone's. -->
+    <string name="restart_launcher_subtitle">Başlatıcıyı kapatıp yeniden aç</string>
+    <!-- Settings > Language (#462): Super Launcher's own language, or the phone's. -->
     <string name="app_language">Dil</string>
     <string name="app_language_system">Sistem varsayılanı</string>
-    <string name="restart_launcher_q">Supernova yeniden başlatılsın mı?</string>
+    <string name="restart_launcher_q">Super Launcher yeniden başlatılsın mı?</string>
     <string name="restart_launcher_message">Ayarlar ve ana ekran kapanıp yeniden açılır. Hiçbir şey kaybolmaz.</string>
     <string name="restart">Yeniden başlat</string>
     <!-- Popup row jumping straight to one app's widgets. -->

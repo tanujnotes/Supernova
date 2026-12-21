@@ -2,7 +2,7 @@
 <resources>
     <!-- The shortcut screen other apps list (KWGT, Tasker, other launchers'
          shortcut pickers) for placing a launcher action; debug builds rename it. -->
-    <string name="action_shortcut_label">Supernovaの操作</string>
+    <string name="action_shortcut_label">Super Launcherの操作</string>
     <string name="settings">設定</string>
     <string name="default_launcher">デフォルトのランチャー</string>
     <string name="add_page">ページを追加</string>
@@ -68,7 +68,7 @@
     <string name="widget_finish_setup">%1$s\nタップして設定を完了</string>
     <string name="export_backup">バックアップをエクスポート</string>
     <string name="import_backup">バックアップをインポート</string>
-    <string name="import_backup_subtitle">Supernovaのバックアップ、または他のランチャーのバックアップファイル</string>
+    <string name="import_backup_subtitle">Super Launcherのバックアップ、または他のランチャーのバックアップファイル</string>
     <string name="backup_exported">バックアップをエクスポートしました</string>
     <!-- These four follow each other in one message, so each is a sentence of its own. -->
     <plurals name="backup_imported_count">
@@ -85,7 +85,7 @@
         <item quantity="other">%1$d個のウィジェットは再設定が必要になる場合があります。</item>
     </plurals>
     <plurals name="backup_left_out">
-        <item quantity="other">Supernovaで配置できないアイテム%1$d個を除外しました。</item>
+        <item quantity="other">Super Launcherで配置できないアイテム%1$d個を除外しました。</item>
     </plurals>
     <string name="backup_export_failed">エクスポートに失敗しました: %1$s</string>
     <string name="backup_import_failed">インポートに失敗しました: %1$s</string>
@@ -116,16 +116,16 @@
     <string name="badges_need_access_summary">タップしてアクセスを許可すると、バッジが表示されます</string>
     <string name="popup_needs_access_summary">タップしてアクセスを許可すると、メニューに通知が表示されます</string>
     <string name="notification_access_title">通知へのアクセスを許可</string>
-    <string name="notification_access_badges">バッジは通知をもとに数えるため、Supernovaに通知へのアクセス権が必要です。通知はこの端末内でのみ読み取られます。</string>
-    <string name="notification_access_popup">長押しメニューにアプリの通知を表示するため、Supernovaに通知へのアクセス権が必要です。通知はこの端末内でのみ読み取られます。</string>
-    <string name="notification_access_media">メディアカードは通知をもとに再生中のメディアを表示するため、Supernovaに通知へのアクセス権が必要です。通知はこの端末内でのみ読み取られます。</string>
+    <string name="notification_access_badges">バッジは通知をもとに数えるため、Super Launcherに通知へのアクセス権が必要です。通知はこの端末内でのみ読み取られます。</string>
+    <string name="notification_access_popup">長押しメニューにアプリの通知を表示するため、Super Launcherに通知へのアクセス権が必要です。通知はこの端末内でのみ読み取られます。</string>
+    <string name="notification_access_media">メディアカードは通知をもとに再生中のメディアを表示するため、Super Launcherに通知へのアクセス権が必要です。通知はこの端末内でのみ読み取られます。</string>
     <string name="permission_in_app_info">Androidの確認画面はもう表示されません。この画面の「権限」から許可してください</string>
-    <string name="notification_access_restricted">通知へのアクセスのスイッチがグレー表示になっている場合は、SupernovaがPlayストア以外からインストールされたため、Androidによってブロックされています。「アプリ情報」を開き、右上の\u22eeメニューから「制限付き設定を許可」を選択して、もう一度通知へのアクセス画面を開いてください。</string>
+    <string name="notification_access_restricted">通知へのアクセスのスイッチがグレー表示になっている場合は、Super LauncherがPlayストア以外からインストールされたため、Androidによってブロックされています。「アプリ情報」を開き、右上の\u22eeメニューから「制限付き設定を許可」を選択して、もう一度通知へのアクセス画面を開いてください。</string>
     <string name="open_settings">設定を開く</string>
     <string name="not_now">後で</string>
     <string name="continue_label">続行</string>
     <string name="accessibility_needed_title">ユーザー補助APIを使用しますか？</string>
-    <string name="accessibility_needed_message">SupernovaがAndroidのユーザー補助APIを使用するのは、画面のロック、最近使ったアプリの表示、クイック設定の表示を割り当てたジェスチャーを使ったときだけです。\n\n画面の内容や入力内容を読み取ることはなく、データも一切収集しません。Supernovaにはインターネットへのアクセス権限がないため、データが端末の外に送信されることはありません。\n\n同意する場合は、次の画面でSupernovaをオンにしてください。同じ画面でいつでもオフにできます。</string>
+    <string name="accessibility_needed_message">Super LauncherがAndroidのユーザー補助APIを使用するのは、画面のロック、最近使ったアプリの表示、クイック設定の表示を割り当てたジェスチャーを使ったときだけです。\n\n画面の内容や入力内容を読み取ることはなく、データも一切収集しません。Super Launcherにはインターネットへのアクセス権限がないため、データが端末の外に送信されることはありません。\n\n同意する場合は、次の画面でSuper Launcherをオンにしてください。同じ画面でいつでもオフにできます。</string>
     <string name="accessibility_agree">同意する</string>
     <string name="accessibility_decline">同意しない</string>
     <string name="gestures_need_accessibility">ユーザー補助サービスが必要です</string>
@@ -346,8 +346,8 @@
     <string name="badge_test_summary">通知を送信して、設定アイコンにバッジを表示します</string>
     <string name="badge_test_channel">テスト通知</string>
     <string name="badge_test_title">テスト通知</string>
-    <string name="badge_test_text">「Supernovaの設定」にバッジが付きました。タップすると消えます。</string>
-    <string name="badge_test_blocked">Supernovaに通知の送信が許可されていません</string>
+    <string name="badge_test_text">「Superの設定」にバッジが付きました。タップすると消えます。</string>
+    <string name="badge_test_blocked">Super Launcherに通知の送信が許可されていません</string>
     <string name="shortcut_unusable">そのショートカットは使用できませんでした</string>
     <string name="pos_top_right">右上</string>
     <string name="pos_top_left">左上</string>
@@ -619,7 +619,7 @@
     <string name="about_whats_new_none">このビルドにはリリースノートがありません。</string>
     <string name="about_report_issue">問題を報告</string>
     <string name="about_report_issue_summary">GitHubで新しいIssueを開きます</string>
-    <string name="about_device_details">Supernova %1$s、Android %2$s（API %3$d）、%4$s</string>
+    <string name="about_device_details">Super Launcher %1$s、Android %2$s（API %3$d）、%4$s</string>
     <string name="about_no_browser">リンクを開けるアプリがありません</string>
     <string name="about_source">ソースコード</string>
     <string name="about_privacy">プライバシーポリシー</string>
@@ -638,9 +638,9 @@
     <string name="crash_log_share_button">共有</string>
     <!-- Button: deletes the crash log. Keep it short. -->
     <string name="crash_log_clear">消去</string>
-    <string name="crash_log_subject">Supernovaのクラッシュログ</string>
+    <string name="crash_log_subject">Super Launcherのクラッシュログ</string>
     <string name="crash_log_share_failed">クラッシュログを共有できませんでした: %1$s</string>
-    <string name="about_license_text">Supernovaは、GNU Affero General Public License v3.0の下で公開されているフリーソフトウェアです。このライセンスの条件に従って再配布および改変できます。本ソフトウェアは無保証です。ライセンスの全文は、ソースリポジトリのLICENSEファイルに含まれています。</string>
+    <string name="about_license_text">Super Launcherは、GNU Affero General Public License v3.0の下で公開されているフリーソフトウェアです。このライセンスの条件に従って再配布および改変できます。本ソフトウェアは無保証です。ライセンスの全文は、ソースリポジトリのLICENSEファイルに含まれています。</string>
     <string name="section_home_subtitle">グリッド、アイコン、ラベル、ページ</string>
     <string name="section_dock_subtitle">アイコン、背景、ページ</string>
     <string name="section_drawer_subtitle">レイアウト、スタイル、グループ</string>
@@ -846,7 +846,7 @@
     <string name="export_png">PNGをエクスポート</string>
     <string name="export_png_saved">PNGを保存しました</string>
     <string name="export_png_failed">PNGを保存できませんでした: %1$s</string>
-    <string name="export_png_lost">PNGを保存できませんでした: ファイルの選択中にSupernovaが再起動しました</string>
+    <string name="export_png_lost">PNGを保存できませんでした: ファイルの選択中にSuper Launcherが再起動しました</string>
     <string name="labs_export_icons">アイコンをエクスポート</string>
     <string name="labs_export_icons_summary">すべてのアプリアイコンとappfilter.xmlをZIPに保存します</string>
     <string name="labs_export_icons_failed">アイコンをエクスポートできませんでした: %1$s</string>
@@ -998,11 +998,11 @@
     <string name="action_open_feed">フィードページ</string>
     <string name="action_voice_search">音声検索</string>
     <string name="action_private_space">プライベート スペース</string>
-    <string name="settings_launcher_label">Supernovaの設定</string>
+    <string name="settings_launcher_label">Superの設定</string>
     <string name="lock_method">画面ロックの方法</string>
     <string name="lock_method_accessibility">ユーザー補助サービス</string>
     <string name="lock_method_device_admin">デバイス管理アプリ</string>
-    <string name="lock_admin_explanation">Supernovaが画面をロックできるようにします。データの消去やパスワードの管理を行うことはありません。</string>
+    <string name="lock_admin_explanation">Super Launcherが画面をロックできるようにします。データの消去やパスワードの管理を行うことはありません。</string>
     <string name="lock_admin_note">デバイス管理アプリを使うとすぐにロックされますが、直後は生体認証でロックを解除できません。アンインストールする前に、デバイス管理アプリをオフにしてください。</string>
     <string name="lock_method_root">root</string>
     <string name="root_asking">root権限をリクエストしています…</string>
@@ -1152,7 +1152,7 @@
     <string name="onboarding_import_lead">他のランチャーから乗り換えますか？</string>
     <!-- Keep the u tags: they underline it as a link. -->
     <string name="onboarding_import_action"><u>設定をインポート</u></string>
-    <string name="onboarding_privacy_line">Supernovaはデータを収集しません。端末の外に送信されることもありません。</string>
+    <string name="onboarding_privacy_line">Super Launcherはデータを収集しません。端末の外に送信されることもありません。</string>
     <string name="onboarding_privacy_link"><u>プライバシーポリシー</u></string>
     <string name="onboarding_previous">前へ</string>
     <string name="onboarding_skip">スキップ</string>
@@ -1209,14 +1209,14 @@
     <string name="reset_failed">リセットに失敗しました: %1$s</string>
     <string name="quick_start">クイックスタート</string>
     <string name="quick_start_subtitle">初回セットアップをもう一度行います</string>
-    <string name="restart_supernova">Supernovaを再起動</string>
-    <!-- The root list sits under the Supernova header (#360); Backup keeps the long form. -->
+    <string name="restart_launcher">Super Launcherを再起動</string>
+    <!-- The root list sits under the Super Launcher header (#360); Backup keeps the long form. -->
     <string name="restart_link">再起動</string>
-    <string name="restart_supernova_subtitle">ランチャーを閉じて開き直します</string>
-    <!-- Settings > Language (#462): Supernova's own language, or the phone's. -->
+    <string name="restart_launcher_subtitle">ランチャーを閉じて開き直します</string>
+    <!-- Settings > Language (#462): Super Launcher's own language, or the phone's. -->
     <string name="app_language">言語</string>
     <string name="app_language_system">システムのデフォルト</string>
-    <string name="restart_launcher_q">Supernovaを再起動しますか？</string>
+    <string name="restart_launcher_q">Super Launcherを再起動しますか？</string>
     <string name="restart_launcher_message">設定とホーム画面を閉じて開き直します。データが失われることはありません。</string>
     <string name="restart">再起動</string>
     <!-- Popup row jumping straight to one app's widgets. -->

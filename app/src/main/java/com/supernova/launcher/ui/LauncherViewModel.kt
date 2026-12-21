@@ -673,7 +673,7 @@ class LauncherViewModel(
     private var language: String? = null
 
     // Called as onDisplayDensity is, for a language change, the phone's or
-    // Supernova's own: apps are listed again under their names in it, and
+    // Super Launcher's own: apps are listed again under their names in it, and
     // the smart folders take theirs.
     fun onLanguage(tags: String) {
         val changed = language != null && language != tags
@@ -1773,7 +1773,7 @@ class LauncherViewModel(
     // The home screen a fresh install starts with (see
     // DefaultLayoutBuilder): on a phone, the device's phone, messages, maps,
     // browser and camera apps in the dock with the search bar under them,
-    // and a few apps and Supernova Settings on the first page; on a tablet,
+    // and a few apps and Super Settings on the first page; on a tablet,
     // the default tablet dock. The first-run wizard plants it as it opens. Planted once per install, and only over a layout that
     // is still empty: an import brought its own arrangement. The drawer's
     // first smart folders come with it, the small ones only. True when this
@@ -1842,7 +1842,7 @@ class LauncherViewModel(
     // before this view model's state has loaded them.
     // Off the main thread: the decode, an install check per item and the
     // snapshot write are no work for it.
-    // A backup file the user picked: Supernova's own, or another launcher's,
+    // A backup file the user picked: Super Launcher's own, or another launcher's,
     // whose home screen is brought over.
     // Read first, import after: the user confirms in between, told whether the
     // file replaces settings too or only the home screen.
@@ -1932,7 +1932,7 @@ class LauncherViewModel(
     }
 
     // The backup stores a toggle for Android's default widget padding.
-    // Supernova's host removes that padding and uses a single inset in dp.
+    // Super Launcher's host removes that padding and uses a single inset in dp.
     private fun defaultWidgetPadding(provider: String): Int? {
         val component = android.content.ComponentName.unflattenFromString(provider) ?: return null
         val app = getApplication<Application>()

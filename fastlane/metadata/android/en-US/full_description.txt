@@ -1,4 +1,4 @@
-<p>Supernova is a home screen you can shape to fit the way you use your phone. It works fully offline: no account, no tracking, no ads and no internet permission.</p>
+<p>Super Launcher is a home screen you can shape to fit the way you use your phone. It works fully offline: no account, no tracking, no ads and no internet permission.</p>
 
 <p><b>Home screen and dock</b></p>
 <ul>

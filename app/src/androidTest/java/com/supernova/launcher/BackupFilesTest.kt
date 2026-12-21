@@ -25,7 +25,7 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
 // A picked backup file read on a real device, where the archive and its
-// database are: Supernova's own document, and each family of another
+// database are: Super Launcher's own document, and each family of another
 // launcher's archive. Files are made in the cache folder and read from there;
 // nothing of the launcher's own is read or written.
 @RunWith(AndroidJUnit4::class)

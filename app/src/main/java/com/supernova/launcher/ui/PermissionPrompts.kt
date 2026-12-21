@@ -65,7 +65,7 @@ object PermissionPrompts {
         return installer != "com.android.vending"
     }
 
-    // Supernova's own entry where the system has one (API 30+), else the list.
+    // Super Launcher's own entry where the system has one (API 30+), else the list.
     fun openNotificationAccess(context: Context) {
         val component = ComponentName(context, SupernovaNotificationListener::class.java)
         val detail = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {

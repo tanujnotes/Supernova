@@ -3,7 +3,7 @@ package com.supernova.launcher.data.imports
 import com.supernova.launcher.ui.SearchBarPlacement
 
 // A home screen as another launcher's backup describes it, before any of it
-// is turned into Supernova's own items: positions are that launcher's cells
+// is turned into Super Launcher's own items: positions are that launcher's cells
 // (fractions where it places on half cells), ids are its row ids.
 
 internal enum class ForeignKind {
@@ -60,7 +60,7 @@ internal data class ForeignItem(
 )
 
 // What the backup says about sizes; null where it says nothing, which keeps
-// the setting Supernova has.
+// the setting Super Launcher has.
 internal data class ForeignGrid(
     val cols: Int? = null,
     val rows: Int? = null,
@@ -107,7 +107,7 @@ internal data class ForeignLayout(
     val literalPages: Boolean = true,
     // The page the home button lands on, in the launcher's numbering.
     val homePage: Int = 0,
-    // Rows the backup holds that are nothing Supernova knows.
+    // Rows the backup holds that are nothing Super Launcher knows.
     val unread: Int = 0,
     // The app drawer's tabs and folders; null where the backup holds no
     // table of them.

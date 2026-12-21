@@ -49,7 +49,7 @@ class IconLookPrefsTest {
     }
 
     @Test
-    fun aScaleTooSmallForSupernovaIsItsSmallest() {
+    fun aScaleBelowTheMinimumUsesTheSmallestSize() {
         assertEquals(0.5f, applied(mapOf("desktop_cellspecs" to "0.3:true")).iconScale, 0.001f)
     }
 

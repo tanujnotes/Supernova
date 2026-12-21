@@ -10,7 +10,7 @@ import com.supernova.launcher.SupernovaAccessibilityService
 import com.supernova.launcher.SupernovaDeviceAdmin
 import com.supernova.launcher.notification.SupernovaNotificationListener
 
-// The Labs Permissions page, for Supernova's own: each permission and
+// The Labs Permissions page, for Super Launcher's own: each permission and
 // special access it can use, what for, and whether it has it now. Every one
 // is optional and asked for where its feature is switched on; this is the
 // place to see them together and change them.

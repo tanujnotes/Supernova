@@ -8,7 +8,7 @@ import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 
-// Dates and numbers Supernova shows itself, in its own language
+// Dates and numbers Super Launcher shows itself, in its own language
 // (AppLanguage.locale) rather than the process default. On Android 12 and
 // older that default stays the phone's when a language is picked in
 // Settings, for other apps' widgets (#485, AppLanguage.keepPhoneDefault).

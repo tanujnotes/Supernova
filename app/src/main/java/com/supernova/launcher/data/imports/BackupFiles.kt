@@ -12,7 +12,7 @@ import java.io.File
 import java.io.InputStream
 import java.util.zip.ZipInputStream
 
-// A picked backup file, told apart by what is in it: Supernova's own backup
+// A picked backup file, told apart by what is in it: Super Launcher's own backup
 // is a JSON document, another launcher's an archive of its layout database
 // and preferences.
 internal sealed interface PickedBackup {

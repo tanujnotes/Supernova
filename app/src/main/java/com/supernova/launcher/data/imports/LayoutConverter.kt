@@ -17,7 +17,7 @@ import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.roundToInt
 
-// Another launcher's home screen as Supernova items and settings: every icon,
+// Another launcher's home screen as Super Launcher items and settings: every icon,
 // folder and widget on the page and cells it had, the dock in its slots, and
 // the grids sized to hold them. Settings the backup says nothing about stay
 // as they are.
@@ -28,7 +28,7 @@ internal object LayoutConverter {
         val pageCount: Int,
         val defaultPage: Int,
         val prefs: LauncherPrefs,
-        // Things Supernova has no place for: a widget in the dock, a folder
+        // Things Super Launcher has no place for: a widget in the dock, a folder
         // in a folder, an action it doesn't have.
         val skipped: Int,
         // Widgets whose app is not on this phone.
@@ -138,9 +138,9 @@ internal object LayoutConverter {
             )
         }
 
-        // Page numbers as Supernova counts them. Ids that only order the
+        // Page numbers as Super Launcher counts them. Ids that only order the
         // pages close up; real page numbers keep their gaps, past the last
-        // page Supernova can have they are left out.
+        // page Super Launcher can have they are left out.
         private fun pageNumbers(): Map<Int, Int> {
             val used = desktop.map { it.page }.distinct().sorted()
             val numbered = if (layout.literalPages) {
@@ -234,12 +234,12 @@ internal object LayoutConverter {
         }
     }
 
-    // One of the other launcher's items as Supernova's own, not yet anywhere.
+    // One of the other launcher's items as Super Launcher's own, not yet anywhere.
     private class ItemMaker(val phone: Phone) {
         var missing = 0
             private set
 
-        // Null for what Supernova can't hold.
+        // Null for what Super Launcher can't hold.
         fun make(item: ForeignItem): LauncherItem? {
             val start = LauncherItem(
                 id = phone.newId(), itemType = ItemType.APP, label = item.title, userSerial = item.userSerial
@@ -363,7 +363,7 @@ internal object LayoutConverter {
             val ownAction = intent?.extras?.get(OWN_ACTION)
             return when {
                 intent == null -> null
-                // One of the other launcher's own actions: Supernova's twin
+                // One of the other launcher's own actions: Super Launcher's twin
                 // of it, or nothing.
                 ownAction != null -> ownAction(ownAction, intent.extras[PAGE_NUMBER])?.let {
                     start.copy(itemType = ItemType.SHORTCUT, intentUri = it)

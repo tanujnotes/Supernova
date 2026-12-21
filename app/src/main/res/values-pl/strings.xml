@@ -63,7 +63,7 @@
     <string name="widget_finish_setup">%1$s\nDotknij, aby dokończyć konfigurację</string>
     <string name="export_backup">Eksportuj kopię zapasową</string>
     <string name="import_backup">Importuj kopię zapasową</string>
-    <string name="import_backup_subtitle">Kopia zapasowa z aplikacji Supernova lub plik kopii z innego launchera</string>
+    <string name="import_backup_subtitle">Kopia zapasowa z aplikacji Super Launcher lub plik kopii z innego launchera</string>
     <string name="backup_exported">Kopia zapasowa została wyeksportowana</string>
     <plurals name="backup_imported_count">
         <item quantity="one">Przywrócono %1$d element.</item>
@@ -90,10 +90,10 @@
         <item quantity="other">%1$d widżetu może wymagać ponownej konfiguracji.</item>
     </plurals>
     <plurals name="backup_left_out">
-        <item quantity="one">Pominięto %1$d element, którego Supernova nie obsługuje.</item>
-        <item quantity="few">Pominięto %1$d elementy, których Supernova nie obsługuje.</item>
-        <item quantity="many">Pominięto %1$d elementów, których Supernova nie obsługuje.</item>
-        <item quantity="other">Pominięto %1$d elementu, którego Supernova nie obsługuje.</item>
+        <item quantity="one">Pominięto %1$d element, którego Super Launcher nie obsługuje.</item>
+        <item quantity="few">Pominięto %1$d elementy, których Super Launcher nie obsługuje.</item>
+        <item quantity="many">Pominięto %1$d elementów, których Super Launcher nie obsługuje.</item>
+        <item quantity="other">Pominięto %1$d elementu, którego Super Launcher nie obsługuje.</item>
     </plurals>
     <string name="backup_export_failed">Eksport nie powiódł się: %1$s</string>
     <string name="backup_import_failed">Import nie powiódł się: %1$s</string>
@@ -121,16 +121,16 @@
     <string name="badges_need_access_summary">Dotknij, aby przyznać dostęp i widzieć plakietki</string>
     <string name="popup_needs_access_summary">Dotknij, aby przyznać dostęp i widzieć powiadomienia w menu</string>
     <string name="notification_access_title">Zezwól na dostęp do powiadomień</string>
-    <string name="notification_access_badges">Supernova liczy plakietki na podstawie powiadomień, dlatego potrzebuje do nich dostępu. Powiadomienia są odczytywane tylko na tym telefonie.</string>
-    <string name="notification_access_popup">Menu podręczne pokazuje powiadomienia aplikacji, dlatego Supernova potrzebuje do nich dostępu. Powiadomienia są odczytywane tylko na tym telefonie.</string>
-    <string name="notification_access_media">Karta multimediów pokazuje na podstawie powiadomień, co jest odtwarzane, dlatego Supernova potrzebuje do nich dostępu. Powiadomienia są odczytywane tylko na tym telefonie.</string>
+    <string name="notification_access_badges">Super Launcher liczy plakietki na podstawie powiadomień, dlatego potrzebuje do nich dostępu. Powiadomienia są odczytywane tylko na tym telefonie.</string>
+    <string name="notification_access_popup">Menu podręczne pokazuje powiadomienia aplikacji, dlatego Super Launcher potrzebuje do nich dostępu. Powiadomienia są odczytywane tylko na tym telefonie.</string>
+    <string name="notification_access_media">Karta multimediów pokazuje na podstawie powiadomień, co jest odtwarzane, dlatego Super Launcher potrzebuje do nich dostępu. Powiadomienia są odczytywane tylko na tym telefonie.</string>
     <string name="permission_in_app_info">Android nie zapyta ponownie. Zezwól tutaj, w sekcji Uprawnienia</string>
-    <string name="notification_access_restricted">Jeśli przełącznik dostępu do powiadomień jest wyszarzony, Android go blokuje, ponieważ aplikacja Supernova nie została zainstalowana ze Sklepu Play. Otwórz „O aplikacji”, dotknij menu ⋮ w prawym górnym rogu, wybierz „Zezwól na ustawienia z ograniczonym dostępem”, a potem ponownie otwórz ekran dostępu do powiadomień.</string>
+    <string name="notification_access_restricted">Jeśli przełącznik dostępu do powiadomień jest wyszarzony, Android go blokuje, ponieważ aplikacja Super Launcher nie została zainstalowana ze Sklepu Play. Otwórz „O aplikacji”, dotknij menu ⋮ w prawym górnym rogu, wybierz „Zezwól na ustawienia z ograniczonym dostępem”, a potem ponownie otwórz ekran dostępu do powiadomień.</string>
     <string name="open_settings">Otwórz ustawienia</string>
     <string name="not_now">Nie teraz</string>
     <string name="continue_label">Kontynuuj</string>
     <string name="accessibility_needed_title">Użyć interfejsu API ułatwień dostępu?</string>
-    <string name="accessibility_needed_message">Supernova używa interfejsu API ułatwień dostępu w Androidzie tylko do blokowania ekranu oraz otwierania ostatnich aplikacji i szybkich ustawień, gdy wykonasz gest z przypisaną jedną z tych akcji.\n\nNie odczytuje zawartości ekranu ani tego, co wpisujesz, i nie zbiera żadnych danych. Supernova nie ma dostępu do internetu, więc nic nie opuszcza tego telefonu.\n\nJeśli się zgadzasz, włącz usługę Supernova na następnym ekranie. Możesz ją tam w każdej chwili wyłączyć.</string>
+    <string name="accessibility_needed_message">Super Launcher używa interfejsu API ułatwień dostępu w Androidzie tylko do blokowania ekranu oraz otwierania ostatnich aplikacji i szybkich ustawień, gdy wykonasz gest z przypisaną jedną z tych akcji.\n\nNie odczytuje zawartości ekranu ani tego, co wpisujesz, i nie zbiera żadnych danych. Super Launcher nie ma dostępu do internetu, więc nic nie opuszcza tego telefonu.\n\nJeśli się zgadzasz, włącz usługę Super Launcher na następnym ekranie. Możesz ją tam w każdej chwili wyłączyć.</string>
     <string name="accessibility_agree">Zgadzam się</string>
     <string name="accessibility_decline">Odrzuć</string>
     <string name="gestures_need_accessibility">Wymaga usługi ułatwień dostępu</string>
@@ -172,7 +172,7 @@
         <item quantity="other">%d skrótu</item>
     </plurals>
     <string name="gestures">Gesty</string>
-    <string name="accessibility_description">Umożliwia aplikacji Supernova blokowanie ekranu oraz otwieranie ostatnich aplikacji i szybkich ustawień za pomocą gestów. Nie odczytuje zawartości ekranu ani nie zbiera żadnych danych. Opcjonalne.</string>
+    <string name="accessibility_description">Umożliwia aplikacji Super Launcher blokowanie ekranu oraz otwieranie ostatnich aplikacji i szybkich ustawień za pomocą gestów. Nie odczytuje zawartości ekranu ani nie zbiera żadnych danych. Opcjonalne.</string>
     <string name="hidden_apps">Ukryte aplikacje</string>
     <string name="drawer_groups">Grupy w menu aplikacji</string>
     <string name="drawer_style">Styl menu aplikacji</string>
@@ -339,11 +339,11 @@
     <string name="badge_on_corner_summary">W połowie poza ikoną, więc mniej ją zasłania</string>
     <string name="badge_size">Rozmiar plakietki</string>
     <string name="badge_test">Testuj plakietkę powiadomień</string>
-    <string name="badge_test_summary">Wyślij powiadomienie, aby dodać plakietkę do ikony „Ustawienia Supernova”</string>
+    <string name="badge_test_summary">Wyślij powiadomienie, aby dodać plakietkę do ikony „Ustawienia Super”</string>
     <string name="badge_test_channel">Powiadomienia testowe</string>
     <string name="badge_test_title">Powiadomienie testowe</string>
-    <string name="badge_test_text">Ustawienia Supernova mają teraz plakietkę. Dotknij, aby ją wyczyścić.</string>
-    <string name="badge_test_blocked">Supernova nie ma uprawnień do wysyłania powiadomień</string>
+    <string name="badge_test_text">Ustawienia Super mają teraz plakietkę. Dotknij, aby ją wyczyścić.</string>
+    <string name="badge_test_blocked">Super Launcher nie ma uprawnień do wysyłania powiadomień</string>
     <string name="shortcut_unusable">Nie można użyć tego skrótu</string>
     <string name="pos_top_right">Prawy górny róg</string>
     <string name="pos_top_left">Lewy górny róg</string>
@@ -582,7 +582,7 @@
     <string name="about_whats_new_none">Ta wersja nie zawiera listy zmian.</string>
     <string name="about_report_issue">Zgłoś problem</string>
     <string name="about_report_issue_summary">Otwiera nowe zgłoszenie w serwisie GitHub</string>
-    <string name="about_device_details">Supernova %1$s, Android %2$s (API %3$d), %4$s</string>
+    <string name="about_device_details">Super Launcher %1$s, Android %2$s (API %3$d), %4$s</string>
     <string name="about_no_browser">Brak aplikacji, która otwiera linki</string>
     <string name="about_source">Kod źródłowy</string>
     <string name="about_privacy">Polityka prywatności</string>
@@ -605,9 +605,9 @@
     <string name="crash_log_share">Udostępnij log błędów</string>
     <string name="crash_log_share_button">Udostępnij</string>
     <string name="crash_log_clear">Wyczyść</string>
-    <string name="crash_log_subject">Log błędów Supernova</string>
+    <string name="crash_log_subject">Log błędów Super Launcher</string>
     <string name="crash_log_share_failed">Nie udało się udostępnić logu błędów: %1$s</string>
-    <string name="about_license_text">Supernova to wolne oprogramowanie wydane na warunkach licencji GNU Affero General Public License v3.0. Możesz je rozpowszechniać i modyfikować zgodnie z warunkami tej licencji; nie podlega ono żadnej gwarancji. Pełny tekst licencji znajduje się w pliku LICENSE w repozytorium źródłowym.</string>
+    <string name="about_license_text">Super Launcher to wolne oprogramowanie wydane na warunkach licencji GNU Affero General Public License v3.0. Możesz je rozpowszechniać i modyfikować zgodnie z warunkami tej licencji; nie podlega ono żadnej gwarancji. Pełny tekst licencji znajduje się w pliku LICENSE w repozytorium źródłowym.</string>
     <string name="section_home_subtitle">Siatka, ikony, etykiety i strony</string>
     <string name="section_dock_subtitle">Ikony, tło i strony</string>
     <string name="section_drawer_subtitle">Układ, styl i grupy</string>
@@ -780,7 +780,7 @@
     <string name="export_png">Eksportuj do PNG</string>
     <string name="export_png_saved">Plik PNG został zapisany</string>
     <string name="export_png_failed">Nie udało się zapisać pliku PNG: %1$s</string>
-    <string name="export_png_lost">Nie udało się zapisać pliku PNG: aplikacja Supernova została zrestartowana podczas otwierania systemowego wyboru plików</string>
+    <string name="export_png_lost">Nie udało się zapisać pliku PNG: aplikacja Super Launcher została zrestartowana podczas otwierania systemowego wyboru plików</string>
     <string name="labs_export_icons">Eksportuj ikony</string>
     <string name="labs_export_icons_summary">Zapisuje ikony wszystkich aplikacji i plik appfilter.xml w archiwum zip</string>
     <string name="labs_export_icons_failed">Nie udało się wyeksportować ikon: %1$s</string>
@@ -906,11 +906,11 @@
     <string name="action_open_feed">Strona kanału informacji</string>
     <string name="action_voice_search">Wyszukiwanie głosowe</string>
     <string name="action_private_space">Przestrzeń prywatna</string>
-    <string name="settings_launcher_label">Ustawienia Supernova</string>
+    <string name="settings_launcher_label">Ustawienia Super</string>
     <string name="lock_method">Metoda blokowania ekranu</string>
     <string name="lock_method_accessibility">Usługa ułatwień dostępu</string>
     <string name="lock_method_device_admin">Administrator urządzenia</string>
-    <string name="lock_admin_explanation">Umożliwia aplikacji Supernova blokowanie ekranu. Nigdy nie usuwa danych ani nie zarządza hasłami.</string>
+    <string name="lock_admin_explanation">Umożliwia aplikacji Super Launcher blokowanie ekranu. Nigdy nie usuwa danych ani nie zarządza hasłami.</string>
     <string name="lock_admin_note">Blokada metodą administratora działa natychmiastowo, ale wyłącza odblokowywanie biometryczne bezpośrednio po jej użyciu; wyłącz uprawnienia administratora przed odinstalowaniem aplikacji.</string>
     <string name="voice_search_unavailable">Nie znaleziono aplikacji do wyszukiwania głosowego</string>
     <string name="page_number">Strona %1$d</string>
@@ -1036,7 +1036,7 @@
     <string name="onboarding_design_home">Zaprojektuj mój ekran główny</string>
     <string name="onboarding_import_lead">Przechodzisz z innego launchera?</string>
     <string name="onboarding_import_action"><u>Zaimportuj swoje ustawienia</u></string>
-    <string name="onboarding_privacy_line">Supernova nie zbiera danych. Nic nie opuszcza Twojego telefonu.</string>
+    <string name="onboarding_privacy_line">Super Launcher nie zbiera danych. Nic nie opuszcza Twojego telefonu.</string>
     <string name="onboarding_privacy_link"><u>Polityka prywatności</u></string>
     <string name="onboarding_previous">Wstecz</string>
     <string name="onboarding_skip">Pomiń</string>
@@ -1083,12 +1083,12 @@
     <string name="reset_failed">Resetowanie nie powiodło się: %1$s</string>
     <string name="quick_start">Szybki start</string>
     <string name="quick_start_subtitle">Uruchom ponownie konfigurację początkową</string>
-    <string name="restart_supernova">Zrestartuj Supernova</string>
+    <string name="restart_launcher">Zrestartuj Super Launcher</string>
     <string name="restart_link">Zrestartuj</string>
-    <string name="restart_supernova_subtitle">Zamknij i otwórz ponownie launcher</string>
+    <string name="restart_launcher_subtitle">Zamknij i otwórz ponownie launcher</string>
     <string name="app_language">Język</string>
     <string name="app_language_system">Język systemu</string>
-    <string name="restart_launcher_q">Zrestartować Supernova?</string>
+    <string name="restart_launcher_q">Zrestartować Super Launcher?</string>
     <string name="restart_launcher_message">Ustawienia i ekran główny zamkną się i otworzą ponownie. Nic nie zostanie utracone.</string>
     <string name="restart">Zrestartuj</string>
     <string name="widgets_row">Widżety</string>

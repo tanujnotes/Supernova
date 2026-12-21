@@ -2050,7 +2050,7 @@ object SettingsCatalogue {
                     subtitle = { context.getString(R.string.quick_start_subtitle) },
                     onClick = actions.quickStart
                 ).describedBy(R.string.quick_start_subtitle),
-                SettingItem.Row(R.string.restart_supernova, onClick = actions.restartLauncher)
+                SettingItem.Row(R.string.restart_launcher, onClick = actions.restartLauncher)
             )
         ),
         SettingsSection(
@@ -2141,7 +2141,7 @@ object SettingsCatalogue {
                 ).describedBy(R.string.labs_clear_icon_cache_summary)
             )
         ),
-        // Every access Supernova can ask for, each with its state; a tap
+        // Every access Super Launcher can ask for, each with its state; a tap
         // grants it or opens the system screen that does.
         SettingsSection(
             R.string.permissions,

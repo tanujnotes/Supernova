@@ -3,7 +3,7 @@ package com.supernova.launcher.data.imports
 // How folder icons look, as a backup's preferences state it (#534): the
 // preview's layout, the plate's shape, its outline, and its colour, the
 // folder window's or one of its own. Null where the backup says nothing,
-// which keeps the setting Supernova has.
+// which keeps the setting Super Launcher has.
 internal data class ForeignFolderLook(
     // A FolderPreviewStyle name.
     val style: String? = null,
@@ -17,7 +17,7 @@ internal data class ForeignFolderLook(
     // The first app drawn bigger than the rest.
     val prioritizeFirst: Boolean? = null
 ) {
-    // The one colour Supernova keeps: the theme's the phone is in, else the
+    // The one colour Super Launcher keeps: the theme's the phone is in, else the
     // other.
     fun inMode(night: Boolean): ForeignFolderLook =
         copy(plate = if (night) nightPlate ?: plate else plate ?: nightPlate, nightPlate = null)
@@ -49,7 +49,7 @@ internal object FolderLookPrefs {
     private const val FIRST_FIELD = 6
 
     // The platform layouts stand the icons on the plate, rising out of it;
-    // Supernova keeps them inside, laid out the same way.
+    // Super Launcher keeps them inside, laid out the same way.
     private val LAYOUTS = mapOf(
         "GRID" to "GRID",
         "GRID_PLATFORM" to "GRID",
@@ -63,7 +63,7 @@ internal object FolderLookPrefs {
         "LINE" to "LINE"
     )
 
-    // Its own shape names that Supernova has too, and those it draws
+    // Its own shape names that Super Launcher has too, and those it draws
     // another way: the icons' own shape, or the nearest one.
     private val SHAPES = setOf(
         "CIRCLE", "SQUIRCLE", "ROUNDED_SQUARE", "SQUARE", "TEARDROP", "HEXAGON", "PEBBLE",

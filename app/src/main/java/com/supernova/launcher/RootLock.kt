@@ -27,7 +27,7 @@ object RootLock {
     const val TIMEOUT_SECONDS = 15L
 
     private val worker = Executors.newSingleThreadExecutor { r ->
-        Thread(r, "supernova-root").apply { isDaemon = true }
+        Thread(r, "super-launcher-root").apply { isDaemon = true }
     }
     private val main by lazy { Handler(Looper.getMainLooper()) }
     private val shell = Shell()

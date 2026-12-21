@@ -13,7 +13,7 @@ import kotlin.coroutines.cancellation.CancellationException
 // to logcat, and the first of each kind in a run goes into the crash log as
 // well: the one file a tester can send (Settings > About > Crash log).
 object Diagnostics {
-    private const val TAG = "Supernova"
+    private const val TAG = "Super Launcher"
 
     // Not SupernovaApp.CRASH_ENTRY: these travel in the shared log without
     // being counted as crashes.

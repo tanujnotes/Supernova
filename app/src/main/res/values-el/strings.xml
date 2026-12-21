@@ -68,7 +68,7 @@
     <string name="widget_finish_setup">%1$s\nΠατήστε για ολοκλήρωση ρύθμισης</string>
     <string name="export_backup">Εξαγωγή αντιγράφου ασφαλείας</string>
     <string name="import_backup">Εισαγωγή αντιγράφου ασφαλείας</string>
-    <string name="import_backup_subtitle">Αντίγραφο του Supernova ή αρχείο αντιγράφου από άλλη εφαρμογή εκκίνησης</string>
+    <string name="import_backup_subtitle">Αντίγραφο του Super Launcher ή αρχείο αντιγράφου από άλλη εφαρμογή εκκίνησης</string>
     <string name="backup_exported">Το αντίγραφο ασφαλείας εξήχθη</string>
     <!-- These four follow each other in one message, so each is a sentence of its own. -->
     <plurals name="backup_imported_count">
@@ -89,8 +89,8 @@
         <item quantity="other">%1$d γραφικά στοιχεία ενδέχεται να χρειάζονται ξανά ρύθμιση.</item>
     </plurals>
     <plurals name="backup_left_out">
-        <item quantity="one">Παραλείφθηκε %1$d στοιχείο για το οποίο δεν υπάρχει χώρος στο Supernova.</item>
-        <item quantity="other">Παραλείφθηκαν %1$d στοιχεία για τα οποία δεν υπάρχει χώρος στο Supernova.</item>
+        <item quantity="one">Παραλείφθηκε %1$d στοιχείο για το οποίο δεν υπάρχει χώρος στο Super Launcher.</item>
+        <item quantity="other">Παραλείφθηκαν %1$d στοιχεία για τα οποία δεν υπάρχει χώρος στο Super Launcher.</item>
     </plurals>
     <string name="backup_export_failed">Η εξαγωγή απέτυχε: %1$s</string>
     <string name="backup_import_failed">Η εισαγωγή απέτυχε: %1$s</string>
@@ -121,16 +121,16 @@
     <string name="badges_need_access_summary">Πατήστε για παραχώρηση πρόσβασης, ώστε να εμφανίζονται οι ενδείξεις</string>
     <string name="popup_needs_access_summary">Πατήστε για παραχώρηση πρόσβασης, ώστε το μενού να εμφανίζει ειδοποιήσεις</string>
     <string name="notification_access_title">Να επιτρέπεται η πρόσβαση στις ειδοποιήσεις</string>
-    <string name="notification_access_badges">Οι ενδείξεις υπολογίζονται από τις ειδοποιήσεις σας, οπότε το Supernova χρειάζεται πρόσβαση σε αυτές. Αναγιγνώσκονται μόνο σε αυτό το τηλέφωνο.</string>
-    <string name="notification_access_popup">Το μενού παρατεταμένου πατήματος εμφανίζει τις ειδοποιήσεις μιας εφαρμογής, οπότε το Supernova χρειάζεται πρόσβαση σε αυτές. Αναγιγνώσκονται μόνο σε αυτό το τηλέφωνο.</string>
-    <string name="notification_access_media">Η κάρτα πολυμέσων δείχνει τι αναπαράγεται από τις ειδοποιήσεις σας, οπότε το Supernova χρειάζεται πρόσβαση σε αυτές. Αναγιγνώσκονται μόνο σε αυτό το τηλέφωνο.</string>
+    <string name="notification_access_badges">Οι ενδείξεις υπολογίζονται από τις ειδοποιήσεις σας, οπότε το Super Launcher χρειάζεται πρόσβαση σε αυτές. Αναγιγνώσκονται μόνο σε αυτό το τηλέφωνο.</string>
+    <string name="notification_access_popup">Το μενού παρατεταμένου πατήματος εμφανίζει τις ειδοποιήσεις μιας εφαρμογής, οπότε το Super Launcher χρειάζεται πρόσβαση σε αυτές. Αναγιγνώσκονται μόνο σε αυτό το τηλέφωνο.</string>
+    <string name="notification_access_media">Η κάρτα πολυμέσων δείχνει τι αναπαράγεται από τις ειδοποιήσεις σας, οπότε το Super Launcher χρειάζεται πρόσβαση σε αυτές. Αναγιγνώσκονται μόνο σε αυτό το τηλέφωνο.</string>
     <string name="permission_in_app_info">Το Android δεν θα ρωτήσει ξανά. Επιτρέψτε το εδώ, στην ενότητα Δικαιώματα</string>
-    <string name="notification_access_restricted">Εάν ο διακόπτης πρόσβασης στις ειδοποιήσεις είναι απενεργοποιημένος (γκρι), το Android τον μπλοκάρει επειδή το Supernova δεν εγκαταστάθηκε από το Play Store. Ανοίξτε τις Πληροφορίες εφαρμογής, πατήστε το μενού \u22ee επάνω δεξιά, επιλέξτε «Να επιτρέπονται οι περιορισμένες ρυθμίσεις» και ανοίξτε ξανά την οθόνη πρόσβασης στις ειδοποιήσεις.</string>
+    <string name="notification_access_restricted">Εάν ο διακόπτης πρόσβασης στις ειδοποιήσεις είναι απενεργοποιημένος (γκρι), το Android τον μπλοκάρει επειδή το Super Launcher δεν εγκαταστάθηκε από το Play Store. Ανοίξτε τις Πληροφορίες εφαρμογής, πατήστε το μενού \u22ee επάνω δεξιά, επιλέξτε «Να επιτρέπονται οι περιορισμένες ρυθμίσεις» και ανοίξτε ξανά την οθόνη πρόσβασης στις ειδοποιήσεις.</string>
     <string name="open_settings">Άνοιγμα ρυθμίσεων</string>
     <string name="not_now">Όχι τώρα</string>
     <string name="continue_label">Συνέχεια</string>
     <string name="accessibility_needed_title">Χρήση του API Προσβασιμότητας;</string>
-    <string name="accessibility_needed_message">Το Supernova χρησιμοποιεί το API Προσβασιμότητας του Android μόνο για να κλειδώνει την οθόνη, να ανοίγει τις Πρόσφατες εφαρμογές και να ανοίγει τις Γρήγορες ρυθμίσεις όταν χρησιμοποιείτε μια χειρονομία που έχει οριστεί για κάποια από αυτές.\n\nΔεν διαβάζει τι υπάρχει στην οθόνη ούτε τι πληκτρολογείτε, και δεν συλλέγει δεδομένα. Το Supernova δεν έχει πρόσβαση στο διαδίκτυο, οπότε τίποτα δεν φεύγει από αυτό το τηλέφωνο.\n\nΕάν συμφωνείτε, ενεργοποιήστε το Supernova στην επόμενη οθόνη. Μπορείτε να το απενεργοποιήσετε εκεί ανά πάσα στιγμή.</string>
+    <string name="accessibility_needed_message">Το Super Launcher χρησιμοποιεί το API Προσβασιμότητας του Android μόνο για να κλειδώνει την οθόνη, να ανοίγει τις Πρόσφατες εφαρμογές και να ανοίγει τις Γρήγορες ρυθμίσεις όταν χρησιμοποιείτε μια χειρονομία που έχει οριστεί για κάποια από αυτές.\n\nΔεν διαβάζει τι υπάρχει στην οθόνη ούτε τι πληκτρολογείτε, και δεν συλλέγει δεδομένα. Το Super Launcher δεν έχει πρόσβαση στο διαδίκτυο, οπότε τίποτα δεν φεύγει από αυτό το τηλέφωνο.\n\nΕάν συμφωνείτε, ενεργοποιήστε το Super Launcher στην επόμενη οθόνη. Μπορείτε να το απενεργοποιήσετε εκεί ανά πάσα στιγμή.</string>
     <string name="accessibility_agree">Συμφωνώ</string>
     <string name="accessibility_decline">Απόρριψη</string>
     <string name="gestures_need_accessibility">Απαιτείται η υπηρεσία προσβασιμότητας</string>
@@ -168,7 +168,7 @@
         <item quantity="other">%d συντομεύσεις</item>
     </plurals>
     <string name="gestures">Χειρονομίες</string>
-    <string name="accessibility_description">Επιτρέπει στο Supernova να κλειδώνει την οθόνη, να ανοίγει τις Πρόσφατες εφαρμογές και τις Γρήγορες ρυθμίσεις μέσω των χειρονομιών σας. Δεν διαβάζει την οθόνη ούτε συλλέγει δεδομένα. Προαιρετικό.</string>
+    <string name="accessibility_description">Επιτρέπει στο Super Launcher να κλειδώνει την οθόνη, να ανοίγει τις Πρόσφατες εφαρμογές και τις Γρήγορες ρυθμίσεις μέσω των χειρονομιών σας. Δεν διαβάζει την οθόνη ούτε συλλέγει δεδομένα. Προαιρετικό.</string>
     <string name="hidden_apps">Κρυφές εφαρμογές</string>
     <string name="drawer_groups">Ομάδες συρταριού</string>
     <string name="drawer_style">Στυλ συρταριού</string>
@@ -355,8 +355,8 @@
     <string name="badge_test_summary">Αποστολή ειδοποίησης για εμφάνιση ένδειξης στο εικονίδιο Ρυθμίσεων</string>
     <string name="badge_test_channel">Δοκιμαστικές ειδοποιήσεις</string>
     <string name="badge_test_title">Δοκιμαστική ειδοποίηση</string>
-    <string name="badge_test_text">Οι Ρυθμίσεις του Supernova έχουν πλέον ένδειξη. Πατήστε για εκκαθάριση.</string>
-    <string name="badge_test_blocked">Το Supernova δεν επιτρέπεται να στέλνει ειδοποιήσεις</string>
+    <string name="badge_test_text">Οι Ρυθμίσεις του Super έχουν πλέον ένδειξη. Πατήστε για εκκαθάριση.</string>
+    <string name="badge_test_blocked">Το Super Launcher δεν επιτρέπεται να στέλνει ειδοποιήσεις</string>
     <string name="shortcut_unusable">Αυτή η συντόμευση δεν μπόρεσε να χρησιμοποιηθεί</string>
     <string name="pos_top_right">Επάνω δεξιά</string>
     <string name="pos_top_left">Επάνω αριστερά</string>
@@ -606,7 +606,7 @@
     <string name="about_whats_new_none">Δεν υπάρχουν σημειώσεις έκδοσης σε αυτή τη δομή.</string>
     <string name="about_report_issue">Αναφορά προβλήματος</string>
     <string name="about_report_issue_summary">Ανοίγει ένα νέο ζήτημα στο GitHub</string>
-    <string name="about_device_details">Supernova %1$s, Android %2$s (API %3$d), %4$s</string>
+    <string name="about_device_details">Super Launcher %1$s, Android %2$s (API %3$d), %4$s</string>
     <string name="about_no_browser">Καμία εφαρμογή δεν ανοίγει συνδέσμους</string>
     <string name="about_source">Πηγαίος κώδικας</string>
     <string name="about_privacy">Πολιτική απορρήτου</string>
@@ -627,9 +627,9 @@
     <string name="crash_log_share_button">Κοινοποίηση</string>
     <!-- Button: deletes the crash log. Keep it short. -->
     <string name="crash_log_clear">Εκκαθάριση</string>
-    <string name="crash_log_subject">Αρχείο καταγραφής σφαλμάτων Supernova</string>
+    <string name="crash_log_subject">Αρχείο καταγραφής σφαλμάτων Super Launcher</string>
     <string name="crash_log_share_failed">Δεν ήταν δυνατή η κοινοποίηση του αρχείου καταγραφής: %1$s</string>
-    <string name="about_license_text">Το Supernova είναι ελεύθερο λογισμικό, που κυκλοφορεί υπό την άδεια GNU Affero General Public License v3.0. Μπορείτε να το αναδιανείμετε και να το τροποποιήσετε σύμφωνα με τους όρους αυτής της άδειας· παρέχεται χωρίς καμία εγγύηση. Το πλήρες κείμενο περιλαμβάνεται στο αρχείο LICENSE του αποθετηρίου πηγαίου κώδικα.</string>
+    <string name="about_license_text">Το Super Launcher είναι ελεύθερο λογισμικό, που κυκλοφορεί υπό την άδεια GNU Affero General Public License v3.0. Μπορείτε να το αναδιανείμετε και να το τροποποιήσετε σύμφωνα με τους όρους αυτής της άδειας· παρέχεται χωρίς καμία εγγύηση. Το πλήρες κείμενο περιλαμβάνεται στο αρχείο LICENSE του αποθετηρίου πηγαίου κώδικα.</string>
     <string name="section_home_subtitle">Πλέγμα, εικονίδια, ετικέτες και σελίδες</string>
     <string name="section_dock_subtitle">Εικονίδια, φόντο και σελίδες</string>
     <string name="section_drawer_subtitle">Διάταξη, στυλ και ομάδες</string>
@@ -835,7 +835,7 @@
     <string name="export_png">Εξαγωγή PNG</string>
     <string name="export_png_saved">Το PNG αποθηκεύτηκε</string>
     <string name="export_png_failed">Δεν ήταν δυνατή η αποθήκευση του PNG: %1$s</string>
-    <string name="export_png_lost">Δεν ήταν δυνατή η αποθήκευση του PNG: Το Supernova επανεκκινήθηκε ενώ ήταν ανοιχτός ο επιλογέας αρχείων</string>
+    <string name="export_png_lost">Δεν ήταν δυνατή η αποθήκευση του PNG: Το Super Launcher επανεκκινήθηκε ενώ ήταν ανοιχτός ο επιλογέας αρχείων</string>
     <string name="labs_export_icons">Εξαγωγή εικονιδίων</string>
     <string name="labs_export_icons_summary">Αποθήκευση όλων των εικονιδίων εφαρμογών και ενός appfilter.xml σε zip</string>
     <string name="labs_export_icons_failed">Δεν ήταν δυνατή η εξαγωγή εικονιδίων: %1$s</string>
@@ -979,11 +979,11 @@
     <string name="action_open_feed">Σελίδα ροής</string>
     <string name="action_voice_search">Φωνητική αναζήτηση</string>
     <string name="action_private_space">Ιδιωτικός χώρος</string>
-    <string name="settings_launcher_label">Ρυθμίσεις Supernova</string>
+    <string name="settings_launcher_label">Ρυθμίσεις Super</string>
     <string name="lock_method">Μέθοδος κλειδώματος οθόνης</string>
     <string name="lock_method_accessibility">Υπηρεσία προσβασιμότητας</string>
     <string name="lock_method_device_admin">Διαχειριστής συσκευής</string>
-    <string name="lock_admin_explanation">Επιτρέπει στο Supernova να κλειδώνει την οθόνη. Δεν διαγράφει ποτέ δεδομένα ούτε διαχειρίζεται κωδικούς πρόσβασης.</string>
+    <string name="lock_admin_explanation">Επιτρέπει στο Super Launcher να κλειδώνει την οθόνη. Δεν διαγράφει ποτέ δεδομένα ούτε διαχειρίζεται κωδικούς πρόσβασης.</string>
     <string name="lock_admin_note">Ο διαχειριστής συσκευής κλειδώνει αμέσως, αλλά το βιομετρικό ξεκλείδωμα απενεργοποιείται αμέσως μετά· απενεργοποιήστε τον διαχειριστή πριν την απεγκατάσταση.</string>
     <string name="voice_search_unavailable">Δεν βρέθηκε εφαρμογή φωνητικής αναζήτησης</string>
     <string name="page_number">Σελίδα %1$d</string>
@@ -1128,7 +1128,7 @@
     <string name="onboarding_import_lead">Έρχεστε από άλλη εφαρμογή εκκίνησης;</string>
     <!-- Keep the u tags: they underline it as a link. -->
     <string name="onboarding_import_action"><u>Εισαγωγή των ρυθμίσεών σας</u></string>
-    <string name="onboarding_privacy_line">Το Supernova δεν συλλέγει δεδομένα. Τίποτα δεν φεύγει από το τηλέφωνό σας.</string>
+    <string name="onboarding_privacy_line">Το Super Launcher δεν συλλέγει δεδομένα. Τίποτα δεν φεύγει από το τηλέφωνό σας.</string>
     <string name="onboarding_privacy_link"><u>Πολιτική απορρήτου</u></string>
     <string name="onboarding_previous">Προηγούμενο</string>
     <string name="onboarding_skip">Παράλειψη</string>
@@ -1185,14 +1185,14 @@
     <string name="reset_failed">Η επαναφορά απέτυχε: %1$s</string>
     <string name="quick_start">Γρήγορη εκκίνηση</string>
     <string name="quick_start_subtitle">Εκτέλεση της αρχικής ρύθμισης ξανά</string>
-    <string name="restart_supernova">Επανεκκίνηση Supernova</string>
-    <!-- The root list sits under the Supernova header (#360); Backup keeps the long form. -->
+    <string name="restart_launcher">Επανεκκίνηση Super Launcher</string>
+    <!-- The root list sits under the Super Launcher header (#360); Backup keeps the long form. -->
     <string name="restart_link">Επανεκκίνηση</string>
-    <string name="restart_supernova_subtitle">Κλείσιμο και εκ νέου άνοιγμα της εφαρμογής εκκίνησης</string>
-    <!-- Settings > Language (#462): Supernova's own language, or the phone's. -->
+    <string name="restart_launcher_subtitle">Κλείσιμο και εκ νέου άνοιγμα της εφαρμογής εκκίνησης</string>
+    <!-- Settings > Language (#462): Super Launcher's own language, or the phone's. -->
     <string name="app_language">Γλώσσα</string>
     <string name="app_language_system">Προεπιλογή συστήματος</string>
-    <string name="restart_launcher_q">Επανεκκίνηση του Supernova;</string>
+    <string name="restart_launcher_q">Επανεκκίνηση του Super Launcher;</string>
     <string name="restart_launcher_message">Οι Ρυθμίσεις και η αρχική οθόνη κλείνουν και ανοίγουν ξανά. Τίποτα δεν χάνεται.</string>
     <string name="restart">Επανεκκίνηση</string>
     <!-- Popup row jumping straight to one app's widgets. -->

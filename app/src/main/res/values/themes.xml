@@ -29,7 +29,7 @@
         <item name="elevationOverlayEnabled">false</item>
     </style>
 
-    <!-- The "Supernova action" shortcut screen other apps open (#591): only
+    <!-- The "Super Launcher action" shortcut screen other apps open (#591): only
          its sheet shows, over the app that opened it. -->
     <style name="Theme.Supernova.Overlay">
         <item name="android:windowIsTranslucent">true</item>

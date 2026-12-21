@@ -1,4 +1,4 @@
-<p>Supernova ist ein Startbildschirm, den du ganz an deine Nutzung anpassen kannst. Er funktioniert komplett offline: kein Konto, kein Tracking, keine Werbung und keine Internetberechtigung.</p>
+<p>Super Launcher ist ein Startbildschirm, den du ganz an deine Nutzung anpassen kannst. Er funktioniert komplett offline: kein Konto, kein Tracking, keine Werbung und keine Internetberechtigung.</p>
 
 <p><b>Startbildschirm und Dock</b></p>
 <ul>

@@ -6,4 +6,4 @@ A new logo, widget taps fixed on Android 17, and lower battery use.
 - Two-finger swipes no longer misread as pinches, even over widgets
 - Status bar icons adapt to light and dark wallpapers
 - Icon shapes draw adaptive icons full size; labels keep their size
-- Supernova Settings no longer appears in other launchers
+- Super Settings no longer appears in other launchers

@@ -151,7 +151,7 @@ object WidgetPickerGroups {
         }.getOrDefault(emptyList())
             .filter { filterPackage == null || it.activityInfo.packageName == filterPackage }
             .filter { filter == null }
-            // Its own "Supernova action" screen is for other apps (#591): the
+            // Its own "Super Launcher action" screen is for other apps (#591): the
             // launcher's row lists every action itself.
             .filter { it.activityInfo.packageName != context.packageName }
             .groupBy { it.activityInfo.packageName }

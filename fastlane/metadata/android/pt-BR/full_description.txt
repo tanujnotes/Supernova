@@ -1,4 +1,4 @@
-<p>O Supernova é uma tela inicial que você molda ao seu jeito de usar o celular. Funciona totalmente offline: sem conta, sem rastreamento, sem anúncios e sem permissão de acesso à Internet.</p>
+<p>O Super Launcher é uma tela inicial que você molda ao seu jeito de usar o celular. Funciona totalmente offline: sem conta, sem rastreamento, sem anúncios e sem permissão de acesso à Internet.</p>
 
 <p><b>Tela inicial e dock</b></p>
 <ul>

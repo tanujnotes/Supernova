@@ -4,7 +4,7 @@ import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.DrawerGroupType
 import com.supernova.launcher.data.TabFolders
 
-// Another launcher's drawer tabs and folders as Supernova's drawer groups:
+// Another launcher's drawer tabs and folders as Super Launcher's drawer groups:
 // each holding the apps of its own that are on this phone, a tab or a
 // folder holding its folders as it holds apps. A folder left with no app,
 // itself or in a folder inside it, is left out; a tab stays, as one made

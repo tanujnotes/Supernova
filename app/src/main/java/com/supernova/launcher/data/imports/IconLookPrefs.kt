@@ -13,7 +13,7 @@ internal data class ForeignCells(
 )
 
 // Icon sizes and labels everywhere, and the icon pack (#597). Null where the
-// backup says nothing, which keeps the setting Supernova has.
+// backup says nothing, which keeps the setting Super Launcher has.
 internal data class ForeignIconLook(
     val desktop: ForeignCells? = null,
     val dock: ForeignCells? = null,

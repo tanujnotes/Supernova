@@ -1,4 +1,4 @@
-# Translating Supernova
+# Translating Super Launcher
 
 Thank you for helping! Every language is one file:
 
@@ -18,7 +18,7 @@ Then open an issue and attach the file (zip it or rename it to `.txt` if GitHub 
 ## Rules
 
 * **Keep placeholders**: `%1$s`, `%2$d`, `%s`, `%d` and `%%` all stay. You may move them around; the number says which one is which.
-* **Leave out** lines marked `translatable="false"`, and keep the name Supernova as it is.
+* **Leave out** lines marked `translatable="false"`, and keep the name Super Launcher as it is.
 * **Escape** apostrophes and straight quotes: `\'` and `\"`. Keep `\n` (a new line) and tags such as `<u>`.
 * **Plurals** need the forms your language has, which may not be the ones English has. Polish and Russian have `one`, `few`, `many` and `other`; French, Italian, Spanish and Portuguese have `one`, `many` and `other`; Greek and Turkish use `one` and `other`. Chinese and Japanese use only `other`. Keep the number in every form.
 * **Keep it short.** Most texts are buttons, menu rows or settings. If a translation is much longer than the English, look for a shorter one.
@@ -61,7 +61,7 @@ Then open an issue and attach the file (zip it or rename it to `.txt` if GitHub 
 
 **Checking**: `./gradlew :app:lintDebug` checks the placeholders, plurals and left-over texts. Debug builds also have two made-up languages: English (XA) makes text longer and adds accents, so text that is cut off or was never put in `strings.xml` stands out; Arabic (XB) mirrors the layout.
 
-Pick the language in Android's settings, under Supernova's app info (Android 13 and later; before that Supernova follows the phone). Close Supernova's own settings first: on Android 13, seen on a Samsung, the system refuses the change ("Can't change activity type once set") while they are open, even in the background.
+Pick the language in Android's settings, under Super Launcher's app info (Android 13 and later; before that Super Launcher follows the phone). Close Super Launcher's own settings first: on Android 13, seen on a Samsung, the system refuses the change ("Can't change activity type once set") while they are open, even in the background.
 
 **Weblate**: translations can also be made in the browser with [Weblate](https://weblate.org), which sends them as pull requests. Point it at the `dev` branch, with pull requests as the way to send changes (never pushes to a branch), and set up two components:
 

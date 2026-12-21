@@ -13,7 +13,7 @@ import com.supernova.launcher.ui.theme.ToneRamp
 // The open folder's window as a backup's preferences state it (#597): its
 // colour, for the light theme and the dark, and its kind, corners, name,
 // scrolling and shadow. Null where the backup says nothing, which keeps the
-// setting Supernova has.
+// setting Super Launcher has.
 internal data class ForeignFolderWindow(
     val color: ForeignColor? = null,
     val nightColor: ForeignColor? = null,
@@ -23,7 +23,7 @@ internal data class ForeignFolderWindow(
     val vertical: Boolean? = null,
     val shadow: Boolean? = null
 ) {
-    // The one colour Supernova keeps: the theme's the phone is in, else the
+    // The one colour Super Launcher keeps: the theme's the phone is in, else the
     // other.
     fun inMode(night: Boolean): ForeignFolderWindow =
         copy(color = if (night) nightColor ?: color else color ?: nightColor, nightColor = null)
@@ -68,7 +68,7 @@ internal object FolderWindowPrefs {
 }
 
 // A palette colour of the window's own palette made the colour it is on this
-// phone; those of the two palettes Supernova follows stay palette colours.
+// phone; those of the two palettes Super Launcher follows stay palette colours.
 internal fun ForeignFolderWindow.resolved(paletteColor: (palette: Int, tone: Int) -> Int?): ForeignFolderWindow =
     when (val color = color) {
         is ForeignColor.Palette -> if (WindowPalette.role(color) != null) this else copy(

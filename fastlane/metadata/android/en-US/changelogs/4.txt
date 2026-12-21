@@ -1,4 +1,4 @@
-Fewer permissions: Supernova no longer asks for location, network state or secure settings access.
+Fewer permissions: Super Launcher no longer asks for location, network state or secure settings access.
 
 - Removed the Hide status bar clock option
 - Removed the Wi-Fi network condition for cards
