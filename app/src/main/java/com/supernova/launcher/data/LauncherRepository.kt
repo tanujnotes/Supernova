@@ -1036,7 +1036,12 @@ class LauncherRepository(private val context: Context) {
         val payload = runCatching { json.decodeFromString<BackupPayload>(raw) }.getOrElse {
             throw com.supernova.launcher.data.imports.UnreadableBackupException(R.string.import_not_a_backup)
         }
-        return restore(withRetiredFolderSort(raw, payload), isInstalled, widgetBound, snapshotFirst, preview)
+        val named = AppNames.restored(
+            payload.model, context.packageName, context.getString(R.string.app_label),
+            context.getString(R.string.settings_launcher_label)
+        )
+        val migrated = withRetiredFolderSort(raw, payload.copy(model = named))
+        return restore(migrated, isInstalled, widgetBound, snapshotFirst, preview)
     }
 
     // A backup from before the folder A-Z setting was retired, taken with it
