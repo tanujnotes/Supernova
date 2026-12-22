@@ -1,3 +1,4 @@
+Supernova is now
 # Super Launcher 📱
 
 #### Infinitely Customizable Android Homescreen.
@@ -19,7 +20,7 @@ You can import your settings from Lawnchair, Nova or Smart Launcher to get start
 * Help translate Super Launcher: see [TRANSLATING.md](TRANSLATING.md).
 
 ### Follow
-* X/Twitter [Super Launcher](https://x.com/supernovalaunch)
+* X/Twitter [Super Launcher](https://x.com/superlauncherhq)
 
 ### License
 * AGPL-3.0
