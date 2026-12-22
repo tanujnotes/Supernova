@@ -2,7 +2,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 // Generates the app's baseline profile (see BaselineProfileGenerator): run
 // `./gradlew :app:generateBaselineProfile` with the test phone attached, and
-// commit what lands in app/src/release/generated/baselineProfiles.
+// commit what lands in app/src/main/generated/baselineProfiles.
 //
 // WARNING: generating UNINSTALLS the launcher on that device and reinstalls
 // it as a release-like variant. Every setting, the home layout, the auto
@@ -22,6 +22,8 @@ android {
         minSdk = 28
         targetSdk = 36
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Both flavors use the same launcher startup path.
+        missingDimensionStrategy("connectivity", "offline")
     }
 
     compileOptions {

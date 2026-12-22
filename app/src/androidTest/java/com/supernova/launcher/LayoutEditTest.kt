@@ -59,7 +59,7 @@ import org.junit.runner.RunWith
 // starts by remembering the store that holds both, key for key, and ends by
 // putting exactly that back, along with the automatic backups folder,
 // whether it passed or not: the phone is left as it was found. Run them the
-// way SmokeTest's header says, never with connectedDebugAndroidTest.
+// way SmokeTest's header says, never with Gradle's connected tests.
 @RunWith(AndroidJUnit4::class)
 class LayoutEditTest {
 

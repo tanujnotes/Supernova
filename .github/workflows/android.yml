@@ -33,7 +33,9 @@ jobs:
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0"
       - name: Run unit tests and static checks
-        run: ./gradlew :app:testDebugUnitTest :app:lintDebug :app:detekt
+        run: >-
+          ./gradlew :app:testOfflineDebugUnitTest :app:testOnlineDebugUnitTest
+          :app:lintOfflineDebug :app:lintOnlineDebug :app:detekt
       # Tried twice, with an emulator restart between: see the script.
       - name: Run launcher tests on a disposable emulator
         uses: reactivecircus/android-emulator-runner@v2

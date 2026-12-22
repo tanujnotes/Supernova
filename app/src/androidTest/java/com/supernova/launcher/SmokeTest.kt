@@ -25,12 +25,12 @@ import org.junit.runner.RunWith
 // stands exports to a backup that reads back. They only look: nothing here
 // adds, moves or removes anything, or writes a setting.
 //
-// WARNING: don't run these with connectedDebugAndroidTest on a phone you
+// WARNING: don't run these with Gradle's connected tests on a phone you
 // use. Gradle uninstalls the app when the run ends, and the home layout,
 // every setting and the widget bindings go with it. Install both APKs and
 // run them in place instead:
 //
-//   ./gradlew :app:installDebug :app:installDebugAndroidTest
+//   ./gradlew :app:installOfflineDebug :app:installOfflineDebugAndroidTest
 //   adb shell am instrument -w \
 //       com.supernova.launcher.debug.test/com.supernova.launcher.LauncherTestRunner
 @RunWith(AndroidJUnit4::class)
