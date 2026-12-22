@@ -85,7 +85,7 @@ class SmokeTest {
         context.startActivity(
             Intent(context, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         )
-        assertTrue("Settings didn't open", shows("settingsCoordinator"))
+        assertTrue("Settings didn't open", shows("settingsTabs"))
         device.pressBack()
     }
 

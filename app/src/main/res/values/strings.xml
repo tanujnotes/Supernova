@@ -673,7 +673,6 @@
     <string name="section_feed_subtitle">The page before home and its cards</string>
     <string name="section_folders_subtitle">Window, icon and labels</string>
     <string name="section_icons_subtitle">Shape, packs, labels and badges</string>
-    <string name="section_style_subtitle">Theme, colors and surfaces</string>
     <string name="section_gestures_subtitle">Swipes, taps, pinch and home button</string>
     <string name="section_backup_subtitle">Back up, restore or reset</string>
     <string name="advanced">Advanced</string>
@@ -831,13 +830,13 @@
     <string name="dock_overlay_summary">The dock sits over the home screen instead of below it</string>
     <string name="dock_auto_close">Automatically close</string>
     <string name="dock_remember_position">Remember position</string>
-    <!-- Group labels on the grouped settings pages (the root list and Style). -->
+    <!-- Group labels on the grouped settings pages (the root list and Styles). -->
     <string name="settings_group_screens">Screens</string>
     <string name="settings_group_customize">Customize</string>
     <string name="settings_group_app" translatable="false">Super Launcher</string>
     <string name="style_group_theme">Theme</string>
     <string name="style_group_surfaces">Surfaces</string>
-    <string name="style_tab">Style</string>
+    <string name="style_tab">Styles</string>
     <string name="color_palette">Color palette</string>
     <!-- Where the app's colors come from. -->
     <string name="palette_system">System</string>

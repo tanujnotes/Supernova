@@ -615,7 +615,6 @@
     <string name="section_feed_subtitle">Strona przed ekranem głównym i jej karty</string>
     <string name="section_folders_subtitle">Okno, ikona i etykiety</string>
     <string name="section_icons_subtitle">Kształt, paczki, etykiety i plakietki</string>
-    <string name="section_style_subtitle">Motyw, kolory i powierzchnie</string>
     <string name="section_gestures_subtitle">Przesunięcia, dotknięcia, uszczypnięcia i przycisk ekranu głównego</string>
     <string name="section_backup_subtitle">Tworzenie kopii, przywracanie lub resetowanie</string>
     <string name="advanced">Zaawansowane</string>
@@ -749,7 +748,7 @@
     <string name="settings_group_customize">Dostosowywanie</string>
     <string name="style_group_theme">Motyw</string>
     <string name="style_group_surfaces">Powierzchnie</string>
-    <string name="style_tab">Styl</string>
+    <string name="style_tab">Style</string>
     <string name="color_palette">Paleta kolorów</string>
     <string name="palette_system">Systemowa</string>
     <string name="palette_wallpaper">Tapeta</string>

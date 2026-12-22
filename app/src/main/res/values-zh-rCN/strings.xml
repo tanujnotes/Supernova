@@ -564,7 +564,6 @@
     <string name="section_feed_subtitle">主屏幕前面的页面及其卡片</string>
     <string name="section_folders_subtitle">窗口、图标和名称</string>
     <string name="section_icons_subtitle">形状、图标包、名称和角标</string>
-    <string name="section_style_subtitle">主题、颜色和界面元素</string>
     <string name="section_gestures_subtitle">滑动、点按、捏合和主屏幕按钮</string>
     <string name="section_backup_subtitle">备份、恢复或重置</string>
     <string name="advanced">高级</string>

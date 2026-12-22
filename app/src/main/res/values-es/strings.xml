@@ -598,7 +598,6 @@
     <string name="section_feed_subtitle">La página anterior a la de inicio y sus tarjetas</string>
     <string name="section_folders_subtitle">Ventana, icono y etiquetas</string>
     <string name="section_icons_subtitle">Forma, paquetes, etiquetas e insignias</string>
-    <string name="section_style_subtitle">Tema, colores y superficies</string>
     <string name="section_gestures_subtitle">Deslizar, tocar, pellizcar y botón de inicio</string>
     <string name="section_backup_subtitle">Guardar, restaurar o restablecer</string>
     <string name="advanced">Opciones avanzadas</string>
@@ -732,7 +731,7 @@
     <string name="settings_group_customize">Personalización</string>
     <string name="style_group_theme">Tema</string>
     <string name="style_group_surfaces">Superficies</string>
-    <string name="style_tab">Estilo</string>
+    <string name="style_tab">Estilos</string>
     <string name="color_palette">Paleta de colores</string>
     <string name="palette_system">Sistema</string>
     <string name="palette_wallpaper">Fondo de pantalla</string>

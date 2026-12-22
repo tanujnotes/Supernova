@@ -667,7 +667,6 @@
     <string name="section_feed_subtitle">Ana ekrandan önceki sayfa ve kartları</string>
     <string name="section_folders_subtitle">Pencere, simge ve etiketler</string>
     <string name="section_icons_subtitle">Şekil, paketler, etiketler ve rozetler</string>
-    <string name="section_style_subtitle">Tema, renkler ve yüzeyler</string>
     <string name="section_gestures_subtitle">Kaydırma, dokunma, sıkıştırma ve ana ekran düğmesi</string>
     <string name="section_backup_subtitle">Yedekleme, geri yükleme veya sıfırlama</string>
     <string name="advanced">Gelişmiş</string>
@@ -825,12 +824,12 @@
     <string name="dock_overlay_summary">Dock, ana ekranın altında değil üzerinde durur</string>
     <string name="dock_auto_close">Otomatik kapat</string>
     <string name="dock_remember_position">Konumu hatırla</string>
-    <!-- Group labels on the grouped settings pages (the root list and Style). -->
+    <!-- Group labels on the grouped settings pages (the root list and Styles). -->
     <string name="settings_group_screens">Ekranlar</string>
     <string name="settings_group_customize">Özelleştir</string>
     <string name="style_group_theme">Tema</string>
     <string name="style_group_surfaces">Yüzeyler</string>
-    <string name="style_tab">Stil</string>
+    <string name="style_tab">Stiller</string>
     <string name="color_palette">Renk paleti</string>
     <!-- Where the app's colors come from. -->
     <string name="palette_system">Sistem</string>

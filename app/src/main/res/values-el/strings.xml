@@ -637,7 +637,6 @@
     <string name="section_feed_subtitle">Η σελίδα πριν την αρχική και οι κάρτες της</string>
     <string name="section_folders_subtitle">Παράθυρο, εικονίδιο και ετικέτες</string>
     <string name="section_icons_subtitle">Σχήμα, πακέτα, ετικέτες και ενδείξεις</string>
-    <string name="section_style_subtitle">Θέμα, χρώματα και επιφάνειες</string>
     <string name="section_gestures_subtitle">Σύρσεις, πατήματα, τσίμπημα και κουμπί αρχικής</string>
     <string name="section_backup_subtitle">Δημιουργία αντιγράφου, επαναφορά ή επαναφορά προεπιλογών</string>
     <string name="advanced">Σύνθετα</string>
@@ -795,7 +794,7 @@
     <string name="dock_overlay_summary">Το Dock κάθεται πάνω από την αρχική οθόνη αντί για κάτω από αυτήν</string>
     <string name="dock_auto_close">Αυτόματο κλείσιμο</string>
     <string name="dock_remember_position">Απομνημόνευση θέσης</string>
-    <!-- Group labels on the grouped settings pages (the root list and Style). -->
+    <!-- Group labels on the grouped settings pages (the root list and Styles). -->
     <string name="settings_group_screens">Οθόνες</string>
     <string name="settings_group_customize">Προσαρμογή</string>
     <string name="style_group_theme">Θέμα</string>

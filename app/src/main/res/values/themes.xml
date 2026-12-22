@@ -464,25 +464,13 @@
         <item name="android:textColorHint">@color/textSecondary</item>
     </style>
 
-    <!-- A settings tab: its icon and label side by side, on an accent pill
-         while it is the current one. -->
-    <style name="Widget.Supernova.SettingsTab" parent="">
-        <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">40dp</item>
-        <item name="android:background">@drawable/bg_settings_tab</item>
-        <item name="android:foreground">?attr/selectableItemBackground</item>
-        <item name="android:gravity">center_vertical</item>
-        <item name="android:paddingStart">@dimen/space_md</item>
-        <item name="android:paddingEnd">@dimen/space_ml</item>
-        <item name="android:drawablePadding">8dp</item>
-        <item name="drawableTint">@color/bottom_nav_item</item>
-        <item name="android:textColor">@color/bottom_nav_item</item>
-        <item name="android:textSize">@dimen/text_secondary</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
-        <item name="android:maxLines">1</item>
+    <style name="TextAppearance.Supernova.SettingsTab" parent="TextAppearance.MaterialComponents.Button">
+        <item name="android:textSize">@dimen/text_display</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">-0.02</item>
     </style>
-
-
 
     <!-- Sheet rows: a title with its current value beneath, the way the
          settings rows read, so "Icon shape" and "Default" are two things
