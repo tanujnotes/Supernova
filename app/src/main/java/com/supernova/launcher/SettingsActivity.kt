@@ -4,6 +4,7 @@ import androidx.core.content.edit
 import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
@@ -76,6 +77,7 @@ import com.supernova.launcher.ui.settings.SettingsAdapter
 import com.supernova.launcher.ui.settings.SettingsCatalogue
 import com.supernova.launcher.ui.settings.SettingsSearchIndex
 import com.supernova.launcher.ui.settings.SettingsSection
+import com.supernova.launcher.ui.settings.SettingsTabSwipe
 import com.supernova.launcher.ui.settings.StylePickerSheet
 import com.supernova.launcher.ui.settings.SurfaceOpacity
 import com.supernova.launcher.ui.textSizeOf
@@ -142,6 +144,12 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var stickyLabels: com.supernova.launcher.ui.settings.StickyGroupLabels
 
     private var currentTab = Tab.SETTINGS
+    private lateinit var tabSwipe: SettingsTabSwipe
+
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        if (ev.actionMasked == MotionEvent.ACTION_DOWN) tabSwipe.finishSettle()
+        return super.dispatchTouchEvent(ev)
+    }
 
     // null = the section list; non-null = inside that section.
     private var currentSection: SettingsSection? = null
@@ -609,6 +617,9 @@ class SettingsActivity : AppCompatActivity() {
         binding.settingsRecycler.addItemDecoration(groupCards)
         stickyLabels = com.supernova.launcher.ui.settings.StickyGroupLabels(this, adapter)
         binding.settingsRecycler.addItemDecoration(stickyLabels)
+        tabSwipe = SettingsTabSwipe(binding, previews, groupCards) {
+            if (currentTab == Tab.SETTINGS) styleSection.items else rootItems()
+        }
         // Watched rather than consumed: the row's own click listener still
         // runs, this only remembers where the press landed so the menu it
         // opens can appear there.
@@ -843,7 +854,7 @@ class SettingsActivity : AppCompatActivity() {
         currentSection?.title == R.string.drawer_groups && !searchActive && currentTab == Tab.SETTINGS
 
     private fun showGroupsPane(visible: Boolean) {
-        binding.settingsRecycler.isVisible = !visible
+        binding.settingsPages.isVisible = !visible
         if (!visible) {
             // Left for another page, it opens on the groups next time.
             val stays = currentSection?.title == R.string.drawer_groups
@@ -1057,6 +1068,7 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun applyHeader(section: SettingsSection?) {
         val root = section == null
+        tabSwipe.enabled = root && !searchActive
         binding.settingsTabs.isVisible = root
         binding.rootSearch.isVisible = root
         binding.settingsToolbar.isVisible = !root

@@ -180,12 +180,28 @@
         </LinearLayout>
     </FrameLayout>
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/settingsRecycler"
+    <FrameLayout
+        android:id="@+id/settingsPages"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:clipToPadding="false"
-        android:paddingBottom="@dimen/space_lg" />
+        android:layout_height="match_parent">
+
+        <!-- The incoming list is only a preview during a horizontal drag. -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/tabPreview"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:descendantFocusability="blocksDescendants"
+            android:focusable="false"
+            android:importantForAccessibility="noHideDescendants"
+            android:visibility="gone" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/settingsRecycler"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingBottom="@dimen/space_lg" />
+    </FrameLayout>
 
     <!-- The Drawer groups page (DrawerGroupsPane), in the list's place
          while it is open. -->
