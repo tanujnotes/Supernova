@@ -19,6 +19,7 @@ object DrawerOpenCurve {
     // Progress by which the drift has returned to rest, unseen.
     private const val HOME_DRIFT_REST = 0.5f
     const val CONTENT_FADE_START = HOME_FADE_END
+    private const val KEYBOARD_START = 0.25f
     private const val SEARCH_BLEND_START = 0.35f
     const val CONTENT_FADE_END = 0.7f
     const val SCRIM_MAX = 0.5f
@@ -73,9 +74,9 @@ object DrawerOpenCurve {
     private fun fadeIn(progress: Float, start: Float): Float =
         ((progress - start) / (CONTENT_FADE_END - start)).coerceIn(0f, 1f)
 
-    // The keyboard travels its full height over the top half of the screen,
-    // on the same curve whether the drawer is opening or closing.
-    fun keyboardProgress(progress: Float): Float = (2f * progress - 1f).coerceIn(0f, 1f)
+    // Use the same curve in both directions so reversing a swipe stays smooth.
+    fun keyboardProgress(progress: Float): Float =
+        ((progress - KEYBOARD_START) / (1f - KEYBOARD_START)).coerceIn(0f, 1f)
 
     // Dim the wallpaper only during the transition. Once the apps are in,
     // the drawer surface alone sets the opacity, just as in Settings.

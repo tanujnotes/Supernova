@@ -36,10 +36,10 @@ class DrawerOpenCurveTest {
     }
 
     @Test
-    fun keyboardTracksTheUpperHalfInBothDirections() {
+    fun keyboardTracksTheDrawerAfterTheFirstQuarterInBothDirections() {
         val positions = listOf(
-            -0.1f to 0f, 0f to 0f, 0.49f to 0f, 0.5f to 0f,
-            0.625f to 0.25f, 0.75f to 0.5f, 0.875f to 0.75f, 1f to 1f, 1.1f to 1f
+            -0.1f to 0f, 0f to 0f, 0.24f to 0f, 0.25f to 0f,
+            0.4375f to 0.25f, 0.625f to 0.5f, 0.8125f to 0.75f, 1f to 1f, 1.1f to 1f
         )
         for ((drawer, keyboard) in positions + positions.asReversed()) {
             assertEquals(keyboard, DrawerOpenCurve.keyboardProgress(drawer), 0f)
