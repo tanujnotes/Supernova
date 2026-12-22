@@ -1,5 +1,6 @@
 Supernova Launcher is now Super Launcher, with new launcher and settings icons. Update as usual to keep your home screen and settings. No reinstall needed.
 
+- Swipe between Settings and Styles using the tabs at the top
 - Rearrange apps in drawer folders
 - Drag contacts from search to the home screen
 - Improved screen reader navigation and backup imports
