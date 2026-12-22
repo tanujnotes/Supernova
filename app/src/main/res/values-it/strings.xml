@@ -598,7 +598,6 @@
     <string name="section_feed_subtitle">La pagina prima della Home e le sue card</string>
     <string name="section_folders_subtitle">Finestra, icona ed etichette</string>
     <string name="section_icons_subtitle">Forma, pacchetti, etichette e badge</string>
-    <string name="section_style_subtitle">Tema, colori e superfici</string>
     <string name="section_gestures_subtitle">Scorrimenti, tocchi, pizzico e pulsante Home</string>
     <string name="section_backup_subtitle">Backup, ripristino o reimpostazione</string>
     <string name="advanced">Avanzate</string>
@@ -732,7 +731,7 @@
     <string name="settings_group_customize">Personalizzazione</string>
     <string name="style_group_theme">Tema</string>
     <string name="style_group_surfaces">Superfici</string>
-    <string name="style_tab">Stile</string>
+    <string name="style_tab">Stili</string>
     <string name="color_palette">Tavolozza dei colori</string>
     <string name="palette_system">Sistema</string>
     <string name="palette_wallpaper">Sfondo</string>

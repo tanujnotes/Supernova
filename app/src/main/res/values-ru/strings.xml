@@ -615,7 +615,6 @@
     <string name="section_feed_subtitle">Страница перед главным экраном и её карточки</string>
     <string name="section_folders_subtitle">Окно, иконка и подписи</string>
     <string name="section_icons_subtitle">Форма, наборы, подписи и бейджи</string>
-    <string name="section_style_subtitle">Тема, цвета и поверхности</string>
     <string name="section_gestures_subtitle">Свайпы, нажатия, щипки и кнопка «Главный экран»</string>
     <string name="section_backup_subtitle">Сохранение, восстановление и сброс</string>
     <string name="advanced">Дополнительно</string>
@@ -749,7 +748,7 @@
     <string name="settings_group_customize">Персонализация</string>
     <string name="style_group_theme">Тема</string>
     <string name="style_group_surfaces">Поверхности</string>
-    <string name="style_tab">Стиль</string>
+    <string name="style_tab">Стили</string>
     <string name="color_palette">Цветовая палитра</string>
     <string name="palette_system">Системная</string>
     <string name="palette_wallpaper">По обоям</string>

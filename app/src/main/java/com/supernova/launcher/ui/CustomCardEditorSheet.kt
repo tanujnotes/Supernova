@@ -52,10 +52,7 @@ object CustomCardEditorSheet {
         activity: AppCompatActivity,
         viewModel: LauncherViewModel,
         existing: FeedCard?,
-        widgetFlow: WidgetFlow? = null,
-        // What the Undo bar after Remove sits above (Settings' tab bar);
-        // null puts it at the screen's bottom.
-        undoAnchor: View? = null
+        widgetFlow: WidgetFlow? = null
     ) {
         val binding = SheetCardEditorBinding.inflate(LayoutInflater.from(activity))
         val dialog = Sheets.open(activity)
@@ -166,7 +163,6 @@ object CustomCardEditorSheet {
                     com.google.android.material.snackbar.Snackbar.LENGTH_LONG
                 )
                 .setAction(R.string.undo) { viewModel.restoreFeedCard(removed, index.coerceAtLeast(0)) }
-                .apply { if (undoAnchor != null) anchorView = undoAnchor }
                 .show()
         }
         binding.cardCancel.setOnClickListener { dialog.dismiss() }

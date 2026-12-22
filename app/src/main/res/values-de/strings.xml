@@ -581,7 +581,6 @@
     <string name="section_feed_subtitle">Die Seite vor dem Startbildschirm und ihre Karten</string>
     <string name="section_folders_subtitle">Fenster, Icon und Beschriftungen</string>
     <string name="section_icons_subtitle">Form, Pakete, Beschriftungen und Badges</string>
-    <string name="section_style_subtitle">Design, Farben und Oberflächen</string>
     <string name="section_gestures_subtitle">Wischen, Tippen, Zwei-Finger-Gesten und Home-Taste</string>
     <string name="section_backup_subtitle">Sichern, wiederherstellen oder zurücksetzen</string>
     <string name="advanced">Erweitert</string>
@@ -715,7 +714,7 @@
     <string name="settings_group_customize">Anpassen</string>
     <string name="style_group_theme">Design</string>
     <string name="style_group_surfaces">Oberflächen</string>
-    <string name="style_tab">Stil</string>
+    <string name="style_tab">Stile</string>
     <string name="color_palette">Farbpalette</string>
     <string name="palette_system">System</string>
     <string name="palette_wallpaper">Hintergrundbild</string>

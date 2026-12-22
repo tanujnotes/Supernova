@@ -648,7 +648,6 @@
     <string name="section_feed_subtitle">ホームの手前のページとカード</string>
     <string name="section_folders_subtitle">ウィンドウ、アイコン、ラベル</string>
     <string name="section_icons_subtitle">形状、パック、ラベル、バッジ</string>
-    <string name="section_style_subtitle">テーマ、色、各部の外観</string>
     <string name="section_gestures_subtitle">スワイプ、タップ、ピンチ、ホームボタン</string>
     <string name="section_backup_subtitle">バックアップ、復元、リセット</string>
     <string name="advanced">詳細設定</string>
@@ -806,7 +805,7 @@
     <string name="dock_overlay_summary">ドックをホーム画面の下ではなく、上に重ねて表示します</string>
     <string name="dock_auto_close">自動的に閉じる</string>
     <string name="dock_remember_position">位置を記憶</string>
-    <!-- Group labels on the grouped settings pages (the root list and Style). -->
+    <!-- Group labels on the grouped settings pages (the root list and Styles). -->
     <string name="settings_group_screens">画面</string>
     <string name="settings_group_customize">カスタマイズ</string>
     <string name="style_group_theme">テーマ</string>
