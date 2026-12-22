@@ -228,6 +228,7 @@ sealed class SettingItem {
         @StringRes override val title: Int,
         val surface: com.supernova.launcher.ui.theme.SurfaceId,
         val onClick: () -> Unit,
+        override val searchTitles: List<Int> = emptyList(),
         override val visibleIf: (LauncherPrefs) -> Boolean = { true }
     ) : SettingItem()
 

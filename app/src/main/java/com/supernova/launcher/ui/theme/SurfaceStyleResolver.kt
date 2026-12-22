@@ -247,7 +247,7 @@ object Styles {
         return if (isSeeThrough(alpha)) themeText else Contrast.readableOn(base, DARK_TEXT, onWallpaper)
     }
 
-    private fun colorFor(spec: ColorSpec, palette: TonalPalette): Int? = when {
+    internal fun colorFor(spec: ColorSpec, palette: TonalPalette): Int? = when {
         spec.fixed != null -> runCatching { android.graphics.Color.parseColor(spec.fixed) }.getOrNull()
         spec.role != null && spec.tone != null -> palette.tone(spec.role, spec.tone)
         else -> null

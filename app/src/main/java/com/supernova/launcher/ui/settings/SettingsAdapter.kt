@@ -21,7 +21,9 @@ import com.supernova.launcher.databinding.ItemSettingSectionBinding
 import com.supernova.launcher.databinding.ItemSettingSliderBinding
 import com.supernova.launcher.databinding.ItemSettingStyleTargetBinding
 import com.supernova.launcher.databinding.ItemSettingToggleBinding
+import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.Steppers
+import com.supernova.launcher.ui.theme.SurfaceId
 
 // Renders SettingItems from the latest LauncherPrefs snapshot. Prefs updates
 // rebind rows; controls the user is actively touching are left alone so a
@@ -726,7 +728,8 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                 resolved.cornerRadiiDp?.let { dpArr -> FloatArray(4) { dpArr[it] * density } },
                 12f * density
             )
-            binding.styleStripText.setTextColor(resolved.text)
+            val text = if (item.surface == SurfaceId.HOME) LabelStyler.parseColor(prefs.labelColor) else resolved.text
+            binding.styleStripText.setTextColor(text)
             binding.styleStripAccent.background = android.graphics.drawable.GradientDrawable().apply {
                 shape = android.graphics.drawable.GradientDrawable.OVAL
                 setColor(resolved.accent)

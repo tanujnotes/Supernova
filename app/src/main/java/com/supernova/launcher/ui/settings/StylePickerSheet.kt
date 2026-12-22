@@ -10,10 +10,12 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.TextView
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.isVisible
 import com.supernova.launcher.R
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.databinding.SheetStylePickerBinding
+import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.PressScale
 import com.supernova.launcher.ui.Steppers
@@ -30,11 +32,11 @@ import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceShapes
 import com.supernova.launcher.ui.theme.ThemeEngine
 import com.supernova.launcher.ui.theme.ToneRamp
+import kotlin.math.roundToInt
 
 // Per-surface style editor: Surface/Text/Accent color slots picked from the
 // active tonal palette, fixed swatches or any color, plus opacity.
-// Every change persists through prefs.styleConfig immediately; the strip at
-// the top re-resolves from a prefs copy so it always shows the real result.
+// The strip at the top re-resolves from a prefs copy to preview edits.
 object StylePickerSheet {
 
     // The palette's rows. SECONDARY has none: only the themed icons and the
@@ -87,6 +89,17 @@ object StylePickerSheet {
         var config = StyleConfig.decode(prefs.styleConfig)
         var style = config.styleFor(surfaceId)
         var slot = Slot.SURFACE
+
+        // Home labels share the ARGB preference in Icons & labels (#473).
+        // They never read the Home surface's text or contrast settings.
+        val home = surfaceId == SurfaceId.HOME
+        var labelColor = prefs.labelColor.takeIf { home && it.isNotEmpty() }?.let { LabelStyler.parseColor(it) }
+        fun editingLabels() = home && slot == Slot.TEXT
+        fun labelArgb() = labelColor ?: Color.WHITE
+        fun saveLabel(color: Int?) {
+            labelColor = color
+            viewModel.set(Pref.labelColor, color?.let { String.format(java.util.Locale.ROOT, "#%08X", it) }.orEmpty())
+        }
 
         binding.styleTitle.setText(EnumLabels.of(surfaceId))
 
@@ -141,7 +154,7 @@ object StylePickerSheet {
                 resolved.cornerRadiiDp?.let { dpArr -> FloatArray(4) { dpArr[it] * density } },
                 context.dp(14).toFloat()
             )
-            binding.stripText.setTextColor(resolved.text)
+            binding.stripText.setTextColor(if (home) labelArgb() else resolved.text)
             stripDot.setColor(resolved.accent)
         }
 
@@ -153,13 +166,26 @@ object StylePickerSheet {
             val resolved = resolvedNow()
             val color = when (slot) {
                 Slot.SURFACE -> resolved.surface
-                Slot.TEXT -> resolved.text
+                Slot.TEXT -> if (home) labelArgb() else resolved.text
                 Slot.ACCENT -> resolved.accent
             }
             custom.show(color or OPAQUE)
         }
 
-        fun onPick(spec: ColorSpec, fromCustom: Boolean = false) {
+        fun labelAtOpacity(percent: Int): Int {
+            val alpha = (percent * ALPHA_MAX / FULL_OPACITY.toFloat()).roundToInt()
+            return ColorUtils.setAlphaComponent(labelArgb(), alpha)
+        }
+
+        fun renderHomeOpacity() {
+            binding.opacitySeek.progress = if (editingLabels()) {
+                (Color.alpha(labelArgb()) * FULL_OPACITY / ALPHA_MAX.toFloat()).roundToInt()
+            } else {
+                style.alpha?.let { (it * FULL_OPACITY).roundToInt() } ?: ColorSheet.percent(resolvedNow().surface)
+            }
+        }
+
+        fun pickStyle(spec: ColorSpec, fromCustom: Boolean) {
             setActiveSpec(spec)
             if (fromCustom) {
                 // The strip resolves the copy, so it can run ahead of the save.
@@ -169,15 +195,21 @@ object StylePickerSheet {
                 binding.root.removeCallbacks(persistLater)
                 persist()
             }
+        }
+
+        fun onPick(spec: ColorSpec, fromCustom: Boolean = false, alpha: Int? = null) {
+            if (editingLabels()) {
+                val rgb = Styles.colorFor(spec, palette)
+                saveLabel(rgb?.let { ColorUtils.setAlphaComponent(it, alpha ?: Color.alpha(labelArgb())) })
+            } else {
+                pickStyle(spec, fromCustom)
+            }
             renderStrip()
             renderSwatches()
-            // The home background is transparent by default and the drawer's
-            // field a faint tint (solid to match themed icons), and a color
-            // picked without an opacity is drawn solid: the slider shows which.
-            if ((surfaceId == SurfaceId.HOME || surfaceId == SurfaceId.DRAWER_SEARCH_BAR) && style.alpha == null) {
-                val shown = (resolvedNow().surface ushr ALPHA_SHIFT) * FULL_OPACITY / ALPHA_MAX
-                binding.opacitySeek.progress = shown
-                binding.opacityValue.text = context.getString(R.string.opacity_percent, shown)
+            if (home) {
+                renderHomeOpacity()
+            } else if (surfaceId == SurfaceId.DRAWER_SEARCH_BAR && style.alpha == null) {
+                binding.opacitySeek.progress = ColorSheet.percent(resolvedNow().surface)
             }
             if (!fromCustom) showCustom()
         }
@@ -185,7 +217,9 @@ object StylePickerSheet {
         renderSwatches = {
             val spec = activeSpec()
             fillSwatches(context, binding, palette, { candidate ->
-                if (candidate.fixed != null) {
+                if (editingLabels()) {
+                    labelColor != null && Styles.colorFor(candidate, palette) == (labelArgb() or OPAQUE)
+                } else if (candidate.fixed != null) {
                     candidate.fixed.equals(spec.fixed, ignoreCase = true)
                 } else {
                     spec.fixed == null && spec.role == candidate.role &&
@@ -207,8 +241,7 @@ object StylePickerSheet {
 
         // Minimum contrast: 0 to 60 tones in steps of 5, 0 being off.
         fun renderContrast() {
-            binding.contrastRow.visibility =
-                if (slot == Slot.TEXT) android.view.View.VISIBLE else android.view.View.GONE
+            binding.contrastRow.isVisible = slot == Slot.TEXT && !home
             val value = style.minContrast ?: 0
             binding.contrastValue.text = if (value == 0) {
                 context.getString(R.string.mode_off)
@@ -245,11 +278,12 @@ object StylePickerSheet {
         Steppers.hold(binding.contrastDown, { stepContrast(-CONTRAST_STEP) }, { persist() })
         Steppers.hold(binding.contrastUp, { stepContrast(CONTRAST_STEP) }, { persist() })
 
-        // Opacity is the background's alone (#611): Text and Accent are drawn
-        // solid, so the bar shows only on the Surface slot.
+        // The shared label color has its own opacity. Other surfaces draw
+        // Text and Accent solid (#611).
         var hasOpacity = surfaceId in OPACITY_SURFACES
         fun renderOpacity() {
-            binding.opacityRow.isVisible = hasOpacity && slot == Slot.SURFACE
+            binding.opacityRow.isVisible = hasOpacity && (slot == Slot.SURFACE || editingLabels())
+            if (home) renderHomeOpacity()
         }
 
         fun selectSlot(target: Slot) {
@@ -270,7 +304,7 @@ object StylePickerSheet {
         // the opacity on Surface (#298), the minimum contrast on Text (#349).
         binding.styleDefault.setOnClickListener {
             val surfaceSlot = slot == Slot.SURFACE
-            if (slot == Slot.TEXT) style = style.copy(minContrast = null)
+            if (slot == Slot.TEXT && !home) style = style.copy(minContrast = null)
             if (surfaceSlot) {
                 style = style.copy(alpha = null)
                 if (SurfaceOpacity.handles(surfaceId)) {
@@ -293,6 +327,11 @@ object StylePickerSheet {
         }
 
         fun applyOpacity(percent: Int) {
+            if (editingLabels()) {
+                saveLabel(labelAtOpacity(percent))
+                renderStrip()
+                return
+            }
             if (SurfaceOpacity.handles(surfaceId)) {
                 // The page's own slider holds it; one stored here
                 // before goes, or it would override that for good.
@@ -308,7 +347,8 @@ object StylePickerSheet {
         // A color from the sliders or the hex field goes in as a fixed one;
         // an AARRGGBB hex sets the surface's opacity as well.
         custom = CustomColorRows(context, binding.customRows) { rgb, alpha ->
-            onPick(ColorSpec(fixed = String.format(java.util.Locale.ROOT, "#%08X", rgb or OPAQUE)), fromCustom = true)
+            val spec = ColorSpec(fixed = String.format(java.util.Locale.ROOT, "#%08X", rgb or OPAQUE))
+            onPick(spec, fromCustom = true, alpha = alpha)
             if (alpha != null && slot == Slot.SURFACE && binding.opacityRow.isVisible) {
                 val percent = (alpha * 100 / 255).coerceAtLeast(binding.opacitySeek.min)
                 binding.opacitySeek.progress = percent
@@ -337,6 +377,7 @@ object StylePickerSheet {
             binding.opacitySeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
                     binding.opacityValue.text = context.getString(R.string.opacity_percent, progress)
+                    if (editingLabels()) binding.stripText.setTextColor(labelAtOpacity(progress))
                 }
 
                 override fun onStartTrackingTouch(seekBar: SeekBar) = Unit
@@ -347,20 +388,16 @@ object StylePickerSheet {
             // label, and the write waits for the press to end.
             nameSteppers(context, binding.opacityDown, binding.opacityUp, R.string.style_opacity)
             val settleOpacity = { applyOpacity(binding.opacitySeek.progress) }
-            Steppers.bar(binding.opacityDown, binding.opacitySeek, -1, settleOpacity) { renderStrip() }
-            Steppers.bar(binding.opacityUp, binding.opacitySeek, 1, settleOpacity) { renderStrip() }
+            val previewOpacity = { if (!editingLabels()) renderStrip() }
+            Steppers.bar(binding.opacityDown, binding.opacitySeek, -1, settleOpacity, previewOpacity)
+            Steppers.bar(binding.opacityUp, binding.opacitySeek, 1, settleOpacity, previewOpacity)
         }
 
-        if (surfaceId == SurfaceId.HOME) {
-            // A background behind the icons: a color and how much of the
-            // wallpaper it hides, and nothing that needs text.
-            listOf(
-                binding.slotGroup, binding.stripText, binding.stripAccent, binding.contrastRow
-            ).forEach { it.visibility = android.view.View.GONE }
+        if (home) {
+            binding.slotText.setText(R.string.label_color)
+            LabelStyler.apply(binding.stripText, prefs, onWallpaper = true)
         }
-        if (surfaceId == SurfaceId.DOCK) {
-            // The dock's Text colours its labels on a plate; nothing on it
-            // takes an accent.
+        if (home || surfaceId == SurfaceId.DOCK) {
             listOf(binding.slotAccent, binding.stripAccent).forEach { it.visibility = android.view.View.GONE }
         }
         if (surfaceId in BAR_SURFACES) {
