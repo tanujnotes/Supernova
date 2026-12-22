@@ -1,14 +1,17 @@
 # Privacy policy
 
-Effective 18 November 2026. Applies to the Super Launcher app
-(`com.supernova.launcher`) wherever it is installed from: Google Play,
-F-Droid or GitHub.
+Effective 22 December 2026. This policy covers both editions of Super Launcher
+(`com.supernova.launcher`) on Google Play, F-Droid and GitHub.
 
 ## In short
 
-Super Launcher collects no data. It has no internet permission, no analytics, no
-ads, no accounts and no tracking. Everything it reads stays on your phone,
-and nothing is sent to the developer or anyone else.
+Super Launcher collects no personal data. It has no analytics, ads, accounts
+or tracking. The launcher processes your data on your device.
+
+The offline edition on F-Droid and GitHub has no internet permission.
+Starting with v0.3.7, the online edition on Google Play and GitHub includes
+Android’s internet permission (`INTERNET`). In v0.3.7, the launcher makes
+no network requests of its own. Web searches still open in your browser.
 
 ## What Super Launcher reads locally
 
@@ -17,7 +20,7 @@ most are off until you turn the feature on.
 
 | Access | Used for | When it is asked for |
 | --- | --- | --- |
-| Installed apps (`QUERY_ALL_PACKAGES`) | Showing your apps in the drawer, on the home screen and in search, and the Activities picker | Granted at install; a launcher needs it to work |
+| Installed apps (`QUERY_ALL_PACKAGES`) | Showing your apps in the drawer, on the home screen and in search, and the Activities picker | Granted at install |
 | Contacts (`READ_CONTACTS`) | Contacts in search results and the feed's contacts card | Only when you turn on contact search or that card |
 | Calendar (`READ_CALENDAR`) | The feed's upcoming events card | Only when you add that card |
 | Notification access | Notification badges, notifications in an app's long-press menu, and the feed's media card | Only when you turn on one of these |
@@ -36,7 +39,7 @@ Uninstalling Super Launcher, or clearing its storage, deletes them.
 
 ## When something leaves your phone
 
-Only when you do it yourself:
+Other apps and Android may send data off your device when you use these features.
 
 - **Web search.** Tapping a web search result opens your browser with your
   query on the search engine you picked. From then on that search engine's

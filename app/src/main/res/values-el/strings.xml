@@ -130,7 +130,7 @@
     <string name="not_now">Όχι τώρα</string>
     <string name="continue_label">Συνέχεια</string>
     <string name="accessibility_needed_title">Χρήση του API Προσβασιμότητας;</string>
-    <string name="accessibility_needed_message">Το Super Launcher χρησιμοποιεί το API Προσβασιμότητας του Android μόνο για να κλειδώνει την οθόνη, να ανοίγει τις Πρόσφατες εφαρμογές και να ανοίγει τις Γρήγορες ρυθμίσεις όταν χρησιμοποιείτε μια χειρονομία που έχει οριστεί για κάποια από αυτές.\n\nΔεν διαβάζει τι υπάρχει στην οθόνη ούτε τι πληκτρολογείτε, και δεν συλλέγει δεδομένα. Το Super Launcher δεν έχει πρόσβαση στο διαδίκτυο, οπότε τίποτα δεν φεύγει από αυτό το τηλέφωνο.\n\nΕάν συμφωνείτε, ενεργοποιήστε το Super Launcher στην επόμενη οθόνη. Μπορείτε να το απενεργοποιήσετε εκεί ανά πάσα στιγμή.</string>
+    <string name="accessibility_needed_message">Το Super Launcher χρησιμοποιεί το API Προσβασιμότητας του Android μόνο για να κλειδώνει την οθόνη, να ανοίγει τις Πρόσφατες εφαρμογές και να ανοίγει τις Γρήγορες ρυθμίσεις όταν χρησιμοποιείτε μια χειρονομία που έχει οριστεί για κάποια από αυτές.\n\nΔεν διαβάζει τι υπάρχει στην οθόνη ούτε τι πληκτρολογείτε, και δεν συλλέγει δεδομένα.\n\nΕάν συμφωνείτε, ενεργοποιήστε το Super Launcher στην επόμενη οθόνη. Μπορείτε να το απενεργοποιήσετε εκεί ανά πάσα στιγμή.</string>
     <string name="accessibility_agree">Συμφωνώ</string>
     <string name="accessibility_decline">Απόρριψη</string>
     <string name="gestures_need_accessibility">Απαιτείται η υπηρεσία προσβασιμότητας</string>
@@ -610,7 +610,7 @@
     <string name="about_no_browser">Καμία εφαρμογή δεν ανοίγει συνδέσμους</string>
     <string name="about_source">Πηγαίος κώδικας</string>
     <string name="about_privacy">Πολιτική απορρήτου</string>
-    <string name="about_privacy_summary">Δεν συλλέγονται δεδομένα· τίποτα δεν φεύγει από αυτό το τηλέφωνο</string>
+    <string name="about_privacy_summary">Δεν συλλέγονται δεδομένα</string>
     <string name="crash_log">Αρχείο καταγραφής σφαλμάτων</string>
     <string name="crash_log_none">Δεν έχουν καταγραφεί σφάλματα</string>
     <plurals name="crash_log_count">
@@ -1127,7 +1127,7 @@
     <string name="onboarding_import_lead">Έρχεστε από άλλη εφαρμογή εκκίνησης;</string>
     <!-- Keep the u tags: they underline it as a link. -->
     <string name="onboarding_import_action"><u>Εισαγωγή των ρυθμίσεών σας</u></string>
-    <string name="onboarding_privacy_line">Το Super Launcher δεν συλλέγει δεδομένα. Τίποτα δεν φεύγει από το τηλέφωνό σας.</string>
+    <string name="onboarding_privacy_line">Το Super Launcher δεν συλλέγει δεδομένα.</string>
     <string name="onboarding_privacy_link"><u>Πολιτική απορρήτου</u></string>
     <string name="onboarding_previous">Προηγούμενο</string>
     <string name="onboarding_skip">Παράλειψη</string>

@@ -112,7 +112,7 @@
     <string name="not_now">以后再说</string>
     <string name="continue_label">继续</string>
     <string name="accessibility_needed_title">要使用无障碍 API 吗？</string>
-    <string name="accessibility_needed_message">Super Launcher 使用 Android 的无障碍 API，仅用于在你使用设为相应操作的手势时，锁定屏幕、打开“最近用过的应用”和打开“快捷设置”。\n\n它不会读取屏幕上的内容或你输入的内容，也不会收集任何数据。Super Launcher 没有互联网访问权限，因此任何内容都不会离开这部手机。\n\n如果你同意，请在下一个界面中开启 Super Launcher。你可以随时在那里将其关闭。</string>
+    <string name="accessibility_needed_message">Super Launcher 使用 Android 的无障碍 API，仅用于在你使用设为相应操作的手势时，锁定屏幕、打开“最近用过的应用”和打开“快捷设置”。\n\n它不会读取屏幕上的内容或你输入的内容，也不会收集任何数据。\n\n如果你同意，请在下一个界面中开启 Super Launcher。你可以随时在那里将其关闭。</string>
     <string name="accessibility_agree">同意</string>
     <string name="accessibility_decline">拒绝</string>
     <string name="gestures_need_accessibility">需要无障碍服务</string>
@@ -541,7 +541,7 @@
     <string name="about_no_browser">没有可以打开链接的应用</string>
     <string name="about_source">源代码</string>
     <string name="about_privacy">隐私政策</string>
-    <string name="about_privacy_summary">不收集任何数据；任何内容都不会离开这部手机</string>
+    <string name="about_privacy_summary">不收集任何数据</string>
     <string name="crash_log">崩溃日志</string>
     <string name="crash_log_none">没有崩溃记录</string>
     <plurals name="crash_log_count">
@@ -978,7 +978,7 @@
     <string name="onboarding_design_home">设计我的主屏幕</string>
     <string name="onboarding_import_lead">之前使用其他启动器？</string>
     <string name="onboarding_import_action"><u>导入你的设置</u></string>
-    <string name="onboarding_privacy_line">Super Launcher 不收集任何数据。任何内容都不会离开你的手机。</string>
+    <string name="onboarding_privacy_line">Super Launcher 不收集任何数据。</string>
     <string name="onboarding_privacy_link"><u>隐私政策</u></string>
     <string name="onboarding_previous">上一步</string>
     <string name="onboarding_skip">跳过</string>

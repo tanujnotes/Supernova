@@ -124,7 +124,7 @@
     <string name="not_now">Pas maintenant</string>
     <string name="continue_label">Continuer</string>
     <string name="accessibility_needed_title">Utiliser l’API d’accessibilité ?</string>
-    <string name="accessibility_needed_message">Super Launcher utilise l’API d’accessibilité d’Android uniquement pour verrouiller l’écran, ouvrir les applis récentes et ouvrir les réglages rapides lorsqu’un geste leur est associé.\n\nElle ne lit ni le contenu de l’écran ni ce que vous saisissez, et elle ne collecte aucune donnée. Super Launcher n’a pas accès à Internet : rien ne quitte ce téléphone.\n\nSi vous acceptez, activez Super Launcher sur l’écran suivant. Vous pourrez la désactiver à tout moment depuis cet écran.</string>
+    <string name="accessibility_needed_message">Super Launcher utilise l’API d’accessibilité d’Android uniquement pour verrouiller l’écran, ouvrir les applis récentes et ouvrir les réglages rapides lorsqu’un geste leur est associé.\n\nElle ne lit ni le contenu de l’écran ni ce que vous saisissez, et elle ne collecte aucune donnée.\n\nSi vous acceptez, activez Super Launcher sur l’écran suivant. Vous pourrez la désactiver à tout moment depuis cet écran.</string>
     <string name="accessibility_agree">Accepter</string>
     <string name="accessibility_decline">Refuser</string>
     <string name="gestures_need_accessibility">Nécessite le service d’accessibilité</string>
@@ -571,7 +571,7 @@
     <string name="about_no_browser">Aucune appli ici n’ouvre les liens</string>
     <string name="about_source">Code source</string>
     <string name="about_privacy">Politique de confidentialité</string>
-    <string name="about_privacy_summary">Aucune donnée collectée ; rien ne quitte ce téléphone</string>
+    <string name="about_privacy_summary">Aucune donnée collectée</string>
     <string name="crash_log">Journal des plantages</string>
     <string name="crash_log_none">Aucun plantage enregistré</string>
     <plurals name="crash_log_count">
@@ -1016,7 +1016,7 @@
     <string name="onboarding_design_home">Concevoir mon écran d’accueil</string>
     <string name="onboarding_import_lead">Vous venez d’un autre lanceur ?</string>
     <string name="onboarding_import_action"><u>Importer vos paramètres</u></string>
-    <string name="onboarding_privacy_line">Super Launcher ne collecte aucune donnée. Rien ne quitte votre téléphone.</string>
+    <string name="onboarding_privacy_line">Super Launcher ne collecte aucune donnée.</string>
     <string name="onboarding_privacy_link"><u>Politique de confidentialité</u></string>
     <string name="onboarding_previous">Précédent</string>
     <string name="onboarding_skip">Ignorer</string>

@@ -118,7 +118,7 @@
     <string name="not_now">Nicht jetzt</string>
     <string name="continue_label">Weiter</string>
     <string name="accessibility_needed_title">Bedienungshilfen-API verwenden?</string>
-    <string name="accessibility_needed_message">Super Launcher nutzt die Bedienungshilfen-API (Accessibility API) von Android nur, um den Bildschirm zu sperren und um „Letzte Apps“ oder die Schnelleinstellungen zu öffnen, wenn du eine entsprechend belegte Geste verwendest.\n\nSuper Launcher liest weder den Bildschirminhalt noch deine Eingaben und erhebt keine Daten. Super Launcher hat keinen Internetzugriff, deshalb verlässt nichts dieses Gerät.\n\nWenn du zustimmst, aktiviere Super Launcher auf dem nächsten Bildschirm. Dort kannst du es jederzeit wieder deaktivieren.</string>
+    <string name="accessibility_needed_message">Super Launcher nutzt die Bedienungshilfen-API (Accessibility API) von Android nur, um den Bildschirm zu sperren und um „Letzte Apps“ oder die Schnelleinstellungen zu öffnen, wenn du eine entsprechend belegte Geste verwendest.\n\nSuper Launcher liest weder den Bildschirminhalt noch deine Eingaben und erhebt keine Daten.\n\nWenn du zustimmst, aktiviere Super Launcher auf dem nächsten Bildschirm. Dort kannst du es jederzeit wieder deaktivieren.</string>
     <string name="accessibility_agree">Zustimmen</string>
     <string name="accessibility_decline">Ablehnen</string>
     <string name="gestures_need_accessibility">Bedienungshilfen-Dienst nötig</string>
@@ -556,7 +556,7 @@
     <string name="about_no_browser">Keine App auf diesem Gerät kann Links öffnen</string>
     <string name="about_source">Quellcode</string>
     <string name="about_privacy">Datenschutzerklärung</string>
-    <string name="about_privacy_summary">Es werden keine Daten erhoben; nichts verlässt dieses Gerät</string>
+    <string name="about_privacy_summary">Es werden keine Daten erhoben</string>
     <string name="crash_log">Absturzprotokoll</string>
     <string name="crash_log_none">Keine Abstürze aufgezeichnet</string>
     <plurals name="crash_log_count">
@@ -997,7 +997,7 @@
     <string name="onboarding_design_home">Meinen Startbildschirm gestalten</string>
     <string name="onboarding_import_lead">Kommst du von einem anderen Launcher?</string>
     <string name="onboarding_import_action"><u>Einstellungen importieren</u></string>
-    <string name="onboarding_privacy_line">Super Launcher erhebt keine Daten. Nichts verlässt dein Gerät.</string>
+    <string name="onboarding_privacy_line">Super Launcher erhebt keine Daten.</string>
     <string name="onboarding_privacy_link"><u>Datenschutzerklärung</u></string>
     <string name="onboarding_previous">Zurück</string>
     <string name="onboarding_skip">Überspringen</string>

@@ -130,7 +130,7 @@
     <string name="not_now">Не сейчас</string>
     <string name="continue_label">Продолжить</string>
     <string name="accessibility_needed_title">Использовать API специальных возможностей?</string>
-    <string name="accessibility_needed_message">Super Launcher использует API специальных возможностей Android только для того, чтобы блокировать экран, открывать недавние приложения и открывать быстрые настройки, когда вы выполняете жест, которому назначено одно из этих действий.\n\nSuper Launcher не считывает ни содержимое экрана, ни то, что вы вводите, и не собирает никаких данных. У Super Launcher нет доступа к интернету, поэтому с этого телефона ничего не передаётся.\n\nЕсли вы согласны, включите Super Launcher на следующем экране. Там же Super Launcher можно отключить в любой момент.</string>
+    <string name="accessibility_needed_message">Super Launcher использует API специальных возможностей Android только для того, чтобы блокировать экран, открывать недавние приложения и открывать быстрые настройки, когда вы выполняете жест, которому назначено одно из этих действий.\n\nSuper Launcher не считывает ни содержимое экрана, ни то, что вы вводите, и не собирает никаких данных.\n\nЕсли вы согласны, включите Super Launcher на следующем экране. Там же Super Launcher можно отключить в любой момент.</string>
     <string name="accessibility_agree">Согласиться</string>
     <string name="accessibility_decline">Отказаться</string>
     <string name="gestures_need_accessibility">Нужен сервис специальных возможностей</string>
@@ -586,7 +586,7 @@
     <string name="about_no_browser">Нет приложения для открытия ссылок</string>
     <string name="about_source">Исходный код</string>
     <string name="about_privacy">Политика конфиденциальности</string>
-    <string name="about_privacy_summary">Данные не собираются; с этого телефона ничего не передаётся</string>
+    <string name="about_privacy_summary">Данные не собираются</string>
     <string name="crash_log">Журнал сбоев</string>
     <string name="crash_log_none">Сбоев не записано</string>
     <plurals name="crash_log_count">
@@ -1035,7 +1035,7 @@
     <string name="onboarding_design_home">Оформить главный экран</string>
     <string name="onboarding_import_lead">Переходите с другого лаунчера?</string>
     <string name="onboarding_import_action"><u>Импортировать настройки</u></string>
-    <string name="onboarding_privacy_line">Super Launcher не собирает данных. С вашего телефона ничего не передаётся.</string>
+    <string name="onboarding_privacy_line">Super Launcher не собирает данных.</string>
     <string name="onboarding_privacy_link"><u>Политика конфиденциальности</u></string>
     <string name="onboarding_previous">Назад</string>
     <string name="onboarding_skip">Пропустить</string>

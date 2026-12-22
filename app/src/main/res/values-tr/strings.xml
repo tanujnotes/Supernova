@@ -131,7 +131,7 @@
     <string name="not_now">Şimdi değil</string>
     <string name="continue_label">Devam</string>
     <string name="accessibility_needed_title">Erişilebilirlik API\'si kullanılsın mı?</string>
-    <string name="accessibility_needed_message">Super Launcher, Android\'in Erişilebilirlik API\'sini yalnızca bunlardan birine ayarlı bir hareketi kullandığınızda ekranı kilitlemek, Son uygulamalar\'ı açmak ve Hızlı Ayarlar\'ı açmak için kullanır.\n\nEkrandakileri veya yazdıklarınızı okumaz ve hiçbir veri toplamaz. Super Launcher\'ın internet erişimi yoktur, bu yüzden hiçbir şey bu telefondan dışarı çıkmaz.\n\nKabul ediyorsanız sonraki ekranda Super Launcher\'ı açın. İstediğiniz zaman oradan kapatabilirsiniz.</string>
+    <string name="accessibility_needed_message">Super Launcher, Android\'in Erişilebilirlik API\'sini yalnızca bunlardan birine ayarlı bir hareketi kullandığınızda ekranı kilitlemek, Son uygulamalar\'ı açmak ve Hızlı Ayarlar\'ı açmak için kullanır.\n\nEkrandakileri veya yazdıklarınızı okumaz ve hiçbir veri toplamaz.\n\nKabul ediyorsanız sonraki ekranda Super Launcher\'ı açın. İstediğiniz zaman oradan kapatabilirsiniz.</string>
     <string name="accessibility_agree">Kabul et</string>
     <string name="accessibility_decline">Reddet</string>
     <string name="gestures_need_accessibility">Erişilebilirlik hizmeti gerekli</string>
@@ -640,7 +640,7 @@
     <string name="about_no_browser">Bağlantıları açabilecek uygulama yok</string>
     <string name="about_source">Kaynak kodu</string>
     <string name="about_privacy">Gizlilik politikası</string>
-    <string name="about_privacy_summary">Veri toplanmaz; hiçbir şey bu telefondan çıkmaz</string>
+    <string name="about_privacy_summary">Veri toplanmaz</string>
     <string name="crash_log">Çökme günlüğü</string>
     <string name="crash_log_none">Kaydedilmiş çökme yok</string>
     <plurals name="crash_log_count">
@@ -1172,7 +1172,7 @@
     <string name="onboarding_import_lead">Başka bir başlatıcıdan mı geliyorsunuz?</string>
     <!-- Keep the u tags: they underline it as a link. -->
     <string name="onboarding_import_action"><u>Ayarlarınızı içe aktarın</u></string>
-    <string name="onboarding_privacy_line">Super Launcher hiç veri toplamaz. Hiçbir şey telefonunuzdan çıkmaz.</string>
+    <string name="onboarding_privacy_line">Super Launcher hiç veri toplamaz.</string>
     <string name="onboarding_privacy_link"><u>Gizlilik politikası</u></string>
     <string name="onboarding_previous">Önceki</string>
     <string name="onboarding_skip">Atla</string>

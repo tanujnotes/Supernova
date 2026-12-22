@@ -125,7 +125,7 @@
     <string name="not_now">後で</string>
     <string name="continue_label">続行</string>
     <string name="accessibility_needed_title">ユーザー補助APIを使用しますか？</string>
-    <string name="accessibility_needed_message">Super LauncherがAndroidのユーザー補助APIを使用するのは、画面のロック、最近使ったアプリの表示、クイック設定の表示を割り当てたジェスチャーを使ったときだけです。\n\n画面の内容や入力内容を読み取ることはなく、データも一切収集しません。Super Launcherにはインターネットへのアクセス権限がないため、データが端末の外に送信されることはありません。\n\n同意する場合は、次の画面でSuper Launcherをオンにしてください。同じ画面でいつでもオフにできます。</string>
+    <string name="accessibility_needed_message">Super LauncherがAndroidのユーザー補助APIを使用するのは、画面のロック、最近使ったアプリの表示、クイック設定の表示を割り当てたジェスチャーを使ったときだけです。\n\n画面の内容や入力内容を読み取ることはなく、データも一切収集しません。\n\n同意する場合は、次の画面でSuper Launcherをオンにしてください。同じ画面でいつでもオフにできます。</string>
     <string name="accessibility_agree">同意する</string>
     <string name="accessibility_decline">同意しない</string>
     <string name="gestures_need_accessibility">ユーザー補助サービスが必要です</string>
@@ -623,7 +623,7 @@
     <string name="about_no_browser">リンクを開けるアプリがありません</string>
     <string name="about_source">ソースコード</string>
     <string name="about_privacy">プライバシーポリシー</string>
-    <string name="about_privacy_summary">データは収集されず、端末の外に送信されることもありません</string>
+    <string name="about_privacy_summary">データは収集されません</string>
     <string name="crash_log">クラッシュログ</string>
     <string name="crash_log_none">クラッシュの記録はありません</string>
     <plurals name="crash_log_count">
@@ -1151,7 +1151,7 @@
     <string name="onboarding_import_lead">他のランチャーから乗り換えますか？</string>
     <!-- Keep the u tags: they underline it as a link. -->
     <string name="onboarding_import_action"><u>設定をインポート</u></string>
-    <string name="onboarding_privacy_line">Super Launcherはデータを収集しません。端末の外に送信されることもありません。</string>
+    <string name="onboarding_privacy_line">Super Launcherはデータを収集しません。</string>
     <string name="onboarding_privacy_link"><u>プライバシーポリシー</u></string>
     <string name="onboarding_previous">前へ</string>
     <string name="onboarding_skip">スキップ</string>

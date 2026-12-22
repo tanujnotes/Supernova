@@ -130,7 +130,7 @@
     <string name="not_now">Nie teraz</string>
     <string name="continue_label">Kontynuuj</string>
     <string name="accessibility_needed_title">Użyć interfejsu API ułatwień dostępu?</string>
-    <string name="accessibility_needed_message">Super Launcher używa interfejsu API ułatwień dostępu w Androidzie tylko do blokowania ekranu oraz otwierania ostatnich aplikacji i szybkich ustawień, gdy wykonasz gest z przypisaną jedną z tych akcji.\n\nNie odczytuje zawartości ekranu ani tego, co wpisujesz, i nie zbiera żadnych danych. Super Launcher nie ma dostępu do internetu, więc nic nie opuszcza tego telefonu.\n\nJeśli się zgadzasz, włącz usługę Super Launcher na następnym ekranie. Możesz ją tam w każdej chwili wyłączyć.</string>
+    <string name="accessibility_needed_message">Super Launcher używa interfejsu API ułatwień dostępu w Androidzie tylko do blokowania ekranu oraz otwierania ostatnich aplikacji i szybkich ustawień, gdy wykonasz gest z przypisaną jedną z tych akcji.\n\nNie odczytuje zawartości ekranu ani tego, co wpisujesz, i nie zbiera żadnych danych.\n\nJeśli się zgadzasz, włącz usługę Super Launcher na następnym ekranie. Możesz ją tam w każdej chwili wyłączyć.</string>
     <string name="accessibility_agree">Zgadzam się</string>
     <string name="accessibility_decline">Odrzuć</string>
     <string name="gestures_need_accessibility">Wymaga usługi ułatwień dostępu</string>
@@ -586,7 +586,7 @@
     <string name="about_no_browser">Brak aplikacji, która otwiera linki</string>
     <string name="about_source">Kod źródłowy</string>
     <string name="about_privacy">Polityka prywatności</string>
-    <string name="about_privacy_summary">Żadne dane nie są zbierane; nic nie opuszcza tego telefonu</string>
+    <string name="about_privacy_summary">Żadne dane nie są zbierane</string>
     <string name="crash_log">Log błędów</string>
     <string name="crash_log_none">Nie zarejestrowano żadnych awarii</string>
     <plurals name="crash_log_count">
@@ -1035,7 +1035,7 @@
     <string name="onboarding_design_home">Zaprojektuj mój ekran główny</string>
     <string name="onboarding_import_lead">Przechodzisz z innego launchera?</string>
     <string name="onboarding_import_action"><u>Zaimportuj swoje ustawienia</u></string>
-    <string name="onboarding_privacy_line">Super Launcher nie zbiera danych. Nic nie opuszcza Twojego telefonu.</string>
+    <string name="onboarding_privacy_line">Super Launcher nie zbiera danych.</string>
     <string name="onboarding_privacy_link"><u>Polityka prywatności</u></string>
     <string name="onboarding_previous">Wstecz</string>
     <string name="onboarding_skip">Pomiń</string>

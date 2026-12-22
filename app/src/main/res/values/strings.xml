@@ -134,7 +134,7 @@
     <string name="not_now">Not now</string>
     <string name="continue_label">Continue</string>
     <string name="accessibility_needed_title">Use the Accessibility API?</string>
-    <string name="accessibility_needed_message">Super Launcher uses Android\'s Accessibility API only to lock the screen, open Recent apps and open Quick settings when you use a gesture set to one of them.\n\nIt does not read what is on the screen or what you type, and it collects no data. Super Launcher has no internet access, so nothing leaves this phone.\n\nIf you agree, turn on Super Launcher on the next screen. You can turn it off there at any time.</string>
+    <string name="accessibility_needed_message">Super Launcher uses Android\'s Accessibility API only to lock the screen, open Recent apps and open Quick settings when you use a gesture set to one of them.\n\nIt does not read what is on the screen or what you type, and it collects no data.\n\nIf you agree, turn on Super Launcher on the next screen. You can turn it off there at any time.</string>
     <string name="accessibility_agree">Agree</string>
     <string name="accessibility_decline">Decline</string>
     <string name="gestures_need_accessibility">Needs the accessibility service</string>
@@ -645,7 +645,7 @@
     <string name="about_source">Source code</string>
     <string name="about_source_url" translatable="false">https://github.com/tanujnotes/Supernova</string>
     <string name="about_privacy">Privacy policy</string>
-    <string name="about_privacy_summary">No data collected; nothing leaves this phone</string>
+    <string name="about_privacy_summary">No data collected</string>
     <string name="about_privacy_url" translatable="false">https://github.com/tanujnotes/Supernova/blob/main/PRIVACY.md</string>
     <string name="crash_log">Crash log</string>
     <string name="crash_log_none">No crashes recorded</string>
@@ -1183,7 +1183,7 @@
     <string name="onboarding_import_lead">Coming from another launcher?</string>
     <!-- Keep the u tags: they underline it as a link. -->
     <string name="onboarding_import_action"><u>Import your settings</u></string>
-    <string name="onboarding_privacy_line">Super Launcher collects no data. Nothing leaves your phone.</string>
+    <string name="onboarding_privacy_line">Super Launcher collects no data.</string>
     <string name="onboarding_privacy_link"><u>Privacy policy</u></string>
     <string name="onboarding_previous">Previous</string>
     <string name="onboarding_skip">Skip</string>
