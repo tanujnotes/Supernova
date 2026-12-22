@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Play can ship before main. Update this link when the online privacy policy changes. -->
+    <string name="about_privacy_url" translatable="false">https://github.com/tanujnotes/Supernova/blob/a77e0ad72f20dd626c4a629dc60b2285c26c5015/PRIVACY.md</string>
+</resources>
