@@ -3,6 +3,8 @@
      sizes and their paddings and margins from here rather than inline
      numbers, so sibling screens agree. -->
 <resources>
+    <dimen name="search_result_icon">40dp</dimen>
+
     <!-- Text: six steps. -->
     <dimen name="text_caption">12sp</dimen>
     <dimen name="text_secondary">14sp</dimen>
@@ -26,7 +28,7 @@
     <dimen name="space_xl">32dp</dimen>
     <!-- Between an app's icon and its label, the same wherever the launcher
          draws one over the other (#398). -->
-    <dimen name="icon_label_gap">2dp</dimen>
+    <dimen name="icon_label_gap">4dp</dimen>
     <!-- Widget picker: tallest a preview is drawn (it shows at its own size
          below that), and the size of the app icon that stands in for one. -->
     <dimen name="picker_card_radius">18dp</dimen>

@@ -8,6 +8,14 @@ import com.supernova.launcher.R
 // this is only ever shown, never saved.
 internal fun Context.shownFolderName(label: String): String = label.ifBlank { getString(R.string.folder) }
 
-// The folder to a screen reader: "Folder: Games", or just "Folder" unnamed.
-internal fun Context.folderDescription(label: String): String =
-    if (label.isBlank()) getString(R.string.folder) else getString(R.string.folder_desc, label)
+// What a screen reader says as a folder opens: "Games folder opened", and
+// "Games folder opened, page 1 of 2" when it pages; "Folder opened" unnamed.
+// The word opened is the reference launcher's "Folder opened" (#613). A
+// folder of one page has no page to say, as there: "page 1 of 1" on every
+// open is a number with nothing to tell.
+internal fun Context.folderOpenedPaneTitle(label: String, pages: Int): String = when {
+    pages > 1 && label.isBlank() -> getString(R.string.folder_opened_pane_title_page_unnamed, 1, pages)
+    pages > 1 -> getString(R.string.folder_opened_pane_title_page, label, 1, pages)
+    label.isBlank() -> getString(R.string.folder_opened_pane_title_unnamed)
+    else -> getString(R.string.folder_opened_pane_title, label)
+}

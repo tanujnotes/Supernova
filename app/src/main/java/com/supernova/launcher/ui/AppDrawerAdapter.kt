@@ -31,6 +31,9 @@ class AppDrawerAdapter(
     private val onFolderLongPress: (View, FolderEntry) -> Unit = { _, _ -> }
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
+    // An app's menu rows a screen reader also gets as actions (IconActions).
+    var appActions: (LaunchableApp) -> List<IconAction> = { emptyList() }
+
     // A folder's tile was touched or let go of (IconTileLayout.onTouched).
     var onFolderTouched: ((FolderEntry, Boolean) -> Unit)? = null
 
@@ -140,23 +143,23 @@ class AppDrawerAdapter(
     var tileCompactPx: Int = 0
 
     // A tile's content height at the current icon size and label style
-    // (tileContentPx, then tileCompactPx), taken from the app whose label
-    // runs longest, the likeliest to wrap; null with no apps or no column
-    // width yet. Measured without the tile's padding and its minimum
+    // (tileContentPx, then tileCompactPx). Use the longest visible app
+    // label, or a folder on a folder-only tab, so both grids can fit their
+    // rows before a tab switch. Measured without the tile's padding and its minimum
     // height: a tile whose icon the column's width shrank is shorter than
     // that minimum, and a row only has to hold what the tile draws.
     fun measureTile(parent: ViewGroup): IntArray? {
-        val longest = allEntries.filterNot { it.app.hideLabel }.maxByOrNull { it.app.label.length }
-            ?: allEntries.firstOrNull()
         val width = tileWidthPx
-        if (longest == null || width <= 0) return null
+        val app = allEntries.asSequence().map { it.app }.filterNot { it.hideLabel }
+            .maxByOrNull { it.label.length } ?: allEntries.firstOrNull()?.app
+        val label = app?.label ?: folderEntries.maxByOrNull { it.group.shownLabel.length }?.group?.shownLabel
+        if (width <= 0 || label == null) return null
         val binding = ItemDrawerAppBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-        val holder = TileHolder(binding)
-        val fixed = tileHeightPx
-        tileHeightPx = 0
-        holder.bind(longest.app)
-        tileHeightPx = fixed
         val root = binding.root
+        // Measure the unscaled content without applying the previous row's
+        // fit or attaching a live folder drawable to the temporary view.
+        bindTileLabel(binding, label, app?.hideLabel == true)
+        sizeIcon(root, binding.appIcon, binding.appIcon.layoutParams.width, keepInsideTile = true)
         root.minimumHeight = 0
         root.setPadding(root.paddingLeft, 0, root.paddingRight, 0)
         fun measured(): Int {
@@ -180,18 +183,24 @@ class AppDrawerAdapter(
         iconPx
     )
 
-    // A grid tile as the drawer draws it, for the search window's tiles,
-    // which line up with the drawer's grid: the row, the icon box the
-    // column leaves it and the fit. Null before the drawer has measured a
-    // tile, or while its rows are the tiles' own height.
-    class TileLook(val rowPx: Int, val iconPx: Int, val fit: DrawerTileFit)
+    // Search uses the same scaled icon box even when rows have automatic height.
+    class TileLook(val rowPx: Int, val iconPx: Int, val fit: DrawerTileFit) {
+        val drawnIconPx = (iconPx * fit.iconScale).roundToInt().coerceAtLeast(1)
+    }
 
-    fun tileLook(context: android.content.Context): TileLook? {
-        if (tileHeightPx <= 0 || tileContentPx <= 0) return null
+    fun tileLook(
+        context: android.content.Context,
+        row: Int = tileHeightPx,
+        content: Int = tileContentPx,
+        compact: Int = tileCompactPx,
+        baseDp: Int = TILE_ICON_DP
+    ): TileLook {
         val density = context.resources.displayMetrics.density
-        val side = (TILE_PADDING_H_DP * density).toInt()
-        val box = iconBoxPx((TILE_ICON_DP * density).roundToInt(), side, side, keepInsideTile = true)
-        return TileLook(tileHeightPx, box, tileFit(density, box))
+        val side = (TILE_PADDING_H_DP * density).roundToInt()
+        val box = iconBoxPx((baseDp * density).roundToInt(), side, side, keepInsideTile = true)
+        val height = if (content > 0) row else 0
+        val fit = DrawerTileFit.of(height, context.dp(TILE_PADDING_V_DP), content, compact, box)
+        return TileLook(height, box, fit)
     }
 
     // A grid's spare tiles: RecyclerView keeps five of a kind by default, and
@@ -593,12 +602,16 @@ class AppDrawerAdapter(
     // overnight, say - for every visible tile's icon, seconds on a dense
     // grid (#277). Until then the view keeps the app's previous icon (an
     // icon setting changed) or shows none (recycled from another app).
-    private fun bindIcon(view: android.widget.ImageView, app: LaunchableApp) {
+    // `row` is the tile or row the icon is in: it is described by the app's
+    // name and the shown badge's count (IconDescriptions).
+    private fun bindIcon(view: android.widget.ImageView, app: LaunchableApp, row: View) {
         val key = "${app.userSerial}/${app.packageName}/${app.className}"
+        row.describeIcon(app.label, folder = false, icon = null)
         val cached = appCatalog.cachedIcon(app)
         if (cached != null) {
             view.setTag(R.id.tag_icon_app, key)
             view.setImageDrawable(decorateIcon(cached, app))
+            row.redescribeIcon(view.drawable)
             return
         }
         if (view.getTag(R.id.tag_icon_app) != key) view.setImageDrawable(null)
@@ -608,8 +621,15 @@ class AppDrawerAdapter(
             // evicted and redrawn.
             if (view.getTag(R.id.tag_icon_app) == key) {
                 view.setImageDrawable(decorateIcon(appCatalog.cachedIcon(app) ?: icon, app))
+                row.redescribeIcon(view.drawable)
             }
         }
+    }
+
+    private fun bindTileLabel(binding: ItemDrawerAppBinding, label: String, hidden: Boolean = false) {
+        binding.appLabel.text = label
+        labelPrefs?.let { LabelStyler.apply(binding.appLabel, it, onWallpaper = false, context = LabelContext.DRAWER) }
+        binding.appLabel.visibility = if (showLabels && !hidden) View.VISIBLE else View.GONE
     }
 
     inner class TileHolder(private val binding: ItemDrawerAppBinding) : RecyclerView.ViewHolder(binding.root) {
@@ -617,18 +637,16 @@ class AppDrawerAdapter(
 
         fun bind(app: LaunchableApp) {
             applyTileWidth(binding.root)
-            binding.appLabel.text = app.label
-            labelPrefs?.let { LabelStyler.apply(binding.appLabel, it, onWallpaper = false, context = LabelContext.DRAWER) }
-            binding.appLabel.visibility = if (showLabels && !app.hideLabel) View.VISIBLE else View.GONE
-            binding.root.contentDescription = app.label
+            bindTileLabel(binding, app.label, app.hideLabel)
             binding.appIcon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             applyTileFit(binding, baseIconPx)
-            bindIcon(binding.appIcon, app)
+            bindIcon(binding.appIcon, app, binding.root)
             binding.root.setOnClickListener { onClick(it, app) }
             binding.root.setOnLongClickListener {
                 onLongPress(it, app)
                 true
             }
+            IconActions.attach(binding.root) { appActions(app) }
         }
     }
 
@@ -644,12 +662,13 @@ class AppDrawerAdapter(
             }
             binding.appIcon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             sizeIcon(binding.root, binding.appIcon, baseIconPx, keepInsideTile = false)
-            bindIcon(binding.appIcon, app)
+            bindIcon(binding.appIcon, app, binding.root)
             binding.root.setOnClickListener { onClick(it, app) }
             binding.root.setOnLongClickListener {
                 onLongPress(it, app)
                 true
             }
+            IconActions.attach(binding.root) { appActions(app) }
         }
     }
 
@@ -658,15 +677,13 @@ class AppDrawerAdapter(
 
         fun bind(folder: FolderEntry) {
             applyTileWidth(binding.root)
-            binding.appLabel.text = folder.group.shownLabel
-            labelPrefs?.let { LabelStyler.apply(binding.appLabel, it, onWallpaper = false, context = LabelContext.DRAWER) }
-            binding.appLabel.visibility = if (showLabels) View.VISIBLE else View.GONE
-            // Announce like workspace folders ("Folder: name"), not as a bare app label.
-            binding.root.contentDescription =
-                binding.root.context.getString(R.string.folder_desc, folder.group.name)
+            bindTileLabel(binding, folder.group.shownLabel)
             binding.appIcon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             applyTileFit(binding, baseIconPx)
             binding.appIcon.setImageDrawable(decorateFolderIcon(folder.icon, folder))
+            // Announced as workspace folders are ("Games, folder"), with the
+            // shown badge's count.
+            binding.root.describeIcon(folder.group.name, folder = true, icon = binding.appIcon.drawable)
             binding.root.onTouched = { down -> onFolderTouched?.invoke(folder, down) }
             binding.root.setOnClickListener { onFolderClick(it, folder) }
             binding.root.setOnLongClickListener {
@@ -689,6 +706,8 @@ class AppDrawerAdapter(
             binding.appIcon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             sizeIcon(binding.root, binding.appIcon, baseIconPx, keepInsideTile = false)
             binding.appIcon.setImageDrawable(decorateFolderIcon(folder.icon, folder))
+            // A list row says "folder" too, as a grid tile does (#602).
+            binding.root.describeIcon(folder.group.name, folder = true, icon = binding.appIcon.drawable)
             binding.root.onTouched = { down -> onFolderTouched?.invoke(folder, down) }
             binding.root.setOnClickListener { onFolderClick(it, folder) }
             binding.root.setOnLongClickListener {
@@ -765,11 +784,10 @@ class AppDrawerAdapter(
         private val view: FrequentAppsRowView
     ) : RecyclerView.ViewHolder(view) {
         fun bind() {
-            view.bind(
+            view.bindProviders(
                 SearchMarks.entries(view.context, labelPrefs, renderer(view.context), accent(view.context)) { chip ->
                     onChip(chip, query)
-                },
-                SearchMarks.MARK_DP
+                }
             )
         }
     }

@@ -88,4 +88,50 @@ class ActionShortcutTest {
             assertEquals(action, ActionShortcut.decode(uri)?.action)
         }
     }
+
+    // #591: other apps (KWGT, Tasker, other launchers) are offered the home
+    // icons' own actions, Jump to page included, as the reference offers.
+    @Test
+    fun otherAppsAreOfferedTheHomeActions() {
+        assertEquals(ActionShortcut.homeChoices, ActionShortcut.external)
+        ActionShortcut.choices.forEach { action ->
+            val decoded = ActionShortcut.decodeExternal(ActionShortcut.encode(action))
+            assertEquals(action, decoded?.action)
+            assertNull(decoded?.payload)
+        }
+    }
+
+    @Test
+    fun otherAppsJumpToAPageByNumber() {
+        val decoded = ActionShortcut.decodeExternal(ActionShortcut.encode(GestureAction.JUMP_TO_PAGE, "2"))
+        assertEquals(GestureAction.JUMP_TO_PAGE, decoded?.action)
+        assertEquals("2", decoded?.payload)
+    }
+
+    // The launcher is open to every app: nothing it did not offer runs, so
+    // no app, shortcut, intent or query can be slipped in.
+    @Test
+    fun otherAppsCannotRunAnythingElse() {
+        listOf(
+            null,
+            "",
+            "https://example.com",
+            "intent:#Intent;action=android.settings.SETTINGS;end",
+            "supernova://action/",
+            "supernova://action/NONE",
+            "supernova://action/NOT_A_REAL_ACTION",
+            "supernova://action/LAUNCH_APP?p=com.android.settings/com.android.settings.Settings@0",
+            "supernova://action/LAUNCH_SHORTCUT?p=com.example|id@0",
+            "supernova://action/LAUNCH_INTENT?p=intent:#Intent;action=android.settings.SETTINGS;end",
+            "supernova://action/LAUNCH_FOLDER_ITEM?p=0",
+            "supernova://action/SEARCH_QUERY?p=hello",
+            "supernova://action/OPEN_DRAWER?p=x",
+            "supernova://action/OPEN_DRAWER/extra",
+            "supernova://action/JUMP_TO_PAGE",
+            "supernova://action/JUMP_TO_PAGE?p=-1",
+            "supernova://action/JUMP_TO_PAGE?p=+1",
+            "supernova://action/JUMP_TO_PAGE?p=1a",
+            "supernova://action/JUMP_TO_PAGE?p=99999"
+        ).forEach { uri -> assertNull(uri, ActionShortcut.decodeExternal(uri)) }
+    }
 }

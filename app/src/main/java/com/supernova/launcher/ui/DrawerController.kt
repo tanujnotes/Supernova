@@ -1,8 +1,10 @@
 package com.supernova.launcher.ui
 
 import android.content.Context
+import android.graphics.Rect
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.os.SystemClock
 import android.util.TypedValue
 import android.view.MotionEvent
@@ -50,6 +52,9 @@ class DrawerController(
     // uses, so a drawer search and a global one end up in the same place.
     private val onChipSearch: (com.supernova.launcher.search.SearchChip, String) -> Unit,
     private val onGlobalSearch: () -> Unit,
+    // Pull to search: the search window over the drawer, which stays open
+    // under it as it was (#619).
+    private val onPullSearch: () -> Unit,
     // FOLDER-type groups: icon composition and tap handling live in the
     // activity, which owns FolderPopup and the icon pipeline.
     // The last argument runs once member icons it had to leave out are in;
@@ -74,6 +79,9 @@ class DrawerController(
     private val onSearchBarLongPress: (View) -> Unit = {}
 ) {
 
+    // An app's menu rows a screen reader also gets as actions on it.
+    var appActions: (LaunchableApp) -> List<IconAction> = { emptyList() }
+
     // Tab identity: null = All (or Personal when the work tab is on).
     private object WorkTab
 
@@ -86,6 +94,8 @@ class DrawerController(
     // A group tab held and moved along the bar: the group tabs in a new order.
     // The selected tab's indicator colour, which a tab drag hides meanwhile.
     private var tabIndicatorColor = 0
+    // The bar's label colour, which a tab's focus highlight takes (tabFocus).
+    private var tabFocusColor = android.graphics.Color.WHITE
     private val tabReorder = TabReorder(
         binding.drawerTabs,
         indicatorColor = { tabIndicatorColor },
@@ -105,12 +115,15 @@ class DrawerController(
         onFolderClick = { view, folder -> onFolderClick(view, folder.group, folder.members) },
         onFolderLongPress = { view, folder -> onFolderLongPress(view, folder.group, folder.members) }
     ).apply {
+        appActions = { this@DrawerController.appActions(it) }
         onFolderTouched = { folder, down -> this@DrawerController.onFolderTouched?.invoke(folder.members.size, down) }
     }
 
     // The search field's background; mutated in place by applyStyle so the
     // config's radius/fill survive re-styles.
     private val searchPill = GradientDrawable()
+    private val drawerBackground = binding.drawerSheet.background.mutate() as GradientDrawable
+    private var drawerRadii = ScreenCorners.NONE.drawerRadii(context.dp(FALLBACK_CORNER_DP))
 
     private val behavior: BottomSheetBehavior<LinearLayout> =
         BottomSheetBehavior.from(binding.drawerSheet).apply {
@@ -124,6 +137,51 @@ class DrawerController(
     // (and again as a swipe's settles); the activity drives the wallpaper
     // zoom from it, so the two move together.
     var onOpenStateChanged: ((Boolean) -> Unit)? = null
+
+    // What the home views were to a screen reader before an open hid them;
+    // empty while they show. Every open and close passes through here.
+    private val homeReaderImportance = HashMap<View, Int>()
+
+    // Open, a screen reader reads the drawer alone, and says so: the home
+    // screen, its dock and widgets stay laid out behind it, only faded, and
+    // its focus reached them. A pull still under the finger is neither (#605).
+    private fun openStateChanged(open: Boolean) {
+        val sheet = binding.drawerSheet
+        if (open) {
+            updatePageTitle(entering = sheet.accessibilityPaneTitle == null)
+        } else {
+            sheet.accessibilityPaneTitle = null
+            windowTitle = null
+        }
+        if (open && homeReaderImportance.isEmpty()) {
+            for (view in homeViews) {
+                homeReaderImportance[view] = view.importantForAccessibility
+                view.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+            }
+        } else if (!open) {
+            for ((view, importance) in homeReaderImportance) view.importantForAccessibility = importance
+            homeReaderImportance.clear()
+        }
+        onOpenStateChanged?.invoke(open)
+    }
+
+    private val drawerPages = PageAnnouncements()
+    var windowTitle: String? = null
+        private set
+
+    private fun updatePageTitle(entering: Boolean) {
+        val pages = pagerAdapter.pages.size
+        val paged = currentStyle == DrawerStyle.PAGED_GRID && binding.drawerPager.visibility == View.VISIBLE
+        val page = if (paged && pages > 1) binding.drawerPager.currentItem % pages else null
+        val change = drawerPages.select(page, pages, entering)
+        if (change == PageAnnouncements.Change.SAME) return
+        windowTitle = if (page == null) context.getString(R.string.settings_section_drawer) else {
+            context.getString(R.string.drawer_pane_title_page, page + 1, pages)
+        }
+        binding.drawerSheet.accessibilityPaneTitle = if (page != null && change == PageAnnouncements.Change.TURN) {
+            context.getString(R.string.page_desc, page + 1, pages)
+        } else windowTitle
+    }
 
     // A folder of this many was touched, or let go of.
     var onFolderTouched: ((Int, Boolean) -> Unit)? = null
@@ -143,6 +201,7 @@ class DrawerController(
     // Set when a drag took the keyboard away; the sheet settling back open
     // (rather than dismissing) puts it back.
     private var imeSuspended = false
+    private var swipeKeyboard: DrawerImeAnimation? = null
     // A keyboard request still waiting on the field (see showKeyboard): the
     // tries left before it gives up, and until when (uptime ms) a window
     // that had no focus yet may still pick it up when focus arrives.
@@ -158,6 +217,13 @@ class DrawerController(
     // open); the pull, the slides and the sheet's own drag all feed it. See
     // DrawerOpenCurve.
     private var progress = 0f
+        set(value) {
+            // Only the display clips the corners when fully open.
+            if ((value >= 1f) != (field >= 1f)) {
+                drawerBackground.cornerRadii = if (value >= 1f) null else drawerRadii
+            }
+            field = value
+        }
     private var progressAnimator: android.animation.ValueAnimator? = null
     // Last progress the desktop and scrim were drawn at, so a park from an
     // already-closed state leaves views something else may be animating alone.
@@ -167,10 +233,7 @@ class DrawerController(
     private var drawerHomeProgress = 0f
     private var searchHold = 0f
     private var searchHoldAnimator: android.animation.ValueAnimator? = null
-    // ZOOM/FADE park the sheet at STATE_EXPANDED and toggle its visibility
-    // instead of sliding, so the settle we trigger to re-park must not read
-    // as the drawer opening.
-    private var suppressExpandCallback = false
+    private val expansion = DrawerExpansion()
     private var selectedTab: Any? = null
     // The tab showing, by position, so a newly picked one knows which side
     // it slides in from; -1 before the bar has one.
@@ -194,7 +257,8 @@ class DrawerController(
     var externalSearch: SearchController.DrawerSearch? = null
     private var searchingExternally = false
     private var tabsHiddenForSearch = false
-    // searchBarConfig.drawer: field visibility and the global-on-tap reroute.
+    // Search bar placement, field visibility and the global-on-tap reroute.
+    private var homePlacement = SearchBarPlacement.NONE
     private var searchFieldVisible = true
     private var searchGlobalOnTap = false
     // BOTTOM placement: the IME would cover the field (the window never
@@ -502,7 +566,7 @@ class DrawerController(
     // A tab the user switches to slides in from its side and fades up:
     // from the right for a later tab (or a swipe left), from the left for
     // an earlier one. Not while the drawer is still opening, a query
-    // filters the list, or Supernova's animations are off.
+    // filters the list, or Super Launcher's animations are off.
     //
     // A swipe's tab (TabSwipeDrag) has already slid in beside the list: the
     // list takes its place and the neighbour goes.
@@ -553,14 +617,36 @@ class DrawerController(
     }
 
     // drawerPullToSearch pref: dragging on past the end of the list opens the
-    // global search overlay. Observe-only like the tab swipe: the anchor is
-    // taken the moment the list stops being able to scroll further, so only
-    // the genuine overscroll distance counts.
+    // search window over the drawer, as the reference launcher's Pull to
+    // search opens its search window. Observe-only like the tab swipe: the
+    // anchor is taken the moment the list stops being able to scroll
+    // further, so only the genuine overscroll distance counts.
     private var pullToSearch = false
+
+    // The search window is up over the drawer (pull to search), or has just
+    // gone and its keyboard is still on its way down. That keyboard is the
+    // window's: the drawer kept making room for it, and its list and search
+    // row jumped under the window and back as it went (#619).
+    private var searchOver = false
+    private var searchLeaving = false
+
+    fun coverWithSearch(covered: Boolean) {
+        if (covered == searchOver) return
+        searchOver = covered
+        searchLeaving = !covered
+    }
 
     private fun attachPullToSearch() {
         binding.drawerRecycler.addOnItemTouchListener(newPullToSearchListener())
     }
+
+    // Observe before the parent pager can intercept a diagonal move and
+    // cancel the page's close listener. Always deliver the lift to release it.
+    private val pageGuard = PageSwipeGuard(binding.drawerPager, drawer = true) {
+        windowTitle != null && binding.drawerPager.isShown && !isClosing
+    }
+
+    fun onPageTouch(event: MotionEvent) = pageGuard.onTouch(event)
 
     // The paged style's swipe down to close. The sheet behavior closes the
     // other styles through their list's nested scrolls, but a page doesn't
@@ -617,7 +703,10 @@ class DrawerController(
                         val dx = e.rawX - downX
                         val dy = e.rawY - downY
                         val closeSlop = if (transition == DrawerTransition.SLIDE_UP) slop else outrightSlop
-                        if (dy > closeSlop && dy > abs(dx) && beginClosePull()) {
+                        if (dy > closeSlop &&
+                            PageSwipeGuard.isVerticalSwipe(dx, dy, closeSlop.toFloat(), pageGuard.exploring) == true &&
+                            beginClosePull()
+                        ) {
                             pulling = true
                             rv.parent?.requestDisallowInterceptTouchEvent(true)
                             pullTo(-dy)
@@ -635,7 +724,9 @@ class DrawerController(
                     MotionEvent.ACTION_MOVE -> {
                         val dx = e.rawX - downX
                         val dy = e.rawY - downY
-                        if (pulling && PageSwipeGuard.isVerticalSwipe(dx, dy, slop.toFloat()) == false) {
+                        if (pulling &&
+                            PageSwipeGuard.isVerticalSwipe(dx, dy, slop.toFloat(), pageGuard.exploring) == false
+                        ) {
                             // The page keeps the touch until the lift. Let
                             // go of now, the hidden widget sheet (edit
                             // mode's) could take it and slide up.
@@ -657,6 +748,7 @@ class DrawerController(
     // each needs its own anchor state.
     private fun newPullToSearchListener(): RecyclerView.OnItemTouchListener {
         val threshold = binding.root.resources.displayMetrics.density * PULL_TO_SEARCH_DP
+        var anchorX = 0f
         var anchorY = -1f
         var armed = false
         return object : RecyclerView.SimpleOnItemTouchListener() {
@@ -675,18 +767,23 @@ class DrawerController(
                             return false
                         }
                         if (anchorY < 0f) {
+                            anchorX = e.x
                             anchorY = e.y
                             return false
                         }
-                        // Arm on the threshold but fire only on release:
-                        // hiding the sheet mid-gesture fights the active drag.
-                        armed = anchorY - e.y > threshold
+                        // Arm on the threshold but fire only on release,
+                        // with the list let go of. Up more than sideways: a
+                        // page swipe that rose on its way (the paged style's
+                        // pages never scroll, so they are always at the end)
+                        // turns the page, not search on.
+                        val dy = anchorY - e.y
+                        armed = dy > threshold && dy > abs(e.x - anchorX)
                     }
                     MotionEvent.ACTION_UP -> {
-                        val fire = armed && pullToSearch
+                        val fire = armed && pullToSearch && !isClosing
                         anchorY = -1f
                         armed = false
-                        if (fire) onGlobalSearch()
+                        if (fire) onPullSearch()
                     }
                     MotionEvent.ACTION_CANCEL -> {
                         anchorY = -1f
@@ -698,13 +795,12 @@ class DrawerController(
         }
     }
 
-    // The first drag on the list sends the keyboard away so
-    // the whole list is readable while scrolling. Only a touch drag reaches
-    // DRAGGING, so the scroll-to-top on open never triggers it.
+    // The list enters DRAGGING even when the sheet consumes the whole
+    // gesture. Only dismiss the keyboard independently if rows actually move.
     private fun newScrollKeyboardHider(): RecyclerView.OnScrollListener =
         object : RecyclerView.OnScrollListener() {
-            override fun onScrollStateChanged(rv: RecyclerView, newState: Int) {
-                if (newState == RecyclerView.SCROLL_STATE_DRAGGING &&
+            override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) {
+                if (dy != 0 && rv.scrollState == RecyclerView.SCROLL_STATE_DRAGGING &&
                     binding.drawerSearch.hasFocus()
                 ) {
                     hideKeyboard()
@@ -723,7 +819,9 @@ class DrawerController(
     // on the CoordinatorLayout root replaces that ViewGroup's dispatch to its
     // children, so the sheet cannot rely on being told: in landscape that
     // left the last column of icons running under a side navigation bar.
-    fun setSystemInsets(insets: androidx.core.graphics.Insets) {
+    fun setSystemInsets(insets: androidx.core.graphics.Insets, corners: ScreenCorners) {
+        drawerRadii = corners.drawerRadii(context.dp(FALLBACK_CORNER_DP))
+        if (progress < 1f) drawerBackground.cornerRadii = drawerRadii
         if (insets == barInsets) return
         barInsets = insets
         applyInsetPadding()
@@ -750,6 +848,10 @@ class DrawerController(
         }
         updatePrivateBar()
         updateWorkViews()
+        // Hiding the recents header before hiding the grid shifts all its
+        // rows up for a frame and changes the scroll position on return.
+        updateFrequentRow()
+        updateFastScrollerVisibility()
     }
 
     // Exactly one of the three lists shows: the results while searching,
@@ -775,7 +877,34 @@ class DrawerController(
 
     private fun positionSearchRow() {
         val row = binding.drawerSearchRow
-        row.translationY = if (searchRowLifted) (barInsets.top - row.top).toFloat() else 0f
+        val lift = if (searchRowLifted) (barInsets.top - row.top).toFloat() else 0f
+        val home = morphSource
+        // A bottom field stays near the foot of the screen as the sheet
+        // rises behind it. Recompute when the keyboard lays the row out.
+        row.translationY = if (home != null && searchAtBottom) {
+            val closed = home.top - sheetHeight() - row.top - binding.drawerSearchField.top
+            closed + (lift - closed) * progress
+        } else lift
+        clipAboveSearchRow(home != null && searchAtBottom && !searchRowLifted)
+    }
+
+    private var clippingForBar = false
+    private val barClip = Rect()
+
+    // The list is still laid out to the row's final position. Keep the
+    // moving bar clear of icons and tabs until the sheet catches up.
+    private fun clipAboveSearchRow(floating: Boolean) {
+        if (!floating && !clippingForBar) return
+        clippingForBar = floating
+        val sheet = binding.drawerSheet
+        val row = binding.drawerSearchRow
+        for (i in 0 until sheet.childCount) {
+            val child = sheet.getChildAt(i)
+            if (child === row) continue
+            val bottom = (row.y - child.top).roundToInt()
+            barClip.set(0, 0, child.width, bottom.coerceAtLeast(0))
+            child.clipBounds = if (floating && bottom < child.height) barClip else null
+        }
     }
 
     // Whether the list is the sheet's top child, nothing shown above it.
@@ -817,16 +946,17 @@ class DrawerController(
             keyboardInset
         )
         // The results pad past a keyboard that covers them (the field at the
-        // top): a list that nearly fit couldn't be dragged, so the drag that
-        // drops the keyboard never came and its last rows stayed under it
-        // (#284). A field at the bottom already sits the sheet above it.
+        // top), so their last rows scroll up above it: a list that nearly
+        // fit couldn't be dragged otherwise (#284, #594). A field at the
+        // bottom already sits the sheet above it.
         val resultsInset = if (rowBelowList) listInset else maxOf(listInset, keyboardHeight)
-        binding.drawerSearchResults.setPadding(0, listTopInset, 0, context.dp(18) + resultsInset)
+        val listTop = topPad + listTopInset
+        binding.drawerSearchResults.setPadding(0, listTop, 0, context.dp(18) + resultsInset)
         // clipToPadding is false, so the list scrolls under the navigation bar
         // and comes to rest above it.
         binding.drawerRecycler.setPadding(
             sidePad,
-            topPad + listTopInset,
+            listTop,
             sidePad,
             context.dp(18) + listInset + bottomPad
         )
@@ -834,7 +964,7 @@ class DrawerController(
         // list comes to rest, and cuts them to fit there (syncPages). The
         // sides pad each page instead (PageHolder), so a page effect still
         // runs edge to edge.
-        binding.drawerPager.setPadding(0, topPad + listTopInset, 0, context.dp(18) + listInset + bottomPad)
+        binding.drawerPager.setPadding(0, listTop, 0, context.dp(18) + listInset + bottomPad)
         // Rows fade out towards both ends of the list. The bottom fade takes
         // in the navigation bar the list scrolls under, so a row is all but
         // gone by the time it is behind the buttons.
@@ -932,6 +1062,7 @@ class DrawerController(
     private var revealPrivateSection = false
 
     init {
+        drawerBackground.cornerRadii = drawerRadii
         binding.drawerSearchField.background = searchPill
         binding.drawerRecycler.clipToPadding = false
         // Park once laid out: the first layout measures the sheet (column
@@ -996,6 +1127,14 @@ class DrawerController(
         // Paging is the paged style's scrolling, so it does the same.
         binding.drawerPager.registerOnPageChangeCallback(
             object : androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback() {
+                // Open, a screen reader says the new page (#613).
+                override fun onPageSelected(position: Int) {
+                    val sheet = binding.drawerSheet
+                    if (sheet.accessibilityPaneTitle != null) {
+                        updatePageTitle(entering = false)
+                    }
+                }
+
                 override fun onPageScrollStateChanged(state: Int) {
                     if (state == androidx.viewpager2.widget.ViewPager2.SCROLL_STATE_DRAGGING &&
                         binding.drawerSearch.hasFocus()
@@ -1012,8 +1151,18 @@ class DrawerController(
         attachTabSwipe()
         attachPullToSearch()
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(binding.drawerSearchRow) { row, insets ->
-            val ime = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.ime()).bottom
+            val raw = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.ime()).bottom
+            if (raw == 0) searchLeaving = false
+            // The search window's keyboard, not one for the drawer's field.
+            val windowKeyboard = (searchOver || searchLeaving) && !binding.drawerSearch.hasFocus()
+            val ime = if (windowKeyboard) 0 else raw
             imeVisible = ime > 0
+            // A quick Back can hide the keyboard before the first verification.
+            // Once it appeared, a later dismissal must stick.
+            if (imeVisible && keyboardChecksLeft > 0) {
+                keyboardChecksLeft = 0
+                binding.drawerSearch.removeCallbacks(keyboardCheck)
+            }
             if (ime != keyboardHeight) {
                 keyboardHeight = ime
                 applyInsetPadding()
@@ -1032,20 +1181,25 @@ class DrawerController(
         }
         // The lifted row is drawn in the padding that makes room for it.
         binding.drawerSheet.clipToPadding = false
-        binding.drawerSearchResults.addOnScrollListener(newScrollKeyboardHider())
+        // The search results keep the keyboard up under a drag, as the
+        // reference launcher's search does: they pad past it, so the rows
+        // behind it (the Search with engines last) scroll up into reach while
+        // typing (#594). The app list still sends it away.
         binding.drawerSearch.doAfterTextChanged { text ->
             if (suppressFilterEvents) return@doAfterTextChanged
             val query = text?.toString().orEmpty()
             val external = externalSearch
             if (external != null) {
-                showSearchResults(query.isNotBlank())
-                external.query(query)
+                // Keep the grid or the last complete list in place until
+                // this query can replace it in one layout pass.
+                if (query.isBlank()) showSearchResults(false)
+                external.query(query) { showSearchResults(true) }
             } else {
                 adapter.filter(query)
                 syncPages()
+                updateFastScrollerVisibility()
+                updateFrequentRow()
             }
-            updateFastScrollerVisibility()
-            updateFrequentRow()
         }
         // Global-on-tap mode makes the field non-focusable, so the tap never
         // reaches the IME; the click routes to the global overlay instead.
@@ -1105,31 +1259,22 @@ class DrawerController(
         }
         behavior.addBottomSheetCallback(object : BottomSheetBehavior.BottomSheetCallback() {
             override fun onStateChanged(bottomSheet: View, newState: Int) {
-                if (suppressExpandCallback && newState == BottomSheetBehavior.STATE_EXPANDED) {
-                    suppressExpandCallback = false
-                    return
-                }
                 when (newState) {
                     // A swipe-down dismissal never routes through hide(), so
                     // the keyboard has to follow the finger from here or it
                     // outlives the sheet and sits over the workspace.
-                    BottomSheetBehavior.STATE_DRAGGING -> {
-                        // ime() insets only report from API 30 on, so a
-                        // focused field stands in for them below that.
-                        if (imeVisible || binding.drawerSearch.hasFocus()) {
-                            imeSuspended = true
-                            hideKeyboard()
-                        }
-                    }
+                    BottomSheetBehavior.STATE_DRAGGING -> beginKeyboardDismissal()
                     BottomSheetBehavior.STATE_EXPANDED -> {
+                        if (!expansion.onExpanded(bottomSheet.visibility == View.VISIBLE)) return
                         // The drag settled back open instead of dismissing.
+                        setProgress(1f, translate = false)
+                        finishSwipeKeyboard(open = true)
                         if (imeSuspended) {
                             imeSuspended = false
                             if (viewModel.state.value.prefs.drawerAutoKeyboard) showKeyboard()
                         }
-                        setProgress(1f, translate = false)
                         if (transition != DrawerTransition.SLIDE_UP) dragInPlace(bottomSheet, 1f)
-                        onOpenStateChanged?.invoke(true)
+                        openStateChanged(true)
                     }
                     BottomSheetBehavior.STATE_HIDDEN -> {
                         imeSuspended = false
@@ -1141,7 +1286,7 @@ class DrawerController(
                         // HIDDEN; park it again so the next open (or pull)
                         // has nothing to settle.
                         parkSheet()
-                        onOpenStateChanged?.invoke(false)
+                        openStateChanged(false)
                     }
                 }
             }
@@ -1156,10 +1301,18 @@ class DrawerController(
                 if (state != BottomSheetBehavior.STATE_DRAGGING &&
                     state != BottomSheetBehavior.STATE_SETTLING
                 ) return
-                val open = slideOffset.coerceIn(0f, 1f)
+                // Material's slideOffset reaches zero at its collapsed
+                // position, which can be above the bottom navigation inset.
+                // Use the sheet's actual travel, as the opening pull does.
+                val open = if (transition == DrawerTransition.SLIDE_UP) {
+                    val travel = slideTravel(dockSearchBar())
+                    (1f - bottomSheet.top / travel).coerceIn(0f, 1f)
+                } else {
+                    slideOffset.coerceIn(0f, 1f)
+                }
                 // Let go and on its way down. One that comes back up says
                 // so as it settles open (STATE_EXPANDED).
-                if (state == BottomSheetBehavior.STATE_SETTLING && open < progress) onOpenStateChanged?.invoke(false)
+                if (state == BottomSheetBehavior.STATE_SETTLING && open < progress) openStateChanged(false)
                 if (transition == DrawerTransition.SLIDE_UP) {
                     setProgress(open, translate = false)
                 } else {
@@ -1263,12 +1416,12 @@ class DrawerController(
         val turnRound = isClosing && transition == DrawerTransition.SLIDE_UP
         isClosing = false
         if (!isVisible || turnRound) {
-            // Focus (and the keyboard it may bring) waits for the settle:
-            // the IME coming up mid-slide stalls the sheet's last pixels.
-            val settled = { focusOnOpen(prefs, forSearch) }
             when (transition) {
-                DrawerTransition.SLIDE_UP -> slideIn(prefs, settled)
-                DrawerTransition.ZOOM, DrawerTransition.FADE -> revealInPlace(prefs, settled)
+                DrawerTransition.SLIDE_UP -> slideIn(prefs, forSearch)
+                DrawerTransition.ZOOM, DrawerTransition.FADE -> {
+                    revealInPlace(prefs)
+                    if (wantsKeyboard(prefs, forSearch)) showKeyboard()
+                }
             }
         }
     }
@@ -1351,14 +1504,9 @@ class DrawerController(
     // would cover the whole app list (DrawerKeyboardRoom). A tablet in
     // landscape is tall enough and keeps it (#472). The field stays
     // focusable - one tap still brings the keyboard up.
-    private fun focusOnOpen(prefs: LauncherPrefs, forSearch: Boolean) {
-        val wanted = (prefs.drawerAutoKeyboard || forSearch) &&
+    private fun wantsKeyboard(prefs: LauncherPrefs, forSearch: Boolean = false): Boolean =
+        searchTypable && (prefs.drawerAutoKeyboard || forSearch) &&
             DrawerKeyboardRoom.hasRoom(isLandscape(), context.resources.configuration.screenHeightDp)
-        if (searchFieldVisible && !searchGlobalOnTap && wanted) {
-            binding.drawerSearch.requestFocus()
-            showKeyboard()
-        }
-    }
 
     // instant: close with no animation at all, whatever the transition and the
     // animation prefs say. For a close nobody is watching - the screen has
@@ -1366,7 +1514,11 @@ class DrawerController(
     fun hide(instant: Boolean = false) {
         imeSuspended = false
         isPulling = false
-        hideKeyboard()
+        if (!instant && isVisible && transition == DrawerTransition.SLIDE_UP) {
+            beginKeyboardDismissal()
+        } else {
+            hideKeyboard()
+        }
         val sheet = binding.drawerSheet
         if (sheet.visibility == View.VISIBLE && behavior.state != BottomSheetBehavior.STATE_HIDDEN) {
             when (transition) {
@@ -1425,12 +1577,33 @@ class DrawerController(
         sheet.scaleY = 1f
         setProgress(pullBase)
         sheet.visibility = View.VISIBLE
+        if (wantsKeyboard(prefs) && Animations.enabled(prefs)) startSwipeKeyboard(opening = true)
+    }
+
+    private fun startSwipeKeyboard(opening: Boolean) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || swipeKeyboard != null) return
+        val field = binding.drawerSearch
+        if (opening && (imeVisible || !field.requestFocus())) return
+        cancelKeyboardRequest()
+        val animation = DrawerImeAnimation(field)
+        swipeKeyboard = animation
+        animation.move(progress)
+        animation.start(opening)
+    }
+
+    private fun beginKeyboardDismissal() {
+        if (swipeKeyboard != null || !binding.drawerSearch.hasFocus()) return
+        if (imeVisible && transition == DrawerTransition.SLIDE_UP) startSwipeKeyboard(opening = false)
+        if (swipeKeyboard == null) {
+            imeSuspended = imeVisible || Build.VERSION.SDK_INT < Build.VERSION_CODES.R
+            hideKeyboard()
+        }
     }
 
     // distance = how far the finger has travelled upward since the pull began.
     fun pullTo(distance: Float) {
         if (!isPulling) return
-        setProgress((pullBase + distance / sheetHeight()).coerceIn(0f, 1f))
+        setProgress((pullBase + distance / slideTravel(dockSearchBar())).coerceIn(0f, 1f))
     }
 
     // A swipe down on the open sheet, as a pull run backwards: the sheet
@@ -1440,10 +1613,10 @@ class DrawerController(
     // the swipe closes them outright, as Back does.
     fun beginClosePull(): Boolean {
         val open = isVisible && !isPulling && !isClosing
-        if (open) hideKeyboard()
         val slides = open && transition == DrawerTransition.SLIDE_UP
         if (open && !slides) hide()
         if (slides) {
+            beginKeyboardDismissal()
             isPulling = true
             pullBase = 1f
             binding.drawerSheet.animate().cancel()
@@ -1459,7 +1632,7 @@ class DrawerController(
         isPulling = false
         val prefs = viewModel.state.value.prefs
         val sheet = binding.drawerSheet
-        val height = sheetHeight()
+        val height = slideTravel(dockSearchBar())
         val minFling = android.view.ViewConfiguration.get(context).scaledMinimumFlingVelocity * 4f
         val open = when {
             cancelled -> false
@@ -1472,9 +1645,16 @@ class DrawerController(
         val nominal = Animations.duration(prefs, SwipeSettle.NOMINAL_MS)
         if (open) {
             val settle = SwipeSettle.of(sheet.translationY, -velocityY, nominal)
-            animateProgress(1f, settle.durationMs, settle) { focusOnOpen(prefs, forSearch = false) }
-            onOpenStateChanged?.invoke(true)
+            // A cancelled close should leave a manually dismissed keyboard down.
+            val requestKeyboard = if (pullBase == 1f) imeSuspended else wantsKeyboard(prefs)
+            if (swipeKeyboard == null && requestKeyboard) showKeyboard()
+            imeSuspended = false
+            animateProgress(1f, settle.durationMs, settle) {
+                finishSwipeKeyboard(open = true)
+            }
+            openStateChanged(true)
         } else {
+            imeSuspended = false
             slideOut(prefs, settle = SwipeSettle.of(height - sheet.translationY, velocityY, nominal))
         }
     }
@@ -1488,7 +1668,7 @@ class DrawerController(
 
     private fun ensureParkedExpanded() {
         if (behavior.state != BottomSheetBehavior.STATE_EXPANDED) {
-            suppressExpandCallback = true
+            expansion.parking()
             behavior.state = BottomSheetBehavior.STATE_EXPANDED
         }
     }
@@ -1509,13 +1689,47 @@ class DrawerController(
         )
     }
 
+    private var morphSource: View? = null
+
+    private fun dockSearchBar(): View? {
+        if (transition != DrawerTransition.SLIDE_UP || !searchFieldVisible) return null
+        val dock = binding.dockBar
+        val bar = if (binding.desktopSearchBar.visibility == View.VISIBLE) {
+            binding.desktopSearchBar
+        } else binding.desktopSearchWidget
+        return bar.takeIf {
+            dock.visibility == View.VISIBLE && bar.visibility == View.VISIBLE && bar.width > 0 && bar.height > 0 &&
+                DrawerOpenCurve.isDockBar(homePlacement, bar.top, bar.bottom, dock.top, dock.bottom)
+        }
+    }
+
+    // With the field at the top, the sheet starts just behind the home bar.
+    // Its background fades in there, while the bar itself stays opaque.
+    private fun slideTravel(home: View?): Float =
+        if (home == null || searchAtBottom) sheetHeight()
+        else (home.top - barInsets.top - binding.drawerSearchRow.paddingTop).coerceAtLeast(1).toFloat()
+
+    private fun morphSearchBar(home: View?, p: Float) {
+        if (home == null && morphSource == null) return
+        morphSource = home
+        binding.drawerSearchField.morphFrom(home, p)
+        drawerBackground.alpha = if (home != null && !searchAtBottom) {
+            (OPAQUE * DrawerOpenCurve.sheetAlpha(p)).roundToInt()
+        } else OPAQUE
+        binding.drawerSearchRow.alpha = if (home != null && p == 0f) 0f else 1f
+        positionSearchRow()
+    }
+
     // translate: the sheet rides on progress (the slide and the pull); off
     // when the sheet moves on its own. content: the children below the
     // search row fade in late; off for the in-place modes, which fade the
     // whole sheet instead.
     private fun setProgress(p: Float, translate: Boolean = true, content: Boolean = true) {
         progress = p
-        if (translate) binding.drawerSheet.translationY = (1f - p) * sheetHeight()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) swipeKeyboard?.move(p)
+        val home = dockSearchBar()
+        if (translate) binding.drawerSheet.translationY = (1f - p) * slideTravel(home)
+        morphSearchBar(if (p < 1f) home else null, p)
         if (content) applyContentAlpha(DrawerOpenCurve.contentAlpha(p))
         applyHome(p)
     }
@@ -1536,13 +1750,16 @@ class DrawerController(
             end?.invoke()
             return
         }
-        if (translate) {
+        // A bottom row counteracts the sheet translation each frame. Keep
+        // both on the same clock so they cannot move a frame apart.
+        val followBottom = translate && searchAtBottom && dockSearchBar() != null
+        if (translate && !followBottom) {
             // The sheet itself rides a RenderThread animator, as it always
             // did: the keyboard coming up with the drawer stalls the main
             // thread for a few frames, and a main-thread animator held the
             // sheet short of the top and then dropped it there in one jump.
             // The desktop, scrim and content are cheap to catch up.
-            sheet.animate().translationY((1f - to) * sheetHeight())
+            sheet.animate().translationY((1f - to) * slideTravel(dockSearchBar()))
                 .setDuration(duration)
                 .setInterpolator(interpolator)
                 .start()
@@ -1550,7 +1767,7 @@ class DrawerController(
         progressAnimator = android.animation.ValueAnimator.ofFloat(progress, to).apply {
             this.duration = duration
             this.interpolator = interpolator
-            addUpdateListener { setProgress(it.animatedValue as Float, translate = false, content) }
+            addUpdateListener { setProgress(it.animatedValue as Float, translate = followBottom, content) }
             addListener(object : android.animation.AnimatorListenerAdapter() {
                 private var cancelled = false
 
@@ -1567,18 +1784,14 @@ class DrawerController(
         }
     }
 
-    // The desktop fades out and drifts up under the rising sheet, and a scrim
-    // dims the wallpaper in step with it, so a translucent drawer opens onto
-    // dimmed wallpaper rather than the home screen.
+    // The desktop fades out and drifts up under the rising sheet.
     private fun applyHome(p: Float) {
         drawerHomeProgress = p
         drawHome()
     }
 
-    // The search window over the desktop wears the drawer's surface, so a
-    // translucent one needs what the drawer has under it: the desktop faded
-    // and the wallpaper dimmed. Held while it is up, whatever the drawer
-    // does meanwhile (pull to search closes the drawer under it).
+    // Keep the desktop faded and the wallpaper dimmed while the search
+    // window is up, even when pull to search closes the drawer under it.
     fun holdHomeForSearch(hold: Boolean) {
         val target = if (hold) 1f else 0f
         searchHoldAnimator?.cancel()
@@ -1602,20 +1815,20 @@ class DrawerController(
 
     private fun drawHome() {
         val p = maxOf(drawerHomeProgress, searchHold)
+        // The search window can fade in or out over a fully open drawer
+        // without moving the desktop at all.
+        val scrim = binding.drawerScrim
+        scrim.alpha = DrawerOpenCurve.scrimAlpha(drawerHomeProgress, searchHold)
         if (p == homeProgress) return
         homeProgress = p
         val alpha = DrawerOpenCurve.homeAlpha(p)
         val shift = -DrawerOpenCurve.homeShift(p) * sheetHeight()
         for (view in homeViews) {
-            view.alpha = alpha
+            view.alpha = if (view === morphSource && drawerHomeProgress > 0f) 0f else alpha
             view.translationY = shift
         }
-        val scrim = binding.drawerScrim
-        // One color fill: its alpha needs no offscreen pass, which a
-        // full-screen view at half opacity otherwise takes every frame the
-        // drawer draws (scrolling included).
+        // Keep intercepting taps through the sheet even at zero opacity.
         scrim.forceHasOverlappingRendering(false)
-        scrim.alpha = DrawerOpenCurve.scrimAlpha(p)
         scrim.visibility = if (p > 0f) View.VISIBLE else View.GONE
         wallpaperBlur.setProgress(p)
     }
@@ -1632,7 +1845,7 @@ class DrawerController(
 
     // SLIDE_UP open: the parked sheet slides in along the same choreography
     // as the finger pull, under the animation speed pref.
-    private fun slideIn(prefs: LauncherPrefs, onSettled: (() -> Unit)? = null) {
+    private fun slideIn(prefs: LauncherPrefs, forSearch: Boolean) {
         val sheet = binding.drawerSheet
         sheet.animate().cancel()
         ensureParkedExpanded()
@@ -1641,21 +1854,22 @@ class DrawerController(
         sheet.scaleY = 1f
         if (sheet.visibility != View.VISIBLE) setProgress(0f)
         sheet.visibility = View.VISIBLE
-        animateProgress(
-            1f, Animations.duration(prefs, SLIDE_MS),
-            Motion.OUT,
-            end = onSettled
-        )
+        val duration = Animations.duration(prefs, SLIDE_MS)
+        if (wantsKeyboard(prefs, forSearch)) {
+            if (duration > 0L) startSwipeKeyboard(opening = true)
+            if (swipeKeyboard == null) showKeyboard()
+        }
+        animateProgress(1f, duration, Motion.OUT) { finishSwipeKeyboard(open = true) }
         // The sheet never changes state here, so the callback that normally
         // announces an open never fires.
-        onOpenStateChanged?.invoke(true)
+        openStateChanged(true)
     }
 
     // settle: the close is a let-go pull's, which comes to rest its own way.
     private fun slideOut(prefs: LauncherPrefs, instant: Boolean = false, settle: SwipeSettle? = null) {
         binding.drawerSheet.animate().cancel()
         isClosing = !instant
-        onOpenStateChanged?.invoke(false)
+        openStateChanged(false)
         animateProgress(
             0f,
             when {
@@ -1666,8 +1880,10 @@ class DrawerController(
             settle ?: Motion.OUT
         ) {
             isClosing = false
-            parkSheet()
+            // Release the drawer's input connection before GONE clears
+            // focus, even if Android declined control of the IME.
             resetSearch()
+            parkSheet()
         }
     }
 
@@ -1707,6 +1923,7 @@ class DrawerController(
     // settle on the next open, and a pull can place it anywhere instantly)
     // and leaves the screen by going GONE.
     private fun parkSheet() {
+        finishSwipeKeyboard(open = false)
         val sheet = binding.drawerSheet
         sheet.animate().cancel()
         progressAnimator?.cancel()
@@ -1719,6 +1936,7 @@ class DrawerController(
         // Whatever path closed it: the desktop is back, the scrim is gone,
         // and the content is opaque again for a mode that shows it at once.
         progress = 0f
+        morphSearchBar(null, 0f)
         applyContentAlpha(1f)
         applyHome(0f)
     }
@@ -1752,7 +1970,7 @@ class DrawerController(
             (state == BottomSheetBehavior.STATE_DRAGGING || state == BottomSheetBehavior.STATE_SETTLING)
     }
 
-    private fun revealInPlace(prefs: LauncherPrefs, onSettled: (() -> Unit)? = null) {
+    private fun revealInPlace(prefs: LauncherPrefs) {
         val sheet = binding.drawerSheet
         sheet.animate().cancel()
         ensureParkedExpanded()
@@ -1777,11 +1995,11 @@ class DrawerController(
         // The sheet fades in whole, so only the desktop and scrim follow.
         animateProgress(
             1f, duration, Motion.OUT,
-            translate = false, content = false, end = onSettled
+            translate = false, content = false
         )
         // The sheet never changes state here, so the callback that normally
         // announces an open never fires.
-        onOpenStateChanged?.invoke(true)
+        openStateChanged(true)
     }
 
     private fun dismissInPlace(prefs: LauncherPrefs, instant: Boolean = false) {
@@ -1791,7 +2009,7 @@ class DrawerController(
             parkSheet()
             resetSearch()
         }
-        onOpenStateChanged?.invoke(false)
+        openStateChanged(false)
         val duration = if (instant) 0L else Animations.duration(prefs, TRANSITION_MS)
         animateProgress(
             0f, duration, Motion.OUT,
@@ -1859,7 +2077,7 @@ class DrawerController(
         val shown = (imm.isActive(field) || lastTry) && imm.showSoftInput(field, 0)
         if (!shown && !lastTry) {
             field.postDelayed(keyboardRetry, KEYBOARD_RETRY_MS)
-        } else if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !imeVisible) {
             keyboardChecksLeft = KEYBOARD_CHECKS
             field.postDelayed(keyboardCheck, KEYBOARD_CHECK_MS)
         }
@@ -1905,7 +2123,16 @@ class DrawerController(
     private fun keyboardStillWanted(field: View, asking: Boolean = false): Boolean =
         isVisible && field.hasFocus() && field.hasWindowFocus() && (asking || keyboardChecksLeft > 0)
 
+    private fun finishSwipeKeyboard(open: Boolean) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+        val animation = swipeKeyboard ?: return
+        swipeKeyboard = null
+        val show = open && binding.drawerSearch.hasFocus()
+        if (!animation.finish(show) && show) showKeyboard()
+    }
+
     private fun cancelKeyboardRequest() {
+        finishSwipeKeyboard(open = false)
         keyboardTriesLeft = 0
         keyboardFocusDeadline = 0L
         binding.drawerSearch.removeCallbacks(keyboardRetry)
@@ -2303,7 +2530,7 @@ class DrawerController(
 
     private fun updateFrequentRow() {
         val prefs = viewModel.state.value.prefs
-        val searching = !binding.drawerSearch.text.isNullOrBlank()
+        val searching = if (externalSearch != null) searchingExternally else !binding.drawerSearch.text.isNullOrBlank()
         if (!prefs.drawerFrequentRow || selectedTab != null || searching) {
             setFrequentRowVisible(prefs, false, list = !searching)
             return
@@ -2347,7 +2574,8 @@ class DrawerController(
                 // The round after late icons draws any still missing now,
                 // so it can't ask again (#289).
                 decorateIcon(catalog.cachedIcon(app) ?: catalog.iconFor(app).takeIf { lateRound }, app),
-                onLongPress = { view -> onAppLongPress(view, app) }
+                onLongPress = { view -> onAppLongPress(view, app) },
+                actions = { appActions(app) }
             ) { view ->
                 onAppClick(view, app)
             }
@@ -2388,7 +2616,7 @@ class DrawerController(
     private fun frequentRowSizes(prefs: LauncherPrefs, columns: Int): Pair<Int, Float> {
         val tileLook = if (currentStyle == DrawerStyle.VERTICAL_GRID) adapter.tileLook(context) else null
         if (tileLook != null) {
-            return (tileLook.iconPx * tileLook.fit.iconScale).roundToInt().coerceAtLeast(1) to tileLook.fit.labelScale
+            return tileLook.drawnIconPx to tileLook.fit.labelScale
         }
         val baseDp = if (currentStyle == DrawerStyle.VERTICAL_LIST) ROW_ICON_DP else TILE_ICON_DP
         val iconSizePx = (context.dp(baseDp) * drawnIconScale(prefs)).toInt()
@@ -2479,8 +2707,10 @@ class DrawerController(
     private fun allTabLabel(): String =
         binding.root.context.getString(R.string.drawer_all) + if (hiddenAppsShown) "*" else ""
 
-    // The bar's tabs in order: All, Work, the group tabs (none while the bar
-    // is off), Private. Added unselected; see rebuildTabs.
+    // The bar's tabs in order (DrawerTabSlot): All, the group tabs (none
+    // while the bar is off), Work, Private. Added unselected; see rebuildTabs.
+    // The tab the user is on is kept by its tag, not its place, so a tab
+    // moving along the bar stays the one shown.
     private fun addTabs(
         groups: List<DrawerGroup>,
         content: DrawerTabContent,
@@ -2496,19 +2726,20 @@ class DrawerController(
             if (content.showsIcon) tab.icon = icon()
             tabs.addTab(tab, false)
         }
-        if (all) {
-            add(null, allTabLabel()) { TabIcons.glyph(context, TabIcons.ALL) }
-        }
-        if (work) {
-            add(WorkTab, context.getString(R.string.drawer_work)) { TabIcons.glyph(context, TabIcons.WORK) }
-        }
-        groups.forEach { group ->
-            add(group, group.name) {
-                customTabIcon(group)?.let { TabIcons.Untinted(it) } ?: TabIcons.groupGlyph(context, group.name)
+        DrawerTabSlot.order(all, groups, work, private).forEach { slot ->
+            when (slot) {
+                DrawerTabSlot.All -> add(null, allTabLabel()) { TabIcons.glyph(context, TabIcons.ALL) }
+                is DrawerTabSlot.Group -> add(slot.group, slot.group.name) {
+                    customTabIcon(slot.group)?.let { TabIcons.Untinted(it) }
+                        ?: TabIcons.groupGlyph(context, slot.group.name)
+                }
+                DrawerTabSlot.Work ->
+                    add(WorkTab, context.getString(R.string.drawer_work)) { TabIcons.glyph(context, TabIcons.WORK) }
+                DrawerTabSlot.Private ->
+                    add(PrivateTab, context.getString(R.string.drawer_private)) {
+                        TabIcons.glyph(context, TabIcons.PRIVATE)
+                    }
             }
-        }
-        if (private) {
-            add(PrivateTab, context.getString(R.string.drawer_private)) { TabIcons.glyph(context, TabIcons.PRIVATE) }
         }
     }
 
@@ -2562,13 +2793,7 @@ class DrawerController(
             if (tabsOff) emptyList() else groups, prefs.drawerTabContent,
             all = !hideAll, work = workTab && !tabsOff, private = privateTab
         )
-        // Held, a tab opens its menu. Every view, reused ones too: TabLayout
-        // pools them, and a reused one keeps the listener of the tab it had.
-        for (i in 0 until tabs.tabCount) {
-            val tab = tabs.getTabAt(i) ?: continue
-            tab.view.setOnLongClickListener { openTabMenu(tab) }
-            tabReorder.watch(tab.view)
-        }
+        wireTabViews()
 
         // The tab the user was on, else the default tab pref, else the first.
         fun indexOf(match: (Any?) -> Boolean): Int? =
@@ -2596,26 +2821,29 @@ class DrawerController(
         if (tabSwipeable()) peekList ?: newTabPeek()
     }
 
+    // Held, a tab opens its menu. Every view, reused ones too: TabLayout
+    // pools them, and a reused one keeps the listener of the tab it had.
+    private fun wireTabViews() {
+        val tabs = binding.drawerTabs
+        for (i in 0 until tabs.tabCount) {
+            val tab = tabs.getTabAt(i) ?: continue
+            tab.view.setOnLongClickListener { openTabMenu(tab) }
+            tabReorder.watch(tab.view)
+            tab.view.foreground = tabFocus()
+        }
+    }
+
+    // A tab's keyboard focus and pointer hover highlight, in the bar's label
+    // colour so it shows on a light drawer as on a dark one. A tab has no
+    // press ripple (tabRippleColor): the indicator already marks it (#588).
+    private fun tabFocus(): android.graphics.drawable.Drawable? =
+        androidx.appcompat.content.res.AppCompatResources.getDrawable(context, R.drawable.focus_icon)
+            ?.mutate()?.apply { setTint(tabFocusColor) }
+
     // Reconfigures layout manager, cell sizing, background, and scrubber when
     // the drawer-affecting prefs change; guarded so emissions are cheap.
     private fun applyStyle(prefs: LauncherPrefs) {
-        val key = listOf(
-            prefs.drawerStyle, prefs.drawerColumns, prefs.drawerRows,
-            prefs.drawerColumnsLand, prefs.drawerRowsLand,
-            prefs.drawerBgOpacity,
-            prefs.drawerFastScroller, prefs.drawerBgColor,
-            prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.themedIcons,
-            prefs.searchBarConfig, prefs.drawerTabBar, prefs.drawerTabStyle, prefs.drawerTabAlign,
-            prefs.drawerScrubberColor,
-            prefs.drawerActionButtons, prefs.drawerTransition,
-            prefs.drawerInfiniteScroll, prefs.drawerPageEffect,
-            // The scrubber's visibility and direction follow the sort.
-            prefs.drawerSort,
-            // The automatic column count and the page rows follow the icon
-            // size (columnCount, syncPages).
-            iconScale(prefs),
-            prefs.drawerPaddingH, prefs.drawerPaddingV
-        )
+        val key = DrawerStyleKey.of(prefs, iconScale(prefs))
         if (key == appliedStyle) return
         appliedStyle = key
 
@@ -2625,7 +2853,9 @@ class DrawerController(
         val tabs = binding.drawerTabs
         val wantBottom = prefs.drawerTabBar == DrawerTabBar.BOTTOM
 
-        val searchConfig = SearchBarConfig.decode(prefs.searchBarConfig).drawer
+        val bars = SearchBarConfig.decode(prefs.searchBarConfig)
+        homePlacement = SearchBarPlacement.fromName(bars.desktop.placement)
+        val searchConfig = bars.drawer
         val barPlacement = DrawerBarPlacement.fromConfig(searchConfig)
         searchFieldVisible = barPlacement != DrawerBarPlacement.HIDDEN
         searchAtBottom = barPlacement == DrawerBarPlacement.BOTTOM
@@ -2719,6 +2949,8 @@ class DrawerController(
             intArrayOf(resolvedForBar.text, withAlpha(resolvedForBar.text, TAB_TEXT_ALPHA))
         )
         tabs.isInlineLabel = true
+        tabFocusColor = resolvedForBar.text
+        for (i in 0 until tabs.tabCount) tabs.getTabAt(i)?.view?.foreground = tabFocus()
         tabs.tabGravity = when (prefs.drawerTabAlign) {
             DrawerTabAlign.START -> TabLayout.GRAVITY_START
             DrawerTabAlign.CENTER -> TabLayout.GRAVITY_CENTER
@@ -2781,6 +3013,7 @@ class DrawerController(
             field.addView(view, LinearLayout.LayoutParams(width, size))
             if (button == SearchBarChip.DATE) dateButton = view as android.widget.TextView
         }
+        alignSearchBarDate(field, binding.drawerSearchIcon.layoutParams.width)
         // Focusability is the pre-IME interception point: a non-focusable
         // EditText delivers a plain click and never starts an input connection.
         binding.drawerSearch.isFocusable = !searchGlobalOnTap
@@ -2835,8 +3068,7 @@ class DrawerController(
         syncPages()
         adapter.notifyDataSetChanged()
 
-        // Mutate the shape's color rather than replacing the background, so
-        // bg_drawer's 24dp top corners survive. The resolved DRAWER surface
+        // Keep the drawer's current corners. The resolved DRAWER surface
         // reproduces the legacy drawerBgColor/drawerBgOpacity pair when no
         // style override exists.
         val resolvedDrawer = Styles.resolve(context, prefs).of(SurfaceId.DRAWER)
@@ -2851,7 +3083,7 @@ class DrawerController(
             track = (FAST_SCROLL_TRACK_ALPHA shl 24) or (resolvedDrawer.text and 0xFFFFFF),
             bubbleText = context.getColor(R.color.onAccent)
         )
-        (binding.drawerSheet.background?.mutate() as? GradientDrawable)?.setColor(resolvedDrawer.surface)
+        drawerBackground.setColor(resolvedDrawer.surface)
         // Elevation shadow under a translucent sheet reads as muddy.
         binding.drawerSheet.elevation =
             if (resolvedDrawer.surface ushr 24 < 250) 0f else 12f * context.resources.displayMetrics.density
@@ -2938,9 +3170,11 @@ class DrawerController(
     // For search's app tiles, which line up with the drawer's grid.
     fun columns(): Int = columnCount(viewModel.state.value.prefs)
 
-    // And sit in rows as close as its own (the vertical grid with Rows set).
-    fun tileLook(): AppDrawerAdapter.TileLook? =
-        if (currentStyle == DrawerStyle.VERTICAL_GRID) adapter.tileLook(context) else null
+    fun tileLook(): AppDrawerAdapter.TileLook = when (currentStyle) {
+        DrawerStyle.VERTICAL_GRID -> adapter.tileLook(context)
+        DrawerStyle.PAGED_GRID -> adapter.tileLook(context, pageTileHeightPx, pageTileContentPx, pageTileCompactPx)
+        DrawerStyle.VERTICAL_LIST -> adapter.tileLook(context, row = 0, baseDp = ROW_ICON_DP)
+    }
 
     // The drawer's own icon size, or the desktop's when it follows that.
     // This is the size asked for: the grid is laid out against it, so a
@@ -3316,6 +3550,7 @@ class DrawerController(
     private val context: Context get() = binding.root.context
 
     private companion object {
+        const val OPAQUE = 255
         // showKeyboard's retries: up to ten, 50ms apart (half a second in
         // all), and how long after the ask a window that gets focus (back)
         // asks again.
@@ -3374,10 +3609,28 @@ class DrawerController(
         const val SPARE_PAGES = 3
         const val TRANSITION_MS = DrawerOpenCurve.IN_PLACE_MS
         const val SLIDE_MS = DrawerOpenCurve.SLIDE_MS
+        const val FALLBACK_CORNER_DP = 32f
         // The search window's plate opens in 160 ms; the desktop goes with it.
         const val SEARCH_HOLD_MS = 160L
         const val ZOOM_FROM = DrawerOpenCurve.ZOOM_FROM
         const val PULL_TO_SEARCH_DP = 56f
         const val VELOCITY_UNITS_MS = 1000
+    }
+}
+
+// The closed drawer is parked expanded and GONE. Its settle can finish
+// after the sheet has been shown again, and a later EXPANDED while still
+// parked must never fade the desktop behind an absent drawer (#665).
+internal class DrawerExpansion {
+    private var parkingPending = false
+
+    fun parking() {
+        parkingPending = true
+    }
+
+    fun onExpanded(visible: Boolean): Boolean {
+        val opened = visible && !parkingPending
+        parkingPending = false
+        return opened
     }
 }

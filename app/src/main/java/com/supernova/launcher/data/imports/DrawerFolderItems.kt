@@ -3,7 +3,7 @@ package com.supernova.launcher.data.imports
 // A drawer folder put on the home screen or in the dock. The backup keeps it
 // as a folder (or an icon) whose activity names the drawer folder in place of
 // a class: "pkg/FOLDER:id", or "pkg/FOLDER:-2nn", the place its apps are kept
-// in, for id nn. It comes over as Supernova places a drawer folder on home: a
+// in, for id nn. It comes over as Super Launcher places a drawer folder on home: a
 // folder of its own, with the drawer folder's name, icon and apps. One whose
 // drawer folder is gone is left out, not made an empty folder.
 internal object DrawerFolderItems {

@@ -1,13 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The Supernova logo: a six-point spark with a point at the top, split on
-     the diagonal from the top-left tip to the bottom-right tip, brick red on
-     the upper right and denim blue below, meeting with no gap, and a
-     small, crisp home at its centre in the icon's paper colour, so it reads
-     as cut out. The whole spark is painted blue and the red half laid over
-     it, so no seam shows where the halves meet. The arms curve in through
-     control points 17 units from the centre. Drawn in the logo's own
-     120-unit box and scaled so its tips sit 31.5dp from the centre, inside the
-     adaptive icon's 66dp safe zone. -->
+<!-- The tips sit 28.5dp from the centre, within the adaptive icon safe zone. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
@@ -21,13 +13,13 @@
         android:translateX="-6"
         android:translateY="-6">
         <path
-            android:fillColor="#3F72AF"
-            android:pathData="M60,8Q68.5,45.28 105.03,34Q77,60 105.03,86Q68.5,74.72 60,112Q51.5,74.72 14.97,86Q43,60 14.97,34Q51.5,45.28 60,8Z" />
+            android:fillColor="@color/launcherIconBlue"
+            android:fillType="evenOdd"
+            android:pathData="@macro/launcher_spark_path" />
+        <clip-path android:pathData="@macro/launcher_s_path" />
         <path
-            android:fillColor="#D4574B"
-            android:pathData="M14.97,34Q51.5,45.28 60,8Q68.5,45.28 105.03,34Q77,60 105.03,86Z" />
-        <path
-            android:fillColor="@color/launcherIconBackground"
-            android:pathData="M59.21,48.01Q60,47.35 60.79,48.01L72.03,57.38Q72.65,57.9 72.65,58.7L72.65,71.84Q72.65,72.65 71.84,72.65L63.21,72.65Q62.81,72.65 62.81,72.25L62.81,64.74Q62.81,64.22 62.29,64.22L57.71,64.22Q57.19,64.22 57.19,64.74L57.19,72.25Q57.19,72.65 56.79,72.65L48.16,72.65Q47.35,72.65 47.35,71.84L47.35,58.7Q47.35,57.9 47.97,57.38L59.21,48.01Z" />
+            android:fillColor="@color/launcherIconRed"
+            android:fillType="evenOdd"
+            android:pathData="@macro/launcher_spark_path" />
     </group>
 </vector>

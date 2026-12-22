@@ -1,4 +1,4 @@
-<p>Supernova to ekran główny, który możesz dopasować do tego, jak używasz telefonu. Działa całkowicie offline: bez konta, bez śledzenia, bez reklam i bez uprawnień dostępu do internetu.</p>
+<p>Super Launcher to ekran główny, który możesz dopasować do tego, jak używasz telefonu. Działa całkowicie offline: bez konta, bez śledzenia, bez reklam i bez uprawnień dostępu do internetu.</p>
 
 <p><b>Ekran główny i dock</b></p>
 <ul>

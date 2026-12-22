@@ -122,14 +122,10 @@ class LargeIconTest {
     }
 
     @Test
-    fun aMovedIconCanStepAsATwoByTwo() {
+    fun aMovedIconIsPlacedAsATwoByTwo() {
         val m = model(icon("a", 0, 0, span = 2))
-        val grid = AccessibleMoves.Grid(cols, rows, dockSlots = 5)
-        val offered = AccessibleMoves.offered(m, m.item("a"), grid)
-        assertTrue(AccessibleMoves.Move.RIGHT in offered)
-        val target = AccessibleMoves.target(m, m.item("a"), AccessibleMoves.Move.RIGHT, grid, homePage = 0)
-        assertEquals(AccessibleMoves.Target.Cell(0, 1, 0), target)
-        val atEdge = model(icon("a", 3, 0, span = 2))
-        assertFalse(AccessibleMoves.Move.RIGHT in AccessibleMoves.offered(atEdge, atEdge.item("a"), grid))
+        val spots = PlacementSpots.page(m, m.item("a"), 0, cols, rows)
+        assertTrue(PlacementSpots.Cell(0, 1, 0) in spots)
+        assertFalse(PlacementSpots.Cell(0, cols - 1, 0) in spots)
     }
 }

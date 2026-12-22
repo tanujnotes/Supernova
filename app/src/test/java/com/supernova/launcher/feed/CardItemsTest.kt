@@ -60,6 +60,16 @@ class CardItemsTest {
     }
 
     @Test
+    fun widgetSettingsUseTheBoundInstanceEvenWhenFullscreenOrFrameless() {
+        val card = FeedCard(id = "w", featuredType = "WIDGET", featuredTarget = "7", appWidgetId = 42)
+        assertEquals(42, CardItems.widgetSettingsId(card) { it == 42 })
+        assertEquals(42, CardItems.widgetSettingsId(card.copy(fillPage = true, showFrame = false)) { it == 42 })
+        assertNull(CardItems.widgetSettingsId(card) { false })
+        assertNull(CardItems.widgetSettingsId(card.copy(appWidgetId = null)) { true })
+        assertNull(CardItems.widgetSettingsId(card.copy(featuredType = "APP")) { true })
+    }
+
+    @Test
     fun neverMoreThanTheMaximumActions() {
         val many = (1..9).map { CardAction("APP", "com.p$it/com.p$it.Main@0", "P$it") }
         assertEquals(CardItems.MAX, CardItems.apply(FeedCard(id = "x"), many, largeTile = false).actions.size)

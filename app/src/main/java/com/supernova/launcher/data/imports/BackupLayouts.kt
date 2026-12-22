@@ -1,5 +1,6 @@
 package com.supernova.launcher.data.imports
 
+import com.supernova.launcher.ui.SearchBarPlacement
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -75,6 +76,12 @@ private object FavoritesLayout {
     // "screen" is the slot, and pages are ids.
     private const val STACKING = "zOrder"
 
+    // The item's own flags: one of them marks a title the user gave it.
+    private const val FLAGS = "novaFlags"
+    private const val NO_WIDGET_PADDING = 1L
+    private const val OWN_TITLE = 2L
+    private const val SWIPE_TO_OPEN = 4L
+
     private const val INFO_GRID = 7
     private const val GRID_SIZE = 1
     private const val GRID_DOCK = 2
@@ -90,8 +97,43 @@ private object FavoritesLayout {
             grid(contents),
             literalPages = paged,
             unread = placed.size - items.size,
-            folderLook = FolderLookPrefs.read(contents.prefs)
+            folderLook = FolderLookPrefs.read(contents.prefs),
+            folderWindow = FolderWindowPrefs.read(contents.prefs),
+            iconLook = IconLookPrefs.read(contents.prefs),
+            searchPlacement = searchPlacement(contents.prefs)
         )
+    }
+
+    // A widget sits in the grid and has no fixed bar. The persistent bar
+    // is pinned at the top, above every page.
+    private fun searchPlacement(prefs: Map<String, String>): SearchBarPlacement? =
+        when (prefs["searchbar_placement"]) {
+            "NONE", "WIDGET" -> SearchBarPlacement.NONE
+            "DOCK_ABOVE_ICONS" -> SearchBarPlacement.DOCK_ABOVE
+            "DOCK_BELOW_ICONS" -> SearchBarPlacement.DOCK_BELOW
+            "PERSISTENT" -> SearchBarPlacement.TOP
+            null -> when {
+                StoredFields.bool(prefs["qsb_enabled"]) == true -> SearchBarPlacement.TOP
+                prefs["dock_qsb_pos"] == "TOP" -> SearchBarPlacement.DOCK_ABOVE
+                prefs["dock_qsb_pos"] == "BOTTOM" -> SearchBarPlacement.DOCK_BELOW
+                prefs["dock_qsb_pos"] == "NONE" || prefs["qsb_enabled"] == "false" -> SearchBarPlacement.NONE
+                else -> null
+            }
+            else -> null
+        }
+
+    // Named intents are "label$intent" with a space and profile serial
+    // after the intent for another user. A class name can itself contain $.
+    private fun swipe(raw: String?): ForeignSwipe? {
+        val text = raw?.trim()?.takeIf { "#Intent;" in it } ?: return null
+        val named = '$' in text.substringBefore("#Intent;")
+        val label = if (named) text.substringBefore('$').ifBlank { null } else null
+        val value = if (named) text.substringAfter('$') else text
+        val serial = value.substringAfterLast(' ', "").toLongOrNull()
+        val uri = if (serial == null) value else value.substringBeforeLast(' ')
+        return IntentText.parse(uri)?.takeIf { uri.endsWith(";end") }?.let { intent ->
+            ForeignSwipe(intent, label, BackupLayouts.userSerial(serial ?: intent.extras["profile"]?.toLongOrNull()))
+        }
     }
 
     private fun place(row: Row): ForeignPlace? {
@@ -104,9 +146,12 @@ private object FavoritesLayout {
         }
     }
 
+    private fun Long.hasFlag(flag: Long) = (this and flag) != 0L
+
     private fun item(row: Row, paged: Boolean): ForeignItem? {
         val id = row.long("_id")
         val kind = KINDS[row.int("itemType")]
+        val flags = row.long(FLAGS)
         val place = place(row)
         val intent = IntentText.parse(row.text("intent"))
         val screen = row.int("screen") ?: 0
@@ -126,6 +171,11 @@ private object FavoritesLayout {
                 spanY = row.float("spanY") ?: 1f,
                 rank = row.int("rank") ?: 0,
                 title = row.text("title").orEmpty(),
+                ownTitle = flags?.hasFlag(OWN_TITLE),
+                widgetPadded = flags?.hasFlag(NO_WIDGET_PADDING)?.not().takeIf { kind == ForeignKind.WIDGET },
+                swipeToOpen = flags?.hasFlag(SWIPE_TO_OPEN) == true,
+                swipeUp = swipe(row.text("flingUpIntent")),
+                swipeDown = swipe(row.text("flingDownIntent")),
                 intent = intent,
                 shortcutId = intent?.extras?.get(SHORTCUT_ID),
                 widgetProvider = row.text("appWidgetProvider"),

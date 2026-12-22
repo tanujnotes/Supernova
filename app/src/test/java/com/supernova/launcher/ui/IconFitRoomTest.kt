@@ -14,6 +14,14 @@ class IconFitRoomTest {
     private val pad = 11
 
     @Test
+    fun sixDockIconsCanMatchTheDesktopUpToTheFullSlotWidth() {
+        val slot = 1080 / 6
+        assertEquals(178, IconFitRoom.dockBoxPx(178, slot))
+        assertEquals(180, IconFitRoom.dockBoxPx(200, slot))
+        assertEquals(200, IconFitRoom.dockBoxPx(200, 0))
+    }
+
+    @Test
     fun aRoomyGridFits() {
         // 5 x 6: 216 x 280px cells hold a 135px icon (48dp at 100%).
         assertFalse(IconFitRoom.desktopFitted(216, 280, 135, pad))

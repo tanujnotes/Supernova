@@ -120,7 +120,8 @@ class ChoicePref<E : Enum<E>> internal constructor(
 // LauncherPreferences.set all follow from the two. The key strings are the
 // stored format: renaming one orphans what users have saved under it.
 object Pref {
-    private const val ICON_SCALE_MIN = 0.7f
+    const val ICON_PERCENT_MIN = 50
+    private const val ICON_SCALE_MIN = ICON_PERCENT_MIN / 100f
     private const val ICON_SCALE_MAX = 2f
     private const val BADGE_SCALE_MIN = 0.6f
     private const val BADGE_SCALE_MAX = 1.6f

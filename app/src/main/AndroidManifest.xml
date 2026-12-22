@@ -2,7 +2,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.EXPAND_STATUS_BAR" />
-    <!-- The Activities picker (widget sheet > Supernova > Activities) lists
+    <!-- The Activities picker (widget sheet > Super Launcher > Activities) lists
          every installed package, as a launcher's does: the activity people
          pick is often in one with no drawer icon (a system settings screen),
          which no <queries> entry can name ahead of time. -->
@@ -30,7 +30,7 @@
          silently unless the caller holds this (install-time) permission. -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <!-- Only for Settings > Icons & labels > Test notification badge, which
-         posts one notification from Supernova itself; asked for from that
+         posts one notification from Super Launcher itself; asked for from that
          row. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Feed page (Phase 7). Runtime-gated and requested contextually (feed
@@ -196,9 +196,9 @@
             android:launchMode="singleTask"
             android:taskAffinity="${applicationId}.settings" />
 
-        <!-- The "Supernova Settings" entry in Supernova's own drawer
+        <!-- The "Super Settings" entry in Super Launcher's own drawer
              (OwnSettings), hideable via Hide apps. No LAUNCHER filter: other
-             launchers and pickers see one entry for the app, Supernova itself,
+             launchers and pickers see one entry for the app, Super Launcher itself,
              where a picker that kept one entry per app showed only Settings
              (#518). The alias stays, under its name, so icons, groups and
              hidden-app choices made when it was a launcher entry still find it.
@@ -271,6 +271,23 @@
             android:excludeFromRecents="true"
             android:exported="false"
             android:theme="@style/Theme.Supernova.WallpaperCrop" />
+
+        <!-- "Super Launcher action": the launcher's actions as shortcuts other apps
+             place (#591) - KWGT's touch actions, Tasker, other launchers'
+             shortcut pickers. What it answers opens LauncherActivity, which
+             runs only the actions offered here (ExternalActions). -->
+        <activity
+            android:name=".ActionShortcutActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="@string/action_shortcut_label"
+            android:theme="@style/Theme.Supernova.Overlay">
+            <intent-filter>
+                <action android:name="android.intent.action.CREATE_SHORTCUT" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
 
         <!-- Lets other apps ask to pin a shortcut or widget to the home screen;
              the system only delivers these to the default launcher. -->

@@ -11,6 +11,7 @@ import androidx.core.view.isVisible
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnLayout
 import androidx.core.view.updateLayoutParams
+import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.databinding.ActivityLauncherBinding
@@ -93,8 +94,14 @@ class FeedController(
 
     private val context get() = binding.root.context
 
+    var onOpenStateChanged: ((Boolean) -> Unit)? = null
     var isOpen = false
-        private set
+        private set(value) {
+            if (field == value) return
+            field = value
+            ui?.root?.accessibilityPaneTitle = if (value) context.getString(R.string.settings_section_feed) else null
+            onOpenStateChanged?.invoke(value)
+        }
 
     private var ui: ViewFeedPaneBinding? = null
     private var shown = false

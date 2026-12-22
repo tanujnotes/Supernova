@@ -14,6 +14,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Supernova"
+rootProject.name = "Super Launcher"
 include(":app")
 include(":baselineprofile")

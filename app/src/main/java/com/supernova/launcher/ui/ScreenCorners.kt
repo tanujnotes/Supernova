@@ -6,22 +6,30 @@ import android.view.WindowInsets
 import androidx.annotation.RequiresApi
 import kotlin.math.sqrt
 
-// The screen's rounded corners along its bottom edge, in px: the ones a dock
-// drawn behind the navigation bar runs into. 0 for a corner the system
+// The screen's rounded corners in px. 0 for a corner the system
 // doesn't report: before Android 12, on a phone whose maker left its corner
 // radius out of the display config, and for a window that doesn't reach that
 // corner of the screen (split screen, a pop-up window).
-data class ScreenCorners(val bottomLeft: Int, val bottomRight: Int) {
-    val known: Boolean get() = bottomLeft > 0 || bottomRight > 0
+data class ScreenCorners(val bottomLeft: Int, val bottomRight: Int, val topLeft: Int, val topRight: Int) {
+    val hasBottomCorners: Boolean get() = bottomLeft > 0 || bottomRight > 0
+
+    // GradientDrawable takes an x/y pair per corner, clockwise from top left.
+    fun drawerRadii(fallbackPx: Float): FloatArray {
+        val left = if (topLeft > 0) topLeft.toFloat() else fallbackPx
+        val right = if (topRight > 0) topRight.toFloat() else fallbackPx
+        return floatArrayOf(left, left, right, right, 0f, 0f, 0f, 0f)
+    }
 
     companion object {
-        val NONE = ScreenCorners(0, 0)
+        val NONE = ScreenCorners(0, 0, 0, 0)
 
         fun of(insets: WindowInsets?): ScreenCorners {
             if (insets == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return NONE
             return ScreenCorners(
                 radius(insets, RoundedCorner.POSITION_BOTTOM_LEFT),
-                radius(insets, RoundedCorner.POSITION_BOTTOM_RIGHT)
+                radius(insets, RoundedCorner.POSITION_BOTTOM_RIGHT),
+                radius(insets, RoundedCorner.POSITION_TOP_LEFT),
+                radius(insets, RoundedCorner.POSITION_TOP_RIGHT)
             )
         }
 

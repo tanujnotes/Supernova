@@ -5,11 +5,20 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Rect
 import android.graphics.RectF
+import android.os.Bundle
+import android.view.MotionEvent
 import android.util.AttributeSet
 import android.view.View
 import androidx.core.animation.doOnEnd
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import androidx.core.view.isVisible
+import androidx.customview.widget.ExploreByTouchHelper
 import androidx.viewpager2.widget.ViewPager2
+import com.supernova.launcher.R
+import kotlin.math.roundToInt
 import com.supernova.launcher.data.SettingEnumSerializer
 
 @kotlinx.serialization.Serializable(with = IndicatorStyle.Names::class)
@@ -70,9 +79,64 @@ class PageIndicatorView @JvmOverloads constructor(
     private var dragging = false
     private val hide = Runnable { fadeTo(0f, FADE_OUT_MS) }
 
+    var onPageClick: ((Int) -> Unit)? = null
+    private val pages = PageHelper()
+
+    init {
+        ViewCompat.setAccessibilityDelegate(this, pages)
+    }
+
+    override fun dispatchHoverEvent(event: MotionEvent): Boolean =
+        pages.dispatchHoverEvent(event) || super.dispatchHoverEvent(event)
+
+    // Auto-hide affects only the paint. A reader can still reach every
+    // page while the indicator is enabled, even between swipes.
+    private inner class PageHelper : ExploreByTouchHelper(this@PageIndicatorView) {
+        private fun slots(): PageIndicatorMath.DotRow {
+            if (style == IndicatorStyle.DOTS) return PageIndicatorMath.dotRow(pageCount, width.toFloat(), density)
+            val spacing = width.toFloat() / pageCount
+            return PageIndicatorMath.DotRow(0f, spacing / 2f, spacing)
+        }
+
+        override fun getVirtualViewAt(x: Float, y: Float): Int {
+            if (!isVisible || y < 0 || y >= height) return INVALID_ID
+            val (_, first, spacing) = slots()
+            val along = if (layoutDirection == LAYOUT_DIRECTION_RTL) width - x else x
+            return PageIndicatorMath.dotAt(along, first, spacing, pageCount).takeIf { it >= 0 } ?: INVALID_ID
+        }
+
+        override fun getVisibleVirtualViews(ids: MutableList<Int>) {
+            if (isVisible) ids.addAll(0 until pageCount)
+        }
+
+        override fun onPopulateNodeForVirtualView(id: Int, node: AccessibilityNodeInfoCompat) {
+            val (_, first, spacing) = slots()
+            val center = first + id * spacing
+            val x = if (layoutDirection == LAYOUT_DIRECTION_RTL) width - center else center
+            val left = (x - spacing / 2f).roundToInt()
+            val right = (x + spacing / 2f).roundToInt()
+            @Suppress("DEPRECATION")
+            node.setBoundsInParent(Rect(left, 0, right, height))
+            node.contentDescription = context.getString(R.string.page_desc, id + 1, pageCount)
+            node.className = android.widget.Button::class.java.name
+            node.isSelected = id == scroll.roundToInt() % pageCount
+            node.isClickable = true
+            node.addAction(AccessibilityNodeInfoCompat.ACTION_CLICK)
+        }
+
+        override fun onPerformActionForVirtualView(id: Int, action: Int, arguments: Bundle?): Boolean {
+            val goTo = onPageClick
+            val valid = isVisible && id in 0 until pageCount
+            if (!valid || action != AccessibilityNodeInfoCompat.ACTION_CLICK || goTo == null) return false
+            goTo(id)
+            return true
+        }
+    }
+
     fun configure(style: IndicatorStyle, pageCount: Int, autoHide: Boolean, color: Int, motion: Float) {
         val count = pageCount.coerceAtLeast(1)
         val restyled = configured && style != this.style
+        val changed = restyled || count != this.pageCount
         if (count != this.pageCount) {
             // A page went away under the position: jump to where it now is.
             this.pageCount = count
@@ -81,7 +145,8 @@ class PageIndicatorView @JvmOverloads constructor(
         this.style = style
         this.color = color
         this.motion = motion
-        visibility = if (style == IndicatorStyle.NONE || count <= 1) GONE else VISIBLE
+        isVisible = style != IndicatorStyle.NONE && count > 1
+        if (changed) pages.invalidateRoot()
         if (!configured) {
             configured = true
             this.autoHide = autoHide
@@ -92,7 +157,7 @@ class PageIndicatorView @JvmOverloads constructor(
             if (autoHide) scheduleHide() else fadeTo(1f, FADE_IN_MS)
         }
         // A style picked in settings shows itself for a moment on the way back.
-        if (restyled && visibility == VISIBLE) show()
+        if (restyled && isVisible) scheduleHide(showNow = true)
         invalidate()
     }
 
@@ -103,13 +168,14 @@ class PageIndicatorView @JvmOverloads constructor(
         val scroll = page.coerceIn(0, pageCount - 1) + offset.coerceIn(0f, 1f)
         if (scroll == previous) return
         this.scroll = scroll
+        if (previous.roundToInt() != scroll.roundToInt()) pages.invalidateRoot()
         invalidate()
         // Whole page to whole page is a jump - a restored page, a recentred
         // loop, a switch with animations off - not a page being moved: nothing
         // wakes. Faded out with the rest of the home screen (edit mode, the
         // drawer, the feed), it keeps up with the pages but stays out of sight.
         val jump = scroll == scroll.toInt().toFloat() && previous == previous.toInt().toFloat()
-        if (!jump && alpha > 0f && visibility == VISIBLE) show()
+        if (!jump && alpha > 0f && isVisible) scheduleHide(showNow = true)
     }
 
     // Straight from the pager's onPageScrollStateChanged: held under a finger
@@ -132,14 +198,10 @@ class PageIndicatorView @JvmOverloads constructor(
         return PageIndicatorMath.dotAt(along, firstX, spacing, pageCount)
     }
 
-    private fun show() {
-        fadeTo(1f, FADE_IN_MS)
-        if (dragging) removeCallbacks(hide) else scheduleHide()
-    }
-
-    private fun scheduleHide() {
+    private fun scheduleHide(showNow: Boolean = false) {
+        if (showNow) fadeTo(1f, FADE_IN_MS)
         removeCallbacks(hide)
-        if (autoHide) postDelayed(hide, HIDE_DELAY_MS)
+        if (autoHide && !dragging) postDelayed(hide, HIDE_DELAY_MS)
     }
 
     private fun fadeTo(target: Float, durationMs: Long) {

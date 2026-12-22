@@ -1,4 +1,4 @@
-<p>Supernova è una schermata Home che puoi modellare in base a come usi il telefono. Funziona completamente offline: nessun account, nessun tracciamento, nessuna pubblicità e nessuna autorizzazione di accesso a Internet.</p>
+<p>Super Launcher è una schermata Home che puoi modellare in base a come usi il telefono. Funziona completamente offline: nessun account, nessun tracciamento, nessuna pubblicità e nessuna autorizzazione di accesso a Internet.</p>
 
 <p><b>Schermata Home e dock</b></p>
 <ul>

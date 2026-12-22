@@ -35,10 +35,11 @@ sealed interface DragPayload {
     // A widget dragged out of the add sheet, not yet bound; the spans are
     // the provider's defaults on the current grid.
     data class NewWidget(val info: AppWidgetProviderInfo, val spanX: Int, val spanY: Int) : DragPayload
-    // A shortcut row dragged out of the add sheet: the drop keeps its cell,
-    // and the row's flow (an app's shortcut screen, the activities picker,
-    // a launcher action) places its result there.
-    data class NewShortcut(val target: ShortcutTarget) : DragPayload
+    // ShortcutPlacer keeps the dropped cell for the shortcut. A contact
+    // comes from search, so picking it up also closes the results.
+    data class NewShortcut(val target: ShortcutTarget) : DragPayload {
+        override val isNew: Boolean get() = target is ShortcutTarget.Contact
+    }
 }
 
 internal fun LauncherItem.toLaunchableApp(): LaunchableApp? {

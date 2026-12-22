@@ -10,6 +10,7 @@ import android.view.animation.AnimationUtils
 import android.view.animation.Transformation
 import android.widget.FrameLayout
 import com.supernova.launcher.R
+import com.supernova.launcher.ui.IconLanding
 import com.supernova.launcher.ui.LaunchAnimation
 import com.supernova.launcher.ui.PressScale
 import kotlin.math.sin
@@ -117,10 +118,10 @@ class LaunchPreviewView(
     }
 
     private fun onFrame(elapsed: Long) {
-        val icon = targetRect() ?: return
         val t = elapsed % LOOP_MS
         openElapsed = -1
         stage.reset()
+        val icon = targetRect() ?: return
         when {
             t < IDLE_MS -> Unit
             t < OPEN_AT -> {
@@ -128,10 +129,9 @@ class LaunchPreviewView(
                 stage.reset(1f - PRESS_DEPTH * sin(Math.PI * (t - IDLE_MS) / PRESS_MS).toFloat())
             }
             t < CLOSE_AT -> open(t - OPEN_AT, icon)
-            t < CLOSE_AT + CLOSE_MS -> {
-                // Back home: the app fades off a home page at rest.
+            t < CLOSE_AT + IconLanding.SETTLE_MS -> {
                 stage.open(style, OPEN_MS, icon)
-                stage.closing(1f - (t - CLOSE_AT) / CLOSE_MS.toFloat())
+                stage.closing(style, t - CLOSE_AT)
             }
             else -> Unit
         }
@@ -155,8 +155,7 @@ class LaunchPreviewView(
         const val OPEN_MS = 600L
         const val HOLD_MS = 900L
         const val CLOSE_AT = OPEN_AT + OPEN_MS + HOLD_MS
-        const val CLOSE_MS = 240L
-        const val LOOP_MS = CLOSE_AT + CLOSE_MS + 300L
+        const val LOOP_MS = CLOSE_AT + IconLanding.SETTLE_MS + 90L
         // As far as a pressed icon really dips.
         const val PRESS_DEPTH = 1f - PressScale.ICON_PRESSED
     }

@@ -4,25 +4,22 @@ import kotlin.math.pow
 
 // The drawer's open choreography as functions of open progress: 0 is the
 // sheet parked off screen, 1 is open. Fractions are of the sheet's full
-// travel (its height), so a finger pull and the animated slide read the
-// same curve.
+// travel, so a finger pull and the animated slide read the same curve.
 //
 // Tuned frame by frame (2026-09-19, a swipe-up flick and a 1.2 s drag
 // on the Galaxy): the desktop drifts up at about a
-// quarter of the finger's pace and is gone after roughly 700 px of the
-// 1870 px travel, dropping fastest at the start; a scrim over the
-// wallpaper darkens linearly to about half; and the sheet's content is
-// invisible until the sheet is nearly half way up, then fades in over the
-// next 40% - until then the sheet is a bare panel with the search row on
-// its top edge. The fling settles in about 240 ms, decelerating.
+// quarter of the finger's pace, fading fastest at the start. The apps
+// start appearing as soon as the desktop disappears. The fling settles
+// in about 240 ms, decelerating.
 object DrawerOpenCurve {
     // Progress at which the desktop has fully faded.
-    const val HOME_FADE_END = 0.3f
+    const val HOME_FADE_END = 0.2f
     // Desktop drift per unit of sheet travel while it can still be seen.
     const val HOME_DRIFT = 0.25f
     // Progress by which the drift has returned to rest, unseen.
     private const val HOME_DRIFT_REST = 0.5f
-    const val CONTENT_FADE_START = 0.35f
+    const val CONTENT_FADE_START = HOME_FADE_END
+    private const val SEARCH_BLEND_START = 0.35f
     const val CONTENT_FADE_END = 0.7f
     const val SCRIM_MAX = 0.5f
 
@@ -36,9 +33,22 @@ object DrawerOpenCurve {
     // screen, and leaves the same way, on every open and close.
     const val ZOOM_FROM = 2f
 
+    // Check the laid-out rows too: on a phone in landscape the dock and
+    // bar can sit beside one another even with a dock placement selected.
+    fun isDockBar(placement: SearchBarPlacement, top: Int, bottom: Int, dockTop: Int, dockBottom: Int): Boolean =
+        when (placement) {
+            SearchBarPlacement.DOCK_ABOVE -> bottom <= dockTop
+            SearchBarPlacement.DOCK_BELOW -> top >= dockBottom
+            else -> false
+        }
+
+    // The sheet starts on screen behind a dock bar, so bring in its fill
+    // gradually until the app list and the drawer field are visible.
+    fun sheetAlpha(progress: Float): Float = (progress / CONTENT_FADE_END).coerceIn(0f, 1f)
+
     fun homeAlpha(progress: Float): Float {
         val t = (progress / HOME_FADE_END).coerceIn(0f, 1f)
-        // Convex: a quarter of the desktop goes in the first 5% of travel.
+        // The desktop fades fastest at the start of the pull.
         return 1f - t.pow(0.7f)
     }
 
@@ -56,8 +66,22 @@ object DrawerOpenCurve {
         }
     }
 
-    fun contentAlpha(progress: Float): Float =
-        ((progress - CONTENT_FADE_START) / (CONTENT_FADE_END - CONTENT_FADE_START)).coerceIn(0f, 1f)
+    fun contentAlpha(progress: Float): Float = fadeIn(progress, CONTENT_FADE_START)
 
-    fun scrimAlpha(progress: Float): Float = SCRIM_MAX * progress.coerceIn(0f, 1f)
+    fun searchBarBlend(progress: Float): Float = fadeIn(progress, SEARCH_BLEND_START)
+
+    private fun fadeIn(progress: Float, start: Float): Float =
+        ((progress - start) / (CONTENT_FADE_END - start)).coerceIn(0f, 1f)
+
+    // The keyboard travels its full height over the top half of the screen,
+    // on the same curve whether the drawer is opening or closing.
+    fun keyboardProgress(progress: Float): Float = (2f * progress - 1f).coerceIn(0f, 1f)
+
+    // Dim the wallpaper only during the transition. Once the apps are in,
+    // the drawer surface alone sets the opacity, just as in Settings.
+    // A search window keeps its own dimming while the drawer closes.
+    fun scrimAlpha(progress: Float, searchHold: Float = 0f): Float {
+        val p = progress.coerceIn(0f, 1f)
+        return SCRIM_MAX * maxOf(p * (1f - contentAlpha(p)), searchHold.coerceIn(0f, 1f))
+    }
 }

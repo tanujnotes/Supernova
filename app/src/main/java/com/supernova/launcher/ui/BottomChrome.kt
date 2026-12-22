@@ -1,5 +1,7 @@
 package com.supernova.launcher.ui
 
+import com.supernova.launcher.data.LauncherPrefs
+
 // The vertical layout of the home screen's bottom chrome: the dock, the
 // desktop search bar, the swipe arrow and the page indicator, and the
 // floor the workspace ends on. Every number is a height above the window's
@@ -12,6 +14,22 @@ internal object BottomChrome {
     // Where the desktop search bar landed after resolving its placement
     // against the current dock state.
     enum class BarSlot { ABOVE_DOCK, BELOW_DOCK, BOTTOM, TOP }
+
+    fun barSlot(bar: DesktopSearchBarConfig, dockEnabled: Boolean): BarSlot? =
+        when (SearchBarPlacement.fromName(bar.placement)) {
+            SearchBarPlacement.NONE, SearchBarPlacement.WIDGET -> null
+            SearchBarPlacement.DOCK_ABOVE -> if (dockEnabled) BarSlot.ABOVE_DOCK else null
+            SearchBarPlacement.DOCK_BELOW -> if (dockEnabled) BarSlot.BELOW_DOCK else null
+            SearchBarPlacement.PERSISTENT -> if (dockEnabled) BarSlot.BELOW_DOCK else BarSlot.BOTTOM
+            SearchBarPlacement.TOP -> BarSlot.TOP
+        }
+
+    // The dock background can span the window only on a row of its own
+    // with no search bar below. Use the same width before and after layout.
+    fun edgeToEdge(prefs: LauncherPrefs, slot: BarSlot?, sideBySide: Boolean = false): Boolean {
+        val bottomRow = !sideBySide && slot != BarSlot.BELOW_DOCK
+        return bottomRow && prefs.dockBgStyle != DockBgStyle.NONE && (prefs.dockBgBehindNav || !prefs.dockBgPadding)
+    }
 
     class Spec(
         val density: Float,

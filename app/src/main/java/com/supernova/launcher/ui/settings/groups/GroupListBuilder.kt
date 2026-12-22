@@ -64,23 +64,19 @@ class GroupListBuilder(private val context: Context, private val viewModel: Laun
         )
 
     // The bar's tabs as the drawer builds them (DrawerController.rebuildTabs):
-    // All unless it is hidden, Work while the work tab is on, then the groups.
+    // All unless it is hidden, then the groups, then Work while the work tab
+    // is on.
     private fun preview(tabs: List<DrawerGroup>, apps: List<LaunchableApp>): GroupListRow.Preview {
         val prefs = viewModel.state.value.prefs
         val work = viewModel.workTabActive()
-        val builtIn = buildList {
-            if (!prefs.drawerHideAllTab) add(context.getString(R.string.drawer_all))
-            if (work) add(context.getString(R.string.drawer_work))
-        }
+        // With All hidden the bar starts on the first group tab.
         val opensOn = tabs.firstOrNull { it.id == prefs.drawerDefaultTab }
-            ?: tabs.first().takeIf { builtIn.isEmpty() }
-        val shown = when {
-            opensOn != null -> apps.filter { viewModel.hiddenKey(it) in opensOn.members }
-            prefs.drawerHideAllTab -> apps.filter { it.work }
-            else -> mainList(apps, work)
-        }
+            ?: tabs.first().takeIf { prefs.drawerHideAllTab }
+        val shown = opensOn?.let { tab -> apps.filter { viewModel.hiddenKey(it) in tab.members } }
+            ?: mainList(apps, work)
         return GroupListRow.Preview(
-            builtIn = builtIn,
+            all = context.getString(R.string.drawer_all).takeUnless { prefs.drawerHideAllTab },
+            work = context.getString(R.string.drawer_work).takeIf { work },
             tabs = tabs.map { it.name },
             tabIds = tabs.map { it.id },
             defaultTab = prefs.drawerDefaultTab,

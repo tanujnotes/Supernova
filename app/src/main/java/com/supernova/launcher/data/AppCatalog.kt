@@ -116,7 +116,7 @@ class AppCatalog(
             }
         }.let { apps -> LabelOrder.sorted(OwnSettings.addedTo(apps, OwnSettings.app(context, ownSerial))) { it.label } }
         activityInfoByKey = infoCache
-        return apps
+        return pm.withUpdateTimes(apps)
     }
 
     // Per-app overrides pushed from the model; cache keys stay pure identity
@@ -628,7 +628,7 @@ class AppCatalog(
         return listedShortcuts.icon(shortcut, shapeFor(edit), customShapeSpec)
     }
 
-    // Packages that can be the home app: Supernova, One UI Home and
+    // Packages that can be the home app: Super Launcher, One UI Home and
     // the rest. Settings' FallbackHome (the direct-boot placeholder) also
     // answers HOME, but at a negative priority, so it isn't counted.
     fun homePackages(): Set<String> = runCatching {
@@ -958,4 +958,13 @@ class AppCatalog(
         // The size charged for a cached icon that reports none of its own.
         private const val FALLBACK_ICON_PX = 192
     }
+}
+
+// Each app with its package's last update, read in one call: LauncherActivityInfo
+// has only the install time. Read in the launcher's own profile, so an app only
+// in the work profile or the private space keeps its install time.
+private fun android.content.pm.PackageManager.withUpdateTimes(apps: List<LaunchableApp>): List<LaunchableApp> {
+    val updated = runCatching { getInstalledPackages(0).associate { it.packageName to it.lastUpdateTime } }
+        .getOrDefault(emptyMap())
+    return apps.map { it.copy(updateTime = maxOf(it.installTime, updated[it.packageName] ?: 0L)) }
 }

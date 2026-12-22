@@ -5,6 +5,23 @@ package com.supernova.launcher.data
 // other), and a deleted group brought back.
 object DrawerGroupOrder {
 
+    // Apply a drag to the latest membership. A filtered-out member keeps
+    // its place among previously ranked keys. As with Select apps, editing
+    // a smart folder makes it the user's.
+    fun reorderMembers(group: DrawerGroup, keys: List<String>): DrawerGroup {
+        val visible = keys.filterTo(linkedSetOf()) { it in group.members }
+        if (group.type != DrawerGroupType.FOLDER || visible.size < 2) return group
+        val queue = ArrayDeque(visible)
+        val ranked = group.memberOrder.map { if (it in visible) queue.removeFirst() else it }
+        return group.copy(memberOrder = ranked + queue, smart = false)
+    }
+
+    fun <T> orderedMembers(group: DrawerGroup, items: List<T>, key: (T) -> String): List<T> {
+        if (group.memberOrder.isEmpty() || group.type != DrawerGroupType.FOLDER) return items
+        val ranks = group.memberOrder.withIndex().associate { it.value to it.index }
+        return items.sortedBy { ranks[key(it)] ?: Int.MAX_VALUE }
+    }
+
     // The order every surface shows groups in: by their stored order, then
     // by name.
     fun sorted(groups: List<DrawerGroup>): List<DrawerGroup> =

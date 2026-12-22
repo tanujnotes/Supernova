@@ -59,6 +59,9 @@ class PrivateSpaceCard(
         // as nothing of the private space goes home.
         fun holdApp(view: View, app: LaunchableApp, card: PopupWindow?)
 
+        // That menu's rows a screen reader also gets as actions on the app.
+        fun appActions(app: LaunchableApp, card: PopupWindow?): List<IconAction>
+
         fun decorate(icon: Drawable?, item: LauncherItem): Drawable?
 
         // The title row's menu, opened modal from its button.
@@ -206,7 +209,10 @@ class PrivateSpaceCard(
                 }
             },
             onLongPress = { view, item -> appsById[item.id]?.let { host.holdApp(view, it, card) } }
-        ).apply { decorateIcon = host::decorate }
+        ).apply {
+            decorateIcon = host::decorate
+            actions = { _, item -> appsById[item.id]?.let { host.appActions(it, card) }.orEmpty() }
+        }
     }
 
     // Kept to the space while open: an app installed or uninstalled shows

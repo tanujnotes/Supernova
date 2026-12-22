@@ -36,7 +36,8 @@ open class SettingEnumSerializer<E : Enum<E>>(
 @kotlinx.serialization.Serializable(with = LockMethod.Names::class)
 enum class LockMethod {
     ACCESSIBILITY,
-    DEVICE_ADMIN;
+    DEVICE_ADMIN,
+    ROOT;
 
     object Names : SettingEnumSerializer<LockMethod>("LockMethod", entries, ACCESSIBILITY)
 }

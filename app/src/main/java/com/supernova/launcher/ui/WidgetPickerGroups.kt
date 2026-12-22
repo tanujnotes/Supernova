@@ -13,6 +13,7 @@ import com.supernova.launcher.R
 import com.supernova.launcher.data.WorkProfiles
 import com.supernova.launcher.gesture.ActionShortcut
 import com.supernova.launcher.gesture.GestureAction
+import com.supernova.launcher.search.SearchResult
 import com.supernova.launcher.ui.settings.EnumLabels
 import com.supernova.launcher.widget.WidgetFeatures
 import com.supernova.launcher.widget.WidgetSizing
@@ -45,6 +46,9 @@ sealed interface ShortcutTarget {
 
     // One of the launcher's own actions placed as a home icon.
     data class Action(val action: GestureAction) : ShortcutTarget
+
+    // A contact picked up from search, already resolved.
+    data class Contact(val contact: SearchResult.Contact) : ShortcutTarget
 
     // Opens the any-activity picker.
     object Activities : ShortcutTarget
@@ -108,7 +112,8 @@ object WidgetPickerGroups {
             AppWidgetManager.getInstance(context).getInstalledProvidersForPackage(packageName, null)
         }.getOrDefault(emptyList())
         if (widgets.any(WidgetFeatures::listable)) return true
-        return runCatching {
+        // The launcher's own shortcut screen is for other apps (#591).
+        return packageName != context.packageName && runCatching {
             context.packageManager.queryIntentActivities(
                 Intent(Intent.ACTION_CREATE_SHORTCUT).setPackage(packageName), 0
             ).isNotEmpty()
@@ -146,6 +151,9 @@ object WidgetPickerGroups {
         }.getOrDefault(emptyList())
             .filter { filterPackage == null || it.activityInfo.packageName == filterPackage }
             .filter { filter == null }
+            // Its own "Super Launcher action" screen is for other apps (#591): the
+            // launcher's row lists every action itself.
+            .filter { it.activityInfo.packageName != context.packageName }
             .groupBy { it.activityInfo.packageName }
 
         val packages = (widgetsByPackage.keys + shortcutsByPackage.keys).distinct()

@@ -4,6 +4,7 @@
      chooser, recents, and the accessibility and notification-access lists.
      In-app text keeps app_name. -->
 <resources>
-    <string name="app_label">Supernova Debug</string>
+    <string name="app_label">Super Launcher Debug</string>
     <string name="settings_launcher_label">Debug Settings</string>
+    <string name="action_shortcut_label">Super Launcher Debug action</string>
 </resources>

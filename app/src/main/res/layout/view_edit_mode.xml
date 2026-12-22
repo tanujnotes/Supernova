@@ -2,12 +2,14 @@
 <!-- Edit-mode overlay: the home-page marker above the zoomed page (with
      Remove page beside it on an empty page) and the Wallpapers/Settings
      chips above the peeking add sheet. The root is not clickable so page
-     swipes still reach the workspace underneath. -->
+     swipes still reach the workspace underneath. Elevate the root above
+     the faded search bar (4dp with shadow), which still takes taps. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/editModeRoot"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:elevation="6dp">
 
     <!-- The marker and Remove page centred as a pair, a clear gap between
          them; the marker alone is centred where Remove page is gone (#253). -->

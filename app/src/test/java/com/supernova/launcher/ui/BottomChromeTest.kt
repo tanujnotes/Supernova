@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui
 
+import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.BottomChrome.BarSlot
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -7,6 +8,17 @@ import org.junit.Test
 // At density 1 a dp is a pixel: the navigation bar is 48, the search bar 56,
 // the band it centres in 90, the tallest indicator mark 12 in a 24 view.
 class BottomChromeTest {
+
+    @Test
+    fun dockWidthFollowsTheCurrentSearchBarAndBackground() {
+        val prefs = LauncherPrefs(dockBgStyle = DockBgStyle.ROUNDED, dockBgPadding = false)
+        val below = BottomChrome.barSlot(DesktopSearchBarConfig.FRESH, dockEnabled = true)
+        assertEquals(BarSlot.BELOW_DOCK, below)
+        assertEquals(false, BottomChrome.edgeToEdge(prefs, below))
+        assertEquals(true, BottomChrome.edgeToEdge(prefs, null))
+        assertEquals(false, BottomChrome.edgeToEdge(prefs, BarSlot.ABOVE_DOCK, sideBySide = true))
+        assertEquals(false, BottomChrome.edgeToEdge(prefs.copy(dockBgPadding = true), null))
+    }
 
     private fun layout(
         landscape: Boolean = false,

@@ -6,6 +6,7 @@ import android.animation.ValueAnimator
 import android.app.Dialog
 import android.content.Context
 import android.graphics.Color
+import android.graphics.PixelFormat
 import android.graphics.RectF
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
@@ -38,6 +39,12 @@ import kotlin.math.roundToInt
 // corners given as they are while the root's scale differs across and
 // down, as it does on any card that isn't the screen's shape.
 //
+// Clearing that blur leaves the root with no background, and Android takes
+// a window whose root has none for an opaque one: the full-screen window
+// showed black, the screen over, for the last frames of a folder's close
+// (#642, S22 Ultra). So the window is always translucent, and the root
+// gets its clear background back.
+//
 // Made only from Android 12 (S), where windows blur what lies behind them.
 class FolderBlur @RequiresApi(Build.VERSION_CODES.S) constructor(context: Context, percent: Int, cornerPx: Float) {
 
@@ -53,6 +60,11 @@ class FolderBlur @RequiresApi(Build.VERSION_CODES.S) constructor(context: Contex
     // What Samsung's blur on the root was last given.
     private var samsungRadius = 0
     private val samsungCorners = FloatArray(CORNERS) { cornerPx }
+    // The window's background: nothing to see, only the blur's shape.
+    private val clear = GradientDrawable().apply {
+        cornerRadius = cornerPx
+        setColor(Color.TRANSPARENT)
+    }
     private var ramp: ValueAnimator? = null
     private var level = 0f
     private var gone = false
@@ -66,12 +78,9 @@ class FolderBlur @RequiresApi(Build.VERSION_CODES.S) constructor(context: Contex
     init {
         // After the content, which lays the window out from its theme.
         dialog.setContentView(View(context))
-        window.setBackgroundDrawable(
-            GradientDrawable().apply {
-                cornerRadius = cornerPx
-                setColor(Color.TRANSPARENT)
-            }
-        )
+        window.setBackgroundDrawable(clear)
+        // Not left to the root's background, which Samsung's blur takes.
+        window.setFormat(PixelFormat.TRANSLUCENT)
         window.setWindowAnimations(0)
         window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
         window.addFlags(
@@ -191,6 +200,7 @@ class FolderBlur @RequiresApi(Build.VERSION_CODES.S) constructor(context: Contex
         samsungRadius = stepped
         if (stepped == 0) {
             SamsungBlur.clear(root)
+            root.background = clear
         } else {
             SamsungBlur.apply(root, stepped, Color.TRANSPARENT, samsungCorners)
         }

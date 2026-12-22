@@ -11,7 +11,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 // Another launcher's app drawer tabs and folders: read from each known
-// shape of backup tables, then turned into Supernova's drawer groups.
+// shape of backup tables, then turned into Super Launcher's drawer groups.
 class DrawerGroupsImportTest {
 
     private fun row(vararg values: Pair<String, Any?>) = Row(mapOf(*values))

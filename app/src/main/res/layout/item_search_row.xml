@@ -4,7 +4,7 @@
      image view, into this layout's padding (data/ShadowedIconDrawable). With
      clipToPadding on, the padding still cut it: in the dock, labels hidden,
      the shadow stopped dead at the icon's top and bottom edges. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<com.supernova.launcher.ui.SearchResultRow xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:foreground="@drawable/ripple_icon"
@@ -18,8 +18,8 @@
 
     <ImageView
         android:id="@+id/resultIcon"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
+        android:layout_width="@dimen/search_result_icon"
+        android:layout_height="@dimen/search_result_icon"
         android:importantForAccessibility="no" />
 
     <LinearLayout
@@ -47,4 +47,4 @@
             android:textSize="@dimen/text_caption"
             android:visibility="gone" />
     </LinearLayout>
-</LinearLayout>
+</com.supernova.launcher.ui.SearchResultRow>

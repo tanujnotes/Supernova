@@ -6,6 +6,7 @@ import android.os.Handler
 import android.os.HandlerThread
 import android.os.IBinder
 import com.supernova.launcher.runLogged
+import java.util.concurrent.atomic.AtomicReference
 
 // Hands the wallpaper its scroll offset off the main thread. Each call is a
 // binder call into the window manager, made per frame of a page swipe; on the
@@ -14,24 +15,21 @@ import com.supernova.launcher.runLogged
 // still waiting, as Launcher3 does.
 object WallpaperOffsets {
 
-    private class Offset(val token: IBinder, val x: Float, val step: Float?)
+    private class Offset(val token: IBinder, val x: Float, val step: Float)
 
     private val handler by lazy {
         Handler(HandlerThread("wallpaper-offsets").apply { start() }.looper)
     }
 
-    @Volatile
-    private var pending: Offset? = null
+    private val pending = AtomicReference<Offset>()
     private var manager: WallpaperManager? = null
     private var sentStep: Float? = null
 
-    // `step` is the offset step for the page count, or null when unchanged.
-    fun send(context: Context, token: IBinder, x: Float, step: Float?) {
+    // Swap in one operation: a flush must never clear a newer page's
+    // offset between reading the previous one and claiming it.
+    fun send(context: Context, token: IBinder, x: Float, step: Float) {
         if (manager == null) manager = WallpaperManager.getInstance(context.applicationContext)
-        val wanted = Offset(token, x, step ?: pending?.step)
-        val queued = pending != null
-        pending = wanted
-        if (!queued) handler.post(::flush)
+        if (pending.getAndSet(Offset(token, x, step)) == null) handler.post(::flush)
     }
 
     // A wallpaper command - a tap on the home screen (#379), say. A live
@@ -84,13 +82,12 @@ object WallpaperOffsets {
     }
 
     private fun flush() {
-        val offset = pending ?: return
-        pending = null
+        val offset = pending.getAndSet(null) ?: return
         val wallpaper = manager ?: return
         runLogged("set wallpaper offset") {
-            offset.step?.takeIf { it != sentStep }?.let {
-                wallpaper.setWallpaperOffsetSteps(it, 0f)
-                sentStep = it
+            if (offset.step != sentStep) {
+                wallpaper.setWallpaperOffsetSteps(offset.step, 0f)
+                sentStep = offset.step
             }
             wallpaper.setWallpaperOffsets(offset.token, offset.x, 0f)
         }

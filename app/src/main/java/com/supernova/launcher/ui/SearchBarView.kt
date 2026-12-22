@@ -55,12 +55,14 @@ class SearchBarView @JvmOverloads constructor(
                 value.setPadding(dp(CHIP_PAD_DP), dp(CHIP_PAD_DP), dp(CHIP_PAD_DP), dp(CHIP_PAD_DP))
                 addView(value, LayoutParams(dp(CHIP_DP), dp(CHIP_DP)).apply { marginStart = dp(2) })
             }
+            // The date is no longer, or now, the last thing at the end.
+            alignSearchBarDate(this, dp(MAGNIFIER_DP))
         }
 
     init {
         orientation = HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
-        setPadding(dp(16), 0, dp(10), 0)
+        setPaddingRelative(dp(16), 0, dp(10), 0)
         background = pill
         isClickable = true
         isFocusable = true
@@ -71,7 +73,7 @@ class SearchBarView @JvmOverloads constructor(
 
         searchIcon.setImageResource(R.drawable.ic_search)
         searchIcon.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
-        addView(searchIcon, LayoutParams(dp(20), dp(20)))
+        addView(searchIcon, LayoutParams(dp(MAGNIFIER_DP), dp(MAGNIFIER_DP)))
 
         hint.setText(R.string.search_hint)
         hint.textSizeOf(R.dimen.text_body)
@@ -151,6 +153,7 @@ class SearchBarView @JvmOverloads constructor(
             config.chips.mapNotNull(SearchBarChip::fromName).distinct().forEach { chip ->
                 addChip(chip, resolved.text)
             }
+            alignSearchBarDate(this, dp(MAGNIFIER_DP))
         }
         refreshDate()
     }
@@ -171,6 +174,7 @@ class SearchBarView @JvmOverloads constructor(
     private companion object {
         const val CHIP_TAG = "search-bar-chip"
         const val CHIP_DP = SearchBarButtons.BUTTON_DP
+        const val MAGNIFIER_DP = 20
         // Leaves the 20dp box the magnifier on the left has.
         const val CHIP_PAD_DP = 8
     }

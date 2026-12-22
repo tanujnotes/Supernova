@@ -25,7 +25,7 @@ class LauncherTestRunner : AndroidJUnitRunner() {
                     LauncherItem(
                         id = "fixture-settings",
                         itemType = ItemType.APP,
-                        label = "Supernova Settings",
+                        label = "Super Settings",
                         packageName = targetContext.packageName,
                         className = "com.supernova.launcher.SettingsLauncherAlias"
                     )

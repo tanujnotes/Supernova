@@ -124,13 +124,13 @@ internal object BakedBacking {
 
     // The box round the picture's solid pixels, as LEFT, TOP, RIGHT,
     // BOTTOM; null for an empty picture.
-    fun contentBounds(pixels: IntArray, size: Int): IntArray? {
+    fun contentBounds(pixels: IntArray, size: Int, minAlpha: Int = SEED_ALPHA): IntArray? {
         var left = size
-        var top = size
+        var top = Int.MAX_VALUE
         var right = -1
         var bottom = -1
         for (index in pixels.indices) {
-            if (alpha(pixels[index]) < SEED_ALPHA) continue
+            if (alpha(pixels[index]) < minAlpha) continue
             val x = index % size
             val y = index / size
             if (x < left) left = x

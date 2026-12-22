@@ -45,11 +45,10 @@ internal class ShortcutIcons(
     }
 
     private fun ownIcon(own: Drawable, ownPhoto: Bitmap?, edit: AppOverride, shape: IconShape, glass: PaneGlass?) =
-        when (edit.iconVariant) {
-            ORIGINAL -> renderer.render(own, null, shape, customShape, null)
-            THEMED -> renderer.render(themedLayer(own), null, shape, customShape, glass)
-            else -> ownPhoto?.let { renderer.renderPicture(it, shape, customShape) }
-                ?: renderer.render(own, null, shape, customShape, glass)
+        when {
+            edit.iconVariant == THEMED -> renderer.render(themedLayer(own), null, shape, customShape, glass)
+            ownPhoto != null -> renderer.renderShortcutItem(ownPhoto, shape, customShape, edit.iconVariant == ORIGINAL)
+            else -> renderer.render(own, null, shape, customShape, glass)
         }
 
     companion object {

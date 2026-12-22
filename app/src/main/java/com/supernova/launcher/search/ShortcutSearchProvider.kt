@@ -170,6 +170,23 @@ class ShortcutSearchProvider(
             LauncherApps.ShortcutQuery.FLAG_MATCH_DYNAMIC or LauncherApps.ShortcutQuery.FLAG_MATCH_MANIFEST
         private const val FLAG_PINNED = LauncherApps.ShortcutQuery.FLAG_MATCH_PINNED
 
+        // Recheck just the last few rows on the main thread. Mid-word hits
+        // are valid only for one of the top matching apps in the same profile.
+        internal fun matching(
+            previous: List<SearchResult.Shortcut>,
+            query: String,
+            immediate: List<SearchResult>
+        ): List<SearchResult.Shortcut> {
+            if (previous.isEmpty()) return emptyList()
+            val apps = immediate.filterIsInstance<SearchResult.App>().take(MAX_APPS)
+            return previous.filter { shortcut ->
+                val byName = query.length >= MIN_NAME_QUERY && nameRank(shortcut.label, query) != null
+                byName || shortcut.label.contains(query, ignoreCase = true) && apps.any {
+                    it.app.userSerial == shortcut.userSerial && it.app.packageName == shortcut.packageName
+                }
+            }
+        }
+
         // A home item's key in homeShortcuts: only pinned app shortcuts, not
         // launcher actions or intent shortcuts, which no query returns.
         fun homeKey(item: com.supernova.launcher.data.LauncherItem): String? {

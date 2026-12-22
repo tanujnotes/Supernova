@@ -36,6 +36,8 @@ class WidgetFeaturesTest {
 
     @Test
     fun settingsAreOfferedAgainForReconfigurableWidgets() {
+        assertTrue(WidgetFeatures.reconfigurable(hasConfigure = true, features = reconfigurable))
+        assertFalse(WidgetFeatures.reconfigurable(hasConfigure = true, features = 0))
         assertTrue(WidgetFeatures.reconfigurable(hasConfigure = true, features = reconfigurable or optional))
         assertFalse(WidgetFeatures.reconfigurable(hasConfigure = true, features = optional))
     }

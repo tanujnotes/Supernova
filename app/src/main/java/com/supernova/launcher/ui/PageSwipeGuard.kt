@@ -2,7 +2,9 @@ package com.supernova.launcher.ui
 
 import android.view.MotionEvent
 import android.view.ViewConfiguration
+import android.view.accessibility.AccessibilityManager
 import androidx.viewpager2.widget.ViewPager2
+import com.supernova.launcher.R
 import kotlin.math.abs
 
 // Makes a home swipe one thing: a page turn or a swipe up or down, never both.
@@ -23,7 +25,17 @@ import kotlin.math.abs
 // down (HomeSwipeClassifier).
 //
 // Observes the activity's dispatchTouchEvent stream, ahead of the views.
-class PageSwipeGuard(private val pager: ViewPager2) {
+class PageSwipeGuard(
+    private val pager: ViewPager2,
+    private val drawer: Boolean = false,
+    private val inFront: () -> Boolean
+) {
+    private var edgeStart = -1
+    private val pagingSlop = ViewConfiguration.get(pager.context).scaledPagingTouchSlop
+
+    private val accessibility = pager.context.getSystemService(AccessibilityManager::class.java)
+    var exploring = false
+        private set
 
     private val slop = ViewConfiguration.get(pager.context).scaledTouchSlop.toFloat()
     private var downX = 0f
@@ -39,36 +51,64 @@ class PageSwipeGuard(private val pager: ViewPager2) {
     var pageTookStream = false
         private set
 
-    fun onTouch(ev: MotionEvent) {
+    fun onTouch(ev: MotionEvent, openingDrawer: Boolean = false) {
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 release()
+                exploring = accessibility?.isTouchExplorationEnabled == true
                 downX = ev.x
                 downY = ev.y
                 decided = false
                 pageTookStream = false
                 // A press that catches a page mid-settle already has the
                 // pager dragging; taking its input away would strand it.
-                watching = pager.scrollState == ViewPager2.SCROLL_STATE_IDLE
+                watching = pager.scrollState == ViewPager2.SCROLL_STATE_IDLE &&
+                    (!drawer || (exploring && pager.isShown))
+                edgeStart = edgeStartPage()
             }
             // Pinches and two-finger swipes are not page swipes to judge.
             MotionEvent.ACTION_POINTER_DOWN -> {
+                edgeStart = -1
                 watching = false
                 release()
             }
             MotionEvent.ACTION_MOVE -> if (watching && !notePagerScrolling() && !decided) {
-                val vertical = isVerticalSwipe(ev.x - downX, ev.y - downY, slop)
-                if (vertical != null) {
-                    decided = true
-                    hold(vertical)
-                }
+                decide(ev, openingDrawer)
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                if (ev.actionMasked == MotionEvent.ACTION_UP && edgeStart >= 0) announceEdge(ev)
                 // The pager may have started on the very last move.
                 if (watching) notePagerScrolling()
                 watching = false
                 release()
             }
+        }
+    }
+
+    private fun edgeStartPage() = if (watching && exploring && inFront()) pager.currentItem else -1
+
+    private fun announceEdge(ev: MotionEvent) {
+        val page = edgeStart
+        val count = pager.adapter?.itemCount ?: 0
+        val forward = placementPageTurn(
+            ev.x - downX, ev.y - downY, pagingSlop, pager.layoutDirection == android.view.View.LAYOUT_DIRECTION_RTL
+        ) ?: return
+        if (!atBoundary(page, count, forward)) return
+        // The feed or a drawer pull can take this very lift.
+        pager.post {
+            if (inFront() && pager.currentItem == page) {
+                pager.announceForAccessibility(pager.context.getString(R.string.page_desc, page + 1, count))
+            }
+        }
+    }
+
+    private fun decide(ev: MotionEvent, openingDrawer: Boolean) {
+        val dy = ev.y - downY
+        val drawerPull = exploring && (if (drawer) dy > 0 else openingDrawer && dy < 0)
+        val vertical = isVerticalSwipe(ev.x - downX, dy, slop, drawerPull)
+        if (vertical != null) {
+            decided = true
+            hold(vertical && (!drawer || drawerPull))
         }
     }
 
@@ -89,12 +129,20 @@ class PageSwipeGuard(private val pager: ViewPager2) {
     private fun release() = hold(false)
 
     companion object {
+        internal fun atBoundary(page: Int, count: Int, forward: Boolean): Boolean =
+            count > 0 && page == (if (forward) count - 1 else 0)
+
+        // Give a screen reader's pass-through drag a little more room
+        // sideways, both before the pager intercepts and during the pull.
+        const val EXPLORATION_PULL_BIAS = 0.85f
+
         // How a finger that has travelled (dx, dy) from its press settles
         // the stream: true for a swipe up or down, which the pager is kept
         // out of until the lift, false for one the pager may take, null
         // while it is still inside the slop.
-        fun isVerticalSwipe(dx: Float, dy: Float, slop: Float): Boolean? = when {
+        fun isVerticalSwipe(dx: Float, dy: Float, slop: Float, explorationPull: Boolean = false): Boolean? = when {
             abs(dx) <= slop && abs(dy) <= slop -> null
+            explorationPull -> abs(dy) > abs(dx) * EXPLORATION_PULL_BIAS
             else -> abs(dy) > abs(dx)
         }
     }

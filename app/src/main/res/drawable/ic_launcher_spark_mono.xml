@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The spark for themed icons, where only alpha counts: the upper-right half
-     solid and the rest at 55%, so the diagonal split still reads in one tint,
-     with the home at the centre cut clean through both (an even-odd hole in
-     the 55% layer, a notch in the solid half's outline). Same box and scale
-     as ic_launcher_spark. -->
+<!-- Themed icons use alpha alone. Keep the S visible in a single tint. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
@@ -17,12 +13,14 @@
         android:translateX="-6"
         android:translateY="-6">
         <path
-            android:fillAlpha="0.55"
             android:fillColor="#FFFFFFFF"
+            android:fillAlpha="0.55"
             android:fillType="evenOdd"
-            android:pathData="M60,8Q68.5,45.28 105.03,34Q77,60 105.03,86Q68.5,74.72 60,112Q51.5,74.72 14.97,86Q43,60 14.97,34Q51.5,45.28 60,8Z M59.21,48.01Q60,47.35 60.79,48.01L72.03,57.38Q72.65,57.9 72.65,58.7L72.65,71.84Q72.65,72.65 71.84,72.65L63.21,72.65Q62.81,72.65 62.81,72.25L62.81,64.74Q62.81,64.22 62.29,64.22L57.71,64.22Q57.19,64.22 57.19,64.74L57.19,72.25Q57.19,72.65 56.79,72.65L48.16,72.65Q47.35,72.65 47.35,71.84L47.35,58.7Q47.35,57.9 47.97,57.38L59.21,48.01Z" />
+            android:pathData="@macro/launcher_spark_path" />
+        <clip-path android:pathData="@macro/launcher_s_path" />
         <path
             android:fillColor="#FFFFFFFF"
-            android:pathData="M14.97,34Q51.5,45.28 60,8Q68.5,45.28 105.03,34Q77,60 105.03,86L72.65,67.3L72.65,58.7Q72.65,57.9 72.03,57.38L60.79,48.01Q60,47.35 59.21,48.01L51.03,54.82Z" />
+            android:fillType="evenOdd"
+            android:pathData="@macro/launcher_spark_path" />
     </group>
 </vector>

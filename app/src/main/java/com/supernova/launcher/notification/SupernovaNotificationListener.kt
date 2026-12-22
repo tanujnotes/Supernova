@@ -16,8 +16,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 // One notification line for the item popup menu: title/text plus the tap
-// intent. Bounded to PREVIEWS_PER_APP entries per app key.
+// intent. The popup shows PREVIEWS_SHOWN of an app's, newest first, and a
+// swiped one's place goes to the next.
 data class NotificationPreview(
+    // StatusBarNotification.key: which lines the open popup has shown.
+    val key: String,
     val title: String,
     val text: String,
     val contentIntent: PendingIntent?,
@@ -69,7 +72,7 @@ data class BadgeState(
     fun sum(targets: List<BadgeTarget>): Int {
         val (apps, shortcuts) = targets.partition { it.shortcutId == null }
         val appKeys = apps.mapTo(HashSet()) { it.appKey }
-        return apps.sumOf(::count) + shortcuts.distinct().filter { it.appKey !in appKeys }.sumOf(::count)
+        return apps.distinct().sumOf(::count) + shortcuts.distinct().filter { it.appKey !in appKeys }.sumOf(::count)
     }
 }
 
@@ -150,8 +153,10 @@ class SupernovaNotificationListener : NotificationListenerService() {
                 .groupBy { BadgeTarget(appKey(it), it.notification.shortcutId) }
                 .mapValues { (_, group) -> faceOf(group.maxBy { it.postTime }) }
         )
-        // Latest title/text per app for the popup menu's preview lines; kept
-        // small (2 per app) and rebuilt wholesale so removals never leak.
+        // Every badged notification's title/text per app, newest first, for
+        // the popup menu's preview lines: it shows two, and a swiped one's
+        // place goes to the next, so each notification behind the badge can
+        // be cleared there. Rebuilt wholesale so removals never leak.
         // The same notifications as the badge: the preview shows the content
         // of an app "with a badge".
         previews = badged
@@ -159,7 +164,6 @@ class SupernovaNotificationListener : NotificationListenerService() {
             .mapValues { (_, group) ->
                 group.sortedByDescending { it.postTime }
                     .mapNotNull(::previewOf)
-                    .take(PREVIEWS_PER_APP)
             }
             .filterValues { it.isNotEmpty() }
     }
@@ -214,6 +218,7 @@ class SupernovaNotificationListener : NotificationListenerService() {
         val text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty()
         if (title.isBlank() && text.isBlank()) return null
         return NotificationPreview(
+            key = sbn.key,
             title = title,
             text = text,
             contentIntent = sbn.notification.contentIntent,
@@ -223,7 +228,8 @@ class SupernovaNotificationListener : NotificationListenerService() {
     }
 
     companion object {
-        private const val PREVIEWS_PER_APP = 2
+        // How many notification lines the popup shows at once.
+        const val PREVIEWS_SHOWN = 2
         private const val REFRESH_DELAY_MS = 100L
 
         @Volatile

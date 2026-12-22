@@ -1,5 +1,6 @@
 package com.supernova.launcher.search
 
+import com.supernova.launcher.data.LaunchableApp
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -81,6 +82,129 @@ class SearchOrchestratorTest {
             listOf(shortcutResult("Compose"), webResult("co")),
             deliveries.last()
         )
+    }
+
+    @Test
+    fun drawerReplacesDisjointShortcutSetsWithoutShowingTheFooterInBetween() = runTest {
+        val apps = FakeProvider("apps") { listOf(SearchResult.App(LaunchableApp(it, "Main", it))) }
+        val web = FakeProvider("web") { listOf(webResult(it)) }
+        val first = shortcutResult("My apps")
+        val second = shortcutResult("Andrew").copy(shortcutId = "second")
+        val shortcuts = FakeProvider("shortcuts") { if (it == "a") listOf(first) else listOf(second) }
+        val subject = orchestrator(this, listOf(apps, web), listOf(shortcuts))
+        val painted = mutableListOf<List<SearchResult>>()
+        for ((query, expected) in listOf("a" to first, "an" to second, "a" to first)) {
+            val before = painted.size
+            var preview: List<SearchResult> = emptyList()
+            subject.search(query, onPreview = { preview = it }) { painted.add(it) }
+            assertEquals(query, (SearchResult.firstOpenable(preview) as SearchResult.App).app.label)
+            assertEquals(before, painted.size)
+            advanceUntilIdle()
+            assertEquals(before + 1, painted.size)
+            assertEquals(listOf(expected, webResult(query)), painted.last().takeLast(2))
+        }
+    }
+
+    @Test
+    fun drawerDeliversEmptyOrUnchangedAnswersOnceAndSkipsCancelledQueries() = runTest {
+        val web = FakeProvider("web") { listOf(webResult(it)) }
+        val row = shortcutResult("Andrew")
+        val shortcuts = FakeProvider("shortcuts") { if (it.startsWith("an")) listOf(row) else emptyList() }
+        val subject = orchestrator(this, listOf(web), listOf(shortcuts))
+        val painted = mutableListOf<List<SearchResult>>()
+        fun type(query: String) = subject.search(query, onPreview = {}) { painted.add(it) }
+        type("a")
+        type("an")
+        advanceUntilIdle()
+        type("and")
+        advanceUntilIdle()
+        type("xyz")
+        advanceUntilIdle()
+        type("an")
+        subject.cancel()
+        advanceUntilIdle()
+        assertEquals(
+            listOf(listOf(row, webResult("an")), listOf(row, webResult("and")), listOf(webResult("xyz"))),
+            painted
+        )
+    }
+
+    @Test
+    fun drawerClearsImmediatelyAndNeverWaitsForDisabledProviders() = runTest {
+        val web = FakeProvider("web") { listOf(webResult(it)) }
+        val shortcuts = FakeProvider("shortcuts") { listOf(shortcutResult("Andrew")) }
+        val subject = orchestrator(this, listOf(web), listOf(shortcuts)) { it != "shortcuts" }
+        val painted = mutableListOf<List<SearchResult>>()
+        for (query in listOf("an", "")) {
+            subject.search(query, onPreview = { error("No pending providers") }) { painted.add(it) }
+        }
+        assertEquals(listOf(listOf(webResult("an")), emptyList()), painted)
+    }
+
+    @Test
+    fun typingAndBackspacingNeverDropAStillMatchingShortcut() = runTest {
+        val kept = shortcutResult("New tab")
+        val removed = shortcutResult("New event").copy(shortcutId = "event")
+        val web = FakeProvider("web") { listOf(webResult(it)) }
+        val shortcuts = FakeProvider("shortcuts") { if (it == "ne") listOf(kept, removed) else listOf(kept) }
+        val subject = orchestrator(this, listOf(web), listOf(shortcuts))
+        subject.search("ne") {}
+        advanceUntilIdle()
+
+        val deliveries = mutableListOf<List<SearchResult>>()
+        subject.search("New t") { deliveries.add(it) }
+        assertEquals(listOf(kept, webResult("New t")), deliveries.single())
+        advanceUntilIdle()
+        assertEquals(1, deliveries.size)
+
+        subject.search("ne") { deliveries.add(it) }
+        assertEquals(listOf(kept, webResult("ne")), deliveries.last())
+        advanceUntilIdle()
+        assertEquals(listOf(kept, removed, webResult("ne")), deliveries.last())
+    }
+
+    @Test
+    fun anEmptyLookupRemovesARetainedShortcutAndUnrelatedQueriesNeverShowIt() = runTest {
+        val row = shortcutResult("New tab")
+        val shortcuts = FakeProvider("shortcuts") { if (it == "ne") listOf(row) else emptyList() }
+        val subject = orchestrator(this, emptyList(), listOf(shortcuts))
+        subject.search("ne") {}
+        advanceUntilIdle()
+        subject.search("xyz") { assertTrue(it.isEmpty()) }
+        val deliveries = mutableListOf<List<SearchResult>>()
+        subject.search("new") { deliveries.add(it) }
+        assertEquals(listOf(row), deliveries.single())
+        advanceUntilIdle()
+        assertTrue(deliveries.last().isEmpty())
+        subject.search("ne") { assertTrue(it.isEmpty()) }
+        subject.cancel()
+    }
+
+    @Test
+    fun shortcutReuseEndsWhenDisabledClearedOrCancelled() = runTest {
+        val shortcuts = FakeProvider("shortcuts") { listOf(shortcutResult("New tab")) }
+        var enabled = true
+        val subject = orchestrator(this, emptyList(), listOf(shortcuts)) { enabled }
+        for (reset in listOf<() -> Unit>({ subject.cancel() }, { subject.search("") {} }, { enabled = false })) {
+            subject.search("ne") {}
+            advanceUntilIdle()
+            reset()
+            subject.search("new") { assertTrue(it.isEmpty()) }
+            subject.cancel()
+        }
+    }
+
+    @Test
+    fun aShortOrMidWordMatchRequiresTheSameAppAndProfile() {
+        val row = shortcutResult("Compose")
+        val app = LaunchableApp(row.packageName, "Main", "Mail")
+        fun retained(query: String, match: LaunchableApp) = ShortcutSearchProvider.matching(
+            listOf(row), query, listOf(SearchResult.App(match))
+        )
+        assertEquals(listOf(row), retained("pos", app))
+        assertTrue(retained("pos", app.copy(userSerial = 1)).isEmpty())
+        assertTrue(retained("c", app.copy(packageName = "other")).isEmpty())
+        assertEquals(listOf(row), retained("co", app.copy(packageName = "other")))
     }
 
     @Test

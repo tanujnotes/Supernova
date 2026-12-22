@@ -1,4 +1,4 @@
-<p>Supernova est un écran d’accueil que vous pouvez adapter à votre façon d’utiliser votre téléphone. Il fonctionne entièrement hors ligne : aucun compte, aucun pistage, aucune publicité et aucune autorisation d’accès à Internet.</p>
+<p>Super Launcher est un écran d’accueil que vous pouvez adapter à votre façon d’utiliser votre téléphone. Il fonctionne entièrement hors ligne : aucun compte, aucun pistage, aucune publicité et aucune autorisation d’accès à Internet.</p>
 
 <p><b>Écran d’accueil et dock</b></p>
 <ul>

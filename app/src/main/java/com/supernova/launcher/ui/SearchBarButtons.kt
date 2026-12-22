@@ -4,20 +4,23 @@ import android.content.ContentUris
 import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
+import android.graphics.Rect
 import android.provider.CalendarContract
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import android.widget.ImageView
-import android.widget.TextView
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.appcompat.widget.AppCompatTextView
 import androidx.core.widget.ImageViewCompat
 import com.supernova.launcher.R
 import com.supernova.launcher.SettingsActivity
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.runLogged
+import kotlin.math.roundToInt
 
 // The buttons at a search bar's right end. The home bar and the drawer field
 // offer the same ones and draw them the same way; each keeps its own list
@@ -80,7 +83,7 @@ object SearchBarButtons {
         val pad = context.dp(BUTTON_PAD_DP)
         val iconRes = icon(chip)
         val view = if (iconRes == null) {
-            TextView(context).apply {
+            DateChip(context).apply {
                 textSize = DATE_SP
                 maxLines = 1
                 gravity = Gravity.CENTER
@@ -140,4 +143,58 @@ object SearchBarButtons {
 
     private const val DATE_SP = 14f
     private const val DATE_PAD_DP = 6
+}
+
+// Lines a bar's date up with its magnifier (#609): when the date is the
+// last thing at the bar's end, its last letter ends as far from that end
+// as the magnifier's ink starts from the other, whatever the bar's own
+// paddings. [bar] runs start to end with the magnifier, [magnifierPx]
+// wide, first; call it once its paddings and buttons are in place. A date
+// with a button after it keeps its usual padding.
+fun alignSearchBarDate(bar: ViewGroup, magnifierPx: Int) {
+    val last = (bar.childCount - 1 downTo 0).map(bar::getChildAt).firstOrNull { it.visibility != View.GONE }
+    val inset = bar.paddingStart + (magnifierPx * MAGNIFIER_INK).roundToInt() - bar.paddingEnd
+    for (index in 0 until bar.childCount) {
+        val chip = bar.getChildAt(index) as? DateChip ?: continue
+        chip.endInk = if (chip === last) inset else null
+    }
+}
+
+// ic_search's lens starts 3 units into its 24-unit box.
+private const val MAGNIFIER_INK = 3f / 24f
+
+// The date button. With [endInk] set, its end padding is whatever puts the
+// ink of its last letter that far from its end, so the inset is measured to
+// the letter rather than the text's advance; it follows the text, which
+// changes at midnight.
+private class DateChip(context: Context) : AppCompatTextView(context) {
+
+    var endInk: Int? = null
+        set(value) {
+            if (field == value) return
+            field = value
+            if (value == null) setPaddingRelative(paddingStart, paddingTop, paddingStart, paddingBottom)
+            requestLayout()
+        }
+
+    private val bounds = Rect()
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        endInk?.let { ink ->
+            setPaddingRelative(paddingStart, paddingTop, (ink - endBearing()).coerceAtLeast(0), paddingBottom)
+        }
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+    }
+
+    // The gap between the text's advance and its ink at the end side.
+    private fun endBearing(): Int {
+        val value = text?.toString().orEmpty()
+        if (value.isEmpty()) return 0
+        paint.getTextBounds(value, 0, value.length, bounds)
+        return if (layoutDirection == View.LAYOUT_DIRECTION_RTL) {
+            bounds.left
+        } else {
+            (paint.measureText(value) - bounds.right).roundToInt()
+        }
+    }
 }

@@ -7,7 +7,7 @@ package com.supernova.launcher.ui
 // percentage - on the home screen, in the dock and in the app drawer alike,
 // and labels never enter that arithmetic: turning them on or off, or
 // changing their size, moves the label, not the icon. The only thing that
-// shrinks an icon is a cell too small to hold it inside PADDING_DP, and then
+// shrinks an icon is a cell too small to hold it, and then
 // every surface that follows the desktop's size shrinks with it
 // (LauncherActivity.desktopDrawnIconBoxPx), so the three stay equal (#383).
 //
@@ -15,11 +15,15 @@ package com.supernova.launcher.ui
 // drawer itself, so the Icon size rows read the room from here; 0 = not laid
 // out yet, and no hint.
 object IconFitRoom {
-    // The icon box at 100%, and the padding between an icon and the edge of
-    // its cell, slot or tile: the same on every surface, so the same size
-    // leaves the same gap between neighbours wherever it is drawn.
+    // The icon box at 100% and the desktop and drawer cell padding.
     const val BASE_DP = 48
     const val PADDING_DP = 4
+
+    // Dock slots already divide the space left after the user's dock
+    // padding. Let the icon fill its slot without spilling into the next.
+    // Zero means the dock has not been measured yet.
+    fun dockBoxPx(boxPx: Int, slotWidthPx: Int): Int =
+        if (slotWidthPx > 0) minOf(boxPx, slotWidthPx) else boxPx
 
     // A desktop page's canvas, px.
     @Volatile var desktopWidthPx = 0

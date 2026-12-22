@@ -201,7 +201,7 @@ class PrefRegistryTest {
         drawer_tab_style:CLASSIC,BUBBLE
         drawer_sort:ALPHA,ALPHA_REVERSE,INSTALL_DATE,MOST_USED
         icon_glass:OFF,FROSTED,CLEAR,SMOKED
-        lock_method:ACCESSIBILITY,DEVICE_ADMIN
+        lock_method:ACCESSIBILITY,DEVICE_ADMIN,ROOT
         badge_position:TOP_RIGHT,TOP_LEFT,BOTTOM_RIGHT,BOTTOM_LEFT
         folder_preview_style:GRID,STACK,FAN,LINE,RADIAL,RADIAL_DENSE,GRID_3X3
         folder_mode:WINDOW,IMMERSIVE

@@ -107,14 +107,14 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
     ): Drawable {
         val prefs = viewModel.state.value.prefs
         if (!prefs.badges || !prefs.folderBadges) return icon
-        val count = members.sumOf { app ->
-            val key = "${app.userSerial}/${app.packageName}/${app.className}"
-            if (prefs.badgeApps.isNotEmpty() && key !in prefs.badgeApps) {
-                return@sumOf 0
+        val targets = members.mapNotNull { app ->
+            if (badgeAllowed(prefs, app.packageName, app.className, app.userSerial)) {
+                badgeTarget(app.packageName, app.userSerial, null)
+            } else {
+                null
             }
-            val user = viewModel.appCatalog().userForSerial(app.userSerial) ?: Process.myUserHandle()
-            SupernovaNotificationListener.countFor(app.packageName, user.hashCode())
         }
+        val count = SupernovaNotificationListener.badgeState.value.sum(targets)
         return if (count > 0) badgeDrawable(icon, count) else icon
     }
 
@@ -277,7 +277,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         customFolderIcon(group.iconBase64, group.iconPack, group.iconName, group.iconRaw, isFolder = true)
             ?: composedFolderIcon(
                 previewMembers(
-                    if (nested) viewModel.drawerFolderContents(group, members) else members.map(GroupPick::App)
+                    viewModel.drawerFolderContents(group, members, nested)
                 ).mapNotNull { pick ->
                     when (pick) {
                         is GroupPick.App -> PausedIcon.of(

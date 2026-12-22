@@ -60,7 +60,7 @@
     <string name="widget_finish_setup">%1$s\n点按以完成设置</string>
     <string name="export_backup">导出备份</string>
     <string name="import_backup">导入备份</string>
-    <string name="import_backup_subtitle">Supernova 备份，或其他启动器的备份文件</string>
+    <string name="import_backup_subtitle">Super Launcher 备份，或其他启动器的备份文件</string>
     <string name="backup_exported">已导出备份</string>
     <plurals name="backup_imported_count">
         <item quantity="other">已恢复 %1$d 个项目。</item>
@@ -75,7 +75,7 @@
         <item quantity="other">有 %1$d 个微件可能需要重新设置。</item>
     </plurals>
     <plurals name="backup_left_out">
-        <item quantity="other">有 %1$d 个项目在 Supernova 中没有对应的位置，未导入。</item>
+        <item quantity="other">有 %1$d 个项目在 Super Launcher 中没有对应的位置，未导入。</item>
     </plurals>
     <string name="backup_export_failed">导出失败：%1$s</string>
     <string name="backup_import_failed">导入失败：%1$s</string>
@@ -103,16 +103,16 @@
     <string name="badges_need_access_summary">点按以授予权限，角标才能显示</string>
     <string name="popup_needs_access_summary">点按以授予权限，菜单才能列出通知</string>
     <string name="notification_access_title">授予通知使用权</string>
-    <string name="notification_access_badges">角标数量根据你的通知计算，因此 Supernova 需要通知使用权。通知仅在这部手机上读取。</string>
-    <string name="notification_access_popup">长按菜单会列出应用的通知，因此 Supernova 需要通知使用权。通知仅在这部手机上读取。</string>
-    <string name="notification_access_media">媒体卡片会根据你的通知显示正在播放的内容，因此 Supernova 需要通知使用权。通知仅在这部手机上读取。</string>
+    <string name="notification_access_badges">角标数量根据你的通知计算，因此 Super Launcher 需要通知使用权。通知仅在这部手机上读取。</string>
+    <string name="notification_access_popup">长按菜单会列出应用的通知，因此 Super Launcher 需要通知使用权。通知仅在这部手机上读取。</string>
+    <string name="notification_access_media">媒体卡片会根据你的通知显示正在播放的内容，因此 Super Launcher 需要通知使用权。通知仅在这部手机上读取。</string>
     <string name="permission_in_app_info">Android 不会再次询问。请在此页面的“权限”中允许</string>
-    <string name="notification_access_restricted">如果通知使用权的开关呈灰色，说明 Android 因 Supernova 不是从 Play 商店安装的而阻止了此权限。请打开“应用信息”，点按右上角的 ⋮ 菜单，选择“允许受限制的设置”，然后再次打开通知使用权页面。</string>
+    <string name="notification_access_restricted">如果通知使用权的开关呈灰色，说明 Android 因 Super Launcher 不是从 Play 商店安装的而阻止了此权限。请打开“应用信息”，点按右上角的 ⋮ 菜单，选择“允许受限制的设置”，然后再次打开通知使用权页面。</string>
     <string name="open_settings">打开设置</string>
     <string name="not_now">以后再说</string>
     <string name="continue_label">继续</string>
     <string name="accessibility_needed_title">要使用无障碍 API 吗？</string>
-    <string name="accessibility_needed_message">Supernova 使用 Android 的无障碍 API，仅用于在你使用设为相应操作的手势时，锁定屏幕、打开“最近用过的应用”和打开“快捷设置”。\n\n它不会读取屏幕上的内容或你输入的内容，也不会收集任何数据。Supernova 没有互联网访问权限，因此任何内容都不会离开这部手机。\n\n如果你同意，请在下一个界面中开启 Supernova。你可以随时在那里将其关闭。</string>
+    <string name="accessibility_needed_message">Super Launcher 使用 Android 的无障碍 API，仅用于在你使用设为相应操作的手势时，锁定屏幕、打开“最近用过的应用”和打开“快捷设置”。\n\n它不会读取屏幕上的内容或你输入的内容，也不会收集任何数据。Super Launcher 没有互联网访问权限，因此任何内容都不会离开这部手机。\n\n如果你同意，请在下一个界面中开启 Super Launcher。你可以随时在那里将其关闭。</string>
     <string name="accessibility_agree">同意</string>
     <string name="accessibility_decline">拒绝</string>
     <string name="gestures_need_accessibility">需要无障碍服务</string>
@@ -145,7 +145,7 @@
         <item quantity="other">%d 个快捷方式</item>
     </plurals>
     <string name="gestures">手势</string>
-    <string name="accessibility_description">让 Supernova 能够根据你的手势锁定屏幕、打开“最近用过的应用”和打开“快捷设置”。它不会读取屏幕内容，也不会收集任何数据。此功能为可选项。</string>
+    <string name="accessibility_description">让 Super Launcher 能够根据你的手势锁定屏幕、打开“最近用过的应用”和打开“快捷设置”。它不会读取屏幕内容，也不会收集任何数据。此功能为可选项。</string>
     <string name="hidden_apps">隐藏的应用</string>
     <string name="drawer_groups">抽屉分组</string>
     <string name="drawer_style">抽屉样式</string>
@@ -303,11 +303,11 @@
     <string name="badge_on_corner_summary">一半位于图标外，减少对图标的遮挡</string>
     <string name="badge_size">角标大小</string>
     <string name="badge_test">测试通知角标</string>
-    <string name="badge_test_summary">发送一条通知，让“Supernova 设置”图标显示角标</string>
+    <string name="badge_test_summary">发送一条通知，让“Super 设置”图标显示角标</string>
     <string name="badge_test_channel">测试通知</string>
     <string name="badge_test_title">测试通知</string>
-    <string name="badge_test_text">“Supernova 设置”现在有角标了。点按即可清除。</string>
-    <string name="badge_test_blocked">Supernova 未获准发送通知</string>
+    <string name="badge_test_text">“Super 设置”现在有角标了。点按即可清除。</string>
+    <string name="badge_test_blocked">Super Launcher 未获准发送通知</string>
     <string name="shortcut_unusable">无法使用该快捷方式</string>
     <string name="pos_top_right">右上角</string>
     <string name="pos_top_left">左上角</string>
@@ -366,14 +366,12 @@
     <string name="accent_green">绿色</string>
     <string name="accent_teal">蓝绿色</string>
     <string name="accent_cyan">青色</string>
-    <string name="folder_desc">文件夹：%1$s</string>
     <string name="page_desc">第 %1$d 页，共 %2$d 页</string>
     <string name="auto_backups">自动备份</string>
     <string name="no_auto_backups">还没有自动备份</string>
     <string name="auto_backups_latest">最近一次：%1$s</string>
     <string name="restore_backup_q">要恢复此备份吗？</string>
     <string name="import_confirm_own">你的主屏幕和所有设置都将替换为备份中的内容。你当前的配置会先保存到“自动备份”中。</string>
-    <string name="import_confirm_other">你的主屏幕将替换为其他启动器备份中的布局。你的其他设置保持不变。你当前的配置会先保存到“自动备份”中。</string>
     <string name="restore">恢复</string>
     <string name="settings_section_backup">备份</string>
     <string name="back">返回</string>
@@ -539,7 +537,7 @@
     <string name="about_whats_new_none">此版本没有更新说明。</string>
     <string name="about_report_issue">反馈问题</string>
     <string name="about_report_issue_summary">在 GitHub 上提交新问题</string>
-    <string name="about_device_details">Supernova %1$s, Android %2$s (API %3$d), %4$s</string>
+    <string name="about_device_details">Super Launcher %1$s, Android %2$s (API %3$d), %4$s</string>
     <string name="about_no_browser">没有可以打开链接的应用</string>
     <string name="about_source">源代码</string>
     <string name="about_privacy">隐私政策</string>
@@ -556,9 +554,9 @@
     <string name="crash_log_share">分享崩溃日志</string>
     <string name="crash_log_share_button">分享</string>
     <string name="crash_log_clear">清除</string>
-    <string name="crash_log_subject">Supernova 崩溃日志</string>
+    <string name="crash_log_subject">Super Launcher 崩溃日志</string>
     <string name="crash_log_share_failed">无法分享崩溃日志：%1$s</string>
-    <string name="about_license_text">Supernova 是自由软件，依据 GNU Affero 通用公共许可证 v3.0 发布。你可以按照该许可证的条款重新分发和修改本软件；本软件不提供任何担保。许可证全文见源代码仓库中的 LICENSE 文件。</string>
+    <string name="about_license_text">Super Launcher 是自由软件，依据 GNU Affero 通用公共许可证 v3.0 发布。你可以按照该许可证的条款重新分发和修改本软件；本软件不提供任何担保。许可证全文见源代码仓库中的 LICENSE 文件。</string>
     <string name="section_home_subtitle">网格、图标、名称和页面</string>
     <string name="section_dock_subtitle">图标、背景和页面</string>
     <string name="section_drawer_subtitle">布局、样式和分组</string>
@@ -731,7 +729,7 @@
     <string name="export_png">导出 PNG</string>
     <string name="export_png_saved">已保存 PNG</string>
     <string name="export_png_failed">无法保存 PNG：%1$s</string>
-    <string name="export_png_lost">无法保存 PNG：文件选择器打开期间，Supernova 重新启动了</string>
+    <string name="export_png_lost">无法保存 PNG：文件选择器打开期间，Super Launcher 重新启动了</string>
     <string name="labs_export_icons">导出图标</string>
     <string name="labs_export_icons_summary">将所有应用图标和一个 appfilter.xml 保存为 ZIP 文件</string>
     <string name="labs_export_icons_failed">无法导出图标：%1$s</string>
@@ -854,11 +852,11 @@
     <string name="action_open_feed">信息流页面</string>
     <string name="action_voice_search">语音搜索</string>
     <string name="action_private_space">私密空间</string>
-    <string name="settings_launcher_label">Supernova 设置</string>
+    <string name="settings_launcher_label">Super 设置</string>
     <string name="lock_method">锁定屏幕的方式</string>
     <string name="lock_method_accessibility">无障碍服务</string>
     <string name="lock_method_device_admin">设备管理应用</string>
-    <string name="lock_admin_explanation">允许 Supernova 锁定屏幕。它绝不会清除数据或管理密码。</string>
+    <string name="lock_admin_explanation">允许 Super Launcher 锁定屏幕。它绝不会清除数据或管理密码。</string>
     <string name="lock_admin_note">设备管理应用会立即锁定屏幕，但锁定后随即无法使用生物识别解锁；卸载本应用前，请先关闭设备管理应用。</string>
     <string name="voice_search_unavailable">未找到语音搜索应用</string>
     <string name="page_number">第 %1$d 页</string>
@@ -981,7 +979,7 @@
     <string name="onboarding_design_home">设计我的主屏幕</string>
     <string name="onboarding_import_lead">之前使用其他启动器？</string>
     <string name="onboarding_import_action"><u>导入你的设置</u></string>
-    <string name="onboarding_privacy_line">Supernova 不收集任何数据。任何内容都不会离开你的手机。</string>
+    <string name="onboarding_privacy_line">Super Launcher 不收集任何数据。任何内容都不会离开你的手机。</string>
     <string name="onboarding_privacy_link"><u>隐私政策</u></string>
     <string name="onboarding_previous">上一步</string>
     <string name="onboarding_skip">跳过</string>
@@ -1028,12 +1026,12 @@
     <string name="reset_failed">恢复默认设置失败：%1$s</string>
     <string name="quick_start">快速上手</string>
     <string name="quick_start_subtitle">重新运行首次使用时的设置流程</string>
-    <string name="restart_supernova">重启 Supernova</string>
+    <string name="restart_launcher">重启 Super Launcher</string>
     <string name="restart_link">重启</string>
-    <string name="restart_supernova_subtitle">关闭并重新打开启动器</string>
+    <string name="restart_launcher_subtitle">关闭并重新打开启动器</string>
     <string name="app_language">语言</string>
     <string name="app_language_system">系统默认</string>
-    <string name="restart_launcher_q">要重启 Supernova 吗？</string>
+    <string name="restart_launcher_q">要重启 Super Launcher 吗？</string>
     <string name="restart_launcher_message">设置和主屏幕会关闭并重新打开。不会丢失任何内容。</string>
     <string name="restart">重启</string>
     <string name="widgets_row">微件</string>
@@ -1074,15 +1072,6 @@
         <item quantity="other">%d 个活动</item>
     </plurals>
     <string name="launch_failed">无法打开此项</string>
-    <string name="a11y_move_left">左移</string>
-    <string name="a11y_move_right">右移</string>
-    <string name="a11y_move_up">上移</string>
-    <string name="a11y_move_down">下移</string>
-    <string name="a11y_move_previous_page">移到上一页</string>
-    <string name="a11y_move_next_page">移到下一页</string>
-    <string name="a11y_move_to_dock">移到 Dock 栏</string>
-    <string name="a11y_move_to_home">移到主屏幕</string>
-    <string name="a11y_moved">已移动</string>
     <string name="a11y_swatch_tone">%1$s，色调 %2$d</string>
     <string name="a11y_expanded">已展开</string>
     <string name="a11y_collapsed">已收起</string>

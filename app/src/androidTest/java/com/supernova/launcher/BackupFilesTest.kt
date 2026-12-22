@@ -4,7 +4,11 @@ import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.imports.BackupFiles
+import com.supernova.launcher.data.imports.LayoutConverter
+import com.supernova.launcher.ui.DesktopSearchBarConfig
+import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.data.imports.ForeignKind
 import com.supernova.launcher.data.imports.ForeignPlace
 import com.supernova.launcher.data.imports.PickedBackup
@@ -21,7 +25,7 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
 // A picked backup file read on a real device, where the archive and its
-// database are: Supernova's own document, and each family of another
+// database are: Super Launcher's own document, and each family of another
 // launcher's archive. Files are made in the cache folder and read from there;
 // nothing of the launcher's own is read or written.
 @RunWith(AndroidJUnit4::class)
@@ -109,6 +113,30 @@ class BackupFilesTest {
         assertEquals(ForeignPlace.DOCK, layout.items[1].place)
         assertEquals(2L, layout.items[2].parentId)
         assertEquals("com.w/com.w.P", layout.items[3].widgetProvider)
+    }
+
+    @Test
+    fun homePreferencesAndSwipeTargetsSurviveTheArchive() {
+        val db = database(
+            listOf(
+                "CREATE TABLE favorites (_id INTEGER PRIMARY KEY, itemType INTEGER, container INTEGER, " +
+                    "intent TEXT, novaFlags INTEGER, flingUpIntent TEXT, flingDownIntent TEXT)",
+                "INSERT INTO favorites VALUES (1, 2, -100, NULL, 4, NULL, 'Mail\$$app')",
+                "INSERT INTO favorites VALUES (2, 0, 1, '$app', 0, 'Inbox\$$app 10', NULL)"
+            )
+        )
+        val prefs = """<map>
+            <string name="desktop_cellspecs">0.6:true:12:0:true:{sans-serif:NORMAL}:true:false</string>
+            <string name="searchbar_placement">NONE</string>
+        </map>"""
+        val layout = other(archive("launcher.db" to db, "prefs.xml" to prefs.toByteArray()))
+        val base = LauncherPrefs(searchBarConfig = SearchBarConfig(desktop = DesktopSearchBarConfig.FRESH).encode())
+        val result = LayoutConverter.convert(layout, base)
+        assertTrue(result.items.first().swipeToOpen)
+        assertEquals("com.example.mail/com.example.mail.Main@0", result.items.first().swipeActionDown)
+        assertEquals("com.example.mail/com.example.mail.Main@10", result.items.last().swipeAction)
+        assertEquals("NONE", SearchBarConfig.decode(result.prefs.searchBarConfig).desktop.placement)
+        assertEquals(0.6f, result.prefs.iconScale, 0.001f)
     }
 
     @Test

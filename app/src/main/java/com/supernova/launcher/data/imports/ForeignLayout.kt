@@ -1,7 +1,9 @@
 package com.supernova.launcher.data.imports
 
+import com.supernova.launcher.ui.SearchBarPlacement
+
 // A home screen as another launcher's backup describes it, before any of it
-// is turned into Supernova's own items: positions are that launcher's cells
+// is turned into Super Launcher's own items: positions are that launcher's cells
 // (fractions where it places on half cells), ids are its row ids.
 
 internal enum class ForeignKind {
@@ -21,6 +23,8 @@ internal enum class ForeignPlace {
     FOLDER
 }
 
+internal data class ForeignSwipe(val intent: IntentText, val label: String?, val userSerial: Long)
+
 internal data class ForeignItem(
     val id: Long,
     val kind: ForeignKind,
@@ -36,6 +40,10 @@ internal data class ForeignItem(
     // Order inside a folder.
     val rank: Int = 0,
     val title: String = "",
+    // Whether the title is a name the user gave it, not a copy of its app's
+    // that the launcher keeps; null where the backup doesn't say. A blank
+    // name of the user's own showed no label.
+    val ownTitle: Boolean? = null,
     val intent: IntentText? = null,
     // For ForeignKind.APP_SHORTCUT: the shortcut's id inside its package.
     val shortcutId: String? = null,
@@ -44,11 +52,15 @@ internal data class ForeignItem(
     // 0 is the phone's owner; a work profile carries its serial number.
     val userSerial: Long = 0L,
     // The icon the launcher kept for it, as an image file's bytes.
-    val icon: ByteArray? = null
+    val icon: ByteArray? = null,
+    val widgetPadded: Boolean? = null,
+    val swipeToOpen: Boolean = false,
+    val swipeUp: ForeignSwipe? = null,
+    val swipeDown: ForeignSwipe? = null
 )
 
 // What the backup says about sizes; null where it says nothing, which keeps
-// the setting Supernova has.
+// the setting Super Launcher has.
 internal data class ForeignGrid(
     val cols: Int? = null,
     val rows: Int? = null,
@@ -95,11 +107,17 @@ internal data class ForeignLayout(
     val literalPages: Boolean = true,
     // The page the home button lands on, in the launcher's numbering.
     val homePage: Int = 0,
-    // Rows the backup holds that are nothing Supernova knows.
+    // Rows the backup holds that are nothing Super Launcher knows.
     val unread: Int = 0,
     // The app drawer's tabs and folders; null where the backup holds no
     // table of them.
     val groups: List<ForeignGroup>? = null,
     // How folder icons look; null where the backup doesn't say.
-    val folderLook: ForeignFolderLook? = null
+    val folderLook: ForeignFolderLook? = null,
+    // How the open folder looks; null where the backup doesn't say.
+    val folderWindow: ForeignFolderWindow? = null,
+    // Icon sizes, labels and the icon pack; null where the backup doesn't
+    // say.
+    val iconLook: ForeignIconLook? = null,
+    val searchPlacement: SearchBarPlacement? = null
 )

@@ -41,7 +41,7 @@
          and applyDockChrome spaces the workspace, indicator and search bar off
          it. renderDock sets a minHeight so an empty dock is still a drop
          target. -->
-    <LinearLayout
+    <com.supernova.launcher.ui.DockBar
         android:id="@+id/dockBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -63,7 +63,7 @@
         android:layout_height="24dp"
         android:layout_gravity="bottom"
         android:layout_marginBottom="94dp"
-        android:importantForAccessibility="no" />
+        android:importantForAccessibility="yes" />
 
     <!-- The swipe indicator, a small arrow above the dock that hints a
          swipe up opens the drawer. applyDockChrome places it, shows it and
@@ -146,7 +146,7 @@
                  wants a full-radius background with no floating label or
                  underline, and the controller paints it from the resolved
                  DRAWER surface. -->
-            <LinearLayout
+            <com.supernova.launcher.ui.DrawerSearchField
                 android:id="@+id/drawerSearchField"
                 android:layout_width="0dp"
                 android:layout_height="56dp"
@@ -200,9 +200,12 @@
                         android:singleLine="true"
                         android:textSize="@dimen/text_body" />
                 </FrameLayout>
-            </LinearLayout>
+            </com.supernova.launcher.ui.DrawerSearchField>
         </LinearLayout>
 
+        <!-- No press ripple on a tab: the indicator (underline or bubble)
+             already marks the tab picked (#588). DrawerController gives each
+             tab a keyboard focus and hover highlight instead (tabFocus). -->
         <com.google.android.material.tabs.TabLayout
             android:id="@+id/drawerTabs"
             android:layout_width="match_parent"
@@ -218,6 +221,7 @@
             app:tabMode="scrollable"
             app:tabPaddingEnd="12dp"
             app:tabPaddingStart="12dp"
+            app:tabRippleColor="@android:color/transparent"
             app:tabSelectedTextColor="@color/textPrimary"
             app:tabTextAppearance="@style/TextAppearance.Supernova.DrawerTab"
             app:tabTextColor="@color/textSecondary" />

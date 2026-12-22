@@ -61,7 +61,7 @@
     <string name="widget_finish_setup">%1$s\nZum Abschließen der Einrichtung tippen</string>
     <string name="export_backup">Sicherung exportieren</string>
     <string name="import_backup">Sicherung importieren</string>
-    <string name="import_backup_subtitle">Eine Supernova-Sicherung oder die Sicherungsdatei eines anderen Launchers</string>
+    <string name="import_backup_subtitle">Eine Sicherung von Super Launcher oder die Sicherungsdatei eines anderen Launchers</string>
     <string name="backup_exported">Sicherung exportiert</string>
     <plurals name="backup_imported_count">
         <item quantity="one">%1$d Element wiederhergestellt.</item>
@@ -80,8 +80,8 @@
         <item quantity="other">%1$d Widgets müssen eventuell neu eingerichtet werden.</item>
     </plurals>
     <plurals name="backup_left_out">
-        <item quantity="one">%1$d Element ausgelassen, das Supernova nicht unterstützt.</item>
-        <item quantity="other">%1$d Elemente ausgelassen, die Supernova nicht unterstützt.</item>
+        <item quantity="one">%1$d Element ausgelassen, das Super Launcher nicht unterstützt.</item>
+        <item quantity="other">%1$d Elemente ausgelassen, die Super Launcher nicht unterstützt.</item>
     </plurals>
     <string name="backup_export_failed">Export fehlgeschlagen: %1$s</string>
     <string name="backup_import_failed">Import fehlgeschlagen: %1$s</string>
@@ -109,16 +109,16 @@
     <string name="badges_need_access_summary">Tippen und zulassen, damit Badges angezeigt werden</string>
     <string name="popup_needs_access_summary">Tippen und zulassen, damit das Menü Benachrichtigungen anzeigen kann</string>
     <string name="notification_access_title">Benachrichtigungszugriff zulassen</string>
-    <string name="notification_access_badges">Die Badges zählen deine Benachrichtigungen, daher braucht Supernova den Benachrichtigungszugriff. Deine Benachrichtigungen werden nur auf diesem Gerät gelesen.</string>
-    <string name="notification_access_popup">Das Kontextmenü zeigt die Benachrichtigungen einer App an, daher braucht Supernova den Benachrichtigungszugriff. Deine Benachrichtigungen werden nur auf diesem Gerät gelesen.</string>
-    <string name="notification_access_media">Die Medienkarte erkennt an deinen Benachrichtigungen, was gerade läuft, daher braucht Supernova den Benachrichtigungszugriff. Deine Benachrichtigungen werden nur auf diesem Gerät gelesen.</string>
+    <string name="notification_access_badges">Die Badges zählen deine Benachrichtigungen, daher braucht Super Launcher den Benachrichtigungszugriff. Deine Benachrichtigungen werden nur auf diesem Gerät gelesen.</string>
+    <string name="notification_access_popup">Das Kontextmenü zeigt die Benachrichtigungen einer App an, daher braucht Super Launcher den Benachrichtigungszugriff. Deine Benachrichtigungen werden nur auf diesem Gerät gelesen.</string>
+    <string name="notification_access_media">Die Medienkarte erkennt an deinen Benachrichtigungen, was gerade läuft, daher braucht Super Launcher den Benachrichtigungszugriff. Deine Benachrichtigungen werden nur auf diesem Gerät gelesen.</string>
     <string name="permission_in_app_info">Android fragt nicht noch einmal. Lass es hier unter „Berechtigungen“ zu</string>
-    <string name="notification_access_restricted">Ist der Schalter für den Benachrichtigungszugriff ausgegraut, blockiert Android ihn, weil Supernova nicht aus dem Play Store installiert wurde. Öffne „App-Info“, tippe oben rechts auf das Menü \u22ee, wähle „Eingeschränkte Einstellungen zulassen“ und öffne dann den Bildschirm für den Benachrichtigungszugriff noch einmal.</string>
+    <string name="notification_access_restricted">Ist der Schalter für den Benachrichtigungszugriff ausgegraut, blockiert Android ihn, weil Super Launcher nicht aus dem Play Store installiert wurde. Öffne „App-Info“, tippe oben rechts auf das Menü \u22ee, wähle „Eingeschränkte Einstellungen zulassen“ und öffne dann den Bildschirm für den Benachrichtigungszugriff noch einmal.</string>
     <string name="open_settings">Einstellungen öffnen</string>
     <string name="not_now">Nicht jetzt</string>
     <string name="continue_label">Weiter</string>
     <string name="accessibility_needed_title">Bedienungshilfen-API verwenden?</string>
-    <string name="accessibility_needed_message">Supernova nutzt die Bedienungshilfen-API (Accessibility API) von Android nur, um den Bildschirm zu sperren und um „Letzte Apps“ oder die Schnelleinstellungen zu öffnen, wenn du eine entsprechend belegte Geste verwendest.\n\nSupernova liest weder den Bildschirminhalt noch deine Eingaben und erhebt keine Daten. Supernova hat keinen Internetzugriff, deshalb verlässt nichts dieses Gerät.\n\nWenn du zustimmst, aktiviere Supernova auf dem nächsten Bildschirm. Dort kannst du es jederzeit wieder deaktivieren.</string>
+    <string name="accessibility_needed_message">Super Launcher nutzt die Bedienungshilfen-API (Accessibility API) von Android nur, um den Bildschirm zu sperren und um „Letzte Apps“ oder die Schnelleinstellungen zu öffnen, wenn du eine entsprechend belegte Geste verwendest.\n\nSuper Launcher liest weder den Bildschirminhalt noch deine Eingaben und erhebt keine Daten. Super Launcher hat keinen Internetzugriff, deshalb verlässt nichts dieses Gerät.\n\nWenn du zustimmst, aktiviere Super Launcher auf dem nächsten Bildschirm. Dort kannst du es jederzeit wieder deaktivieren.</string>
     <string name="accessibility_agree">Zustimmen</string>
     <string name="accessibility_decline">Ablehnen</string>
     <string name="gestures_need_accessibility">Bedienungshilfen-Dienst nötig</string>
@@ -154,7 +154,7 @@
         <item quantity="other">%d Verknüpfungen</item>
     </plurals>
     <string name="gestures">Gesten</string>
-    <string name="accessibility_description">Damit kann Supernova per Geste den Bildschirm sperren sowie „Letzte Apps“ und die Schnelleinstellungen öffnen. Der Bildschirm wird nicht gelesen und es werden keine Daten erhoben. Optional.</string>
+    <string name="accessibility_description">Damit kann Super Launcher per Geste den Bildschirm sperren sowie „Letzte Apps“ und die Schnelleinstellungen öffnen. Der Bildschirm wird nicht gelesen und es werden keine Daten erhoben. Optional.</string>
     <string name="hidden_apps">Ausgeblendete Apps</string>
     <string name="drawer_groups">Drawer-Gruppen</string>
     <string name="drawer_style">Drawer-Stil</string>
@@ -318,8 +318,8 @@
     <string name="badge_test_summary">Sendet eine Benachrichtigung, damit das Icon der Einstellungen ein Badge bekommt</string>
     <string name="badge_test_channel">Testbenachrichtigungen</string>
     <string name="badge_test_title">Testbenachrichtigung</string>
-    <string name="badge_test_text">„Supernova-Einstellungen“ hat jetzt ein Badge. Zum Entfernen tippen.</string>
-    <string name="badge_test_blocked">Supernova darf keine Benachrichtigungen senden</string>
+    <string name="badge_test_text">„Super-Einstellungen“ hat jetzt ein Badge. Zum Entfernen tippen.</string>
+    <string name="badge_test_blocked">Super Launcher darf keine Benachrichtigungen senden</string>
     <string name="shortcut_unusable">Diese Verknüpfung konnte nicht verwendet werden</string>
     <string name="pos_top_right">Oben rechts</string>
     <string name="pos_top_left">Oben links</string>
@@ -378,14 +378,12 @@
     <string name="accent_green">Grün</string>
     <string name="accent_teal">Blaugrün</string>
     <string name="accent_cyan">Cyan</string>
-    <string name="folder_desc">Ordner: %1$s</string>
     <string name="page_desc">Seite %1$d von %2$d</string>
     <string name="auto_backups">Automatische Sicherungen</string>
     <string name="no_auto_backups">Noch keine automatischen Sicherungen</string>
     <string name="auto_backups_latest">Neueste: %1$s</string>
     <string name="restore_backup_q">Diese Sicherung wiederherstellen?</string>
     <string name="import_confirm_own">Dein Startbildschirm und alle Einstellungen werden durch die aus der Sicherung ersetzt. Der aktuelle Stand wird vorher unter „Automatische Sicherungen“ gespeichert.</string>
-    <string name="import_confirm_other">Dein Startbildschirm wird durch das Layout aus der Sicherung eines anderen Launchers ersetzt. Deine übrigen Einstellungen bleiben erhalten. Der aktuelle Stand wird vorher unter „Automatische Sicherungen“ gespeichert.</string>
     <string name="restore">Wiederherstellen</string>
     <string name="settings_section_backup">Sicherung</string>
     <string name="back">Zurück</string>
@@ -554,7 +552,7 @@
     <string name="about_whats_new_none">Dieser Build enthält keine Versionshinweise.</string>
     <string name="about_report_issue">Problem melden</string>
     <string name="about_report_issue_summary">Öffnet ein neues Issue auf GitHub</string>
-    <string name="about_device_details">Supernova %1$s, Android %2$s (API %3$d), %4$s</string>
+    <string name="about_device_details">Super Launcher %1$s, Android %2$s (API %3$d), %4$s</string>
     <string name="about_no_browser">Keine App auf diesem Gerät kann Links öffnen</string>
     <string name="about_source">Quellcode</string>
     <string name="about_privacy">Datenschutzerklärung</string>
@@ -573,9 +571,9 @@
     <string name="crash_log_share">Absturzprotokoll teilen</string>
     <string name="crash_log_share_button">Teilen</string>
     <string name="crash_log_clear">Löschen</string>
-    <string name="crash_log_subject">Supernova-Absturzprotokoll</string>
+    <string name="crash_log_subject">Absturzprotokoll von Super Launcher</string>
     <string name="crash_log_share_failed">Das Absturzprotokoll konnte nicht geteilt werden: %1$s</string>
-    <string name="about_license_text">Supernova ist freie Software und wird unter der GNU Affero General Public License v3.0 veröffentlicht. Du darfst sie unter den Bedingungen dieser Lizenz weitergeben und verändern; es gibt keine Gewährleistung. Der vollständige Text steht in der Datei LICENSE im Quellcode-Repository.</string>
+    <string name="about_license_text">Super Launcher ist freie Software und wird unter der GNU Affero General Public License v3.0 veröffentlicht. Du darfst sie unter den Bedingungen dieser Lizenz weitergeben und verändern; es gibt keine Gewährleistung. Der vollständige Text steht in der Datei LICENSE im Quellcode-Repository.</string>
     <string name="section_home_subtitle">Raster, Icons, Beschriftungen und Seiten</string>
     <string name="section_dock_subtitle">Icons, Hintergrund und Seiten</string>
     <string name="section_drawer_subtitle">Layout, Stil und Gruppen</string>
@@ -748,7 +746,7 @@
     <string name="export_png">PNG exportieren</string>
     <string name="export_png_saved">PNG gespeichert</string>
     <string name="export_png_failed">Das PNG konnte nicht gespeichert werden: %1$s</string>
-    <string name="export_png_lost">Das PNG konnte nicht gespeichert werden: Supernova wurde neu gestartet, während die Dateiauswahl geöffnet war</string>
+    <string name="export_png_lost">Das PNG konnte nicht gespeichert werden: Super Launcher wurde neu gestartet, während die Dateiauswahl geöffnet war</string>
     <string name="labs_export_icons">Icons exportieren</string>
     <string name="labs_export_icons_summary">Speichert alle App-Icons und eine appfilter.xml in einer ZIP-Datei</string>
     <string name="labs_export_icons_failed">Die Icons konnten nicht exportiert werden: %1$s</string>
@@ -872,12 +870,12 @@
     <string name="action_open_feed">Feed-Seite</string>
     <string name="action_voice_search">Sprachsuche</string>
     <string name="action_private_space">Vertrauliches Profil</string>
-    <string name="settings_launcher_label">Supernova-Einstellungen</string>
+    <string name="settings_launcher_label">Super-Einstellungen</string>
     <string name="lock_method">Methode zum Sperren</string>
     <string name="lock_method_accessibility">Bedienungshilfen-Dienst</string>
     <string name="lock_method_device_admin">Geräteadministrator</string>
-    <string name="lock_admin_explanation">Damit kann Supernova den Bildschirm sperren. Es werden niemals Daten gelöscht oder Passwörter verwaltet.</string>
-    <string name="lock_admin_note">Der Geräteadministrator sperrt sofort, aber direkt danach ist Entsperren per Biometrie nicht möglich. Deaktiviere ihn, bevor du Supernova deinstallierst.</string>
+    <string name="lock_admin_explanation">Damit kann Super Launcher den Bildschirm sperren. Es werden niemals Daten gelöscht oder Passwörter verwaltet.</string>
+    <string name="lock_admin_note">Der Geräteadministrator sperrt sofort, aber direkt danach ist Entsperren per Biometrie nicht möglich. Deaktiviere ihn, bevor du Super Launcher deinstallierst.</string>
     <string name="voice_search_unavailable">Keine App für die Sprachsuche gefunden</string>
     <string name="page_number">Seite %1$d</string>
     <string name="launch_animation">App-Animation</string>
@@ -1000,7 +998,7 @@
     <string name="onboarding_design_home">Meinen Startbildschirm gestalten</string>
     <string name="onboarding_import_lead">Kommst du von einem anderen Launcher?</string>
     <string name="onboarding_import_action"><u>Einstellungen importieren</u></string>
-    <string name="onboarding_privacy_line">Supernova erhebt keine Daten. Nichts verlässt dein Gerät.</string>
+    <string name="onboarding_privacy_line">Super Launcher erhebt keine Daten. Nichts verlässt dein Gerät.</string>
     <string name="onboarding_privacy_link"><u>Datenschutzerklärung</u></string>
     <string name="onboarding_previous">Zurück</string>
     <string name="onboarding_skip">Überspringen</string>
@@ -1047,12 +1045,12 @@
     <string name="reset_failed">Zurücksetzen fehlgeschlagen: %1$s</string>
     <string name="quick_start">Schnellstart</string>
     <string name="quick_start_subtitle">Startet die Ersteinrichtung noch einmal</string>
-    <string name="restart_supernova">Supernova neu starten</string>
+    <string name="restart_launcher">Super Launcher neu starten</string>
     <string name="restart_link">Neu starten</string>
-    <string name="restart_supernova_subtitle">Schließt den Launcher und öffnet ihn wieder</string>
+    <string name="restart_launcher_subtitle">Schließt den Launcher und öffnet ihn wieder</string>
     <string name="app_language">Sprache</string>
     <string name="app_language_system">Systemstandard</string>
-    <string name="restart_launcher_q">Supernova neu starten?</string>
+    <string name="restart_launcher_q">Super Launcher neu starten?</string>
     <string name="restart_launcher_message">Die Einstellungen und der Startbildschirm werden geschlossen und wieder geöffnet. Dabei geht nichts verloren.</string>
     <string name="restart">Neu starten</string>
     <string name="widgets_row">Widgets</string>
@@ -1096,15 +1094,6 @@
         <item quantity="other">%d Aktivitäten</item>
     </plurals>
     <string name="launch_failed">Das konnte nicht geöffnet werden</string>
-    <string name="a11y_move_left">Nach links verschieben</string>
-    <string name="a11y_move_right">Nach rechts verschieben</string>
-    <string name="a11y_move_up">Nach oben verschieben</string>
-    <string name="a11y_move_down">Nach unten verschieben</string>
-    <string name="a11y_move_previous_page">Auf die vorherige Seite verschieben</string>
-    <string name="a11y_move_next_page">Auf die nächste Seite verschieben</string>
-    <string name="a11y_move_to_dock">Ins Dock verschieben</string>
-    <string name="a11y_move_to_home">Auf den Startbildschirm verschieben</string>
-    <string name="a11y_moved">Verschoben</string>
     <string name="a11y_swatch_tone">%1$s, Tonwert %2$d</string>
     <string name="a11y_expanded">Ausgeklappt</string>
     <string name="a11y_collapsed">Eingeklappt</string>

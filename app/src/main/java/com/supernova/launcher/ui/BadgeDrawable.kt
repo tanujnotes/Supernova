@@ -197,6 +197,10 @@ class BadgeDrawable(
     }
 
     companion object {
+        // The notification count a shown icon's badge stands for, 0 with
+        // none: what a screen reader says with its name (IconDescriptions).
+        fun countOf(icon: Drawable?): Int = ((icon as? BadgeDrawable)?.count ?: 0).coerceAtLeast(0)
+
         const val DEFAULT_BADGE_COLOR = 0xFFE53935.toInt()
         const val DEFAULT_TEXT_COLOR = 0xFFFFFFFF.toInt()
         private const val OUTLINE_COLOR = 0xFF101418.toInt()

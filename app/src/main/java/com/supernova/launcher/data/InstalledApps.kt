@@ -10,7 +10,7 @@ import android.os.UserManager
 // Whether an app the home screen still holds is surely gone for its user:
 // no longer on the phone, or uninstalled for this user while another user
 // keeps it. An app mid-update, disabled, hidden, archived (Android 15+), or
-// in a profile that is paused, locked or out of reach (Supernova not the
+// in a profile that is paused, locked or out of reach (Super Launcher not the
 // default home) is not: its items stay for when it comes back.
 internal object InstalledApps {
     private const val LOOKUP_FLAGS = PackageManager.MATCH_UNINSTALLED_PACKAGES or

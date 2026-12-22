@@ -1,8 +1,11 @@
 <resources>
-    <string name="app_name" translatable="false">Supernova</string>
+    <string name="app_name" translatable="false">Super Launcher</string>
     <!-- The name the system shows (drawers, the default-home chooser, the
          accessibility and notification-access lists); debug builds rename it. -->
-    <string name="app_label" translatable="false">Supernova</string>
+    <string name="app_label" translatable="false">Super Launcher</string>
+    <!-- The shortcut screen other apps list (KWGT, Tasker, other launchers'
+         shortcut pickers) for placing a launcher action; debug builds rename it. -->
+    <string name="action_shortcut_label">Super Launcher action</string>
     <string name="settings">Settings</string>
     <string name="default_launcher">Default launcher</string>
     <string name="add_page">Add page</string>
@@ -69,7 +72,7 @@
     <string name="widget_finish_setup">%1$s\nTap to finish setup</string>
     <string name="export_backup">Export backup</string>
     <string name="import_backup">Import backup</string>
-    <string name="import_backup_subtitle">A Supernova backup, or a backup file from another launcher</string>
+    <string name="import_backup_subtitle">A Super Launcher backup, or a backup file from another launcher</string>
     <string name="backup_exported">Backup exported</string>
     <!-- These four follow each other in one message, so each is a sentence of its own. -->
     <plurals name="backup_imported_count">
@@ -90,8 +93,8 @@
         <item quantity="other">%1$d widgets may need setting up again.</item>
     </plurals>
     <plurals name="backup_left_out">
-        <item quantity="one">Left out %1$d item Supernova has no place for.</item>
-        <item quantity="other">Left out %1$d items Supernova has no place for.</item>
+        <item quantity="one">Left out %1$d item Super Launcher has no place for.</item>
+        <item quantity="other">Left out %1$d items Super Launcher has no place for.</item>
     </plurals>
     <string name="backup_export_failed">Export failed: %1$s</string>
     <string name="backup_import_failed">Import failed: %1$s</string>
@@ -122,16 +125,16 @@
     <string name="badges_need_access_summary">Tap to grant it, so badges can show</string>
     <string name="popup_needs_access_summary">Tap to grant it, so the menu can list notifications</string>
     <string name="notification_access_title">Allow notification access</string>
-    <string name="notification_access_badges">Badges are counted from your notifications, so Supernova needs notification access. They are read on this phone only.</string>
-    <string name="notification_access_popup">The long-press menu lists an app\'s notifications, so Supernova needs notification access. They are read on this phone only.</string>
-    <string name="notification_access_media">The media card shows what is playing from your notifications, so Supernova needs notification access. They are read on this phone only.</string>
+    <string name="notification_access_badges">Badges are counted from your notifications, so Super Launcher needs notification access. They are read on this phone only.</string>
+    <string name="notification_access_popup">The long-press menu lists an app\'s notifications, so Super Launcher needs notification access. They are read on this phone only.</string>
+    <string name="notification_access_media">The media card shows what is playing from your notifications, so Super Launcher needs notification access. They are read on this phone only.</string>
     <string name="permission_in_app_info">Android won\'t ask again. Allow it here, under Permissions</string>
-    <string name="notification_access_restricted">If the notification access switch is greyed out, Android is blocking it because Supernova was not installed from the Play Store. Open App info, tap the \u22ee menu at the top right, choose Allow restricted settings, then open the notification access screen again.</string>
+    <string name="notification_access_restricted">If the notification access switch is greyed out, Android is blocking it because Super Launcher was not installed from the Play Store. Open App info, tap the \u22ee menu at the top right, choose Allow restricted settings, then open the notification access screen again.</string>
     <string name="open_settings">Open settings</string>
     <string name="not_now">Not now</string>
     <string name="continue_label">Continue</string>
     <string name="accessibility_needed_title">Use the Accessibility API?</string>
-    <string name="accessibility_needed_message">Supernova uses Android\'s Accessibility API only to lock the screen, open Recent apps and open Quick settings when you use a gesture set to one of them.\n\nIt does not read what is on the screen or what you type, and it collects no data. Supernova has no internet access, so nothing leaves this phone.\n\nIf you agree, turn on Supernova on the next screen. You can turn it off there at any time.</string>
+    <string name="accessibility_needed_message">Super Launcher uses Android\'s Accessibility API only to lock the screen, open Recent apps and open Quick settings when you use a gesture set to one of them.\n\nIt does not read what is on the screen or what you type, and it collects no data. Super Launcher has no internet access, so nothing leaves this phone.\n\nIf you agree, turn on Super Launcher on the next screen. You can turn it off there at any time.</string>
     <string name="accessibility_agree">Agree</string>
     <string name="accessibility_decline">Decline</string>
     <string name="gestures_need_accessibility">Needs the accessibility service</string>
@@ -169,7 +172,7 @@
         <item quantity="other">%d shortcuts</item>
     </plurals>
     <string name="gestures">Gestures</string>
-    <string name="accessibility_description">Lets Supernova lock the screen, open Recent apps and open Quick settings from your gestures. It does not read the screen or collect any data. Optional.</string>
+    <string name="accessibility_description">Lets Super Launcher lock the screen, open Recent apps and open Quick settings from your gestures. It does not read the screen or collect any data. Optional.</string>
     <string name="hidden_apps">Hidden apps</string>
     <string name="drawer_groups">Drawer groups</string>
     <string name="drawer_style">Drawer style</string>
@@ -197,7 +200,7 @@
     <string name="drawer_tab_bar_hidden_note">Hidden — the drawer shows all apps</string>
     <string name="drawer_tab_bar_no_tabs">%1$s · add tabs in Drawer groups</string>
     <string name="drawer_frequent_row">Top row</string>
-    <string name="drawer_frequent_row_summary">A row of apps above the app list</string>
+    <string name="drawer_frequent_row_summary">Show recently opened apps above the sorted list</string>
     <string name="drawer_sort_buttons">Sort buttons</string>
     <string name="drawer_sort_buttons_summary">Change the order from the top of the app list</string>
     <string name="drawer_sort_apps_desc">App order: %1$s</string>
@@ -262,6 +265,8 @@
     <string name="reshape">Reshape</string>
     <string name="reshape_summary">Fit the icon to the icon shape</string>
     <string name="folder_menu">Folder options</string>
+    <!-- What a screen reader announces as an item's long-press menu opens: the app's or folder's name, as in "Chrome options". -->
+    <string name="popup_menu_title">%1$s options</string>
     <string name="reset">Reset</string>
     <string name="pick_icon">Choose icon</string>
     <string name="no_icons_in_pack">No icons found in this pack</string>
@@ -356,8 +361,8 @@
     <string name="badge_test_summary">Post a notification to badge the Settings icon</string>
     <string name="badge_test_channel">Test notifications</string>
     <string name="badge_test_title">Test notification</string>
-    <string name="badge_test_text">Supernova Settings has a badge now. Tap to clear it.</string>
-    <string name="badge_test_blocked">Supernova isn\'t allowed to post notifications</string>
+    <string name="badge_test_text">Super Settings has a badge now. Tap to clear it.</string>
+    <string name="badge_test_blocked">Super Launcher isn\'t allowed to post notifications</string>
     <string name="shortcut_unusable">That shortcut couldn\'t be used</string>
     <string name="pos_top_right">Top right</string>
     <string name="pos_top_left">Top left</string>
@@ -418,14 +423,39 @@
     <string name="accent_green">Green</string>
     <string name="accent_teal">Teal</string>
     <string name="accent_cyan">Cyan</string>
-    <string name="folder_desc">Folder: %1$s</string>
+    <!-- What a screen reader says for a folder icon: its name, then the word folder. -->
+    <string name="folder_named_desc">%1$s, folder</string>
+    <!-- What a screen reader says for an app icon showing a notification badge: its name, then how many notifications it has. -->
+    <plurals name="icon_notifications_desc">
+        <item quantity="one">%1$s, %2$d notification</item>
+        <item quantity="other">%1$s, %2$d notifications</item>
+    </plurals>
+    <!-- What a screen reader says for a folder icon showing a notification badge: its name, the word folder, then how many notifications its apps have. -->
+    <plurals name="folder_notifications_desc">
+        <item quantity="one">%1$s, folder, %2$d notification</item>
+        <item quantity="other">%1$s, folder, %2$d notifications</item>
+    </plurals>
     <string name="page_desc">Page %1$d of %2$d</string>
+    <!-- Said by a screen reader as the user comes back to the home screen. -->
+    <string name="home_page_pane_title">Home screen, page %1$d of %2$d</string>
+    <!-- Said by a screen reader as a folder opens; %1$s is the folder's name. -->
+    <string name="folder_opened_pane_title">%1$s folder opened</string>
+    <!-- As folder_opened_pane_title, for a folder of more than one page: the page it opens on and how many. -->
+    <string name="folder_opened_pane_title_page">%1$s folder opened, page %2$d of %3$d</string>
+    <!-- As folder_opened_pane_title, for a folder with no name. -->
+    <string name="folder_opened_pane_title_unnamed">Folder opened</string>
+    <!-- As folder_opened_pane_title_page, for a folder with no name. -->
+    <string name="folder_opened_pane_title_page_unnamed">Folder opened, page %1$d of %2$d</string>
+    <!-- Said when the user closes a folder with Back, Home or a tap outside. -->
+    <string name="folder_closed">Folder closed</string>
+    <!-- Said by a screen reader as the app drawer opens in the Horizontal pages style. -->
+    <string name="drawer_pane_title_page">App drawer, page %1$d of %2$d</string>
     <string name="auto_backups">Automatic backups</string>
     <string name="no_auto_backups">No automatic backups yet</string>
     <string name="auto_backups_latest">Latest %1$s</string>
     <string name="restore_backup_q">Restore this backup?</string>
     <string name="import_confirm_own">This replaces your home screen and all settings with the ones in the backup. Your current setup is saved under Automatic backups first.</string>
-    <string name="import_confirm_other">This replaces your home screen with the layout from another launcher\'s backup. Your other settings stay. Your current setup is saved under Automatic backups first.</string>
+    <string name="import_confirm_other_look">This replaces your home screen with the layout from another launcher\'s backup, with its grids, folder look, icon sizes, labels and icon pack. Your other settings stay. Your current setup is saved under Automatic backups first.</string>
     <string name="restore">Restore</string>
     <string name="settings_section_backup">Backup</string>
     <string name="back">Back</string>
@@ -610,7 +640,7 @@
     <string name="about_whats_new_none">No release notes in this build.</string>
     <string name="about_report_issue">Report an issue</string>
     <string name="about_report_issue_summary">Opens a new issue on GitHub</string>
-    <string name="about_device_details">Supernova %1$s, Android %2$s (API %3$d), %4$s</string>
+    <string name="about_device_details">Super Launcher %1$s, Android %2$s (API %3$d), %4$s</string>
     <string name="about_no_browser">No app here opens links</string>
     <string name="about_source">Source code</string>
     <string name="about_source_url" translatable="false">https://github.com/tanujnotes/Supernova</string>
@@ -633,9 +663,9 @@
     <string name="crash_log_share_button">Share</string>
     <!-- Button: deletes the crash log. Keep it short. -->
     <string name="crash_log_clear">Clear</string>
-    <string name="crash_log_subject">Supernova crash log</string>
+    <string name="crash_log_subject">Super Launcher crash log</string>
     <string name="crash_log_share_failed">Couldn\'t share the crash log: %1$s</string>
-    <string name="about_license_text">Supernova is free software, released under the GNU Affero General Public License v3.0. You may redistribute and modify it under the terms of that license; it comes with no warranty. The full text ships in the LICENSE file of the source repository.</string>
+    <string name="about_license_text">Super Launcher is free software, released under the GNU Affero General Public License v3.0. You may redistribute and modify it under the terms of that license; it comes with no warranty. The full text ships in the LICENSE file of the source repository.</string>
     <string name="section_home_subtitle">Grid, icons, labels and pages</string>
     <string name="section_dock_subtitle">Icons, background and pages</string>
     <string name="section_drawer_subtitle">Layout, style and groups</string>
@@ -741,7 +771,7 @@
     <!-- Dragging on (upwards) past the end of the app list opens search. -->
     <string name="drawer_pull_to_search">Pull to search</string>
     <string name="folder_prioritize_first">Prioritize first icon</string>
-    <string name="folder_prioritize_first_summary">The first app large in the folder icon, the rest small</string>
+    <string name="folder_prioritize_first_summary">Make the first app larger in folder previews. Swipe-to-open folders show only the first app.</string>
     <string name="label_customize">Customize labels</string>
     <string name="folder_icon_scale">Icon size</string>
 
@@ -804,7 +834,7 @@
     <!-- Group labels on the grouped settings pages (the root list and Style). -->
     <string name="settings_group_screens">Screens</string>
     <string name="settings_group_customize">Customize</string>
-    <string name="settings_group_app" translatable="false">Supernova</string>
+    <string name="settings_group_app" translatable="false">Super Launcher</string>
     <string name="style_group_theme">Theme</string>
     <string name="style_group_surfaces">Surfaces</string>
     <string name="style_tab">Style</string>
@@ -842,7 +872,7 @@
     <string name="export_png">Export PNG</string>
     <string name="export_png_saved">PNG saved</string>
     <string name="export_png_failed">Couldn\'t save the PNG: %1$s</string>
-    <string name="export_png_lost">Couldn\'t save the PNG: Supernova restarted while the file picker was open</string>
+    <string name="export_png_lost">Couldn\'t save the PNG: Super Launcher restarted while the file picker was open</string>
     <string name="labs_export_icons">Export icons</string>
     <string name="labs_export_icons_summary">Save all app icons and an appfilter.xml to a zip</string>
     <string name="labs_export_icons_failed">Couldn\'t export icons: %1$s</string>
@@ -919,7 +949,15 @@
     <string name="search_window_hint_text">Show “Search” text</string>
     <string name="search_recent_searches">Recent searches</string>
     <string name="search_recent_searches_summary">Kept only while Private keyboard is off</string>
-    <string name="search_recent_apps">Recent apps</string>
+    <!-- The switch for the apps the empty search window suggests: the recent apps row, or with the Window style the three tabs below. -->
+    <string name="search_suggested_apps">Suggested apps</string>
+    <!-- "Window" is the Search window style option (search_window_window). -->
+    <string name="search_suggested_apps_summary">Recent apps, or the Window style’s Frequent, Recent and New/Updated tabs</string>
+    <!-- The tabs over the apps in the empty search window (Window style); shown in capitals. -->
+    <string name="search_tab_frequent">Frequent</string>
+    <string name="search_tab_recent">Recent</string>
+    <!-- Apps installed or updated lately. -->
+    <string name="search_tab_new_updated">New/Updated</string>
     <string name="search_bar_chips">Buttons</string>
     <string name="search_bar_chip_voice">Voice search</string>
     <string name="search_bar_chip_assistant">Assistant</string>
@@ -991,12 +1029,18 @@
     <string name="action_open_feed">Feed page</string>
     <string name="action_voice_search">Voice search</string>
     <string name="action_private_space">Private space</string>
-    <string name="settings_launcher_label">Supernova Settings</string>
+    <string name="settings_launcher_label">Super Settings</string>
     <string name="lock_method">Screen lock method</string>
     <string name="lock_method_accessibility">Accessibility service</string>
     <string name="lock_method_device_admin">Device admin</string>
-    <string name="lock_admin_explanation">Allows Supernova to lock the screen. It never wipes data or manages passwords.</string>
+    <string name="lock_admin_explanation">Allows Super Launcher to lock the screen. It never wipes data or manages passwords.</string>
     <string name="lock_admin_note">Device admin locks instantly, but biometric unlock is disabled right after; turn admin off before uninstalling.</string>
+    <string name="lock_method_root">Root</string>
+    <string name="root_asking">Asking for root access…</string>
+    <string name="root_granted">Root access granted</string>
+    <string name="root_unavailable">Root isn\'t available on this device</string>
+    <string name="root_denied">Root access was denied</string>
+    <string name="root_timed_out">The root request timed out</string>
     <string name="voice_search_unavailable">No voice search app found</string>
     <string name="page_number">Page %1$d</string>
 
@@ -1140,7 +1184,7 @@
     <string name="onboarding_import_lead">Coming from another launcher?</string>
     <!-- Keep the u tags: they underline it as a link. -->
     <string name="onboarding_import_action"><u>Import your settings</u></string>
-    <string name="onboarding_privacy_line">Supernova collects no data. Nothing leaves your phone.</string>
+    <string name="onboarding_privacy_line">Super Launcher collects no data. Nothing leaves your phone.</string>
     <string name="onboarding_privacy_link"><u>Privacy policy</u></string>
     <string name="onboarding_previous">Previous</string>
     <string name="onboarding_skip">Skip</string>
@@ -1197,20 +1241,20 @@
     <string name="reset_failed">Reset failed: %1$s</string>
     <string name="quick_start">Quick start</string>
     <string name="quick_start_subtitle">Run the first-run setup again</string>
-    <string name="restart_supernova">Restart Supernova</string>
-    <!-- The root list sits under the Supernova header (#360); Backup keeps the long form. -->
+    <string name="restart_launcher">Restart Super Launcher</string>
+    <!-- The root list sits under the Super Launcher header (#360); Backup keeps the long form. -->
     <string name="restart_link">Restart</string>
-    <string name="restart_supernova_subtitle">Close and reopen the launcher</string>
-    <!-- Settings > Language (#462): Supernova's own language, or the phone's. -->
+    <string name="restart_launcher_subtitle">Close and reopen the launcher</string>
+    <!-- Settings > Language (#462): Super Launcher's own language, or the phone's. -->
     <string name="app_language">Language</string>
     <string name="app_language_system">System default</string>
-    <string name="restart_launcher_q">Restart Supernova?</string>
+    <string name="restart_launcher_q">Restart Super Launcher?</string>
     <string name="restart_launcher_message">Settings and the home screen close and open again. Nothing is lost.</string>
     <string name="restart">Restart</string>
     <!-- Popup row jumping straight to one app's widgets. -->
     <string name="widgets_row">Widgets</string>
     <!-- Switch: shows badges on folders too. -->
-    <string name="folder_badges">Badge folders</string>
+    <string name="folder_badges">Folder badges</string>
     <string name="themed_icons">Themed icons</string>
     <string name="icon_variant">Icon style</string>
     <!-- One app's icon style. -->
@@ -1256,16 +1300,24 @@
         <item quantity="other">%d activities</item>
     </plurals>
     <string name="launch_failed">Couldn\'t launch that</string>
-    <!-- Screen reader actions on a home screen icon: moving it without a drag. -->
-    <string name="a11y_move_left">Move left</string>
-    <string name="a11y_move_right">Move right</string>
-    <string name="a11y_move_up">Move up</string>
-    <string name="a11y_move_down">Move down</string>
-    <string name="a11y_move_previous_page">Move to previous page</string>
-    <string name="a11y_move_next_page">Move to next page</string>
-    <string name="a11y_move_to_dock">Move to dock</string>
-    <string name="a11y_move_to_home">Move to home screen</string>
-    <string name="a11y_moved">Moved</string>
+    <!-- Move item (#607): a screen reader's way to pick where a home, dock or
+         folder icon goes. The spots it explores say where they are; a double
+         tap drops the icon and says where it landed. -->
+    <string name="a11y_edit_home">Edit Home</string>
+    <string name="a11y_move_item">Move item</string>
+    <string name="a11y_cancel_move">Cancel move</string>
+    <string name="a11y_move_cancelled">Move cancelled</string>
+    <string name="a11y_moving">Moving %1$s. Pick where it goes, or go back to cancel.</string>
+    <string name="a11y_spot_cell">Row %1$d, Column %2$d</string>
+    <string name="a11y_moved_to_cell">Moved to Row %1$d, Column %2$d</string>
+    <string name="a11y_spot_dock">Dock position %1$d</string>
+    <string name="a11y_moved_to_dock">Moved to dock position %1$d</string>
+    <string name="a11y_spot_new_folder">Create folder with %1$s</string>
+    <string name="a11y_folder_created">Folder created with %1$s</string>
+    <string name="a11y_spot_into_folder">Add to folder %1$s</string>
+    <string name="a11y_added_to_folder">Added to folder %1$s</string>
+    <string name="a11y_spot_position">Position %1$d of %2$d</string>
+    <string name="a11y_moved_to_position">Moved to position %1$d of %2$d</string>
     <string name="a11y_swatch_tone">%1$s, tone %2$d</string>
     <string name="a11y_expanded">Expanded</string>
     <string name="a11y_collapsed">Collapsed</string>
