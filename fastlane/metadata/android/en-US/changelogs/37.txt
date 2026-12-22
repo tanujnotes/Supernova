@@ -1,0 +1,5 @@
+Settings search stays in reach as you scroll.
+
+- The Settings and Styles tabs collapse to give you more room. Long tab labels now fit.
+- Change the home screen label color in the style editor.
+- The keyboard starts sliding in earlier when you open the app drawer.
