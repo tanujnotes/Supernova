@@ -1086,6 +1086,7 @@ class SettingsActivity : AppCompatActivity() {
         val page = currentTab to section?.title
         if (page != shownPage) {
             shownPage = page
+            binding.settingsAppBar.setExpanded(true, false)
             binding.settingsRecycler.scrollToPosition(0)
             showPageWhole()
         }
@@ -1300,6 +1301,7 @@ class SettingsActivity : AppCompatActivity() {
     private fun scrollRootTo(@androidx.annotation.StringRes title: Int) {
         val position = adapter.positionOf(title)
         if (position < ROOT_ROWS_IN_VIEW) return
+        binding.settingsAppBar.setExpanded(false, false)
         (binding.settingsRecycler.layoutManager as? LinearLayoutManager)
             ?.scrollToPositionWithOffset(position, dp(72))
     }

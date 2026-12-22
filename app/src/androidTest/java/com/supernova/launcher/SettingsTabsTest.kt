@@ -1,6 +1,9 @@
 package com.supernova.launcher
 
 import android.graphics.Rect
+import android.view.View
+import android.widget.TextView
+import androidx.core.view.descendants
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -11,12 +14,65 @@ import androidx.test.uiautomator.Until
 import com.google.android.material.tabs.TabLayout
 import com.supernova.launcher.ui.settings.SettingsAdapter
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class SettingsTabsTest {
+    @Test
+    fun tabLabelsFitAboveTheIndicator() {
+        ActivityScenario.launch(SettingsActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val tabs = activity.findViewById<TabLayout>(R.id.settingsTabs)
+                val labels = tabs.descendants.filterIsInstance<TextView>().filter { it.isShown }.toList()
+                assertEquals(2, labels.size)
+                for (label in labels) {
+                    val available = label.height - label.compoundPaddingTop - label.compoundPaddingBottom
+                    assertTrue("Clipped tab: ${label.text}", label.layout.height <= available)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun scrollingHidesOnlyTheTabsAndScrollingBackRevealsThem() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val device = UiDevice.getInstance(instrumentation)
+        val list = By.res(instrumentation.targetContext.packageName, "settingsRecycler")
+        ActivityScenario.launch(SettingsActivity::class.java).use { scenario ->
+            for (tab in 0..1) {
+                scenario.onActivity { activity ->
+                    val tabs = activity.findViewById<TabLayout>(R.id.settingsTabs)
+                    requireNotNull(tabs.getTabAt(tab)).select()
+                }
+                val bounds = requireNotNull(device.wait(Until.findObject(list), 5000L)).visibleBounds
+                val x = bounds.centerX()
+                val top = bounds.top + bounds.height() / 4
+                val bottom = bounds.bottom - bounds.height() / 4
+                assertTrue(device.swipe(x, bottom, x, top, 35))
+                device.waitForIdle()
+                scenario.onActivity { activity ->
+                    val tabs = activity.findViewById<View>(R.id.settingsTabs)
+                    val search = activity.findViewById<View>(R.id.rootSearch)
+                    val viewport = Rect()
+                    assertTrue(activity.findViewById<View>(R.id.settingsCoordinator).getGlobalVisibleRect(viewport))
+                    val visible = Rect()
+                    assertFalse(tabs.getGlobalVisibleRect(visible))
+                    assertTrue(search.getGlobalVisibleRect(visible))
+                    assertEquals(search.height, visible.height())
+                    assertEquals(viewport.top, visible.top)
+                }
+                assertTrue(device.swipe(x, top, x, bottom, 35))
+                device.waitForIdle()
+                scenario.onActivity { activity ->
+                    assertTrue(activity.findViewById<View>(R.id.settingsTabs).getGlobalVisibleRect(Rect()))
+                }
+            }
+        }
+    }
+
     @Test
     fun swipingAcrossRowsSwitchesTabsInBothDirections() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -47,7 +103,7 @@ class SettingsTabsTest {
             scenario.onActivity { activity ->
                 val tabs = activity.findViewById<TabLayout>(R.id.settingsTabs)
                 val rows = activity.findViewById<RecyclerView>(R.id.settingsRecycler).adapter as SettingsAdapter
-                assertTrue(tabs.bottom <= activity.findViewById<android.view.View>(R.id.rootSearch).top)
+                assertTrue(tabs.bottom <= activity.findViewById<View>(R.id.rootSearch).top)
                 assertTrue(rows.positionOf(R.string.settings_section_icons) >= 0)
                 assertEquals(-1, rows.positionOf(R.string.style_tab))
                 requireNotNull(tabs.getTabAt(1)).select()
