@@ -473,7 +473,9 @@ class SettingsPreviewView @JvmOverloads constructor(
                 context.getString(R.string.preview_popup_notification)
             ) {}
         }
-        menu.addShortcut(context.getString(R.string.search_demo_shortcut), apps.lastOrNull()?.second?.copied()) {}
+        if (prefs.popupShortcuts) {
+            menu.addShortcut(context.getString(R.string.search_demo_shortcut), apps.lastOrNull()?.second?.copied()) {}
+        }
         menu.addRow(context.getString(R.string.app_info), R.drawable.ic_menu_info, MenuPlace.APP_INFO) {}
         menu.addRow(context.getString(R.string.uninstall), R.drawable.ic_menu_uninstall, MenuPlace.REMOVE) {}
         menu.addRow(context.getString(R.string.edit), R.drawable.ic_menu_edit) {}

@@ -1859,9 +1859,7 @@ object SettingsCatalogue {
                     subtitle = { context.getString(R.string.badge_test_summary) },
                     onClick = actions.postTestBadge
                 ).describedBy(R.string.badge_test_summary).waitsOn(R.string.badges, badgesOff),
-                // Popup menu (Part A): row configuration dialog + the
-                // notification-lines toggle. Lives here because the popup is
-                // an icon-level surface; its colors live in the Style tab.
+                // Popup menu colors live in the Style tab.
                 SettingItem.Header(R.string.group_popup),
                 SettingItem.Row(
                     R.string.popup_menu_rows,
@@ -1882,13 +1880,18 @@ object SettingsCatalogue {
                     subtitle = R.string.popup_action_icons_summary
                 ),
                 SettingItem.Toggle(
+                    R.string.popup_shortcuts,
+                    get = { it.popupShortcuts },
+                    set = { viewModel.set(Pref.popupShortcuts, it) }
+                ).searchableBy(R.string.group_popup),
+                SettingItem.Toggle(
                     R.string.popup_notifications,
                     get = { it.popupNotifications },
                     set = { enabled ->
                         viewModel.set(Pref.popupNotifications, enabled)
                         if (enabled) actions.onPopupNotificationsEnabled()
                     }
-                ),
+                ).searchableBy(R.string.group_popup),
                 rows.needsNotificationAccess(R.string.popup_needs_access_summary) { it.popupNotifications },
                 rows.choice(
                     R.string.popup_style, com.supernova.launcher.ui.PopupMenuStyle.entries,
@@ -1900,14 +1903,18 @@ object SettingsCatalogue {
                     get = { it.popupGroupShortcuts },
                     set = { viewModel.set(Pref.popupGroupShortcuts, it) },
                     subtitle = R.string.popup_group_shortcuts_summary
-                ).hiddenWhen { dependsOn(R.string.popup_style, !it.popupStyle.canGroup) },
+                ).hiddenWhen {
+                    dependsOn(R.string.popup_style, !it.popupStyle.canGroup)
+                        ?: needsOn(R.string.popup_shortcuts, !it.popupShortcuts && !it.popupNotifications)
+                },
                 SettingItem.Toggle(
                     R.string.popup_card_bg,
                     get = { it.popupCardBg },
                     set = { viewModel.set(Pref.popupCardBg, it) },
                     // Grouping draws the shortcuts on tiles of their own.
                 ).hiddenWhen {
-                    needsOff(R.string.popup_group_shortcuts, it.popupGroupShortcuts && it.popupStyle.canGroup)
+                    needsOn(R.string.popup_shortcuts, !it.popupShortcuts)
+                        ?: needsOff(R.string.popup_group_shortcuts, it.popupGroupShortcuts && it.popupStyle.canGroup)
                 }
             )
         ),

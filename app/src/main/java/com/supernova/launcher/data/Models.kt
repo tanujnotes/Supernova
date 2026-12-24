@@ -539,6 +539,8 @@ data class LauncherPrefs(
     // Desktop/drawer search bar configuration as one JSON document (see
     // ui/SearchBarConfig); "" = defaults (no desktop bar, local drawer filter).
     val searchBarConfig: String = "",
+    // App shortcuts in the long-press menu, independent of search and pinned shortcuts.
+    val popupShortcuts: Boolean = true,
     // Notification title/text lines at the top of the item popup menu.
     val popupNotifications: Boolean = true,
     // App-shortcut rows render inside a rounded inner card (C3). On by

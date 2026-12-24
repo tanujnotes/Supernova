@@ -112,6 +112,7 @@ class BackupRoundTripTest {
         homeSearch = true,
         homeButtonAction = "EXPAND_NOTIFICATIONS",
         searchBarConfig = """{"desktop":{"placement":"DOCK_ABOVE","chips":["VOICE","DATE"]}}""",
+        popupShortcuts = false,
         popupNotifications = false,
         popupCardBg = true,
         popupGroupShortcuts = true,
@@ -262,16 +263,18 @@ class BackupRoundTripTest {
              "model":{"version":5,"items":[
                {"id":"a","itemType":"APP","label":"A","packageName":"p","className":"c"}
              ],"pageCount":1,"defaultPage":0},
-             "prefs":{"gridRows":5,"gridCols":4}}
+             "prefs":{"gridRows":5,"gridCols":4,"popupNotifications":false}}
         """.trimIndent()
         val decoded = json.decodeFromString<BackupPayload>(raw)
         // New item fields default to null.
         val item = decoded.model.items.single()
         assertEquals(null, item.intentUri)
         assertEquals(null, item.iconBase64)
+        assertEquals(false, decoded.prefs.popupNotifications)
         // New prefs fall back to their declared defaults.
         assertEquals(false, decoded.prefs.themedIcons)
         assertEquals(false, decoded.prefs.folderBadges)
+        assertEquals(true, decoded.prefs.popupShortcuts)
         assertEquals(LockMethod.ACCESSIBILITY, decoded.prefs.lockMethod)
         assertEquals(com.supernova.launcher.ui.AnimationSpeed.RELAXED, decoded.prefs.animationSpeed)
         assertEquals(0, decoded.prefs.dockPaddingH)

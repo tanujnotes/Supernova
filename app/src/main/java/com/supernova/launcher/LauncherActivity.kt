@@ -3816,13 +3816,15 @@ class LauncherActivity :
         }
     }
 
-    private fun menuShortcuts(packageName: String, userSerial: Long): List<ShortcutInfo> =
-        PopupShortcuts.select(
+    private fun menuShortcuts(packageName: String, userSerial: Long): List<ShortcutInfo> {
+        if (!viewModel.state.value.prefs.popupShortcuts) return emptyList()
+        return PopupShortcuts.select(
             viewModel.appCatalog().appShortcuts(packageName, userSerial),
             manifest = { it.isDeclaredInManifest },
             rank = { it.rank },
             id = { it.id }
         )
+    }
 
     // A shortcut's icon in a menu: one published without any shows its
     // app's, the picture a drag of it lifts. `appEdit`: a placed icon's own.
