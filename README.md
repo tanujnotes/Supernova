@@ -1,5 +1,7 @@
+<img src="fastlane/metadata/android/en-US/images/icon.png" alt="Supernova logo" width="96" height="96" align="right">
+
 Supernova is now
-# Super Launcher 📱
+# Super Launcher
 
 #### Infinitely Customizable Android Homescreen.
 
