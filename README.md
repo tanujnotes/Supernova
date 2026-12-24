@@ -10,11 +10,14 @@ You can import your settings from Lawnchair, Nova or Smart Launcher to get start
 [<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png"
     alt="Get it on F-Droid"
     height="80" align="middle">](https://f-droid.org/packages/com.supernova.launcher)
+[<img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png"
+    alt="Get it on Google Play"
+    height="80" align="middle">](https://play.google.com/store/apps/details?id=com.supernova.launcher)
 
 ### Install
 * [F-Droid](https://f-droid.org/packages/com.supernova.launcher)
+* [Play Store](https://play.google.com/store/apps/details?id=com.supernova.launcher)
 * [Download APK](https://github.com/tanujnotes/Supernova/releases)
-* Play Store: Coming soon!
 
 ### Translate
 * Help translate Super Launcher: see [TRANSLATING.md](TRANSLATING.md).
