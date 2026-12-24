@@ -2,6 +2,7 @@ package com.supernova.launcher
 
 import android.graphics.Rect
 import android.view.View
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.TextView
 import androidx.core.view.descendants
 import androidx.lifecycle.ViewModelProvider
@@ -43,15 +44,23 @@ class SettingsTabsTest {
         try {
             store.set(Pref.labelColor, "#FF123456")
             ActivityScenario.launch(SettingsActivity::class.java).use { scenario ->
+                lateinit var model: LauncherViewModel
                 scenario.onActivity { activity ->
-                    val model = ViewModelProvider(activity, LauncherViewModel.Factory(activity.appGraph))[
+                    model = ViewModelProvider(activity, LauncherViewModel.Factory(activity.appGraph))[
                         LauncherViewModel::class.java
                     ]
-                    StylePickerSheet.show(activity, model, SurfaceId.HOME)
                 }
+                // The sheet reads the color once, when it opens.
+                withTimeout(5000L) { model.state.first { it.loaded && it.prefs.labelColor == "#FF123456" } }
+                scenario.onActivity { StylePickerSheet.show(it, model, SurfaceId.HOME) }
                 tap("slotText")
-                tap("opacityDown")
-                withTimeout(5000L) { store.flow.first { it.labelColor == "#FC123456" } }
+                assertTrue(device.wait(Until.hasObject(By.res(context.packageName, "slotText").checked(true)), 5000L))
+                // One click, independent of touch timing on the press-and-hold stepper.
+                val down = instrumentation.uiAutomation.rootInActiveWindow
+                    .findAccessibilityNodeInfosByViewId("${context.packageName}:id/opacityDown").single()
+                assertTrue(down.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+                val changed = withTimeout(5000L) { store.flow.first { it.labelColor != "#FF123456" } }
+                assertEquals("#FC123456", changed.labelColor)
                 tap("slotSurface")
                 tap("slotText")
                 val percent = context.getString(R.string.opacity_percent, 99)

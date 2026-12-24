@@ -16,7 +16,6 @@ import com.supernova.launcher.data.BackupPayload
 import com.supernova.launcher.data.ContainerType
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.FolderCopy
-import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.gesture.GestureAction
 import com.supernova.launcher.gesture.GestureBinding
 import com.supernova.launcher.ui.DrawerStyle
@@ -168,19 +167,24 @@ class LayoutEditTest {
         val rows = prefsBefore.gridRows
         val page = modelBefore.defaultPage
         val free = WorkspaceGeometry.findFreeCell(modelBefore, page, 1, 1, cols, rows)
-        val apps = iconsOnPage(page).filter { it.itemType == ItemType.APP }.take(2)
-        assumeTrue(free != null && apps.size == 2)
+        assumeNotNull("no free cell for the folder", free)
+        // The disposable home has one icon. Use the apps available to the checklist.
+        val apps = graph.catalog.listLaunchableApps()
+        assertTrue("need two folder members and a third app to select", apps.size >= 3)
         val name = "Test checklist"
         runBlocking {
             graph.preferences.set(Pref.folderShowName, true)
             graph.repository.addFolderToWorkspace(
-                DrawerGroup(name, emptySet()), apps.map {
-                    FolderCopy.App(LaunchableApp(it.packageName!!, it.className!!, it.label, it.userSerial))
-                }, page, free!!.first, free.second, cols, rows
+                DrawerGroup(name, emptySet()), apps.take(2).map { FolderCopy.App(it) },
+                page, free!!.first, free.second, cols, rows
             )
         }
         val folder = runBlocking { graph.repository.modelFlow.first() }.items.single { it.label == name }
-        device.wait(Until.findObject(By.descContains(name)), WAIT_MS).click()
+        // Rendering the member icons can replace the first folder view.
+        val folderIcon = By.descContains(name)
+        assertTrue("the folder didn't appear", device.wait(Until.hasObject(folderIcon), WAIT_MS))
+        device.waitForIdle()
+        device.findObject(folderIcon).click()
         device.wait(Until.findObject(By.res(appId, "folderEditButton")), WAIT_MS).click()
         device.wait(Until.findObject(By.text(context.getString(R.string.select_apps))), WAIT_MS).click()
         device.wait(Until.findObject(By.clazz(android.widget.CheckedTextView::class.java).checked(false)), WAIT_MS)
@@ -235,6 +239,9 @@ class LayoutEditTest {
             graph.preferences.set(Pref.removeEmptyPages, false)
             graph.preferences.set(Pref.infiniteScroll, false)
             graph.preferences.set(Pref.drawerStyle, DrawerStyle.PAGED_GRID)
+            // The automatic grid can fit every app on a fresh emulator on one page.
+            graph.preferences.set(Pref.drawerColumns, 2)
+            graph.preferences.set(Pref.drawerRows, 2)
             graph.preferences.set(Pref.drawerInfiniteScroll, false)
             graph.preferences.set(Pref.drawerAutoKeyboard, false)
             if (modelBefore.pageCount == 1) graph.repository.addPage()
@@ -246,7 +253,7 @@ class LayoutEditTest {
                     .filterIsInstance<LauncherActivity>().single()
                 val pager = activity.findViewById<ViewPager2>(pagerId)
                 val count = checkNotNull(pager.adapter).itemCount
-                assertTrue("need two pages", count > 1)
+                assertTrue("${context.resources.getResourceEntryName(pagerId)} needs two pages, got $count", count > 1)
                 val title = activity.title
                 val target = if (pager.currentItem == 0) 1 else 0
                 pager.setCurrentItem(target, false)
