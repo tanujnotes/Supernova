@@ -15,6 +15,7 @@ import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.isLargeIcon
 import com.supernova.launcher.gesture.ActionShortcut
 import com.supernova.launcher.notification.BadgeTarget
 import com.supernova.launcher.notification.SupernovaNotificationListener
@@ -172,7 +173,8 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
                     } else {
                         pausedMember(member, previewMemberIcon(member, onLate, late))
                     }
-                }
+                },
+                large = folder.isLargeIcon
             )
         }
         val pending = onLate != null && late?.start(viewModel.appCatalog(), onLate) == true
@@ -340,7 +342,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
     // The one FolderIconDrawable factory: workspace/dock previews and drawer
     // folder entries all run through it so the folder-icon appearance prefs
     // (shape, outline, clip, window color) apply everywhere.
-    fun composedFolderIcon(icons: List<Drawable>): Drawable {
+    fun composedFolderIcon(icons: List<Drawable>, large: Boolean = false): Drawable {
         val prefs = viewModel.state.value.prefs
         val resolvedFolder = Styles.resolve(context, prefs)
             .of(SurfaceId.FOLDER)
@@ -351,7 +353,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
             icons.take(PREVIEW_MEMBERS).map { icon ->
                 icon.constantState?.newDrawable(context.resources)?.mutate() ?: icon
             },
-            context.dp(ICON_DP),
+            viewModel.appCatalog().folderIconSize(large),
             style = prefs.folderPreviewStyle,
             plateColor = FolderIconDrawable.plateColor(
                 prefs.folderMatchWindowColor, prefs.folderPlateColor, resolvedFolder.surface
@@ -423,9 +425,6 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
     }
 
     private companion object {
-        // A folder preview's box, the base icon size.
-        const val ICON_DP = 48
-
         // The dense preview styles (3x3, dense ring) show up to nine members.
         const val PREVIEW_MEMBERS = 9
 

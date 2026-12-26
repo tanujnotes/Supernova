@@ -223,28 +223,12 @@ class AppCatalog(
             // A pre-warm may have rendered it while we waited for the lock.
             iconCache.get(cacheKey)?.let { return it }
             val job = RenderJob(app, own, user, cacheKey, dated, info)
-            if (!large) return renderLocked(job)
-            val normal = iconRenderer.resolutionScale
-            iconRenderer.resolutionScale = largeResolution
-            try {
-                return renderLocked(job)
-            } finally {
-                iconRenderer.resolutionScale = normal
-            }
+            return iconRenderer.atIconResolution(large, largeResolution) { renderLocked(job) }
         }
     }
 
-    // One icon to render: the app, a placed copy's own edit, its profile,
-    // and the cache entry it goes into.
-    private class RenderJob(
-        val app: LaunchableApp,
-        val own: AppOverride?,
-        val user: UserHandle,
-        val cacheKey: String,
-        val dated: Boolean,
-        val info: LauncherActivityInfo?
-    ) {
-        val appKey = "${app.userSerial}/${app.packageName}/${app.className}"
+    fun folderIconSize(large: Boolean): Int = synchronized(renderLock) {
+        iconRenderer.atIconResolution(large, largeResolution) { iconRenderer.iconSizePx }
     }
 
     // renderIcon's render, under renderLock, into the job's cache entry.
@@ -967,4 +951,29 @@ private fun android.content.pm.PackageManager.withUpdateTimes(apps: List<Launcha
     val updated = runCatching { getInstalledPackages(0).associate { it.packageName to it.lastUpdateTime } }
         .getOrDefault(emptyMap())
     return apps.map { it.copy(updateTime = maxOf(it.installTime, updated[it.packageName] ?: 0L)) }
+}
+
+// One icon to render: the app, a placed copy's own edit, its profile,
+// and the cache entry it goes into.
+private class RenderJob(
+    val app: LaunchableApp,
+    val own: AppOverride?,
+    val user: UserHandle,
+    val cacheKey: String,
+    val dated: Boolean,
+    val info: LauncherActivityInfo?
+) {
+    val appKey = "${app.userSerial}/${app.packageName}/${app.className}"
+}
+
+// Called under renderLock, also for custom folder artwork.
+private inline fun <T> IconRenderer.atIconResolution(large: Boolean, largeResolution: Float, render: () -> T): T {
+    if (!large) return render()
+    val normal = resolutionScale
+    resolutionScale = largeResolution
+    return try {
+        render()
+    } finally {
+        resolutionScale = normal
+    }
 }
