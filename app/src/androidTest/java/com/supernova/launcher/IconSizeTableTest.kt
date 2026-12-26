@@ -10,6 +10,7 @@ import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.toDrawable
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.supernova.launcher.data.ArtUse
 import com.supernova.launcher.data.IconPackDecoration
 import com.supernova.launcher.data.IconRenderer
 import com.supernova.launcher.data.IconShape
@@ -41,6 +42,18 @@ class IconSizeTableTest {
             // Twice the base size, so a pixel is half a percent.
             resolutionScale = 2f
         }
+
+    @Test
+    fun largeFolderArtUsesItsOwnResolutionAndLeavesNormalIconsAlone() {
+        val catalog = com.supernova.launcher.data.AppCatalog(context)
+        catalog.applyLargeIconResolution(2f)
+        val normal = catalog.folderIconSize(false)
+        val picture = createBitmap(512, 512).apply { eraseColor(Color.RED) }
+        val large = checkNotNull(catalog.renderPickedPicture(picture, ArtUse.LARGE_FOLDER))
+        assertEquals(normal * 2, catalog.folderIconSize(true))
+        assertEquals(normal * 2, large.intrinsicWidth)
+        assertEquals(normal, checkNotNull(catalog.renderPickedPicture(picture, ArtUse.FOLDER)).intrinsicWidth)
+    }
 
     @Test
     fun fullyTransparentPictureStaysClearEvenWithLegacyPlates() {

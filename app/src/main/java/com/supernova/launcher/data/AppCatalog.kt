@@ -27,6 +27,8 @@ sealed interface AppChange {
     data object Suspension : AppChange
 }
 
+enum class ArtUse { SHORTCUT, FOLDER, LARGE_FOLDER }
+
 class AppCatalog(
     private val context: Context,
     private val iconPacks: IconPackRepository = IconPackRepository(context)
@@ -675,19 +677,6 @@ class AppCatalog(
     fun packMatches(packPackage: String, packageName: String, className: String): List<String> =
         iconPacks.matchesFor(packPackage, packageName, className)
 
-    // A pack drawable pushed through the normal pipeline so it matches the
-    // global shape; used for custom folder icons.
-    fun renderPackDrawable(packPackage: String, drawableName: String): Drawable? {
-        val source = packDrawable(packPackage, drawableName) ?: return null
-        return if (AppIconSource.isAppIcon(packPackage)) {
-            renderPickedAppIcon(source)
-        } else {
-            runLogged("render pack drawable") {
-                iconRenderer.renderPackArt(source, iconShape, customShapeSpec, packPackage)
-            }.getOrNull()
-        }
-    }
-
     // Any drawable pushed through the shape pipeline so launcher-action tiles
     // and snapshotted activity/shortcut icons match every other icon's shape.
     fun renderThemedDrawable(source: Drawable): Drawable? = synchronized(renderLock) {
@@ -715,36 +704,29 @@ class AppCatalog(
             }
     }
 
-    // Art picked for a folder, under the icons' glass when that is on.
-    fun renderFolderPicture(picture: android.graphics.Bitmap): Drawable? = synchronized(renderLock) {
-        runLogged("render shortcut picture") {
-            if (iconRenderer.glass == null) {
-                pickedPicture(picture, iconShape)
-            } else {
-                iconRenderer.renderFolderArt(picture.toDrawable(context.resources), iconShape, customShapeSpec)
-            }
-        }.getOrNull()
-    }
-
-    fun renderFolderPack(packPackage: String, drawableName: String): Drawable? = synchronized(renderLock) {
-        if (iconRenderer.glass == null || AppIconSource.isAppIcon(packPackage)) {
-            return renderPackDrawable(packPackage, drawableName)
+    // Folder art takes the icons' glass and, on a 2x2 tile, the same
+    // resolution as a large app. A shortcut keeps its own picture.
+    private inline fun renderArt(use: ArtUse, draw: (Boolean) -> Drawable): Drawable? = synchronized(renderLock) {
+        iconRenderer.atIconResolution(use == ArtUse.LARGE_FOLDER, largeResolution) {
+            runLogged("render picked art") { draw(use != ArtUse.SHORTCUT && iconRenderer.glass != null) }.getOrNull()
         }
-        val source = packDrawable(packPackage, drawableName) ?: return null
-        runLogged("render folder art") { iconRenderer.renderFolderArt(source, iconShape, customShapeSpec) }.getOrNull()
     }
 
-    // An app's icon picked for a folder or a launcher action, drawn as the
-    // app's own icon is on the home screen.
-    private fun renderPickedAppIcon(source: Drawable): Drawable? = synchronized(renderLock) {
-        runLogged("render picked app icon") {
-            iconRenderer.renderOwnIcon(source, iconShape, customShapeSpec, iconRenderer.glass)
-        }.getOrNull()
+    fun renderPickedPicture(picture: android.graphics.Bitmap, use: ArtUse): Drawable? = renderArt(use) { glass ->
+        if (glass) iconRenderer.renderFolderArt(picture.toDrawable(context.resources), iconShape, customShapeSpec)
+        else pickedPicture(picture, iconShape)
     }
 
-    // A picture picked for a launcher action, as one picked for an app is drawn.
-    fun renderPickedPicture(picture: android.graphics.Bitmap): Drawable? = synchronized(renderLock) {
-        runLogged("render picked picture") { pickedPicture(picture, iconShape) }.getOrNull()
+    fun renderPackDrawable(pack: String, name: String, use: ArtUse): Drawable? {
+        val source = packDrawable(pack, name) ?: return null
+        return renderArt(use) { glass ->
+            when {
+                AppIconSource.isAppIcon(pack) ->
+                    iconRenderer.renderOwnIcon(source, iconShape, customShapeSpec, iconRenderer.glass)
+                glass -> iconRenderer.renderFolderArt(source, iconShape, customShapeSpec)
+                else -> iconRenderer.renderPackArt(source, iconShape, customShapeSpec, pack)
+            }
+        }
     }
 
     // A picked picture is finished as it is: drawn across the icon shape when

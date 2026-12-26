@@ -6,6 +6,7 @@ import android.os.Process
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.graphics.drawable.toDrawable
 import com.supernova.launcher.data.AppOverride
+import com.supernova.launcher.data.ArtUse
 import com.supernova.launcher.data.CustomShapeSpec
 import com.supernova.launcher.data.IconThread
 import com.supernova.launcher.data.DrawerGroup
@@ -158,7 +159,8 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         pendingAsNull: Boolean = false
     ): Drawable? {
         customFolderIcon(
-            folder.iconBase64, folder.customIconPack, folder.customIconName, folder.iconRaw, isFolder = true
+            folder.iconBase64, folder.customIconPack, folder.customIconName, folder.iconRaw,
+            use = if (folder.isLargeIcon) ArtUse.LARGE_FOLDER else ArtUse.FOLDER
         )
             ?.let { return it }
         val late = onLate?.let { LateIcons() }
@@ -186,7 +188,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
     // so a preview never goes more than a level deeper.
     private fun innerFolderIcon(folder: LauncherItem, onLate: (() -> Unit)?, late: LateIcons?): Drawable =
         customFolderIcon(
-            folder.iconBase64, folder.customIconPack, folder.customIconName, folder.iconRaw, isFolder = true
+            folder.iconBase64, folder.customIconPack, folder.customIconName, folder.iconRaw, use = ArtUse.FOLDER
         ) ?: composedFolderIcon(
             previewMembers(viewModel.folderMembers(folder.id)).mapNotNull { member ->
                 if (member.itemType == ItemType.FOLDER) {
@@ -276,7 +278,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         nested: Boolean,
         late: LateIcons?
     ): Drawable =
-        customFolderIcon(group.iconBase64, group.iconPack, group.iconName, group.iconRaw, isFolder = true)
+        customFolderIcon(group.iconBase64, group.iconPack, group.iconName, group.iconRaw, use = ArtUse.FOLDER)
             ?: composedFolderIcon(
                 previewMembers(
                     viewModel.drawerFolderContents(group, members, nested)
@@ -318,24 +320,17 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         pack: String?,
         name: String?,
         raw: Boolean,
-        isFolder: Boolean = false
+        use: ArtUse = ArtUse.SHORTCUT
     ): Drawable? {
         val catalog = viewModel.appCatalog()
         val picture = photo?.takeIf { it.isNotEmpty() }
             ?.let { GalleryIconCodec.decode(it) }
         return when {
-            picture != null -> (
-                when {
-                    raw -> null
-                    isFolder -> catalog.renderFolderPicture(picture)
-                    else -> catalog.renderPickedPicture(picture)
-                }
-                )
+            picture != null -> (if (raw) null else catalog.renderPickedPicture(picture, use))
                 ?: picture.toDrawable(context.resources)
             pack == null || name == null -> null
             raw -> catalog.packDrawable(pack, name)
-            isFolder -> catalog.renderFolderPack(pack, name)
-            else -> catalog.renderPackDrawable(pack, name)
+            else -> catalog.renderPackDrawable(pack, name, use)
         }
     }
 

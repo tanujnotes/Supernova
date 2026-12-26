@@ -212,7 +212,7 @@ object FolderEditSheet {
                 if (uri == null) return@pickPhoto
                 scope.launch {
                     val encoded = withContext(Dispatchers.IO) {
-                        GalleryIconCodec.encode(context.applicationContext, uri)
+                        GalleryIconCodec.encode(context.applicationContext, uri, folder = true)
                     }
                     if (encoded == null) {
                         Toast.makeText(context, R.string.photo_load_failed, Toast.LENGTH_SHORT).show()
