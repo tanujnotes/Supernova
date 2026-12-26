@@ -2553,6 +2553,7 @@ class LauncherActivity :
         // Pages added or removed away from home, or a single page, which no
         // page change has titled.
         if (hasFocus) {
+            if (::search.isInitialized) search.onWindowFocused()
             refreshHomePaneTitle()
             syncWallpaperToPage()
         }

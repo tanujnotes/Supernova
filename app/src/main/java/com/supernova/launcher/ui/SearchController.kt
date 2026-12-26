@@ -320,14 +320,29 @@ class SearchController(
             backdrop.alpha = 1f
         }
         ui.searchInput.requestFocus()
-        ui.searchInput.post {
-            imm()?.showSoftInput(ui.searchInput, 0)
+        keyboardPending = true
+        if (ui.searchInput.hasWindowFocus()) onWindowFocused()
+    }
+
+    private var keyboardPending = false
+
+    // Search can open from a Home action before the launcher has window
+    // focus. Only replay that opening request, never a dismissed keyboard.
+    fun onWindowFocused() {
+        if (!keyboardPending) return
+        val field = overlay?.searchInput ?: return
+        field.post {
+            if (keyboardPending && field.hasWindowFocus()) {
+                keyboardPending = false
+                if (field.hasFocus() && isOpen) imm()?.showSoftInput(field, 0)
+            }
         }
     }
 
     fun hide() {
         if (!isOpen) return
         isOpen = false
+        keyboardPending = false
         overlaySurface?.topHitShortcuts?.clear()
         onHidden()
         val ui = overlay ?: return
