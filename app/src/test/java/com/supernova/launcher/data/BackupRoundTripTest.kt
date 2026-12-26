@@ -23,6 +23,14 @@ import kotlin.reflect.full.primaryConstructor
 // backup/restore: the payload must round-trip every field, and writeAll must
 // persist one key per LauncherPrefs property.
 class BackupRoundTripTest {
+    @Test
+    fun automaticBackupDatesReadBothFileNames() {
+        val time = 1700000000000L
+        for (name in listOf("layout-$time.json", "layout-$time-abc-123.json")) {
+            assertEquals(time, autoBackupTime(name))
+        }
+        org.junit.Assert.assertNull(autoBackupTime("layout-invalid.json"))
+    }
 
     private val json = Json {
         ignoreUnknownKeys = true

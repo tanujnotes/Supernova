@@ -1713,3 +1713,7 @@ class LauncherRepository(private val context: Context) {
         const val MAX_WIDGET_PADDING_DP = 24
     }
 }
+
+// Older automatic backups have no unique suffix after the timestamp.
+internal fun autoBackupTime(name: String): Long? =
+    name.removePrefix("layout-").removeSuffix(".json").substringBefore('-').toLongOrNull()
