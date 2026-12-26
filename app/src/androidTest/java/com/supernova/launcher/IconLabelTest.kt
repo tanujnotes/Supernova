@@ -28,6 +28,27 @@ class IconLabelTest {
         }
     }
 
+    @Test
+    fun fixedDrawerRowsKeepShortAndWrappedIconsLevel() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        instrumentation.runOnMainSync {
+            val context = instrumentation.targetContext
+            val parent = android.widget.FrameLayout(context)
+            fun iconTop(name: String): Int {
+                val tile = ItemDrawerAppBinding.inflate(LayoutInflater.from(context), parent, false)
+                tile.appLabel.text = name
+                LabelStyler.apply(tile.appLabel, LauncherPrefs(labelSingleLine = false), false, LabelContext.DRAWER)
+                val fit = com.supernova.launcher.ui.DrawerTileFit(0, false, 1f)
+                com.supernova.launcher.ui.DrawerTileFit.apply(tile, 500, 120, fit)
+                tile.root.measure(MeasureSpec.makeMeasureSpec(220, MeasureSpec.EXACTLY),
+                    MeasureSpec.makeMeasureSpec(500, MeasureSpec.EXACTLY))
+                tile.root.layout(0, 0, 220, 500)
+                return tile.appIcon.top
+            }
+            assertEquals(iconTop("A"), iconTop("A\nB"))
+        }
+    }
+
     private fun checkLabel(label: FadingTextView, surface: LabelContext) {
         label.text = "Proton VPN"
         fun measure(single: Boolean, height: Int = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)) {

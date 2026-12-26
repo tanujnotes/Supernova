@@ -147,6 +147,10 @@ object LabelStyler {
         view.gravity = horizontal or if (lines > 1) Gravity.TOP else Gravity.CENTER_VERTICAL
     }
 
+    fun reserveGridLabel(view: TextView) {
+        if (view.maxLines > 1) reserveLines(view, view.maxLines)
+    }
+
     // Caps a label at `lines` lines, dropping any reserve above that: a
     // tight tile's single line must not keep a second line's room.
     fun capLines(view: TextView, lines: Int) {

@@ -105,6 +105,9 @@ data class DrawerTileFit(
                 tile.appIcon.layoutParams = icon
             }
             fitLabel(tile.appLabel, fit)
+            // A fixed row centers its contents. Reserve the same label
+            // height under every icon, including short names.
+            if (rowPx > 0 && !fit.singleLine) LabelStyler.reserveGridLabel(tile.appLabel)
         }
 
         private fun fitLabel(label: TextView, fit: DrawerTileFit) {
