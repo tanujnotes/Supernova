@@ -495,8 +495,7 @@ class DrawerController(
         return if (roomForTopRow) allHeaderPx else 0
     }
 
-    // The tab's apps, laid out as the drawer's list lays them out, from the
-    // top, as a tab picked shows them.
+    // The swipe preview and the selected tab must start at the same row.
     private fun bindTabPeek(peek: EdgeFadeRecyclerView, tab: Any?) {
         val prefs = viewModel.state.value.prefs
         val list = binding.drawerRecycler
@@ -523,7 +522,7 @@ class DrawerController(
         val content = tabContent(tab, prefs)
         adapter.emptyState = content.emptyState
         adapter.submit(content.apps, content.folders, prefs.drawerFoldersFirst, listOrder(prefs), replace = true)
-        peek.scrollToPosition(0)
+        restoreTabList(peek, tab)
     }
 
     // The bar's indicator slides with the swipe, as a pager's tabs do, and
@@ -1340,10 +1339,10 @@ class DrawerController(
                 // tab's icon) selects the tab already showing again: its
                 // list stays where it was (#432).
                 val sameTab = rebuildingTabs && sameTab(tab.tag, selectedTab)
+                if (!sameTab) rememberTabPosition()
                 selectedTab = tab.tag
-                // Another tab's list replaces this one outright, from its top.
                 submit(replace = !sameTab)
-                if (!sameTab) binding.drawerRecycler.scrollToPosition(0)
+                if (!sameTab) restoreTabPosition()
                 // submit() has cut the pages; only a query filters again.
                 val query = binding.drawerSearch.text?.toString().orEmpty()
                 if (query.isNotEmpty()) {
@@ -2188,6 +2187,10 @@ class DrawerController(
 
     // Called on every state emission from the activity's collector.
     fun onState(state: LauncherUiState) {
+        if (!state.prefs.drawerRememberPosition || currentStyle != state.prefs.drawerStyle) {
+            tabLists.clear()
+            tabPages.clear()
+        }
         applyStyle(state.prefs)
         applyImeOptions(state.prefs)
         pullToSearch = state.prefs.drawerPullToSearch
@@ -2422,6 +2425,39 @@ class DrawerController(
         PrivateTab -> viewModel.privateApps()
         is DrawerGroup -> viewModel.appsInGroup(storedTab(tab))
         else -> viewModel.visibleApps()
+    }
+
+    // Tab groups are rebuilt when their membership changes. Keep just
+    // the id and the list anchor, or the logical page for a looping grid.
+    private val tabLists = mutableMapOf<Any?, android.os.Parcelable>()
+    private val tabPages = mutableMapOf<Any?, Int>()
+    private fun tabKey(tab: Any?) = if (tab is DrawerGroup) tab.id else tab
+
+    private fun rememberTabPosition() {
+        if (!viewModel.state.value.prefs.drawerRememberPosition || !binding.drawerSearch.text.isNullOrEmpty()) return
+        val key = tabKey(selectedTab)
+        if (currentStyle == DrawerStyle.PAGED_GRID) {
+            val pages = pagerAdapter.pages.size
+            if (pages > 0) tabPages[key] = binding.drawerPager.currentItem % pages
+        } else {
+            binding.drawerRecycler.layoutManager?.onSaveInstanceState()?.let { tabLists[key] = it }
+        }
+    }
+
+    private fun restoreTabList(list: RecyclerView, tab: Any?) {
+        val anchor = tabLists[tabKey(tab)]
+        if (anchor == null) list.scrollToPosition(0) else list.layoutManager?.onRestoreInstanceState(anchor)
+    }
+
+    private fun restoreTabPosition() {
+        if (currentStyle != DrawerStyle.PAGED_GRID) {
+            restoreTabList(binding.drawerRecycler, selectedTab)
+            return
+        }
+        val last = pagerAdapter.pages.lastIndex
+        if (last < 0) return
+        val page = (tabPages[tabKey(selectedTab)] ?: 0).coerceAtMost(last)
+        binding.drawerPager.setCurrentItem(pagerAdapter.firstPosition() + page, false)
     }
 
     // The same tab by what it shows: a rebuilt bar holds new group objects.

@@ -274,6 +274,52 @@ class LayoutEditTest {
     }
 
     @Test
+    fun rememberingDrawerPositionRestoresTheRowAfterATabSwitch() {
+        runBlocking {
+            graph.preferences.set(Pref.drawerStyle, DrawerStyle.VERTICAL_GRID)
+            graph.preferences.set(Pref.drawerColumns, 2)
+            graph.preferences.set(Pref.drawerRows, 3)
+            graph.preferences.set(Pref.drawerAutoKeyboard, false)
+            graph.preferences.set(Pref.drawerRememberPosition, true)
+            graph.preferences.set(Pref.drawerTabBar, com.supernova.launcher.ui.DrawerTabBar.TOP)
+            graph.preferences.set(Pref.drawerHideAllTab, false)
+            graph.preferences.set(Pref.drawerDefaultTab, "")
+            graph.preferences.set(Pref.drawerGroups, setOf(DrawerGroup("Other", emptySet()).encode()))
+        }
+        device.waitForIdle()
+        context.startActivity(ExternalActions.intentFor(context, GestureBinding(GestureAction.OPEN_DRAWER)))
+        assertTrue(shows("drawerRecycler"))
+        device.waitForIdle()
+        lateinit var list: androidx.recyclerview.widget.RecyclerView
+        lateinit var tabs: com.google.android.material.tabs.TabLayout
+        onLauncher {
+            list = it.findViewById(R.id.drawerRecycler)
+            tabs = it.findViewById(R.id.drawerTabs)
+            assertEquals(2, (list.layoutManager as androidx.recyclerview.widget.GridLayoutManager).spanCount)
+            list.scrollBy(0, list.height)
+        }
+        device.waitForIdle()
+        // The scrollbar estimates unmeasured rows (including the header).
+        // Compare the actual first visible tile and its position on screen.
+        fun anchor(): Pair<Int, Int> {
+            val layout = list.layoutManager as androidx.recyclerview.widget.GridLayoutManager
+            val position = layout.findFirstVisibleItemPosition()
+            return position to checkNotNull(layout.findViewByPosition(position)).top
+        }
+        lateinit var before: Pair<Int, Int>
+        onLauncher {
+            before = anchor()
+            assertTrue(before.first > 0)
+            checkNotNull(tabs.getTabAt(1)).select()
+        }
+        device.waitForIdle()
+        onLauncher { checkNotNull(tabs.getTabAt(0)).select() }
+        device.waitForIdle()
+        onLauncher { assertEquals(before, anchor()) }
+        device.pressBack()
+    }
+
+    @Test
     fun pageTurnsUseShortPaneTitlesAndLeaveTheWindowTitleAlone() {
         runBlocking {
             graph.preferences.set(Pref.removeEmptyPages, false)
