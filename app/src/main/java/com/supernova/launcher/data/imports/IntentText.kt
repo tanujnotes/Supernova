@@ -40,6 +40,17 @@ internal class IntentText(
         private const val HEX = 16
         private val EXTRA = Regex("^[SBbcdfilsZ]\\.(.+)$")
 
+        // A web shortcut may be stored as just the URL (the default
+        // ACTION_VIEW), without the usual serialized intent fields.
+        fun shortcut(raw: String?): IntentText? {
+            val text = raw?.trim().orEmpty()
+            if (MARKER in text) return parse(text)
+            val link = runCatching { java.net.URI(text) }.getOrNull()
+            return if (link?.scheme?.lowercase() in setOf("http", "https") && !link?.host.isNullOrBlank()) {
+                parse("$text${MARKER}action=android.intent.action.VIEW;end")
+            } else null
+        }
+
         fun parse(raw: String?): IntentText? {
             val text = raw?.trim().orEmpty()
             val start = text.indexOf(MARKER)

@@ -153,7 +153,8 @@ private object FavoritesLayout {
         val kind = KINDS[row.int("itemType")]
         val flags = row.long(FLAGS)
         val place = place(row)
-        val intent = IntentText.parse(row.text("intent"))
+        val raw = row.text("intent")
+        val intent = if (kind == ForeignKind.INTENT) IntentText.shortcut(raw) else IntentText.parse(raw)
         val screen = row.int("screen") ?: 0
         val slotOnly = place == ForeignPlace.DOCK && !paged
         return if (id == null || kind == null || place == null) {
@@ -330,7 +331,7 @@ private class SplitLayout(contents: BackupContents) {
 
     private fun launchable(id: Long, spot: ForeignItem): ForeignItem? {
         val action = actions[id]
-        val intent = IntentText.parse(action?.text("intentUri"))
+        val intent = IntentText.shortcut(action?.text("intentUri"))
         val shortcutId = action?.text("deepShortcutId")?.takeIf { it.isNotBlank() }
         val kind = when {
             action == null -> null

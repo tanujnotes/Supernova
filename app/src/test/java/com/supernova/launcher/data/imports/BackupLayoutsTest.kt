@@ -47,6 +47,20 @@ class BackupLayoutsTest {
         assertEquals("a.b" to "c.D", IntentText.component("a.b/c.D"))
     }
 
+    @Test
+    fun aWebShortcutKeepsItsQueryAndFragmentWithoutIntentFields() {
+        val url = "https://example.com/a%20b?q=hello&lang=en#section"
+        val rows = listOf(favorite(1, 1, -100, "intent" to url))
+        val layout = BackupLayouts.layout(BackupContents(tables = mapOf("favorites" to rows)))!!
+        assertEquals(
+            "intent://example.com/a%20b?q=hello&lang=en#section" +
+                "#Intent;scheme=https;action=android.intent.action.VIEW;end",
+            layout.items.single().intent?.uri
+        )
+        assertNull(IntentText.shortcut("file:///private"))
+        assertNull(IntentText.shortcut("https://"))
+    }
+
     // --- Preferences file
 
     @Test
