@@ -130,6 +130,12 @@ class WindowBlur(private val window: Window) {
         // The window's view fills the screen: no corners of its own.
         private val SQUARE = FloatArray(4)
 
+        // Battery saver temporarily disables cross-window blur. Keep its
+        // preferences editable without enabling the effect at runtime.
+        fun canConfigure(context: Context): Boolean = isSupported(context) ||
+            (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                context.getSystemService(android.os.PowerManager::class.java)?.isPowerSaveMode == true)
+
         // False on Android 11 and older, and wherever the phone turns
         // window blur off: a device that doesn't offer it (the Galaxy A32),
         // battery saver, or the developer option. True on a One UI model
