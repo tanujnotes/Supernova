@@ -215,7 +215,7 @@ class SearchResultsAdapter(
         val apps = results.filterIsInstance<SearchResult.App>()
             .filter { it.app != topHit?.app }
             .let { if (oneRowApps) it.take(columns) else it }
-        if (apps.isNotEmpty()) rows.add(Row.AppGrid(apps))
+        addGrid(apps)
         results.filterIsInstance<SearchResult.Card>().mapTo(rows) { Row.Result(it) }
         results.filterIsInstance<SearchResult.Folder>().mapTo(rows) { Row.Result(it) }
         // The card already lists the top hit's shortcuts.
@@ -247,6 +247,21 @@ class SearchResultsAdapter(
         notifyRowsChanged()
     }
 
+    // Bind only the visible lines. A single grid for all installed apps
+    // inflated every tile and decoded every cache miss on each open.
+    private fun addGrid(apps: List<SearchResult.App>, folders: List<SearchResult.Folder> = emptyList()) {
+        val width = columns.coerceAtLeast(1)
+        for (start in 0 until folders.size + apps.size step width) {
+            val end = start + width
+            rows.add(
+                Row.AppGrid(
+                    apps.subList((start - folders.size).coerceAtLeast(0), (end - folders.size).coerceIn(0, apps.size)),
+                    folders.subList(minOf(start, folders.size), minOf(end, folders.size))
+                )
+            )
+        }
+    }
+
     // The current prefs ride with every submit so the rows can't go stale (#484).
     @Suppress("LongParameterList")
     fun submitZeroState(
@@ -273,7 +288,7 @@ class SearchResultsAdapter(
         }
         if (allApps.isNotEmpty() || folders.isNotEmpty()) {
             rows.add(Row.Divider)
-            rows.add(Row.AppGrid(allApps.map { SearchResult.App(it) }, folders))
+            addGrid(allApps.map { SearchResult.App(it) }, folders)
         }
         notifyRowsChanged()
     }
@@ -484,6 +499,7 @@ class SearchResultsAdapter(
                 tile.appLabel.text = folder.label
                 tile.appLabel.setTextColor(textColor)
                 fitTile(tile)
+                tile.root.accessibilityDelegate = null
                 tile.root.contentDescription = grid.context.folderDescription(folder.label)
                 tile.root.setOnClickListener { callbacks.onFolder(folder) }
                 tile.root.setOnLongClickListener {
