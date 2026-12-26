@@ -133,13 +133,13 @@ class WidgetController(
                     // feed page): the provider is told each new size, so it
                     // lays out for it rather than for its default cells.
                     hostView.addOnLayoutChangeListener { view, _, _, _, _, _, _, _, _ ->
-                        reportCardWidgetSize(appWidgetId, view as AppWidgetHostView)
+                        reportHostSize(appWidgetId, view as AppWidgetHostView)
                     }
                 }
         }
     }
 
-    private fun reportCardWidgetSize(widgetId: Int, hostView: AppWidgetHostView) {
+    private fun reportHostSize(widgetId: Int, hostView: AppWidgetHostView) {
         if (hostView.width <= 0 || hostView.height <= 0) return
         val size = SizeF(hostView.width.toFloat(), hostView.height.toFloat())
         if (lastReportedSizes[widgetId] == size) return
@@ -466,6 +466,9 @@ class WidgetController(
             hostedSearchWidgetId = 0
             return null
         }
+        // The bind options describe desktop cells. A replacement search
+        // widget needs the actual bar width and height, also after rotation.
+        view.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> reportHostSize(id, view) }
         view.setOnLongClickListener { host.onSearchBarWidgetLongPress(slot); true }
         slot.addView(
             view,
@@ -667,11 +670,7 @@ class WidgetController(
     fun reportWidgetSize(item: LauncherItem, view: View) {
         val widgetId = item.appWidgetId ?: return
         val hostView = view as? AppWidgetHostView ?: return
-        if (view.width <= 0 || view.height <= 0) return
-        val size = SizeF(view.width.toFloat(), view.height.toFloat())
-        if (lastReportedSizes[widgetId] == size) return
-        lastReportedSizes[widgetId] = size
-        WidgetSizing.reportSize(hostView, view.width, view.height, activity.resources.displayMetrics.density)
+        reportHostSize(widgetId, hostView)
     }
 
     // The one AppWidgetHostView factory: workspace items and feed cards both
