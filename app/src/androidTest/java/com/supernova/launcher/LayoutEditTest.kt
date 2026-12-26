@@ -233,6 +233,46 @@ class LayoutEditTest {
         assertEquals(2 to 2, WorkspaceGeometry.wholeSpans(WorkspaceGeometry.itemRect(moved, cols, rows)))
     }
 
+    private fun onLauncher(block: (LauncherActivity) -> Unit) {
+        instrumentation.runOnMainSync {
+            block(ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                .filterIsInstance<LauncherActivity>().single())
+        }
+    }
+
+    @Test
+    fun zoomReturnsToAVisibleDefaultPage() {
+        runBlocking {
+            graph.preferences.set(Pref.removeEmptyPages, false)
+            graph.preferences.set(Pref.infiniteScroll, false)
+            graph.preferences.set(Pref.homeReturnToDefaultPage, true)
+            graph.preferences.set(Pref.disableAnimations, false)
+            graph.preferences.set(Pref.scrollEffect, com.supernova.launcher.ui.ScrollEffect.ZOOM)
+            if (modelBefore.pageCount == 1) graph.repository.addPage()
+        }
+        device.waitForIdle()
+        onLauncher { activity ->
+            val pager = activity.findViewById<ViewPager2>(R.id.workspacePager)
+            pager.setCurrentItem(if (modelBefore.defaultPage == 0) 1 else 0, false)
+        }
+        device.waitForIdle()
+        context.startActivity(Intent(android.provider.Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        assertTrue(device.wait(Until.hasObject(By.pkg("com.android.settings")), WAIT_MS))
+        device.waitForIdle()
+        context.startActivity(Intent(context, LauncherActivity::class.java).setAction(Intent.ACTION_MAIN)
+            .addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        assertTrue(shows("workspacePager"))
+        device.waitForIdle()
+        onLauncher { activity ->
+            val pager = activity.findViewById<ViewPager2>(R.id.workspacePager)
+            assertEquals(modelBefore.defaultPage, pager.currentItem)
+            val list = pager.getChildAt(0) as androidx.recyclerview.widget.RecyclerView
+            val page = checkNotNull(list.layoutManager?.findViewByPosition(pager.currentItem))
+            assertEquals(1f, page.alpha, 0.01f)
+            assertEquals(1f, page.scaleX, 0.01f)
+        }
+    }
+
     @Test
     fun pageTurnsUseShortPaneTitlesAndLeaveTheWindowTitleAlone() {
         runBlocking {

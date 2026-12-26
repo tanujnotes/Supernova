@@ -31,6 +31,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.core.view.doOnPreDraw
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.children
 import androidx.core.view.isGone
@@ -1223,6 +1224,12 @@ class LauncherActivity :
 
     override fun onResume() {
         super.onResume()
+        // An instant page change while stopped can leave the new page
+        // transformed as an invisible neighbour. Wait for the new layout.
+        if (::binding.isInitialized && appliedScrollEffect != ScrollEffect.NONE) {
+            val pager = binding.workspacePager
+            pager.doOnPreDraw { pager.requestTransform() }
+        }
         // Cleared after onNewIntent, which runs first on the way back in.
         val returning = appReturn.takeIf { startedSinceResume }
         // A quick Back can resume us before onStop clears the lift.
