@@ -1280,8 +1280,8 @@
     <!-- Home edit mode -->
     <string name="edit_widgets_title">Widgets</string>
     <string name="search_widgets_hint">Search widgets</string>
-    <string name="edit_home_page">Home page</string>
-    <string name="edit_make_home_page">Make this the home page</string>
+    <string name="edit_home_page">Default home page</string>
+    <string name="edit_make_home_page">Set as default home page</string>
     <string name="edit_home_page_set">Set as the home page</string>
     <string name="shortcut_row_subtitle">Shortcut</string>
     <string name="launcher_action_row_subtitle">Launcher action</string>

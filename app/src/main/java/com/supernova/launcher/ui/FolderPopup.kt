@@ -8,6 +8,9 @@ import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.view.Gravity
+import android.view.MotionEvent
+import android.view.ViewConfiguration
+import android.view.accessibility.AccessibilityManager
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
@@ -19,6 +22,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnLayout
 import androidx.core.view.doOnPreDraw
 import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherItem
 import kotlin.math.ceil
@@ -569,6 +573,7 @@ class FolderPopup(private val context: Context) {
         onPage: (page: Int, pages: Int) -> Unit
     ) {
         if (pageWidth <= 0) return
+        watchFolderBoundary(grid, pageWidth, onPage)
         val announcements = PageAnnouncements(initialPage = 0)
         fun settled(offset: Int) {
             val page = offset / pageWidth
@@ -604,6 +609,41 @@ class FolderPopup(private val context: Context) {
                 val offset = rv.computeHorizontalScrollOffset()
                 val target = (((offset + pageWidth / 2) / pageWidth) * pageWidth).coerceIn(0, maxOffset(rv))
                 snap(offset, target)
+            }
+        })
+    }
+
+    // Outward swipes at an edge never turn a page, so the normal
+    // settled-page callback has nothing to announce.
+    private fun watchFolderBoundary(grid: RecyclerView, width: Int, onPage: (Int, Int) -> Unit) {
+        val reader = context.getSystemService(AccessibilityManager::class.java)
+        val slop = ViewConfiguration.get(context).scaledPagingTouchSlop
+        grid.addOnItemTouchListener(object : RecyclerView.SimpleOnItemTouchListener() {
+            private var start = -1
+            private var x = 0f
+            private var y = 0f
+
+            override fun onInterceptTouchEvent(rv: RecyclerView, e: MotionEvent): Boolean {
+                when (e.actionMasked) {
+                    MotionEvent.ACTION_DOWN -> {
+                        start = if (reader?.isTouchExplorationEnabled == true) {
+                            rv.computeHorizontalScrollOffset()
+                        } else -1
+                        x = e.x
+                        y = e.y
+                    }
+                    MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_CANCEL -> start = -1
+                    MotionEvent.ACTION_UP -> if (start >= 0 && start == rv.computeHorizontalScrollOffset()) {
+                        // PagedGridLayoutManager always lays pages out left to right.
+                        val forward = placementPageTurn(e.x - x, e.y - y, slop, rtl = false)
+                        val count = rv.computeHorizontalScrollRange() / width
+                        if (forward != null && count > 1 && PageSwipeGuard.atBoundary(start / width, count, forward)) {
+                            onPage(start / width, count)
+                        }
+                        start = -1
+                    }
+                }
+                return false
             }
         })
     }

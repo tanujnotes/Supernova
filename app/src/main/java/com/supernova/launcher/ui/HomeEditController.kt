@@ -391,6 +391,7 @@ class HomeEditController(
     private fun showMarker(isDefault: Boolean) {
         val marker = overlay?.editHomeMarker ?: return
         marker.isActivated = isDefault
+        marker.isSelected = isDefault
         marker.alpha = if (isDefault) 1f else 0.55f
         // Said as well as shown: dim and lit sound the same to a screen reader.
         marker.contentDescription = activity.getString(
