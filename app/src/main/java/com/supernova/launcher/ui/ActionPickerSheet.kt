@@ -71,7 +71,7 @@ class ActionPickerSheet private constructor(
     // keys: what a search matches - the label, plus the app's name for a
     // shortcut screen.
     private class Row(
-        val icon: Drawable?,
+        val icon: () -> Drawable?,
         val label: CharSequence,
         val keys: List<String> = listOf(label.toString()),
         val onClick: () -> Unit
@@ -196,7 +196,7 @@ class ActionPickerSheet private constructor(
     }
 
     private fun launcherRows(): List<Row> {
-        val none = Row(null, context.getString(R.string.swipe_none)) { picked(ActionPick.None) }
+        val none = Row({ null }, context.getString(R.string.swipe_none)) { picked(ActionPick.None) }
             .takeIf { lists == Lists.ALL }
         val offered = com.supernova.launcher.gesture.ActionShortcut.offered(
             actions, viewModel.appCatalog().hasPrivateSpace()
@@ -209,7 +209,7 @@ class ActionPickerSheet private constructor(
             // The same shaped tile the action gets as a home icon.
             val tile = AppCompatResources.getDrawable(context, ActionIcons.of(action))
                 ?.let { viewModel.appCatalog().renderActionTile(it) }
-            Row(tile, label) {
+            Row({ tile }, label) {
                 when {
                     folderItem -> picked(ActionPick.FolderItem(0, label))
                     action == GestureAction.JUMP_TO_PAGE ->
@@ -223,7 +223,7 @@ class ActionPickerSheet private constructor(
         val activities = (context as? ComponentActivity)?.takeIf { lists == Lists.ALL }?.let { host ->
             val tile = AppCompatResources.getDrawable(context, ActionIcons.of(GestureAction.LAUNCH_INTENT))
                 ?.let { viewModel.appCatalog().renderActionTile(it) }
-            Row(tile, context.getString(R.string.add_category_activities)) {
+            Row({ tile }, context.getString(R.string.add_category_activities)) {
                 ActivitiesPickerSheet.show(host, WidgetPickerIcons.of(viewModel.appCatalog())) { pick ->
                     val intent = Intent().setComponent(pick.component).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     picked(ActionPick.Activity(intent.toUri(Intent.URI_INTENT_SCHEME), pick.label))
@@ -235,7 +235,7 @@ class ActionPickerSheet private constructor(
 
     private fun appRows(): List<Row> =
         com.supernova.launcher.data.LabelOrder.sorted(viewModel.appsForPicking()) { it.label }.map { app ->
-            Row(viewModel.appCatalog().iconFor(app), app.label) { pickAppOrShortcut(app) }
+            Row({ viewModel.appCatalog().iconFor(app) }, app.label) { pickAppOrShortcut(app) }
         }
 
     // The app itself, or one of its own shortcuts when it has any.
@@ -271,7 +271,7 @@ class ActionPickerSheet private constructor(
             .map { (info, label) ->
                 val component = ComponentName(info.activityInfo.packageName, info.activityInfo.name)
                 val appName = runCatching { info.activityInfo.applicationInfo.loadLabel(pm).toString() }.getOrNull()
-                Row(runCatching { info.loadIcon(pm) }.getOrNull(), label, listOfNotNull(label, appName)) {
+                Row({ runCatching { info.loadIcon(pm) }.getOrNull() }, label, listOfNotNull(label, appName)) {
                     picked(ActionPick.Legacy(component, label))
                 }
             }
@@ -335,7 +335,7 @@ class ActionPickerSheet private constructor(
         override fun onBindViewHolder(holder: Holder, position: Int) {
             val row = rows[position]
             holder.label.text = row.label
-            holder.icon.setImageDrawable(row.icon)
+            holder.icon.setImageDrawable(row.icon())
             holder.root.setOnClickListener { row.onClick() }
         }
     }
