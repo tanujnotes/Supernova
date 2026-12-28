@@ -207,7 +207,18 @@ class SupernovaPopupMenu(
     // sized to its content, so without this the window ends at the menu's edge
     // and clips the shadow away - which is what elevation on the window itself
     // has been doing all along.
-    private val shadowRoom = android.widget.FrameLayout(context).apply {
+    private val shadowRoom: android.widget.FrameLayout = object : android.widget.FrameLayout(context) {
+        override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean {
+            // The fixed window extends past the card. Treat a down in that
+            // transparent space like an outside touch, before routing to children.
+            val outside = event.y < scroller.top || event.y >= scroller.bottom
+            if (fixedWindow && outside && event.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
+                dismiss()
+                return true
+            }
+            return super.dispatchTouchEvent(event)
+        }
+    }.apply {
         clipToPadding = false
         clipChildren = false
         setPadding(context.dp(SHADOW_PAD_DP), context.dp(SHADOW_PAD_DP), context.dp(SHADOW_PAD_DP), context.dp(SHADOW_PAD_DP))
@@ -430,13 +441,6 @@ class SupernovaPopupMenu(
     private fun prepareFixedWindow(at: Placement, height: Int): Int {
         popup.height = at.bounds.maxWindowHeight
         sizeCard(at, height)
-        // A tap in the transparent space is still an outside tap.
-        shadowRoom.setOnTouchListener { _, event ->
-            if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN &&
-                (event.y < scroller.top || event.y >= scroller.bottom)
-            ) dismiss()
-            true
-        }
         return at.bounds.top
     }
 

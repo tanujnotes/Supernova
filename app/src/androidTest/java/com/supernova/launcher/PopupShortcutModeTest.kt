@@ -2,6 +2,7 @@ package com.supernova.launcher
 
 import android.graphics.Color
 import android.view.ContextThemeWrapper
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
@@ -96,6 +97,36 @@ class PopupShortcutModeTest {
                 assertEquals(initialHeight, root.height)
                 root.tap("Edit")
                 assertTrue(!popup.isShowing)
+            }
+        }
+    }
+
+    @Test
+    fun downOutsideTheCardDismissesTheFixedWindow() {
+        ActivityScenario.launch(SettingsActivity::class.java).use { scenario ->
+            lateinit var popup: SupernovaPopupMenu
+            scenario.onActivity { activity ->
+                popup = SupernovaPopupMenu(activity, surface, speed = 1f)
+                popup.addRow("Edit", R.drawable.ic_menu_edit) {}
+                popup.addShortcuts(PopupShortcutMode.MINIMISED, listOf("One")) {
+                    popup.addShortcut(it, null) {}
+                }
+                popup.show(activity.findViewById(R.id.settingsTabs))
+            }
+            instrumentation.waitForIdleSync()
+            scenario.onActivity {
+                val root = popup.window.contentView as ViewGroup
+                val card = root.getChildAt(0)
+                assertTrue(root.height > card.height && card.height > 0)
+                val y = if (card.top > 0) 0f else card.bottom.toFloat()
+                val event = MotionEvent.obtain(0, 0, MotionEvent.ACTION_DOWN, root.width / 2f, y, 0)
+                try {
+                    assertTrue(root.dispatchTouchEvent(event))
+                    assertTrue(!popup.isShowing)
+                } finally {
+                    event.recycle()
+                    popup.dismiss()
+                }
             }
         }
     }
