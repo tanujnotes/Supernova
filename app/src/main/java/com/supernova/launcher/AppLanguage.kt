@@ -31,6 +31,7 @@ object AppLanguage {
         Language("es", "Español"),
         Language("fr", "Français"),
         Language("it", "Italiano"),
+        Language("hu", "Magyar"),
         Language("pl", "Polski"),
         Language("pt-BR", "Português (Brasil)"),
         Language("tr", "Türkçe"),
