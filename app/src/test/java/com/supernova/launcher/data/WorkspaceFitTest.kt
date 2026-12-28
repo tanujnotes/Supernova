@@ -55,6 +55,37 @@ class WorkspaceFitTest {
     }
 
     @Test
+    fun changingFromFiveColumnsKeepsIconsOnWholeCellsWithSubgridOff() {
+        val m = LauncherModel(items = List(5) { icon("$it", it, 0, 5, 6) })
+        for (cols in listOf(6, 4)) {
+            val fitted = WorkspaceGeometry.fitted(m, cols, 6, subgrid = false)
+            val cells = fitted.items.map { WorkspaceGeometry.itemRect(it, cols, 6) }
+            cells.take(minOf(cols, 5)).forEachIndexed { x, rect ->
+                assertEquals(x.toFloat(), rect.left, 0.0001f)
+                assertEquals(0f, rect.top, 0.0001f)
+            }
+            if (cols == 4) assertEquals(1f, cells.last().top, 0.0001f)
+        }
+        assertSame(m, WorkspaceGeometry.fitted(m, 5, 6, subgrid = false))
+    }
+
+    @Test
+    fun smallOffsetsAfterWideningADenseGridAreRefitted() {
+        val m = model(icon("a", 0, 0, 11, 6))
+        val fitted = WorkspaceGeometry.fitted(m, 12, 6, subgrid = false)
+        assertEquals(0.5f / 12, fitted.items.single().workspaceX!!, 0.0001f)
+    }
+
+    @Test
+    fun switchingSubgridRefitsCachedHalfCellPositionsOnBothAxes() {
+        val m = model(icon("a", 2, 2, 5, 5))
+        assertSame(m, WorkspaceGeometry.fitted(m, 6, 6, subgrid = true))
+        val fitted = WorkspaceGeometry.fitted(m, 6, 6, subgrid = false)
+        assertEquals(WorkspaceGeometry.cellRect(2, 2, 1, 1), WorkspaceGeometry.itemRect(fitted.items.single(), 6, 6))
+        assertSame(m, WorkspaceGeometry.fitted(m, 6, 6, subgrid = true))
+    }
+
+    @Test
     fun aTakenCellSendsTheIconToAFreeOne() {
         val m = model(icon("a", 2, 1, 5, 6), icon("b", 2, 1, 6, 6))
         val fitted = WorkspaceGeometry.fitted(m, 5, 6)

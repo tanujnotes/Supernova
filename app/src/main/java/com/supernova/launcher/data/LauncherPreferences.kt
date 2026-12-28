@@ -112,7 +112,11 @@ class LauncherPreferences(private val context: Context) {
     // Decoded off the main thread: every store write (a layout edit too)
     // re-reads the whole store, and the collectors are on the main thread.
     val flow: Flow<LauncherPrefs> = context.supernovaStore.data.map(::decode).distinctUntilChanged()
-        .onEach { latest = it }
+        .onEach {
+            // Pin requests can place items before the launcher view model exists.
+            WorkspaceGeometry.allowSubgrid = it.subgrid
+            latest = it
+        }
         .flowOn(kotlinx.coroutines.Dispatchers.Default)
 
     // The settings as last read, for whoever can't wait for the flow: a
