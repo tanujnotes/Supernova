@@ -785,6 +785,13 @@ class AppCatalog(
         )
     }
 
+    internal fun retryLaunch(
+        app: LaunchableApp,
+        bounds: android.graphics.Rect?,
+        options: android.os.Bundle?,
+        failure: RuntimeException
+    ) = retryLaunch(context, app, bounds, options, failure)
+
     fun openAppInfo(packageName: String, className: String?, userSerial: Long) {
         val user = userForSerial(userSerial)
         if (user != null && className != null) {
