@@ -25,6 +25,8 @@ import com.supernova.launcher.data.Pixels.rgb
 // Plain ARGB ints (Bitmap.getPixels order, unpremultiplied), so it runs in
 // unit tests without android.graphics.
 internal object BakedBacking {
+    // Classify the same artwork on the same pixel grid at every output size.
+    const val SAMPLE_SIZE = 64
 
     // What was cleared: its mean colour, for the pane's tint; the backing
     // colour it started from; which pixels it took; and the box they span

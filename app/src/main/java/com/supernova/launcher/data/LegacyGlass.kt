@@ -53,22 +53,24 @@ internal class LegacyGlass(private val painter: GlassPainter) {
     // disc), or a square tile that is a picture all over. Null for an object
     // or a logo: a body with gaps in it is no tile even when one of its
     // colours spans it, and clearing that colour took half the logo.
-    private fun tiled(icon: Drawable, mask: Path, size: Int): Tile? {
+    private fun tiled(icon: Drawable, mask: Path, outputSize: Int): Tile? {
+        val size = BakedBacking.SAMPLE_SIZE
         val pixels = picture(icon, size)
         val content = BakedBacking.contentBounds(pixels, size)?.takeIf { PictureFrame.solid(pixels, size) }
         val square = PictureFrame.tile(pixels, size) != null
         val backed = content != null && BakedBacking.clear(pixels, size)
             ?.let { BakedBacking.spans(it, content, (size * BakedBacking.TILE_SLACK).roundToInt()) } == true
         return content?.takeIf { backed || square }?.let { box ->
-            val art = createBitmap(size, size)
-            Canvas(art).withClip(mask) { drawFitted(this, icon, size, box, TILE_FILL) }
+            val art = createBitmap(outputSize, outputSize)
+            Canvas(art).withClip(mask) { drawFitted(this, icon, outputSize, box, TILE_FILL) }
             Tile(art, backed)
         }
     }
 
     // An object standing free, centred on its pane at a logo's size.
     private fun drawFreeStanding(canvas: Canvas, icon: Drawable, size: Int) {
-        val content = BakedBacking.contentBounds(picture(icon, size), size) ?: return
+        val sample = BakedBacking.SAMPLE_SIZE
+        val content = BakedBacking.contentBounds(picture(icon, sample), sample) ?: return
         drawFitted(canvas, icon, size, content, FREE_FILL)
     }
 
@@ -79,10 +81,11 @@ internal class LegacyGlass(private val painter: GlassPainter) {
         val right = content[BakedBacking.RIGHT]
         val bottom = content[BakedBacking.BOTTOM]
         val extent = maxOf(right - left + 1, bottom - top + 1)
-        val scale = size * fill / extent
+        val scale = BakedBacking.SAMPLE_SIZE * fill / extent
         val centreX = (left + right + 1) / 2f
         val centreY = (top + bottom + 1) / 2f
-        canvas.withTranslation(size / 2f - centreX * scale, size / 2f - centreY * scale) {
+        val fit = size * fill / extent
+        canvas.withTranslation(size / 2f - centreX * fit, size / 2f - centreY * fit) {
             scale(scale, scale)
             icon.setBounds(0, 0, size, size)
             icon.draw(this)
