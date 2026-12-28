@@ -41,6 +41,9 @@ class WidgetResizeFrame(
     private val onCommit: (cellX: Int, cellY: Int, spanX: Int, spanY: Int) -> Unit
 ) : View(context) {
 
+    var horizontalOnly = false
+        private set
+
     enum class Press { EDGE, WIDGET, OUTSIDE }
 
     var cellX: Int = 0
@@ -103,6 +106,7 @@ class WidgetResizeFrame(
     // False if the view isn't a widget laid out in cells.
     fun anchor(widgetView: View): Boolean {
         val cells = widgetView.layoutParams as? WorkspaceCanvas.WidgetParams ?: return false
+        horizontalOnly = (widgetView.parent as? WorkspaceCanvas)?.dockRow == true
         this.widgetView = widgetView
         if (dragging) {
             placeWidget()
@@ -135,7 +139,7 @@ class WidgetResizeFrame(
         val band = grabBand / dragScale
         val inBand = within(x, width, band) && within(y, height, band)
         val edgeX = if (inBand) edgeOf(x, width, band) else 0
-        val edgeY = if (inBand) edgeOf(y, height, band) else 0
+        val edgeY = if (inBand && !horizontalOnly) edgeOf(y, height, band) else 0
         dragLeft = edgeX < 0
         dragRight = edgeX > 0
         dragTop = edgeY < 0
@@ -198,6 +202,7 @@ class WidgetResizeFrame(
         )
         canvas.drawCircle(inset, height / 2f, handleRadius, handlePaint)
         canvas.drawCircle(width - inset, height / 2f, handleRadius, handlePaint)
+        if (horizontalOnly) return
         canvas.drawCircle(width / 2f, inset, handleRadius, handlePaint)
         canvas.drawCircle(width / 2f, height - inset, handleRadius, handlePaint)
     }

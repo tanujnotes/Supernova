@@ -51,7 +51,7 @@
     </plurals>
     <string name="no_room_on_page">На этой странице нет места</string>
     <string name="no_room_anywhere">Ни на одной странице нет места</string>
-    <string name="widget_not_in_dock">Виджеты нельзя поместить в док-панель</string>
+    <string name="widget_not_in_dock">Этот виджет не помещается в док-панели</string>
     <string name="shortcut_not_in_dock">Сначала добавьте ярлык на главный экран, а затем переместите в док-панель</string>
     <string name="added_to_page">Добавлено на страницу %1$d</string>
     <string name="widget_span">%1$d × %2$d</string>

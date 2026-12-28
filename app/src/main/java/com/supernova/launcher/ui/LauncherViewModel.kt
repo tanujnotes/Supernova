@@ -950,7 +950,9 @@ class LauncherViewModel(
         }
     }
 
-    fun moveItemToDock(itemId: String, rank: Int) = persist { repository.moveItemToDock(itemId, rank) }
+    fun moveItemToDock(itemId: String, rank: Int) = persist {
+        repository.moveItemToDock(itemId, rank, state.value.prefs.dockCount)
+    }
 
     fun mergeIntoDock(item: LauncherItem, rank: Int) = persist { repository.mergeIntoDock(item, rank) }
 
@@ -968,24 +970,10 @@ class LauncherViewModel(
     fun reorderFolder(folderId: String, orderedIds: List<String>) =
         persist { repository.reorderFolder(folderId, orderedIds) }
 
-    fun addWidget(
-        page: Int,
-        cellX: Int,
-        cellY: Int,
-        appWidgetId: Int,
-        provider: String,
-        label: String,
-        spanX: Int,
-        spanY: Int,
-        displace: List<WorkspaceGeometry.ReorderMove> = emptyList(),
-        userSerial: Long = 0L
-    ) {
+    fun addWidget(widget: LauncherItem, displace: List<WorkspaceGeometry.ReorderMove>) {
         val prefs = state.value.prefs
         viewModelScope.launch {
-            repository.addWidget(
-                page, cellX, cellY, prefs.gridCols, prefs.gridRows, appWidgetId, provider, label, spanX, spanY,
-                displace, userSerial
-            )
+            repository.addWidget(widget, prefs.gridCols, prefs.gridRows, displace, prefs.dockCount)
         }
     }
 
@@ -1030,7 +1018,8 @@ class LauncherViewModel(
     ) {
         val prefs = state.value.prefs
         viewModelScope.launch {
-            if (repository.resizeWidget(itemId, rect, prefs.gridCols, prefs.gridRows)) onSaved() else onRefused()
+            val saved = repository.resizeWidget(itemId, rect, prefs.gridCols, prefs.gridRows, prefs.dockCount)
+            if (saved) onSaved() else onRefused()
         }
     }
 
@@ -1116,7 +1105,8 @@ class LauncherViewModel(
     fun restoreItems(items: List<LauncherItem>) {
         val prefs = state.value.prefs
         viewModelScope.launch {
-            repository.restoreItems(items, prefs.gridCols, prefs.gridRows, prefs.dockCount * prefs.dockPages.coerceAtLeast(1))
+            val slots = prefs.dockCount * prefs.dockPages.coerceAtLeast(1)
+            repository.restoreItems(items, prefs.gridCols, prefs.gridRows, slots, prefs.dockCount)
         }
     }
 

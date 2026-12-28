@@ -29,6 +29,7 @@ import androidx.core.view.isVisible
 import androidx.viewpager2.widget.ViewPager2
 import com.supernova.launcher.R
 import com.supernova.launcher.data.ContainerType
+import com.supernova.launcher.data.DockWidgets
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherItem
@@ -848,15 +849,19 @@ class LiveDragController(
         viewModel.state.value.model.items.firstOrNull { it.id == id }
 
     // A widget from the add sheet or one already placed: carried at full
-    // size, aimed by its top-left cell, and never given a dock slot.
+    // size, aimed by its top-left cell on the workspace.
     private fun isWidgetPayload(payload: DragPayload): Boolean =
         payload is DragPayload.NewWidget ||
             (payload is DragPayload.ExistingItem && itemById(payload.itemId)?.itemType == ItemType.WIDGET)
 
-    // What the add sheet hands out (a widget, a shortcut row) goes to the
-    // home screen only, as does a placed widget.
-    private fun dockable(payload: DragPayload): Boolean =
-        !isWidgetPayload(payload) && payload !is DragPayload.NewShortcut
+    private fun dockable(payload: DragPayload): Boolean = payload !is DragPayload.NewShortcut
+
+    private fun dockSpan(payload: DragPayload?): Int = when (payload) {
+        is DragPayload.NewWidget -> payload.spanX
+        is DragPayload.ExistingItem -> itemById(payload.itemId)?.takeIf { it.itemType == ItemType.WIDGET }
+            ?.let(DockWidgets::width) ?: 1
+        else -> 1
+    }
 
     // What the drag layer carries: an icon drawn at the size it is seen (the
     // picture starts exactly over it), a widget's own frame, or a picker
@@ -1039,9 +1044,6 @@ class LiveDragController(
                 if (zone.isVisible && zone.screenRect().contains(x, y)) return DragTarget.Zone(zone)
             }
         }
-        // Widgets never dock, so for one the dock is no target: a release over
-        // it counts as a release over nothing, and a placed widget flies back.
-        // Nor does a shortcut row from the add sheet.
         val dockable = activeDragPayload?.let(::dockable) != false
         if (dockable) dockHit(x, y)?.let { return it }
         binding.workspacePager.currentWorkspaceCanvas()?.let { canvas ->
@@ -1091,10 +1093,27 @@ class LiveDragController(
         } else {
             fingerX
         }
+        val slots = bar.slots
+        val span = dockSpan(activeDragPayload)
+        // Aim a wide widget by its centre, clamped to this page. The rank
+        // always names the first slot, including on a right-to-left dock.
+        return if (span in 2..slots.childCount) {
+            val row = slots.screenRect()
+            val center = visual?.centerX() ?: aimX.toFloat()
+            val x = if (bar.layoutDirection == View.LAYOUT_DIRECTION_RTL) row.right - center else center - row.left
+            val start = (x * slots.childCount / row.width().coerceAtLeast(1) - span / 2f).roundToInt()
+            val slot = slots.getChildAt(start.coerceIn(0, slots.childCount - span))
+            DragTarget.Dock(slot, slot.getTag(R.id.tag_dock_rank) as Int)
+        } else {
+            nearestSlot(slots, aimX)
+        }
+    }
+
+    private fun nearestSlot(slots: ViewGroup, aimX: Int): DragTarget.Dock? {
         var nearest: DragTarget.Dock? = null
         var nearestGap = Int.MAX_VALUE
-        for (i in 0 until bar.childCount) {
-            val slot = bar.getChildAt(i)
+        for (i in 0 until slots.childCount) {
+            val slot = slots.getChildAt(i)
             val rank = slot.getTag(R.id.tag_dock_rank) as? Int ?: continue
             val box = slot.screenRect()
             // Zero for the column the aim is in, so it wins outright; the
@@ -1306,13 +1325,15 @@ class LiveDragController(
                 dragLayer.consume(rect.exactCenterX(), rect.exactCenterY(), settleMs) { finishDrag(accepted = true) }
                 return
             }
-            // Widgets never dock; findDragTarget already keeps them off it.
             is DragTarget.Dock -> if (dockable(payload) && !desktopLocked) {
                 drops.cancelReorderPreview(animate = false)
                 if (host.handleDropToDock(payload, target.rank, merge)) {
                     dropHaptic(landed = true)
                     markSettling(payload)
-                    dragLayer.settle(dockIconRect(target.slot, prefs), settleMs) { finishDrag(accepted = true) }
+                    val rect = if (isWidgetPayload(payload)) {
+                        dockWidgetRect(target, payload, prefs)
+                    } else dockIconRect(target.slot, prefs)
+                    dragLayer.settle(rect, settleMs) { finishDrag(accepted = true) }
                     return
                 }
             }
@@ -1337,10 +1358,8 @@ class LiveDragController(
         }
         drops.cancelReorderPreview(animate = true)
         dropHaptic(landed = false)
-        // A widget let go over the dock: findDragTarget keeps it off the dock,
-        // and the fly-back alone didn't say why.
         val overDock = aimedAtDock(rawX.toInt(), rawY.toInt())
-        if (overDock && !dockable(payload)) {
+        if (overDock && (!dockable(payload) || isWidgetPayload(payload))) {
             val why = if (isWidgetPayload(payload)) R.string.widget_not_in_dock else R.string.shortcut_not_in_dock
             android.widget.Toast.makeText(context, why, android.widget.Toast.LENGTH_SHORT).show()
         }
@@ -1415,13 +1434,7 @@ class LiveDragController(
     private fun viewsOfItem(itemId: String): List<View> {
         val matches = mutableListOf<View>()
         forEachWorkspaceIcon { _, view -> if (view.getTag(R.id.tag_item_id) == itemId) matches += view }
-        for (i in 0 until binding.dockBar.childCount) {
-            val slot = binding.dockBar.getChildAt(i) as? ViewGroup ?: continue
-            for (c in 0 until slot.childCount) {
-                val child = slot.getChildAt(c)
-                if (child.getTag(R.id.tag_item_id) == itemId) matches += child
-            }
-        }
+        binding.dockBar.forEachItem { if (it.getTag(R.id.tag_item_id) == itemId) matches += it }
         return matches
     }
 
@@ -1536,6 +1549,22 @@ class LiveDragController(
         return ItemFrame(content + pad * 2, box + labelHeight + pad * 2, pad + (content - box) / 2, pad)
     }
 
+    private fun dockWidgetRect(target: DragTarget.Dock, payload: DragPayload, prefs: LauncherPrefs): RectF {
+        val canvas = binding.dockBar.widgets
+        val bounds = canvas.screenRect()
+        val span = dockSpan(payload)
+        val slot = target.rank % prefs.dockCount
+        val start = if (canvas.layoutDirection == View.LAYOUT_DIRECTION_RTL) prefs.dockCount - slot - span else slot
+        val cell = cellSize(bounds.width(), prefs.dockCount)
+        val padding = (payload as? DragPayload.ExistingItem)?.let { itemById(it.itemId) }
+            ?.let(viewModel::widgetPaddingDp) ?: prefs.widgetPadding
+        val inset = context.dp(padding)
+        val left = bounds.left + start * cell + inset
+        val top = bounds.top + inset
+        return RectF(left.toFloat(), top.toFloat(), left + max(1, span * cell - 2 * inset).toFloat(),
+            top + max(1, bounds.height() - 2 * inset).toFloat())
+    }
+
     private fun dockIconRect(slot: View, prefs: LauncherPrefs): RectF {
         val rect = slot.screenRect()
         val box = host.dockIconBoxPx(prefs).toFloat()
@@ -1587,10 +1616,7 @@ class LiveDragController(
             if (view.getTag(R.id.tag_item_id) == id && (view !== source || settleRebound)) view.alpha = 1f
         }
         forEachWorkspaceIcon { _, view -> reveal(view) }
-        for (i in 0 until binding.dockBar.childCount) {
-            val slot = binding.dockBar.getChildAt(i) as? ViewGroup ?: continue
-            for (c in 0 until slot.childCount) reveal(slot.getChildAt(c))
-        }
+        binding.dockBar.forEachItem(::reveal)
     }
 
     // Adaptive icon animations: the workspace rocks gently while a drag

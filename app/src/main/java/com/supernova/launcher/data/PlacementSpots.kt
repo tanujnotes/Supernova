@@ -98,11 +98,16 @@ object PlacementSpots {
         ranks: List<Int>,
         mergeable: (Int) -> Boolean
     ): List<Dock> {
-        if (moving.itemType == ItemType.WIDGET) return emptyList()
+        if (moving.itemType == ItemType.WIDGET) {
+            return ranks.mapIndexedNotNull { index, rank ->
+                DockWidgets.place(model, moving, rank, ranks.size)?.let { Dock(rank, index + 1, null) }
+            }
+        }
         val docked = model.items.filter { it.container == ContainerType.DOCK }.associateBy { it.rank }
         return ranks.mapIndexedNotNull { index, rank ->
             val there = docked[rank]
             when {
+                DockWidgets.covers(model, rank) -> null
                 there == null || there.id == moving.id -> Dock(rank, index + 1, null)
                 mergeable(rank) -> Dock(rank, index + 1, there)
                 else -> null

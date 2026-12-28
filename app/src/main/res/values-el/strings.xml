@@ -56,7 +56,7 @@
     </plurals>
     <string name="no_room_on_page">Δεν υπάρχει χώρος σε αυτή τη σελίδα</string>
     <string name="no_room_anywhere">Δεν υπάρχει χώρος σε καμία σελίδα</string>
-    <string name="widget_not_in_dock">Τα γραφικά στοιχεία δεν μπορούν να τοποθετηθούν στη γραμμή Dock</string>
+    <string name="widget_not_in_dock">Αυτό το γραφικό στοιχείο δεν χωράει στο dock</string>
     <string name="shortcut_not_in_dock">Προσθέστε το πρώτα στην αρχική οθόνη και έπειτα μετακινήστε το στο Dock</string>
     <string name="added_to_page">Προστέθηκε στη σελίδα %1$d</string>
     <string name="widget_span">%1$d × %2$d</string>

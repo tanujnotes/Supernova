@@ -362,8 +362,8 @@ class LauncherRepository(private val context: Context) {
         }
     }
 
-    suspend fun moveItemToDock(itemId: String, rank: Int) {
-        mutate { current -> movedToDock(current, itemId, rank) }
+    suspend fun moveItemToDock(itemId: String, rank: Int, dockCount: Int) {
+        mutate { current -> movedToDock(current, itemId, rank, dockCount) }
     }
 
     // The app list went from [before] to [now]: see AppNames and
@@ -469,8 +469,10 @@ class LauncherRepository(private val context: Context) {
     // nearest free cell; folder members re-attach by their kept folderId.
     // Items whose ids still exist (double-undo, races) are skipped.
     // dockSlots: the dock's slots over all its pages (count x pages).
-    suspend fun restoreItems(items: List<LauncherItem>, cols: Int, rows: Int, dockSlots: Int) {
-        mutateFitted(cols, rows) { current -> restored(current, items, cols, rows, dockSlots) }
+    suspend fun restoreItems(items: List<LauncherItem>, cols: Int, rows: Int, dockSlots: Int, dockCount: Int) {
+        mutateFitted(cols, rows) { current ->
+            restored(current, items, cols, rows, DockSpace(current, dockSlots, dockCount))
+        }
     }
 
     // A home or dock folder moved into the drawer (FolderToDrawer): it leaves
@@ -536,12 +538,26 @@ class LauncherRepository(private val context: Context) {
             label = label,
             userSerial = userSerial
         )
+        addWidget(widget, cols, rows, displace)
+    }
+
+    suspend fun addWidget(
+        widget: LauncherItem,
+        cols: Int,
+        rows: Int,
+        displace: List<WorkspaceGeometry.ReorderMove>,
+        dockCount: Int = 0
+    ) {
         mutateFitted(cols, rows) { original ->
             val current = applyDisplacement(original, displace, null, cols, rows) ?: original
+            if (widget.container == ContainerType.DOCK) {
+                DockWidgets.place(current, widget, widget.rank, dockCount)?.let { return@mutateFitted it }
+            }
             // The widget is already bound by now, so if the layout changed
             // while it was being configured, keep it at the requested spot as
             // a last resort rather than dropping it.
-            val placed = resolvePlacement(current, widget, cols, rows) ?: widget
+            val desktop = widget.copy(container = ContainerType.WORKSPACE, rank = 0)
+            val placed = resolvePlacement(current, desktop, cols, rows) ?: desktop
             current.copy(items = current.items + placed)
         }
     }
@@ -552,11 +568,18 @@ class LauncherRepository(private val context: Context) {
     // False when the resize was refused (nothing saved), so the caller can
     // put the widget and its frame back.
     // rect is in cells, on half cells with the subgrid on.
-    suspend fun resizeWidget(itemId: String, rect: WorkspaceGeometry.CellRect, cols: Int, rows: Int): Boolean {
+    suspend fun resizeWidget(
+        itemId: String, rect: WorkspaceGeometry.CellRect, cols: Int, rows: Int, dockCount: Int
+    ): Boolean {
         var saved = false
         mutateFitted(cols, rows) { current ->
             val widget = current.items.firstOrNull { it.id == itemId && it.itemType == ItemType.WIDGET }
                 ?: return@mutateFitted current
+            if (widget.container == ContainerType.DOCK) {
+                val resized = DockWidgets.resized(current, widget, rect, dockCount) ?: return@mutateFitted current
+                saved = true
+                return@mutateFitted resized
+            }
             val width = (rect.right - rect.left).coerceIn(MIN_WIDGET_SPAN, cols.toFloat())
             val height = (rect.bottom - rect.top).coerceIn(MIN_WIDGET_SPAN, rows.toFloat())
             val left = rect.left.coerceIn(0f, cols - width)
@@ -1176,7 +1199,9 @@ class LauncherRepository(private val context: Context) {
             val current = applyDisplacement(original, displace, itemId, cols, rows) ?: original
             val moving = current.items.firstOrNull { it.id == itemId && it.itemType == ItemType.WIDGET }
                 ?: return@mutateFitted original
-            val moved = WorkspaceGeometry.widgetOn(moving.copy(page = page), rect)
+            val moved = WorkspaceGeometry.widgetOn(
+                moving.copy(container = ContainerType.WORKSPACE, page = page, rank = 0), rect
+            )
             val placed = resolvePlacement(current, moved, cols, rows) ?: return@mutateFitted original
             current.copy(items = current.items.map { if (it.id == placed.id) placed else it })
         }
@@ -1349,6 +1374,9 @@ class LauncherRepository(private val context: Context) {
         }
     }
 
+    private fun isFolderEligible(item: LauncherItem): Boolean =
+        item.itemType == ItemType.APP || item.itemType == ItemType.SHORTCUT
+
     private fun id(): String = UUID.randomUUID().toString()
 
     companion object {
@@ -1473,7 +1501,7 @@ class LauncherRepository(private val context: Context) {
             preferredPage: Int
         ): LauncherModel {
             val displaced = current.items.firstOrNull {
-                it.container == ContainerType.DOCK && it.rank == rank
+                it.container == ContainerType.DOCK && rank in it.rank until it.rank + it.spanX
             }
             val movedOut = if (displaced == null) {
                 current.items
@@ -1481,9 +1509,10 @@ class LauncherRepository(private val context: Context) {
                 // It used to try page 0 alone and, that full, sat at cell
                 // (0,0) on top of another icon.
                 val pages = listOf(preferredPage) + (0 until current.pageCount).filter { it != preferredPage }
-                val (page, cell) = pages.firstNotNullOfOrNull { page ->
-                    WorkspaceGeometry.findFreeCell(current, page, 1, 1, cols, rows)?.let { page to it }
-                } ?: return current
+                val (page, cell) = pages.takeUnless { displaced.itemType == ItemType.WIDGET }
+                    ?.firstNotNullOfOrNull { page ->
+                        WorkspaceGeometry.findFreeCell(current, page, 1, 1, cols, rows)?.let { page to it }
+                    } ?: return current
                 current.items.map {
                     if (it.id == displaced.id) {
                         it.copy(
@@ -1560,100 +1589,45 @@ class LauncherRepository(private val context: Context) {
             cols: Int,
             rows: Int,
             dockSlots: Int
+        ): LauncherModel = restored(current, items, cols, rows, DockSpace(current, dockSlots))
+
+        internal fun restored(
+            current: LauncherModel, items: List<LauncherItem>, cols: Int, rows: Int, dock: DockSpace
         ): LauncherModel {
             val existing = current.items.map { it.id }.toSet()
             val toRestore = items.filter { it.id !in existing }
             if (toRestore.isEmpty()) return current
-            val takenRanks = current.items.filter { it.container == ContainerType.DOCK }.map { it.rank }.toMutableSet()
             val placed = toRestore.map { item ->
                 when (item.container) {
                     ContainerType.WORKSPACE -> resolvePlacement(current, item, cols, rows) ?: item
-                    ContainerType.DOCK -> when {
-                        takenRanks.add(item.rank) -> item
-                        else -> (0 until dockSlots).firstOrNull { it !in takenRanks }
-                            ?.let { rank -> takenRanks.add(rank); item.copy(rank = rank) }
-                            ?: resolvePlacement(
-                                current,
-                                item.copy(
-                                    container = ContainerType.WORKSPACE, page = current.defaultPage,
-                                    cellX = 0, cellY = 0, workspaceX = null, workspaceY = null, rank = 0
-                                ),
-                                cols, rows
-                            )
-                            ?: item
-                    }
+                    ContainerType.DOCK -> dock.reserve(item)?.let { item.copy(rank = it) }
+                        ?: resolvePlacement(
+                            current,
+                            item.copy(
+                                container = ContainerType.WORKSPACE, page = current.defaultPage,
+                                cellX = 0, cellY = 0, workspaceX = null, workspaceY = null, rank = 0
+                            ),
+                            cols, rows
+                        )
+                        ?: item
                     ContainerType.FOLDER -> item
                 }
             }
             return current.copy(items = current.items + placed)
         }
 
-        private fun isFolderEligible(item: LauncherItem): Boolean {
-            return item.itemType == ItemType.APP || item.itemType == ItemType.SHORTCUT
-        }
-
         // moveItemToDock's model change, pure so the swaps can be tested.
-        internal fun movedToDock(current: LauncherModel, itemId: String, rank: Int): LauncherModel {
+        internal fun movedToDock(
+            current: LauncherModel,
+            itemId: String,
+            rank: Int,
+            dockCount: Int = LauncherPrefs().dockCount
+        ): LauncherModel {
             val moving = current.items.firstOrNull { it.id == itemId } ?: return current
-            // Widgets live on pages only: the dock would host one squeezed
-            // into a single slot, stretching the whole row's height.
-            if (moving.itemType == ItemType.WIDGET) return current
-            val swapTarget = current.items.firstOrNull {
-                it.container == ContainerType.DOCK && it.rank == rank && it.id != moving.id
-            }
-            // The icon in the slot trades places with the one dropped on it,
-            // wherever that came from: another dock slot, a page cell (free
-            // now), or a folder, whose place it takes. Only the page cell is
-            // the dragged item's page and cell; a dock or folder item's are
-            // left over from long ago and may overlap or no longer exist.
-            if (swapTarget != null && moving.container == ContainerType.FOLDER &&
-                !(moving.folderId?.let { NestedFolders.canHold(current.items, it, swapTarget) } ?: false)
-            ) {
-                // The slot's folder can't go where the item came from (into
-                // itself): leave both where they are.
-                return current
-            }
-            val moved = current.copy(
-                items = current.items.map {
-                    when {
-                        it.id == moving.id -> it.copy(
-                            container = ContainerType.DOCK,
-                            workspaceX = null,
-                            workspaceY = null,
-                            rank = rank,
-                            folderId = null
-                        )
-                        swapTarget != null && it.id == swapTarget.id -> when (moving.container) {
-                            ContainerType.DOCK -> it.copy(rank = moving.rank)
-                            ContainerType.FOLDER -> it.copy(
-                                container = ContainerType.FOLDER,
-                                folderId = moving.folderId,
-                                workspaceX = null,
-                                workspaceY = null,
-                                rank = moving.rank
-                            )
-                            else -> it.copy(
-                                container = ContainerType.WORKSPACE,
-                                page = moving.page,
-                                cellX = moving.cellX,
-                                cellY = moving.cellY,
-                                workspaceX = moving.workspaceX,
-                                workspaceY = moving.workspaceY,
-                                rank = 0,
-                                folderId = null
-                            )
-                        }
-                        else -> it
-                    }
-                }
-            )
-            // Out of a folder into an empty slot leaves the folder an app
-            // short. A trade puts the slot's icon in the app's place, and
-            // the folder stays as full as it was.
-            return if (moving.container == ContainerType.FOLDER && swapTarget == null) {
-                withSparseFolderDissolved(moved, moving.folderId)
-            } else {
-                moved
+            return when {
+                moving.itemType == ItemType.WIDGET -> DockWidgets.place(current, moving, rank, dockCount) ?: current
+                DockWidgets.covers(current, rank) -> current
+                else -> DockIcons.swapIntoDock(current, moving, rank)
             }
         }
 

@@ -28,7 +28,7 @@ internal object LayoutConverter {
         val pageCount: Int,
         val defaultPage: Int,
         val prefs: LauncherPrefs,
-        // Things Super Launcher has no place for: a widget in the dock, a folder
+        // Things Super Launcher has no place for: a folder
         // in a folder, an action it doesn't have.
         val skipped: Int,
         // Widgets whose app is not on this phone.
@@ -60,6 +60,9 @@ internal object LayoutConverter {
     fun convert(layout: ForeignLayout, base: LauncherPrefs, phone: Phone = Phone()): Result =
         Placement(DrawerFolderItems.expanded(layout), base, ItemMaker(phone)).result()
 
+    private fun dockWidth(item: ForeignItem): Int =
+        if (item.kind == ForeignKind.WIDGET) ceil(item.spanX).toInt().coerceAtLeast(1) else 1
+
     // Where everything goes.
     private class Placement(val layout: ForeignLayout, val base: LauncherPrefs, val maker: ItemMaker) {
         val desktop = layout.items.filter { it.place == ForeignPlace.DESKTOP }
@@ -72,7 +75,7 @@ internal object LayoutConverter {
         val cols = gridSize(layout.grid.cols ?: base.gridCols, desktop.maxOfOrNull { it.x + it.spanX })
         val rows = gridSize(layout.grid.rows ?: base.gridRows, desktop.maxOfOrNull { it.y + it.spanY })
         val dockCount = Pref.dockCount.clamped(
-            max(layout.grid.dockSlots ?: base.dockCount, (dock.maxOfOrNull { slot(it) } ?: 0) + 1)
+            max(layout.grid.dockSlots ?: base.dockCount, dock.maxOfOrNull { slot(it) + dockWidth(it) } ?: 1)
         )
 
         fun result(): Result {
@@ -211,24 +214,26 @@ internal object LayoutConverter {
             )
         }
 
-        // Each dock item in its slot, the first to claim one keeping it and
-        // the next taking the nearest free slot on the page; returns the
-        // number of dock pages used.
+        // Keep each item in its slots or use the closest free run on its page.
         private fun placeDock(): Int {
             val taken = HashSet<Int>()
             var lastPage = 0
             dock.sortedWith(compareBy({ it.page }, { slot(it) })).forEach { item ->
                 val page = item.page.coerceAtLeast(0)
-                val free = (0 until dockCount)
-                    .filter { page * dockCount + it !in taken }
+                val width = dockWidth(item)
+                val free = (0..dockCount - width)
+                    .filter { start -> (start until start + width).none { page * dockCount + it in taken } }
                     .minByOrNull { abs(it - slot(item)) }
-                val docks = item.kind != ForeignKind.WIDGET && page < Pref.dockPages.clamped(page + 1)
+                val fits = item.kind != ForeignKind.WIDGET || item.spanY <= 1f
+                val docks = fits && page < Pref.dockPages.clamped(page + 1)
                 val made = item.takeIf { docks && free != null }?.let(maker::make)
                 if (made != null && free != null) {
-                    taken += page * dockCount + free
+                    val rank = page * dockCount + free
+                    taken.addAll(rank until rank + width)
                     lastPage = max(lastPage, page)
                 }
-                place(item, made?.copy(container = ContainerType.DOCK, rank = page * dockCount + (free ?: 0)))
+                val rank = page * dockCount + (free ?: 0)
+                place(item, made?.copy(container = ContainerType.DOCK, rank = rank, spanX = width))
             }
             return lastPage + 1
         }

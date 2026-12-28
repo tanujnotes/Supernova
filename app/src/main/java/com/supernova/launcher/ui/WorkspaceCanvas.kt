@@ -113,6 +113,10 @@ class WorkspaceCanvas @JvmOverloads constructor(
     // so a tap is a tap on the page and a long-press lifts it.
     var itemsInert: () -> Boolean = { false }
 
+    // A dock widget uses the same cell layout, without publishing the dock's
+    // dimensions as the desktop's available icon space.
+    var dockRow = false
+
     override fun onInterceptTouchEvent(ev: MotionEvent): Boolean =
         itemsInert() || super.onInterceptTouchEvent(ev)
 
@@ -197,7 +201,7 @@ class WorkspaceCanvas @JvmOverloads constructor(
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
         val height = MeasureSpec.getSize(heightMeasureSpec)
-        fitIcons(width, height)
+        if (!dockRow) fitIcons(width, height)
         for (i in 0 until childCount) {
             val params = getChildAt(i).layoutParams as? WidgetParams ?: continue
             params.leftMargin = widgetOrigin(params.cellX, params.cols, width, params.inset)

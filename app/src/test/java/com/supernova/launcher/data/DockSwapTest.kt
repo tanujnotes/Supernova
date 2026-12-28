@@ -98,7 +98,7 @@ class DockSwapTest {
     }
 
     @Test
-    fun widgetsStayOffTheDock() {
+    fun multiRowWidgetsStayOffTheDock() {
         val model = LauncherModel(
             items = listOf(LauncherItem(id = "x", itemType = ItemType.WIDGET, appWidgetId = 5, spanX = 2, spanY = 2))
         )

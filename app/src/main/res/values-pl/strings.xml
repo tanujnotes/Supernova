@@ -51,7 +51,7 @@
     </plurals>
     <string name="no_room_on_page">Brak miejsca na tej stronie</string>
     <string name="no_room_anywhere">Brak miejsca na wszystkich stronach</string>
-    <string name="widget_not_in_dock">W docku nie można umieszczać widżetów</string>
+    <string name="widget_not_in_dock">Ten widżet nie mieści się w doku</string>
     <string name="shortcut_not_in_dock">Najpierw dodaj skrót do ekranu głównego, a potem przenieś go do docku</string>
     <string name="added_to_page">Dodano na stronie %1$d</string>
     <string name="widget_span">%1$d × %2$d</string>

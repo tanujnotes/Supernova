@@ -4,6 +4,10 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Path
 import android.util.AttributeSet
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import androidx.core.graphics.withClip
 
@@ -15,7 +19,29 @@ import androidx.core.graphics.withClip
 class DockBar @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
-) : LinearLayout(context, attrs) {
+) : FrameLayout(context, attrs) {
+
+    // Keep a real hit target for every rank. Widgets share a one-row canvas
+    // above the slots, so they can span several without sizing the dock.
+    val slots = LinearLayout(context).apply {
+        clipChildren = false
+        clipToPadding = false
+        gravity = Gravity.CENTER_VERTICAL
+    }
+    val widgets = WorkspaceCanvas(context).apply { dockRow = true }
+
+    init {
+        addView(slots, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        addView(widgets, LayoutParams(LayoutParams.MATCH_PARENT, 0, Gravity.CENTER_VERTICAL))
+    }
+
+    inline fun forEachItem(action: (View) -> Unit) {
+        for (i in 0 until slots.childCount) {
+            val slot = slots.getChildAt(i) as ViewGroup
+            for (c in 0 until slot.childCount) action(slot.getChildAt(c))
+        }
+        for (i in 0 until widgets.childCount) action(widgets.getChildAt(i))
+    }
 
     // The background's corner radii in px, [TL, TR, BR, BL]; zeros for a
     // square background or none.

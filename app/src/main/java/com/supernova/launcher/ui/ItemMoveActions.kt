@@ -63,11 +63,13 @@ class ItemMoveActions(private val host: Host) {
 
     private fun widgetChanges(itemId: String): List<WidgetChange> {
         val state = host.state()
-        val widget = movable(state, itemId)
-            ?.takeIf { it.container == ContainerType.WORKSPACE } ?: return emptyList()
-        val cols = state.prefs.gridCols
-        val rows = state.prefs.gridRows
-        val r = WorkspaceGeometry.itemRect(widget, cols, rows)
+        val widget = movable(state, itemId) ?: return emptyList()
+        val dock = widget.container == ContainerType.DOCK
+        val cols = if (dock) state.prefs.dockCount else state.prefs.gridCols
+        val rows = if (dock) 1 else state.prefs.gridRows
+        val r = if (dock) {
+            WorkspaceGeometry.cellRect(widget.rank % cols, 0, widget.spanX, 1)
+        } else WorkspaceGeometry.itemRect(widget, cols, rows)
         val width = r.right - r.left
         val height = r.bottom - r.top
         return listOfNotNull(

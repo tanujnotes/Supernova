@@ -57,7 +57,7 @@
     </plurals>
     <string name="no_room_on_page">Bu sayfada yer yok</string>
     <string name="no_room_anywhere">Hiçbir sayfada yer yok</string>
-    <string name="widget_not_in_dock">Widget\'lar dock\'a eklenemez</string>
+    <string name="widget_not_in_dock">Bu widget dock’a sığmıyor</string>
     <string name="shortcut_not_in_dock">Önce ana ekrana ekleyin, sonra dock\'a taşıyın</string>
     <string name="added_to_page">%1$d. sayfaya eklendi</string>
     <string name="widget_span">%1$d × %2$d</string>

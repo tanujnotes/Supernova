@@ -25,6 +25,10 @@ internal data class PendingWidget(
                 putIntArray(MOVE_Y, target.displace.map { it.dCellY }.toIntArray())
                 putBooleanArray(MOVE_SNAP, target.displace.map { it.snapToCell }.toBooleanArray())
             }
+            is WidgetController.Target.Dock -> {
+                putString(KIND, KIND_DOCK)
+                putIntArray(CELL, intArrayOf(target.rank, target.span))
+            }
             is WidgetController.Target.Card -> {
                 putString(KIND, KIND_CARD)
                 putString(REF, target.cardId)
@@ -48,6 +52,7 @@ internal data class PendingWidget(
         private const val MOVE_Y = "move_y"
         private const val MOVE_SNAP = "move_snap"
         private const val KIND_WORKSPACE = "workspace"
+        private const val KIND_DOCK = "dock"
         private const val KIND_CARD = "card"
         private const val KIND_RESTORED = "restored"
         private const val KIND_SEARCH_BAR = "search_bar"
@@ -66,6 +71,8 @@ internal data class PendingWidget(
 
         private fun targetFrom(state: Bundle): WidgetController.Target? = when (state.getString(KIND)) {
             KIND_WORKSPACE -> workspaceFrom(state)
+            KIND_DOCK -> state.getIntArray(CELL)?.takeIf { it.size == 2 && it[0] >= 0 && it[1] > 0 }
+                ?.let { WidgetController.Target.Dock(it[0], it[1]) }
             KIND_CARD -> state.getString(REF)?.let(WidgetController.Target::Card)
             KIND_RESTORED -> state.getString(REF)?.let(WidgetController.Target::Restored)
             KIND_SEARCH_BAR -> WidgetController.Target.SearchBar

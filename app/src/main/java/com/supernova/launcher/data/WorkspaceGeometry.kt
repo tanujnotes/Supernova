@@ -263,6 +263,7 @@ object WorkspaceGeometry {
     data class Stacking(val below: Boolean, val above: Boolean)
 
     fun stacking(model: LauncherModel, item: LauncherItem, cols: Int, rows: Int): Stacking {
+        if (item.container != ContainerType.WORKSPACE) return Stacking(false, false)
         val shown = fitted(model, cols, rows)
         val rect = itemRect(shown.items.firstOrNull { it.id == item.id } ?: item, cols, rows)
         var below = false

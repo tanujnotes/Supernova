@@ -60,6 +60,7 @@ import android.graphics.PointF
 import android.graphics.Rect
 import android.graphics.RectF
 import androidx.core.view.drawToBitmap
+import androidx.core.view.doOnLayout
 import androidx.core.view.isVisible
 import com.supernova.launcher.ui.DragPayload
 import com.supernova.launcher.ui.LiveDragController
@@ -75,6 +76,7 @@ import com.supernova.launcher.ui.toLaunchableApp
 import com.supernova.launcher.ui.WorkspaceCanvas
 import com.supernova.launcher.data.AppOverride
 import com.supernova.launcher.data.ContainerType
+import com.supernova.launcher.data.DockWidgets
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.DrawerTarget
 import com.supernova.launcher.data.FolderToDrawer
@@ -374,10 +376,11 @@ class LauncherActivity :
                 override fun turnPage(forward: Boolean, shown: (Int) -> Unit): Boolean =
                     movePages.turn(forward, shown)
 
-                override fun dockSlots(): List<Pair<Int, View>> = (0 until binding.dockBar.childCount).mapNotNull { i ->
-                    val slot = binding.dockBar.getChildAt(i)
-                    (slot.getTag(R.id.tag_dock_rank) as? Int)?.let { it to slot }
-                }
+                override fun dockSlots(): List<Pair<Int, View>> =
+                    (0 until binding.dockBar.slots.childCount).mapNotNull { i ->
+                        val slot = binding.dockBar.slots.getChildAt(i)
+                        (slot.getTag(R.id.tag_dock_rank) as? Int)?.let { it to slot }
+                    }
 
                 override fun canMergeIntoDock(itemId: String, rank: Int): Boolean =
                     this@LauncherActivity.canMergeIntoDock(DragPayload.ExistingItem(itemId), rank)
@@ -1608,12 +1611,8 @@ class LauncherActivity :
             }
         }
         if (binding.dockBar.isShown) {
-            for (i in 0 until binding.dockBar.childCount) {
-                val slot = binding.dockBar.getChildAt(i) as? ViewGroup ?: continue
-                for (c in 0 until slot.childCount) {
-                    val child = slot.getChildAt(c)
-                    if (child.getTag(R.id.tag_item_id) != null && child.screenRect().contains(x, y)) return true
-                }
+            binding.dockBar.forEachItem { child ->
+                if (child.getTag(R.id.tag_item_id) != null && child.screenRect().contains(x, y)) return true
             }
         }
         return false
@@ -2639,8 +2638,11 @@ class LauncherActivity :
         val prefs = state.prefs
         dockSlide.beforeRebuild(slide, prefs.dockEnabled)
         val leaving = if (dockSlides(slide, prefs)) dockSlide.capture() else null
-        binding.dockBar.removeAllViews()
+        val canvas = binding.dockBar.widgets
+        binding.dockBar.slots.removeAllViews()
+        canvas.removeAllViews()
         if (!prefs.dockEnabled) {
+            widgets.onPageBound(canvas)
             applyDockChrome(prefs)
             return
         }
@@ -2659,6 +2661,7 @@ class LauncherActivity :
         // swipe across it fell outside it (#547).
         val slotMinHeight = dockColumnHeightPx(prefs) + dp(DOCK_SLOT_PADDING_V_DP * 2)
 
+        canvas.layoutParams = canvas.layoutParams.apply { height = slotMinHeight }
         repeat(prefs.dockCount) { slotIndex ->
             val rank = rankBase + slotIndex
             val slot = FrameLayout(this).apply {
@@ -2686,23 +2689,48 @@ class LauncherActivity :
                 // drag-source hiding on a reused view - but an item whose
                 // drop is still settling stays hidden until it lands.
                 itemView.alpha = if (drag.isSettling(item.id)) 0f else 1f
-                slot.addView(
-                    itemView,
-                    FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-                )
+                if (item.itemType == ItemType.WIDGET) {
+                    bindDockWidget(item, itemView, slotIndex, prefs)
+                } else {
+                    slot.addView(
+                        itemView,
+                        FrameLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+                        )
+                    )
+                }
             }
 
-            binding.dockBar.addView(
+            binding.dockBar.slots.addView(
                 slot,
                 android.widget.LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
             )
         }
+        widgets.onPageBound(canvas)
         // The slots go in at MATCH_PARENT under a wrap_content dock, so they
         // come out uniform at the tallest column's height and every icon lines
         // up whether or not its neighbour's label wrapped. The chrome goes on
         // after the slots: the height it spaces from is theirs.
         applyDockChrome(prefs)
         dockSlide.afterRebuild(leaving, slide, Animations.duration(prefs, DOCK_SLIDE_MS))
+    }
+
+    private fun bindDockWidget(item: LauncherItem, itemView: View, slotIndex: Int, prefs: LauncherPrefs) {
+        val canvas = binding.dockBar.widgets
+        val span = minOf(item.spanX, prefs.dockCount - slotIndex)
+        val x = if (canvas.layoutDirection == View.LAYOUT_DIRECTION_RTL) {
+            prefs.dockCount - slotIndex - span
+        } else slotIndex
+        itemView.setTag(R.id.tag_item_id, item.id)
+        itemView.translationX = 0f
+        itemView.translationY = 0f
+        itemView.rotation = 0f
+        itemView.scaleX = 1f
+        itemView.scaleY = 1f
+        canvas.addView(itemView, WorkspaceCanvas.WidgetParams(
+            x, 0, span, 1, prefs.dockCount, 1, dp(viewModel.widgetPaddingDp(item))
+        ))
+        itemView.doOnLayout { widgets.reportWidgetSize(item, it) }
     }
 
     // How tall a dock icon column is with every label line its labels may
@@ -2744,6 +2772,7 @@ class LauncherActivity :
     // window width and insets also affect how much of each slot an icon can fill.
     private fun dockSignature(state: LauncherUiState): List<Any?> {
         val items = viewModel.dockItems().joinToString(";") { item ->
+            if (item.itemType == ItemType.WIDGET) return@joinToString item.toString()
             "${item.id}:${item.rank}:${item.label}:${item.hideLabel}:${item.packageName}/${item.className}" +
                 // The swipes decide the icon's touch handling and its mark.
                 ":${item.swipeAction}:${item.swipeActionDown}:${item.swipeToOpen}" +
@@ -5704,7 +5733,8 @@ class LauncherActivity :
                 // trade places with it - a folder goes into no folder - and
                 // the move leaves both where they are.
                 val model = viewModel.state.value.model
-                if (LauncherRepository.movedToDock(model, payload.itemId, rank) === model) return false
+                val count = viewModel.state.value.prefs.dockCount
+                if (LauncherRepository.movedToDock(model, payload.itemId, rank, count) === model) return false
                 viewModel.moveItemToDock(payload.itemId, rank)
             }
             is DragPayload.DrawerApp, is DragPayload.DrawerShortcut, is DragPayload.DrawerFolder -> {
@@ -5717,6 +5747,7 @@ class LauncherActivity :
                 // A new item onto an occupied slot sends that icon to the
                 // home screen, which needs a free cell somewhere.
                 val model = viewModel.state.value.model
+                if (DockWidgets.covers(model, rank)) return false
                 val occupied = model.items.any { it.container == ContainerType.DOCK && it.rank == rank }
                 if (occupied && (0 until model.pageCount).none { viewModel.firstFreeWorkspaceCell(it) != null }) {
                     Toast.makeText(this, R.string.no_room_anywhere, Toast.LENGTH_SHORT).show()
@@ -5732,8 +5763,15 @@ class LauncherActivity :
                     else -> Unit
                 }
             }
-            // Widgets don't dock, nor do the add sheet's shortcut rows.
-            is DragPayload.NewWidget, is DragPayload.NewShortcut -> return false
+            is DragPayload.NewWidget -> {
+                val state = viewModel.state.value
+                val widget = LauncherItem(
+                    id = "", itemType = ItemType.WIDGET, spanX = payload.spanX, spanY = payload.spanY
+                )
+                if (DockWidgets.place(state.model, widget, rank, state.prefs.dockCount) == null) return false
+                widgets.bind(payload.info, WidgetController.Target.Dock(rank, payload.spanX))
+            }
+            is DragPayload.NewShortcut -> return false
         }
         return true
     }
@@ -6361,6 +6399,8 @@ class LauncherActivity :
     override fun cancelGesture(cancel: MotionEvent) {
         gestureDetector.onTouchEvent(cancel)
     }
+
+    override fun refreshDock() = renderDock(viewModel.state.value, force = true)
 
     override fun onWidgetLongPress(view: View, item: LauncherItem) {
         if (liftPageFromItem(view, item)) return

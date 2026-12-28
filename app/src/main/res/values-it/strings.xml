@@ -50,7 +50,7 @@
     </plurals>
     <string name="no_room_on_page">Non c’è spazio in questa pagina</string>
     <string name="no_room_anywhere">Non c’è spazio in nessuna pagina</string>
-    <string name="widget_not_in_dock">I widget non possono stare nel dock</string>
+    <string name="widget_not_in_dock">Non c’è spazio per questo widget nel dock</string>
     <string name="shortcut_not_in_dock">Aggiungi prima l’elemento alla schermata Home, poi spostalo nel dock</string>
     <string name="added_to_page">Elemento aggiunto alla pagina %1$d</string>
     <string name="widget_span">%1$d × %2$d</string>

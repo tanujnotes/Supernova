@@ -108,7 +108,7 @@ class PlacementSpotsTest {
     }
 
     @Test
-    fun `widget moves fit the entire footprint and never join icons or use the dock`() {
+    fun `multi-row widgets need their whole footprint and cannot join icons or dock`() {
         val widget = app("w", 2, 1).copy(itemType = ItemType.WIDGET, spanX = 2, spanY = 2)
         val model = LauncherModel(items = listOf(widget, app("other", 1, 1, page = 1)), pageCount = 2)
         val own = spots(model, "w").filterIsInstance<Cell>().single { PlacementSpots.isWhere(it, widget) }

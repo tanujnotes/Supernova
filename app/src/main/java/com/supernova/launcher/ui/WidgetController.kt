@@ -24,6 +24,8 @@ import androidx.core.view.children
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.supernova.launcher.R
+import com.supernova.launcher.data.ContainerType
+import com.supernova.launcher.data.DockWidgets
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherModel
@@ -63,6 +65,7 @@ class WidgetController(
         // An open feed pane covers the resize frame; a press there is the pane's.
         val feedOpen: Boolean
         fun currentCellSizePx(): Pair<Int, Int>
+        fun refreshDock()
 
         // The home gesture detector saw a down that a widget has now claimed.
         fun cancelGesture(cancel: MotionEvent)
@@ -158,6 +161,7 @@ class WidgetController(
             // applied when the widget finally lands.
             val displace: List<WorkspaceGeometry.ReorderMove> = emptyList()
         ) : Target
+        data class Dock(val rank: Int, val span: Int) : Target
         data class Card(val cardId: String) : Target
         // A widget restored without a live id, on its placeholder's tap.
         data class Restored(val itemId: String) : Target
@@ -588,6 +592,11 @@ class WidgetController(
         // no room to grow (#536).
         val shown = viewModel.state.value
         val onHalfCells = shown.model.items.firstOrNull { it.id == item.id }?.halfCells ?: item.halfCells
+        if (item.container == ContainerType.DOCK) {
+            val frame = dockResizeFrame(item, shown.prefs)
+            if (anchorResizeFrame(frame, widgetView)) activeResizeFrame = frame
+            return
+        }
         val units = WidgetResizeUnits.of(shown.prefs.subgrid, onHalfCells)
         fun rect(cellX: Int, cellY: Int, spanX: Int, spanY: Int) = WorkspaceGeometry.CellRect(
             cellX / units.toFloat(), cellY / units.toFloat(),
@@ -625,6 +634,27 @@ class WidgetController(
         if (anchorResizeFrame(frame, widgetView)) activeResizeFrame = frame
     }
 
+    private fun dockResizeFrame(item: LauncherItem, prefs: LauncherPrefs): WidgetResizeFrame {
+        val count = prefs.dockCount
+        val base = item.rank - item.rank % count
+        val rtl = binding.dockBar.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        fun slot(x: Int, width: Int) = if (rtl) count - x - width else x
+        return WidgetResizeFrame(
+            context = activity,
+            itemId = item.id,
+            roomProvider = { x, _, width, _ ->
+                val rank = base + slot(x, width)
+                val room = DockWidgets.room(viewModel.state.value.model, item.id, rank, width, count)
+                if (rtl) room.copy(left = room.right, right = room.left) else room
+            },
+            snapDurationMs = Animations.duration(prefs, RESIZE_SNAP_MS),
+            onCommit = { x, _, width, _ ->
+                val rect = WorkspaceGeometry.cellRect(slot(x, width), 0, width, 1)
+                viewModel.resizeWidget(item.id, rect, onRefused = host::refreshDock)
+            }
+        )
+    }
+
     // Puts the frame around the widget's host view, on top of its canvas.
     private fun anchorResizeFrame(frame: WidgetResizeFrame, widgetView: View): Boolean {
         val canvas = widgetView.parent as? ViewGroup
@@ -650,8 +680,13 @@ class WidgetController(
             it !is WidgetResizeFrame && it.getTag(R.id.tag_item_id) == frame.itemId
         }
         val item = viewModel.state.value.model.items.firstOrNull { it.id == frame.itemId }
-        if (widgetView != null && item != null && anchorResizeFrame(frame, widgetView)) return
-        if (frame.parent === canvas) dismissResizeFrame()
+        if (item != null && frame.horizontalOnly != (item.container == ContainerType.DOCK)) {
+            dismissResizeFrame()
+        } else if (widgetView == null || item == null || !anchorResizeFrame(frame, widgetView)) {
+            if (frame.parent === canvas || (frame.horizontalOnly && canvas === binding.dockBar.widgets)) {
+                dismissResizeFrame()
+            }
+        }
     }
 
     // Takes the resize frame down. Returns whether one was up.
@@ -845,9 +880,13 @@ class WidgetController(
         pendingWidget = PendingWidget(widgetId, info.provider, target)
         WidgetAddTrail.start(widgetId, info.provider.flattenToShortString())
 
-        val options = WidgetSizing.initialBindOptions(
-            spans.first, spans.second, cellWidth, cellHeight, activity.resources.displayMetrics.density
-        )
+        val density = activity.resources.displayMetrics.density
+        val options = if (target is Target.Dock) {
+            val canvas = binding.dockBar.widgets
+            WidgetSizing.initialBindOptions(target.span, 1, canvas.width / prefs.dockCount, canvas.height, density)
+        } else {
+            WidgetSizing.initialBindOptions(spans.first, spans.second, cellWidth, cellHeight, density)
+        }
         val bound = runCatching {
             appWidgetManager.bindAppWidgetIdIfAllowed(widgetId, info.profile, info.provider, options)
         }.getOrDefault(false)
@@ -865,6 +904,7 @@ class WidgetController(
                     putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
                     putExtra(AppWidgetManager.EXTRA_APPWIDGET_PROVIDER, info.provider)
                     putExtra(AppWidgetManager.EXTRA_APPWIDGET_PROVIDER_PROFILE, info.profile)
+                    putExtra(AppWidgetManager.EXTRA_APPWIDGET_OPTIONS, options)
                 }
             )
         }
@@ -1016,22 +1056,30 @@ class WidgetController(
         }
         WidgetAddTrail.step("placed")
         when (val target = pending.target) {
-            is Target.Workspace -> {
+            is Target.Workspace, is Target.Dock -> {
+                val workspace = target as? Target.Workspace
+                val dock = target as? Target.Dock
                 val prefs = viewModel.state.value.prefs
                 val (cellWidth, cellHeight) = host.currentCellSizePx()
                 val spans = WidgetSizing.defaultSpans(activity, info, cellWidth, cellHeight, prefs.gridCols, prefs.gridRows)
-                viewModel.addWidget(
-                    page = target.page,
-                    cellX = target.cellX,
-                    cellY = target.cellY,
+                val rank = dock?.rank?.takeIf { prefs.dockEnabled && it < prefs.dockCount * prefs.dockPages }
+                val widget = LauncherItem(
+                    id = java.util.UUID.randomUUID().toString(),
+                    itemType = ItemType.WIDGET,
+                    container = if (rank == null) ContainerType.WORKSPACE else ContainerType.DOCK,
+                    rank = rank ?: 0,
+                    page = workspace?.page ?: viewModel.state.value.model.defaultPage,
+                    cellX = workspace?.cellX ?: 0,
+                    cellY = workspace?.cellY ?: 0,
                     appWidgetId = pending.widgetId,
-                    provider = info.provider?.flattenToString().orEmpty(),
-                    label = info.loadLabel(activity.packageManager)?.toString().orEmpty().ifBlank { activity.getString(R.string.widget) },
-                    spanX = spans.first,
-                    spanY = spans.second,
-                    displace = target.displace,
+                    widgetProvider = info.provider?.flattenToString(),
+                    label = info.loadLabel(activity.packageManager).orEmpty()
+                        .ifBlank { activity.getString(R.string.widget) },
+                    spanX = dock?.span ?: spans.first,
+                    spanY = if (dock == null) spans.second else 1,
                     userSerial = serialOf(info.profile)
                 )
+                viewModel.addWidget(widget, workspace?.displace.orEmpty())
             }
             is Target.Restored -> viewModel.setWidgetId(target.itemId, pending.widgetId)
             is Target.Card -> {

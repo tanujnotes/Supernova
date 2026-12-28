@@ -151,12 +151,29 @@ class LayoutConverterTest {
             ForeignGrid(dockSlots = 5),
             LauncherPrefs(dockEnabled = false)
         )
-        val ranks = result.items.associate { it.packageName to it.rank }
+        val ranks = result.items.filter { it.itemType == ItemType.APP }.associate { it.packageName to it.rank }
+        val widget = result.items.single { it.itemType == ItemType.WIDGET }
+        assertEquals(1, widget.rank)
+        assertEquals("com.w/com.w.P", widget.widgetProvider)
         assertEquals(mapOf("com.a" to 0, "com.b" to 4, "com.c" to 7, "com.d" to 3), ranks)
         assertTrue(result.items.all { it.container == ContainerType.DOCK })
         assertEquals(2, result.prefs.dockPages)
         assertTrue(result.prefs.dockEnabled)
-        assertEquals(1, result.skipped)
+        assertEquals(0, result.skipped)
+    }
+
+    @Test
+    fun dockWidgetsReserveTheirFullWidthOnTheirOwnPage() {
+        val widget = ForeignItem(
+            1, ForeignKind.WIDGET, ForeignPlace.DOCK, page = 1, x = 1f, spanX = 3f, widgetProvider = "com.w/.Clock"
+        )
+        val result = convert(listOf(widget, docked(2, "com.a/.A", x = 3f, page = 1)), ForeignGrid(dockSlots = 5))
+        assertEquals(0, result.skipped)
+        val clock = result.items.single { it.itemType == ItemType.WIDGET }
+        assertEquals(ContainerType.DOCK, clock.container)
+        assertEquals(6, clock.rank)
+        assertEquals(3, clock.spanX)
+        assertEquals(9, result.items.single { it.itemType == ItemType.APP }.rank)
     }
 
     @Test

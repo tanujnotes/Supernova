@@ -60,7 +60,7 @@
     </plurals>
     <string name="no_room_on_page">No room on this page</string>
     <string name="no_room_anywhere">No room on any page</string>
-    <string name="widget_not_in_dock">Widgets can\'t go in the dock</string>
+    <string name="widget_not_in_dock">This widget doesn’t fit in the dock</string>
     <string name="shortcut_not_in_dock">Add it to the home screen first, then move it to the dock</string>
     <string name="added_to_page">Added to page %1$d</string>
     <string name="widget_span">%1$d × %2$d</string>

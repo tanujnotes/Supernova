@@ -56,7 +56,7 @@
     </plurals>
     <string name="no_room_on_page">このページに空きがありません</string>
     <string name="no_room_anywhere">どのページにも空きがありません</string>
-    <string name="widget_not_in_dock">ウィジェットはドックに配置できません</string>
+    <string name="widget_not_in_dock">このウィジェットはドックに収まりません</string>
     <string name="shortcut_not_in_dock">先にホーム画面に追加してから、ドックに移動してください</string>
     <string name="added_to_page">%1$dページ目に追加しました</string>
     <string name="widget_span">%1$d × %2$d</string>

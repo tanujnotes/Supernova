@@ -50,8 +50,6 @@
         android:layout_gravity="bottom"
         android:layout_margin="@dimen/space_ms"
         android:background="@android:color/transparent"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
         android:padding="@dimen/space_xs" />
 
     <!-- Full width for the line style; applyDockChrome centres it over the
