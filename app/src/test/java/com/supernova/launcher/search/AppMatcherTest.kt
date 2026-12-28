@@ -16,6 +16,33 @@ class AppMatcherTest {
     private fun tier(label: String, query: String): Int? = AppMatcher.match(label, query)?.tier
 
     @Test
+    fun accentedNamesRankAsPrefixesAlongsideOtherMatches() {
+        val labels = listOf("Càmera", "Campercontact")
+        assertEquals(labels, AppMatcher.filter(labels, "cam") { it })
+        assertEquals(AppMatcher.TIER_PREFIX, tier("Càmera", "ca"))
+        assertEquals(AppMatcher.TIER_PREFIX, tier("Camera", "CÀM"))
+    }
+
+    @Test
+    fun highlightsUseOriginalOffsetsAcrossCombiningMarks() {
+        assertEquals(listOf(0..2), ranges("Ca\u0300mera", "ca"))
+        assertEquals(listOf(3..5), ranges("Ca\u0300mera", "mer"))
+        assertEquals(listOf(0..0), ranges("한글", "한"))
+        assertNull(AppMatcher.match("한글", "할"))
+        assertNull(AppMatcher.match("Càmera", "\u0300"))
+    }
+
+    @Test
+    fun completionAndTopHitUseTheOriginalPrefixEndAndExcludeTypos() {
+        val app = com.supernova.launcher.data.LaunchableApp("app", "Main", "Ca\u0300mera")
+        val provider = AppSearchProvider(apps = { listOf(app) })
+        fun end(query: String) = (provider.search(query).single() as SearchResult.App).prefixEnd(query)
+        assertEquals(4, end("cam"))
+        assertEquals(4, end("càm"))
+        assertNull(end("cax"))
+    }
+
+    @Test
     fun prefixOfTheLabelIsTheBestTier() {
         assertEquals(AppMatcher.TIER_PREFIX, tier("Play Store", "pla"))
         assertEquals(listOf(0 until 3), ranges("Play Store", "pla"))

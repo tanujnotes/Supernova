@@ -1,5 +1,24 @@
 package com.supernova.launcher.search
 
+import java.text.BreakIterator
+import java.text.Normalizer
+import java.util.Locale
+
+// Contacts, app labels and settings share the same accent folding. Avoid
+// normalization on the common ASCII path while filtering on every keystroke.
+internal fun String.searchKey(): String {
+    if (all { it <= '\u007f' }) return lowercase()
+    // Recompose syllables (e.g. Korean) before the typo length check.
+    return Normalizer.normalize(ContactRanking.fold(this), Normalizer.Form.NFC).lowercase()
+}
+
+// A typo can highlight the first letters too. Only a real prefix supplies
+// an inline completion or a top hit, ending at the original label offset.
+internal fun SearchResult.App.prefixEnd(query: String): Int? {
+    val range = highlight.singleOrNull() ?: return null
+    return (range.last + 1).takeIf { range.first == 0 && app.label.substring(range).searchKey() == query.searchKey() }
+}
+
 // Label matching shared by the drawer filter, the search window and card
 // search. It is forgiving in three ways beyond a plain prefix, and the
 // bolding shows each: a query may start at any
@@ -38,19 +57,44 @@ object AppMatcher {
     }
 
     fun match(label: String, query: String): Match? {
-        val q = query.trim().lowercase()
+        val q = query.trim().searchKey()
         if (q.isEmpty()) return null
-        val l = label.lowercase()
-        if (l.startsWith(q)) return Match(TIER_PREFIX, listOf(0 until q.length))
+        val l = label.searchKey()
+        fun result(tier: Int, ranges: List<IntRange>) = Match(tier, originalRanges(label, l, ranges))
+
+        if (l.startsWith(q)) return result(TIER_PREFIX, listOf(0 until q.length))
         val starts = wordStarts(l)
         for (s in starts) {
-            if (s > 0 && l.startsWith(q, s)) return Match(TIER_WORD_PREFIX, listOf(s until s + q.length))
+            if (s > 0 && l.startsWith(q, s)) return result(TIER_WORD_PREFIX, listOf(s until s + q.length))
         }
         val at = l.indexOf(q)
-        if (at >= 0) return Match(TIER_SUBSTRING, listOf(at until at + q.length))
-        runsFrom(l, starts, 0, q, 0)?.let { return Match(TIER_LOOSE, it) }
-        if (q.length >= TYPO_MIN_CHARS) oneTypo(l, starts, q)?.let { return Match(TIER_TYPO, listOf(it)) }
+        if (at >= 0) return result(TIER_SUBSTRING, listOf(at until at + q.length))
+        runsFrom(l, starts, 0, q, 0)?.let { return result(TIER_LOOSE, it) }
+        if (q.length >= TYPO_MIN_CHARS) oneTypo(l, starts, q)?.let { return result(TIER_TYPO, listOf(it)) }
         return null
+    }
+
+    // Folding a decomposed accent removes a code unit. Map the match
+    // back to whole characters in the label, including their accents.
+    private fun originalRanges(label: String, key: String, ranges: List<IntRange>): List<IntRange> {
+        if (key.length == label.length) return ranges
+        val offsets = IntArray(key.length + 1)
+        val chars = BreakIterator.getCharacterInstance(Locale.ROOT).apply { setText(label) }
+        var target = 0
+        var start = chars.first()
+        var end = chars.next()
+        while (end != BreakIterator.DONE) {
+            val length = label.substring(start, end).searchKey().length
+            repeat(length) { offsets[target++] = start }
+            start = end
+            end = chars.next()
+        }
+        offsets[target] = label.length
+        return ranges.map { range ->
+            var limit = range.last + 1
+            while (limit < target && offsets[limit] == offsets[range.last]) limit++
+            offsets[range.first] until offsets[limit]
+        }
     }
 
     private fun isSeparator(c: Char): Boolean = c == ' ' || c == '-' || c == '_' || c == '.' || c == '&' || c == '+' || c == '/'
