@@ -1,0 +1,7 @@
+You can now add a one-row widget to the dock and resize it across several slots.
+
+- Pick a custom accent color and choose wallpaper from your gallery.
+- Add your own search providers and pull past either end of the app drawer to search.
+- Find Japanese apps by typing in romaji. Search also matches names without accents.
+- Show, hide or minimize shortcuts in the long-press menu.
+- Added Czech, Dutch, Hungarian and Traditional Chinese (Taiwan).
