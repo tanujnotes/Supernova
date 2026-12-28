@@ -241,6 +241,42 @@ class LayoutEditTest {
     }
 
     @Test
+    fun pullingDownAtDrawerTopOpensSearchOverTheDrawer() =
+        pullForSearch(DrawerStyle.VERTICAL_GRID, "drawerRecycler", down = true)
+
+    @Test
+    fun pullingDownOnADrawerPageOpensSearch() =
+        pullForSearch(DrawerStyle.PAGED_GRID, "drawerPager", down = true)
+
+    @Test
+    fun pullingUpOnADrawerPageStillOpensSearch() =
+        pullForSearch(DrawerStyle.PAGED_GRID, "drawerPager", down = false)
+
+    private fun pullForSearch(style: DrawerStyle, id: String, down: Boolean) {
+        runBlocking {
+            graph.preferences.set(Pref.drawerStyle, style)
+            graph.preferences.set(Pref.drawerAutoKeyboard, false)
+            graph.preferences.set(Pref.drawerRememberPosition, false)
+            graph.preferences.set(Pref.drawerPullToSearch, true)
+        }
+        device.waitForIdle()
+        context.startActivity(ExternalActions.intentFor(context, GestureBinding(GestureAction.OPEN_DRAWER)))
+        assertTrue(shows(id))
+        device.waitForIdle()
+        val area = checkNotNull(device.findObject(By.res(appId, id))).visibleBounds
+        val x = area.centerX()
+        val distance = area.height() / 4 * if (down) 1 else -1
+        device.swipe(x, area.centerY() - distance, x, area.centerY() + distance, 24)
+        assertTrue("Search did not open", shows("searchInput"))
+        device.waitForIdle()
+        device.pressBack()
+        device.waitForIdle()
+        if (device.hasObject(By.res(appId, "searchInput"))) device.pressBack()
+        assertTrue("The pull dismissed the drawer", shows(id))
+        device.pressBack()
+    }
+
+    @Test
     fun zoomReturnsToAVisibleDefaultPage() {
         runBlocking {
             graph.preferences.set(Pref.removeEmptyPages, false)

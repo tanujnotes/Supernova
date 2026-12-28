@@ -615,11 +615,7 @@ class DrawerController(
         }
     }
 
-    // drawerPullToSearch pref: dragging on past the end of the list opens the
-    // search window over the drawer, as the reference launcher's Pull to
-    // search opens its search window. Observe-only like the tab swipe: the
-    // anchor is taken the moment the list stops being able to scroll
-    // further, so only the genuine overscroll distance counts.
+    // Pulling past either end opens the search window over the drawer.
     private var pullToSearch = false
 
     // The search window is up over the drawer (pull to search), or has just
@@ -702,14 +698,14 @@ class DrawerController(
                         val dx = e.rawX - downX
                         val dy = e.rawY - downY
                         val closeSlop = if (transition == DrawerTransition.SLIDE_UP) slop else outrightSlop
-                        if (dy > closeSlop &&
-                            PageSwipeGuard.isVerticalSwipe(dx, dy, closeSlop.toFloat(), pageGuard.exploring) == true &&
-                            beginClosePull()
-                        ) {
-                            pulling = true
-                            rv.parent?.requestDisallowInterceptTouchEvent(true)
-                            pullTo(-dy)
-                            return true
+                        val vertical = PageSwipeGuard.isVerticalSwipe(dx, dy, closeSlop.toFloat(), pageGuard.exploring)
+                        if (dy > closeSlop && vertical == true) {
+                            // Keep a downward pull with the page until
+                            // search or the sheet takes the lift.
+                            pulling = !pullToSearch && beginClosePull()
+                            if (pulling || pullToSearch) rv.parent?.requestDisallowInterceptTouchEvent(true)
+                            if (pulling) pullTo(-dy)
+                            return pulling
                         }
                     }
                     MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> finish(rv, cancelled = false)
@@ -743,52 +739,39 @@ class DrawerController(
         }
     }
 
-    // Built per list: the paged style's pages are their own RecyclerViews, and
-    // each needs its own anchor state.
+    private fun canPullToSearch(): Boolean {
+        val settled = isExpanded && !isPulling && !isClosing && progressAnimator == null
+        return pullToSearch && settled && !searchOver && !searchingExternally
+    }
+
+    // Each page has its own list and anchors. Observe without intercepting
+    // so the list can scroll and a tab or page swipe can still take over.
     private fun newPullToSearchListener(): RecyclerView.OnItemTouchListener {
         val threshold = binding.root.resources.displayMetrics.density * PULL_TO_SEARCH_DP
-        var anchorX = 0f
-        var anchorY = -1f
-        var armed = false
+        val pull = DrawerSearchPull(threshold)
         return object : RecyclerView.SimpleOnItemTouchListener() {
             override fun onInterceptTouchEvent(rv: RecyclerView, e: MotionEvent): Boolean {
-                when (e.actionMasked) {
+                val action = e.actionMasked
+                when (action) {
                     MotionEvent.ACTION_DOWN -> {
-                        anchorY = -1f
-                        armed = false
-                    }
-                    MotionEvent.ACTION_MOVE -> {
-                        if (!pullToSearch) return false
-                        if (rv.canScrollVertically(1)) {
-                            // Still scrollable content below: not an overscroll.
-                            anchorY = -1f
-                            armed = false
-                            return false
+                        pull.start(canPullToSearch())
+                        // The sheet can also grab a finger that leaves the
+                        // list's bounds. Pages wait for direction first.
+                        if (pull.active && rv === binding.drawerRecycler) {
+                            rv.parent?.requestDisallowInterceptTouchEvent(true)
                         }
-                        if (anchorY < 0f) {
-                            anchorX = e.x
-                            anchorY = e.y
-                            return false
-                        }
-                        // Arm on the threshold but fire only on release,
-                        // with the list let go of. Up more than sideways: a
-                        // page swipe that rose on its way (the paged style's
-                        // pages never scroll, so they are always at the end)
-                        // turns the page, not search on.
-                        val dy = anchorY - e.y
-                        armed = dy > threshold && dy > abs(e.x - anchorX)
                     }
-                    MotionEvent.ACTION_UP -> {
-                        val fire = armed && pullToSearch && !isClosing
-                        anchorY = -1f
-                        armed = false
-                        if (fire) onPullSearch()
-                    }
-                    MotionEvent.ACTION_CANCEL -> {
-                        anchorY = -1f
-                        armed = false
-                    }
+                    MotionEvent.ACTION_CANCEL, MotionEvent.ACTION_POINTER_DOWN -> pull.cancel()
                 }
+                if (!pull.active) return false
+                val atTop = !rv.canScrollVertically(-1)
+                if (atTop && action == MotionEvent.ACTION_MOVE) {
+                    // Before the sheet's nested pre-scroll can move it or
+                    // dismiss the keyboard. Only this touch is detached.
+                    rv.stopNestedScroll(androidx.core.view.ViewCompat.TYPE_TOUCH)
+                }
+                pull.update(e.rawX, e.rawY, atTop, atBottom = !rv.canScrollVertically(1))
+                if (action == MotionEvent.ACTION_UP && pull.release() && canPullToSearch()) onPullSearch()
                 return false
             }
         }
