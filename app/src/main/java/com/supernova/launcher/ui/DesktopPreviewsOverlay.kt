@@ -51,7 +51,7 @@ class DesktopPreviewsOverlay(
 
     private val density = context.resources.displayMetrics.density
 
-    private val removal = PreviewRemoval(ViewConfiguration.getDoubleTapTimeout().toLong())
+    private val removal = PageRemoval(ViewConfiguration.getDoubleTapTimeout().toLong())
     private var overlay: FrameLayout? = null
     private var thumbRow: LinearLayout? = null
     private val bitmaps = mutableListOf<Bitmap>()
@@ -146,7 +146,7 @@ class DesktopPreviewsOverlay(
     // once the new model lands (or after a short beat).
     fun rebuild() {
         val row = thumbRow ?: return
-        removal.rebuilt()
+        removal.finished()
         row.removeAllViews()
         recycleBitmaps()
 

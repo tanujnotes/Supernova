@@ -6354,14 +6354,31 @@ class LauncherActivity :
                     workspaceAdapter.isAddPage(binding.workspacePager.currentItem)
                 override fun addPageFromSlot(then: (() -> Unit)?) = requestEditAddPage(then)
                 override fun canRemoveCurrentPage(): Boolean = workspaceAdapter.realPageCount > 1
-                // The page before it takes its place in view, the first page
-                // the page after. A page with something on it goes with an
-                // Undo bar (#215).
+
+                private val removal = com.supernova.launcher.ui.PageRemoval(
+                    android.view.ViewConfiguration.getDoubleTapTimeout().toLong()
+                )
+
                 override fun removeCurrentPage() {
+                    // The write can finish before the pager reflects the new page count.
+                    if (pendingPageAfterRemoval != null) return
+                    removal.request(SystemClock.uptimeMillis()) {
+                        val deletion = deleteCurrentPage()
+                        lifecycleScope.launch {
+                            deletion.join()
+                            removal.finished()
+                        }
+                        true
+                    }
+                }
+
+                // Follow the previous page, or the next one when removing the first.
+                // Offer Undo for pages with content (#215).
+                private fun deleteCurrentPage(): kotlinx.coroutines.Job {
                     val page = currentPage()
                     val count = workspaceAdapter.realPageCount
                     val follow = { followRemovedPages(count - 1, (page - 1).coerceAtLeast(0)) }
-                    if (viewModel.workspaceItems(page).isEmpty()) {
+                    return if (viewModel.workspaceItems(page).isEmpty()) {
                         viewModel.removePage(page, follow)
                     } else {
                         removePageWithUndo(page) { follow() }

@@ -3,6 +3,9 @@ package com.supernova.launcher
 import android.appwidget.AppWidgetManager
 import android.content.Intent
 import android.graphics.Point
+import android.os.SystemClock
+import android.view.MotionEvent
+import android.view.ViewConfiguration
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
@@ -122,6 +125,60 @@ class LayoutEditTest {
         autoBackups.deleteRecursively()
         if (autoBackupsKept.exists()) autoBackupsKept.copyRecursively(autoBackups, overwrite = true)
         autoBackupsKept.deleteRecursively()
+    }
+
+    @Test
+    fun doubleTapRemoveInEditHomeKeepsTheFirstPageUndoable() {
+        val icons = List(3) { page ->
+            LauncherItem(
+                id = "page-$page", itemType = ItemType.APP, page = page, label = "Page $page",
+                packageName = appId, className = "com.supernova.launcher.SettingsLauncherAlias"
+            )
+        }
+        val prefs = prefsBefore.copy(desktopLocked = false, undoRemove = true, infiniteScroll = false)
+        val raw = Json.encodeToString(BackupPayload(1, 0L, LauncherModel(items = icons, pageCount = 3), prefs))
+        runBlocking { graph.repository.importBackup(raw, { _, _ -> true }, { _, _ -> false }) }
+        device.waitForIdle()
+        onLauncher { it.findViewById<ViewPager2>(R.id.workspacePager).setCurrentItem(0, false) }
+        device.waitForIdle()
+        fun bounds(id: Int) = android.graphics.Rect().also { rect ->
+            onLauncher { assertTrue(it.findViewById<android.view.View>(id).getGlobalVisibleRect(rect)) }
+        }
+        val pager = bounds(R.id.workspacePager)
+        val x = pager.centerX()
+        val y = pager.centerY()
+        device.swipe(x, y, x, y, 160)
+        assertTrue("Edit Home did not open", shows("editRemovePage"))
+        device.waitForIdle()
+        val button = bounds(R.id.editRemovePage)
+        fun tap(): Long {
+            val down = SystemClock.uptimeMillis()
+            for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
+                val event = MotionEvent.obtain(
+                    down, SystemClock.uptimeMillis(), action,
+                    button.exactCenterX(), button.exactCenterY(), 0
+                )
+                event.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
+                assertTrue(instrumentation.uiAutomation.injectInputEvent(event, false))
+                event.recycle()
+            }
+            return down
+        }
+        val first = tap()
+        SystemClock.sleep((first + 180 - SystemClock.uptimeMillis()).coerceAtLeast(0))
+        val interval = tap() - first
+        assertTrue("Taps were ${interval}ms apart", interval < ViewConfiguration.getDoubleTapTimeout())
+        assertTrue("Undo did not appear", shows("snackbar_action"))
+        fun checkPages(expected: List<LauncherItem>) {
+            val model = runBlocking { graph.repository.modelFlow.first() }
+            assertEquals(expected.size, model.pageCount)
+            assertEquals(expected, model.items.sortedBy { it.page })
+        }
+        checkPages(listOf(icons[1].copy(page = 0), icons[2].copy(page = 1)))
+        val undo = bounds(com.google.android.material.R.id.snackbar_action)
+        device.click(undo.centerX(), undo.centerY())
+        assertNotNull(awaitItem(icons.first().id) { it.page == 0 })
+        checkPages(icons)
     }
 
     @Test

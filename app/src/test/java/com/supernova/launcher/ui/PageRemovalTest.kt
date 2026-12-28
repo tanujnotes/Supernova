@@ -4,8 +4,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test
 
-class PreviewRemovalTest {
-    private val removal = PreviewRemoval(300)
+class PageRemovalTest {
+    private val removal = PageRemoval(300)
     private val pages = mutableListOf("a", "b", "c")
     private var undo: String? = null
 
@@ -24,11 +24,25 @@ class PreviewRemovalTest {
     }
 
     @Test
+    fun immediateCompletionProtectsUndoAndAllowsALaterRemoval() {
+        removal.request(0) {
+            undo = pages.removeAt(0)
+            removal.finished()
+            true
+        }
+        tap(200)
+        assertEquals(listOf("b", "c"), pages)
+        assertEquals("a", undo)
+        tap(300)
+        assertEquals(listOf("c"), pages)
+    }
+
+    @Test
     fun aSlowRebuildKeepsStaleControlsBlocked() {
         tap(0)
         tap(500)
         assertEquals(listOf("b", "c"), pages)
-        removal.rebuilt()
+        removal.finished()
         tap(600)
         assertEquals(listOf("c"), pages)
     }
@@ -36,7 +50,7 @@ class PreviewRemovalTest {
     @Test
     fun aFastRebuildDoesNotLetTheSecondTapThrough() {
         tap(0)
-        removal.rebuilt()
+        removal.finished()
         assertEquals(60L, removal.remainingMs(240))
         assertEquals(0L, removal.remainingMs(320))
         tap(250)
