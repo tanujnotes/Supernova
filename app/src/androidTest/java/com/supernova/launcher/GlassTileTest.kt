@@ -35,6 +35,15 @@ class GlassTileTest {
     }
 
     @Test
+    fun circularMaskDoesNotCountClippedCornersAgainstTheBacking() {
+        val mask = Path().apply { addCircle(64f, 64f, 64f, Path.Direction.CW) }
+        val icon = render(128, mask, 0f, 325f)
+        assertEquals(Color.RED, icon.getPixel(12, 64))
+        assertEquals(Color.BLUE, icon.getPixel(64, 64))
+        assertEquals(Color.TRANSPARENT, icon.getPixel(2, 2))
+    }
+
+    @Test
     fun insetTileKeepsGlassWhenEnlarged() {
         for (size in listOf(64, 128)) {
             val mask = Path().apply { addRect(0f, 0f, size.toFloat(), size.toFloat(), Path.Direction.CW) }

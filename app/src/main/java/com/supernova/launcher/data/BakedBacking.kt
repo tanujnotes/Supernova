@@ -164,15 +164,21 @@ internal object BakedBacking {
         cleared.box[LEFT] - content[LEFT] <= slack && cleared.box[TOP] - content[TOP] <= slack &&
             content[RIGHT] - cleared.box[RIGHT] <= slack && content[BOTTOM] - cleared.box[BOTTOM] <= slack
 
-    // Whether the cleared pixels fill at least share of a box's area.
-    fun covers(cleared: Cleared, box: IntArray, share: Float): Boolean {
+    // Transparent artwork inside the mask still counts towards the area.
+    // Only corners removed by the icon shape should be excluded.
+    fun covers(cleared: Cleared, box: IntArray, share: Float, mask: IntArray? = null): Boolean {
         var inside = 0
+        var area = 0
+        val width = cleared.width
         for (y in box[TOP]..box[BOTTOM]) {
-            val row = y * cleared.width
-            for (x in box[LEFT]..box[RIGHT]) if (cleared.taken[row + x]) inside++
+            val row = y * width
+            for (x in box[LEFT]..box[RIGHT]) {
+                if (mask != null && alpha(mask[row + x]) < SEED_ALPHA) continue
+                area++
+                if (cleared.taken[row + x]) inside++
+            }
         }
-        val area = (box[RIGHT] - box[LEFT] + 1) * (box[BOTTOM] - box[TOP] + 1)
-        return inside >= area * share
+        return area > 0 && inside >= area * share
     }
 
     // A tile's backing may stop this share of the size short of a side and

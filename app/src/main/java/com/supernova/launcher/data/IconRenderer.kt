@@ -751,7 +751,7 @@ class IconRenderer(context: Context) {
 }
 
 // A mask drawn solid at the icon size, read back.
-private fun maskPixels(mask: Path, size: Int): IntArray {
+internal fun maskPixels(mask: Path, size: Int): IntArray {
     val bitmap = createBitmap(size, size)
     Canvas(bitmap).drawPath(mask, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.BLACK })
     val pixels = IntArray(size * size)

@@ -114,7 +114,8 @@ class GlassPainter {
         val shown = intArrayOf(inset, inset, size - 1 - inset, size - 1 - inset)
         val slack = (size * BakedBacking.TILE_SLACK).roundToInt()
         val cleared = BakedBacking.clear(sample, size) ?: return false
-        return BakedBacking.spans(cleared, shown, slack) && BakedBacking.covers(cleared, shown, MIN_TILE_COVER)
+        return BakedBacking.spans(cleared, shown, slack) &&
+            BakedBacking.covers(cleared, shown, MIN_TILE_COVER, maskPixels(sampleMask, size))
     }
 
     // One layer as it shows inside the mask, read back.

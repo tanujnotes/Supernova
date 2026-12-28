@@ -237,6 +237,18 @@ class BakedBackingTest {
     }
 
     @Test
+    fun maskExcludesClippedCornersButCountsHolesInTheArtwork() {
+        val mask = image("..WW..", ".WWWW.", "WWWWWW", "WWWWWW", ".WWWW.", "..WW..")
+        val tile = mask.copyOf()
+        for (y in 2..3) for (x in 1..4) tile[y * 6 + x] = red
+        val cleared = checkNotNull(BakedBacking.clear(tile, 6))
+        val box = intArrayOf(0, 0, 5, 5)
+        assertFalse(BakedBacking.covers(cleared, box, 0.5f))
+        assertTrue(BakedBacking.covers(cleared, box, 0.5f, mask))
+        assertFalse(BakedBacking.covers(cleared, box, 0.5f, IntArray(36)))
+    }
+
+    @Test
     fun aForegroundTileFillsTheShownAreaButALogoDoesNot() {
         // Fender: an orange tile on a transparent layer, inset from the
         // picture's edges, with a white mark on it.
