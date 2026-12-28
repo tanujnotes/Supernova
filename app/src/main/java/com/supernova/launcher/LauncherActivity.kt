@@ -135,6 +135,7 @@ import com.supernova.launcher.ui.CustomCardEditorSheet
 import com.supernova.launcher.ui.DockBgStyle
 import com.supernova.launcher.ui.DrawerController
 import com.supernova.launcher.ui.FeedController
+import com.supernova.launcher.ui.FeedRightSwipe
 import com.supernova.launcher.ui.IconFitRoom
 import com.supernova.launcher.ui.IndicatorStyle
 import com.supernova.launcher.ui.SearchBarConfig
@@ -1342,18 +1343,11 @@ class LauncherActivity :
         // pixels in; a downward one would fire the swipe-down on the lift.
         if (widgets.trackResizeDrag(ev)) return true
         if (::feed.isInitialized) {
-            when (feed.onTouch(ev)) {
+            when (val result = feed.onTouch(ev)) {
                 // The feed owns the rest of this stream (edge-swipe drag).
                 FeedController.TouchResult.CONSUMED -> return true
-                // Takeover moment: cancel the views underneath so the pager
-                // and icons drop the gesture, then drive the pane instead.
-                FeedController.TouchResult.TAKE_OVER -> {
-                    val cancel = MotionEvent.obtain(ev)
-                    cancel.action = MotionEvent.ACTION_CANCEL
-                    super.dispatchTouchEvent(cancel)
-                    cancel.recycle()
-                    return true
-                }
+                FeedController.TouchResult.TAKE_OVER, FeedController.TouchResult.SWIPE_RIGHT ->
+                    return takeFeedTouch(ev, result)
                 FeedController.TouchResult.PASS -> Unit
             }
             // An open feed pane handles its own touches; home gestures and
@@ -1393,6 +1387,31 @@ class LauncherActivity :
         gestureDetector.onTouchEvent(ev)
         if (gestureDetector.takeSwipedMidStream()) return takeStreamForSwipe(ev)
         return trackDockSwipe(ev) || super.dispatchTouchEvent(ev)
+    }
+
+    // Cancel the press underneath before driving the pane or running
+    // the action, so a card cannot also take the lift.
+    private fun takeFeedTouch(ev: MotionEvent, result: FeedController.TouchResult): Boolean {
+        val swipe = if (result == FeedController.TouchResult.SWIPE_RIGHT) {
+            FeedRightSwipe.binding(viewModel.state.value.prefs)
+                ?: return super.dispatchTouchEvent(ev)
+        } else null
+        val cancel = MotionEvent.obtain(ev)
+        cancel.action = MotionEvent.ACTION_CANCEL
+        super.dispatchTouchEvent(cancel)
+        cancel.recycle()
+        if (swipe != null) {
+            // Reveal home for actions that work on the desktop.
+            when (swipe.action) {
+                GestureAction.DEFAULT_PAGE, GestureAction.JUMP_TO_PAGE, GestureAction.TOGGLE_DOCK,
+                GestureAction.DESKTOP_PREVIEWS, GestureAction.PRIVATE_SPACE, GestureAction.OPEN_DRAWER ->
+                    feed.close()
+                GestureAction.OPEN_SEARCH, GestureAction.SEARCH_QUERY -> feed.setBehindSearch(true)
+                else -> Unit
+            }
+            actions.run(swipe)
+        }
+        return true
     }
 
     // The drawer pull's stream, from the move that started it to the lift.
