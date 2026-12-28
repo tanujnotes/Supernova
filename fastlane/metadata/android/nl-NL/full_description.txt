@@ -1,0 +1,36 @@
+<p>Super Launcher is een startscherm dat je kunt vormen naar hoe jij je telefoon gebruikt. Het werkt volledig offline: geen account, geen tracking, geen advertenties en geen internetrechten.</p>
+
+<p><b>Startscherm en dock</b></p>
+<ul>
+<li>Aanpasbaar raster, icoongrootte, labels en marges, en een dock met meerdere pagina's</li>
+<li>Widgets die je kunt schalen, van opvulling kunt voorzien en kunt laten overlappen (naar voorgrond of naar achtergrond)</li>
+<li>Meerdere pagina's met scrolleffecten en een pagina-indicator</li>
+<li>Mappen met eigen voorbeelden en achtergronden, die je met een veeg kunt openen</li>
+</ul>
+
+<p><b>App-lade</b></p>
+<ul>
+<li>Verticaal raster, lijst of horizontale pagina's, met een snelle scrollbalk</li>
+<li>Tabbladen en mappen om apps te groeperen, een apart tabblad Werk en verborgen apps</li>
+<li>Rij met onlangs geopende apps en direct zoeken naar apps, contacten en berekeningen</li>
+</ul>
+
+<p><b>Uiterlijk</b></p>
+<ul>
+<li>Icoonpakketten, eigen iconen en icoonvormen, inclusief iconen met thema</li>
+<li>Meldingsbadges in verschillende stijlen (toegang tot meldingen vereist)</li>
+<li>Lichte, donkere en automatische nachtmodus</li>
+<li>Animaties voor het openen van apps, de app-lade en paginaovergangen</li>
+</ul>
+
+<p><b>Gebaren</b></p>
+<p>Met vegen, dubbeltikken, knijpen en gebaren met twee vingers open je apps, snelkoppelingen, de app-lade, meldingen of zoeken, of vergrendel je het scherm.</p>
+
+<p><b>Feed en kaarten</b></p>
+<p>Een optionele pagina naast het startscherm met je agenda, mediabediening, contacten met ster en je eigen kaarten. Kaarten bevatten apps en snelkoppelingen of een widget, en je kunt ze verplaatsen, schalen en een andere kleur geven.</p>
+
+<p><b>Back-up</b></p>
+<p>Exporteer je hele configuratie, inclusief indeling en instellingen, naar een bestand en zet die later terug, of neem je startscherm over uit de back-up van een andere launcher.</p>
+
+<p><b>Rechten</b></p>
+<p>Alle rechten zijn optioneel en worden alleen gebruikt voor de functie die erom vraagt: contacten voor zoeken en de feed, agenda voor de agendakaart, telefoon voor snelkoppelingen om direct te bellen, toegang tot meldingen voor badges en de mediakaart, en de toegankelijkheidsservice of apparaatbeheer voor gebaren die het scherm vergrendelen of recente apps en snelle instellingen openen.</p>

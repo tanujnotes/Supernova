@@ -33,6 +33,7 @@ object AppLanguage {
         Language("fr", "Français"),
         Language("it", "Italiano"),
         Language("hu", "Magyar"),
+        Language("nl", "Nederlands"),
         Language("pl", "Polski"),
         Language("pt-BR", "Português (Brasil)"),
         Language("tr", "Türkçe"),

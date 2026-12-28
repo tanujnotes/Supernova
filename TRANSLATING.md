@@ -28,25 +28,25 @@ Then open an issue and attach the file (zip it or rename it to `.txt` if GitHub 
 
 ## Words
 
-| English | German | Spanish | French | Polish | Portuguese (Brazil) | Russian | Italian | Chinese (Simplified) | Greek | Turkish | Japanese | Chinese (Traditional) | Czech |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Home screen | Startbildschirm | pantalla de inicio | écran d’accueil | ekran główny | tela inicial | главный экран | schermata Home | 主屏幕 | Αρχική οθόνη | Ana ekran | ホーム画面 | 主畫面 | plocha |
-| Home page (the main one) | Startseite | página principal | page d’accueil | strona główna | página principal | главная страница | pagina principale | 主页 | Αρχική σελίδα | Ana sayfa | メインページ | 首頁 | domovská stránka |
-| Dock | Dock | dock | dock | dock | dock | док-панель | dock | Dock 栏 | Dock | Dock | ドック | Dock | dok |
-| App drawer | App-Drawer | cajón de aplicaciones | tiroir d’applications | menu aplikacji | gaveta de apps | меню приложений | cassetto delle app | 应用抽屉 | συρτάρι εφαρμογών | uygulama çekmecesi | アプリドロワー | 應用程式抽屜 | nabídka aplikací |
-| Feed | Feed | feed | flux | kanał informacji | feed | лента | feed | 信息流 | Ροή | Akış | フィード | 資訊頁 | informační stránka |
-| Card (in the feed) | Karte | tarjeta | carte | karta | cartão | карточка | card | 卡片 | κάρτα | kart | カード | 卡片 | karta |
-| Tab | Tab | pestaña | onglet | zakładka | aba | вкладка | scheda | 标签页 | καρτέλα | sekme | タブ | 分頁 | karta |
-| Folder | Ordner | carpeta | dossier | folder | pasta | папка | cartella | 文件夹 | φάκελος | klasör | フォルダ | 資料夾 | složka |
-| Notification badge | Benachrichtigungs-Badge, Badge | insignia de notificación | pastille de notification | plakietka powiadomienia | emblema de notificação | бейдж уведомлений, бейдж | badge di notifica, badge | 通知角标、角标 | ένδειξη | bildirim rozeti, rozet | 通知バッジ、バッジ | 通知標記、標記 | odznak oznámení |
-| Label (under an icon) | Beschriftung | etiqueta | libellé | etykieta | rótulo | подпись | etichetta | 名称 | ετικέτα | etiket | ラベル | 名稱 | popisek |
-| Icon pack | Icon-Paket | paquete de iconos | pack d’icônes | paczka ikon | pacote de ícones | набор иконок | pacchetto di icone | 图标包 | πακέτο εικονιδίων | simge paketi | アイコンパック | 圖示包 | balíček ikon |
-| Themed icons | Themen-Icons | iconos temáticos | icônes thématiques | ikony tematyczne | ícones temáticos | тематические иконки | icone a tema | 主题图标 | θεματικά εικονίδια | temalı simgeler | テーマ別アイコン | 主題圖示 | tematické ikony |
-| Gesture | Geste | gesto | geste | gest | gesto | жест | gesto | 手势 | χειρονομία | hareket | ジェスチャー | 手勢 | gesto |
-| Swipe up | Nach oben wischen | deslizar hacia arriba | balayage vers le haut | przesunięcie w górę | deslizar para cima | свайп вверх | scorri verso l’alto | 上滑 | σύρση προς τα πάνω | yukarı kaydırma | 上にスワイプ | 向上滑動 | přejetí nahoru |
-| Long-press menu, popup menu | Kontextmenü | menú contextual | menu contextuel | menu podręczne | menu de contexto | контекстное меню | menu contestuale | 长按菜单 | μενού παρατεταμένου πατήματος | uzun basma menüsü | 長押しメニュー | 長按選單 | vyskakovací nabídka |
-| Backup | Sicherung | copia de seguridad | sauvegarde | kopia zapasowa | backup | резервная копия | backup | 备份 | αντίγραφο ασφαλείας | yedek | バックアップ | 備份 | záloha |
-| Speaks to the user as | du | tú | vous | ty | você | вы | tu | 你 | εσείς | siz | です・ます | 你 | vy |
+| English | German | Spanish | French | Polish | Portuguese (Brazil) | Russian | Italian | Chinese (Simplified) | Greek | Turkish | Japanese | Chinese (Traditional) | Czech | Dutch |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Home screen | Startbildschirm | pantalla de inicio | écran d’accueil | ekran główny | tela inicial | главный экран | schermata Home | 主屏幕 | Αρχική οθόνη | Ana ekran | ホーム画面 | 主畫面 | plocha | startscherm |
+| Home page (the main one) | Startseite | página principal | page d’accueil | strona główna | página principal | главная страница | pagina principale | 主页 | Αρχική σελίδα | Ana sayfa | メインページ | 首頁 | domovská stránka | startpagina |
+| Dock | Dock | dock | dock | dock | dock | док-панель | dock | Dock 栏 | Dock | Dock | ドック | Dock | dok | dock |
+| App drawer | App-Drawer | cajón de aplicaciones | tiroir d’applications | menu aplikacji | gaveta de apps | меню приложений | cassetto delle app | 应用抽屉 | συρτάρι εφαρμογών | uygulama çekmecesi | アプリドロワー | 應用程式抽屜 | nabídka aplikací | app-lade |
+| Feed | Feed | feed | flux | kanał informacji | feed | лента | feed | 信息流 | Ροή | Akış | フィード | 資訊頁 | informační stránka | feed |
+| Card (in the feed) | Karte | tarjeta | carte | karta | cartão | карточка | card | 卡片 | κάρτα | kart | カード | 卡片 | karta | kaart |
+| Tab | Tab | pestaña | onglet | zakładka | aba | вкладка | scheda | 标签页 | καρτέλα | sekme | タブ | 分頁 | karta | tabblad |
+| Folder | Ordner | carpeta | dossier | folder | pasta | папка | cartella | 文件夹 | φάκελος | klasör | フォルダ | 資料夾 | složka | map |
+| Notification badge | Benachrichtigungs-Badge, Badge | insignia de notificación | pastille de notification | plakietka powiadomienia | emblema de notificação | бейдж уведомлений, бейдж | badge di notifica, badge | 通知角标、角标 | ένδειξη | bildirim rozeti, rozet | 通知バッジ、バッジ | 通知標記、標記 | odznak oznámení | meldingsbadge, badge |
+| Label (under an icon) | Beschriftung | etiqueta | libellé | etykieta | rótulo | подпись | etichetta | 名称 | ετικέτα | etiket | ラベル | 名稱 | popisek | label |
+| Icon pack | Icon-Paket | paquete de iconos | pack d’icônes | paczka ikon | pacote de ícones | набор иконок | pacchetto di icone | 图标包 | πακέτο εικονιδίων | simge paketi | アイコンパック | 圖示包 | balíček ikon | icoonpakket |
+| Themed icons | Themen-Icons | iconos temáticos | icônes thématiques | ikony tematyczne | ícones temáticos | тематические иконки | icone a tema | 主题图标 | θεματικά εικονίδια | temalı simgeler | テーマ別アイコン | 主題圖示 | tematické ikony | iconen met thema |
+| Gesture | Geste | gesto | geste | gest | gesto | жест | gesto | 手势 | χειρονομία | hareket | ジェスチャー | 手勢 | gesto | gebaar |
+| Swipe up | Nach oben wischen | deslizar hacia arriba | balayage vers le haut | przesunięcie w górę | deslizar para cima | свайп вверх | scorri verso l’alto | 上滑 | σύρση προς τα πάνω | yukarı kaydırma | 上にスワイプ | 向上滑動 | přejetí nahoru | omhoog vegen |
+| Long-press menu, popup menu | Kontextmenü | menú contextual | menu contextuel | menu podręczne | menu de contexto | контекстное меню | menu contestuale | 长按菜单 | μενού παρατεταμένου πατήματος | uzun basma menüsü | 長押しメニュー | 長按選單 | vyskakovací nabídka | contextmenu |
+| Backup | Sicherung | copia de seguridad | sauvegarde | kopia zapasowa | backup | резервная копия | backup | 备份 | αντίγραφο ασφαλείας | yedek | バックアップ | 備份 | záloha | back-up |
+| Speaks to the user as | du | tú | vous | ty | você | вы | tu | 你 | εσείς | siz | です・ます | 你 | vy | je |
 
 ## For maintainers
 
@@ -78,6 +78,7 @@ Turn on the *Cleanup translation files* add-on for the App component, and leave 
 ## Thanks
 
 * Czech: [@I3elphegor](https://github.com/I3elphegor)
+* Dutch: [@Sthroos](https://github.com/Sthroos)
 * French: [@madvik](https://github.com/madvik)
 * German: [@R7010A](https://github.com/R7010A)
 * Japanese: [@Banana-Niku87729](https://github.com/Banana-Niku87729)
