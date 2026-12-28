@@ -1074,7 +1074,12 @@
     <!-- Under Popup menu items: how many extra rows each menu has. -->
     <string name="popup_rows_summary">%1$d on Home · %2$d in the drawer</string>
     <!-- What appears in an app icon's long-press menu. -->
-    <string name="popup_shortcuts">Show app shortcuts</string>
+    <string name="popup_shortcut_mode">App shortcuts</string>
+    <string name="popup_shortcuts_show">Show</string>
+    <string name="popup_shortcuts_hide">Hide</string>
+    <string name="popup_shortcuts_minimised">Minimised</string>
+    <!-- Expands the app actions again when its shortcuts are open. -->
+    <string name="popup_expand_menu">Menu</string>
     <string name="popup_notifications">Show notifications</string>
     <string name="popup_row_store">Show in store</string>
     <string name="popup_row_close_app">Close app</string>

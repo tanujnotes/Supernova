@@ -35,6 +35,7 @@ import com.supernova.launcher.ui.FolderScroll
 import com.supernova.launcher.ui.DesktopSearchBarConfig
 import com.supernova.launcher.ui.DrawerBarPlacement
 import com.supernova.launcher.ui.DrawerSearchBarConfig
+import com.supernova.launcher.ui.PopupShortcutMode
 import com.supernova.launcher.ui.SearchBarButtons
 import com.supernova.launcher.ui.SearchBarChip
 import com.supernova.launcher.ui.SearchBarConfig
@@ -1849,10 +1850,10 @@ object SettingsCatalogue {
                     set = { viewModel.setPopupActionIcons(it) },
                     subtitle = R.string.popup_action_icons_summary
                 ),
-                SettingItem.Toggle(
-                    R.string.popup_shortcuts,
-                    get = { it.popupShortcuts },
-                    set = { viewModel.set(Pref.popupShortcuts, it) }
+                rows.choice(
+                    R.string.popup_shortcut_mode, PopupShortcutMode.entries,
+                    { it.popupShortcutMode }, { EnumLabels.of(it) },
+                    onPick = { viewModel.set(Pref.popupShortcutMode, it) }
                 ).searchableBy(R.string.group_popup),
                 SettingItem.Toggle(
                     R.string.popup_notifications,
@@ -1875,7 +1876,10 @@ object SettingsCatalogue {
                     subtitle = R.string.popup_group_shortcuts_summary
                 ).hiddenWhen {
                     dependsOn(R.string.popup_style, !it.popupStyle.canGroup)
-                        ?: needsOn(R.string.popup_shortcuts, !it.popupShortcuts && !it.popupNotifications)
+                        ?: dependsOn(
+                            R.string.popup_shortcut_mode,
+                            it.popupShortcutMode == PopupShortcutMode.HIDE && !it.popupNotifications
+                        )
                 },
                 SettingItem.Toggle(
                     R.string.popup_card_bg,
@@ -1883,7 +1887,7 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.popupCardBg, it) },
                     // Grouping draws the shortcuts on tiles of their own.
                 ).hiddenWhen {
-                    needsOn(R.string.popup_shortcuts, !it.popupShortcuts)
+                    dependsOn(R.string.popup_shortcut_mode, it.popupShortcutMode == PopupShortcutMode.HIDE)
                         ?: needsOff(R.string.popup_group_shortcuts, it.popupGroupShortcuts && it.popupStyle.canGroup)
                 }
             )

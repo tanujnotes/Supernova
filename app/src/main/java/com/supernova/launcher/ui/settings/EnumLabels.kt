@@ -23,6 +23,7 @@ import com.supernova.launcher.ui.LabelFont
 import com.supernova.launcher.ui.AnimationSpeed
 import com.supernova.launcher.ui.LaunchAnimation
 import com.supernova.launcher.ui.PopupExtraRow
+import com.supernova.launcher.ui.PopupShortcutMode
 import com.supernova.launcher.ui.ScrollEffect
 import com.supernova.launcher.ui.NavBarButtons
 import com.supernova.launcher.ui.StatusBarIcons
@@ -333,6 +334,13 @@ object EnumLabels {
         ReshapeLegacy.OFF -> R.string.mode_off
         ReshapeLegacy.AUTO -> R.string.reshape_legacy_auto
         ReshapeLegacy.ON -> R.string.reshape_legacy_on
+    }
+
+    @StringRes
+    fun of(mode: PopupShortcutMode): Int = when (mode) {
+        PopupShortcutMode.SHOW -> R.string.popup_shortcuts_show
+        PopupShortcutMode.HIDE -> R.string.popup_shortcuts_hide
+        PopupShortcutMode.MINIMISED -> R.string.popup_shortcuts_minimised
     }
 
     @StringRes

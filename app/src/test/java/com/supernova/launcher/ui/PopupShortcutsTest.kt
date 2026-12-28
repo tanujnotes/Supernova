@@ -10,18 +10,18 @@ class PopupShortcutsTest {
         PopupShortcuts.select(entries, Entry::manifest, Entry::rank, Entry::id).map { it.id }
 
     @Test
-    fun ranksEachGroupBeforeTakingFour() {
+    fun ranksEachGroupAndKeepsAllShortcuts() {
         val entries = listOf(
             Entry("third", 2), Entry("second", 1), Entry("camera", 1, true),
             Entry("first", 0), Entry("compose", 0, true)
         )
-        assertEquals(listOf("compose", "camera", "first", "second"), selected(entries))
+        assertEquals(listOf("compose", "camera", "first", "second", "third"), selected(entries))
     }
 
     @Test
-    fun tiedRanksAtTheCutAreIndependentOfQueryOrder() {
+    fun tiedRanksAreIndependentOfQueryOrder() {
         val entries = listOf(Entry("a", 0), Entry("b", 1), Entry("c", 2), Entry("e", 3), Entry("d", 3))
-        assertEquals(listOf("a", "b", "c", "d"), selected(entries))
+        assertEquals(listOf("a", "b", "c", "d", "e"), selected(entries))
         assertEquals(selected(entries), selected(entries.reversed()))
     }
 }

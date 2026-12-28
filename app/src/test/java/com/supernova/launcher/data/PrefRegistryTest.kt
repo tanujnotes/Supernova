@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.mutablePreferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.supernova.launcher.ui.DrawerSort
+import com.supernova.launcher.ui.PopupShortcutMode
 import com.supernova.launcher.ui.ScrollEffect
 import com.supernova.launcher.ui.theme.ThemeMode
 import kotlinx.serialization.json.Json
@@ -35,6 +36,22 @@ class PrefRegistryTest {
     @Test
     fun `an empty store reads as the defaults`() {
         assertEquals(LauncherPrefs(), LauncherPreferences.decode(emptyPreferences()))
+    }
+
+    @Test
+    fun `shortcuts default to minimised unless previously hidden`() {
+        assertEquals(PopupShortcutMode.MINIMISED, LauncherPreferences.decode(emptyPreferences()).popupShortcutMode)
+        val stored = mutablePreferencesOf(Pref.popupShortcuts.key to false)
+        assertEquals(PopupShortcutMode.HIDE, LauncherPreferences.decode(stored).popupShortcutMode)
+        val old = Json.decodeFromString(LauncherPrefs.serializer(), """{"popupShortcuts":false}""")
+        assertEquals(PopupShortcutMode.HIDE, old.popupShortcutMode)
+        for (mode in PopupShortcutMode.entries) {
+            Pref.popupShortcutMode.write(stored, mode)
+            val prefs = LauncherPreferences.decode(stored)
+            assertEquals(mode, prefs.popupShortcutMode)
+            val backup = Json.encodeToString(LauncherPrefs.serializer(), prefs)
+            assertEquals(mode, Json.decodeFromString(LauncherPrefs.serializer(), backup).popupShortcutMode)
+        }
     }
 
     // Each key holding something other than its default, the same store has

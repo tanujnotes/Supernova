@@ -471,12 +471,12 @@ class SettingsPreviewView @JvmOverloads constructor(
                 context.getString(R.string.preview_popup_notification)
             ) {}
         }
-        if (prefs.popupShortcuts) {
-            menu.addShortcut(context.getString(R.string.search_demo_shortcut), apps.lastOrNull()?.second?.copied()) {}
-        }
         menu.addRow(context.getString(R.string.app_info), R.drawable.ic_menu_info, MenuPlace.APP_INFO) {}
         menu.addRow(context.getString(R.string.uninstall), R.drawable.ic_menu_uninstall, MenuPlace.REMOVE) {}
         menu.addRow(context.getString(R.string.edit), R.drawable.ic_menu_edit) {}
+        menu.addShortcuts(prefs.popupShortcutMode, listOf(context.getString(R.string.search_demo_shortcut))) { label ->
+            menu.addShortcut(label, apps.lastOrNull()?.second?.copied()) {}
+        }
         return menu.previewView().apply {
             isClickable = false
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS

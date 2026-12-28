@@ -18,6 +18,7 @@ import com.supernova.launcher.ui.IndicatorStyle
 import com.supernova.launcher.ui.LabelFont
 import com.supernova.launcher.ui.LaunchAnimation
 import com.supernova.launcher.ui.PopupMenuStyle
+import com.supernova.launcher.ui.PopupShortcutMode
 import com.supernova.launcher.ui.ScrollEffect
 import com.supernova.launcher.ui.NavBarButtons
 import com.supernova.launcher.ui.StatusBarIcons
@@ -539,8 +540,11 @@ data class LauncherPrefs(
     // Desktop/drawer search bar configuration as one JSON document (see
     // ui/SearchBarConfig); "" = defaults (no desktop bar, local drawer filter).
     val searchBarConfig: String = "",
-    // App shortcuts in the long-press menu, independent of search and pinned shortcuts.
+    // Old stores and backups only have the switch. Keep shortcuts hidden
+    // for anyone who switched them off before the three-way choice.
     val popupShortcuts: Boolean = true,
+    val popupShortcutMode: PopupShortcutMode =
+        if (popupShortcuts) PopupShortcutMode.MINIMISED else PopupShortcutMode.HIDE,
     // Notification title/text lines at the top of the item popup menu.
     val popupNotifications: Boolean = true,
     // App-shortcut rows render inside a rounded inner card (C3). On by
