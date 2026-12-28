@@ -218,8 +218,8 @@ class FolderIconDrawable(
     }
 
     private fun drawGrid(canvas: Canvas) {
-        val padding = bounds.width() * 0.12f
-        val gap = bounds.width() * 0.04f
+        val padding = bounds.width() * GRID_PADDING_RATIO
+        val gap = bounds.width() * GRID_GAP_RATIO
         val cell = ((bounds.width() - (padding * 2) - gap) / 2f).toInt()
         shownFour.forEachIndexed { index, drawable ->
             val col = index % 2
@@ -370,6 +370,8 @@ class FolderIconDrawable(
             picked: String = prefs.folderPlateColor
         ): PaneGlass? = if (match || picked.isNotEmpty()) null else GlassPrefs.icons(prefs)
 
+        private const val GRID_PADDING_RATIO = 0.09f
+        private const val GRID_GAP_RATIO = 0.02f
         private const val SHADOW_COLOR = 0x4D000000
         private const val BASE_SIZE = 48f
         private const val SHADOW_BLUR = 2f
