@@ -96,7 +96,7 @@ class OnboardingActivity : AppCompatActivity() {
     private val viewModel: LauncherViewModel by viewModels { LauncherViewModel.Factory(appGraph) }
     private val isRerun by lazy { intent.getBooleanExtra(EXTRA_RERUN, false) }
     private val profile by lazy { DeviceProfile.forDevice(this) }
-    private val accents by lazy { AccentColor.entries.associateWith { ThemeEngine.accentColor(this, it) } }
+    private val accents by lazy { AccentColor.presets.associateWith { getColor(it.colorRes) } }
     private var seedJob: Job? = null
 
     // This run planted the fresh-install layout, so a new grid may plant it
@@ -149,7 +149,7 @@ class OnboardingActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        ThemeEngine.applyAccent(this, viewModel.state.value.prefs.accentColor)
+        ThemeEngine.applyAccent(this, viewModel.state.value.prefs)
         binding = ActivityOnboardingBinding.inflate(layoutInflater)
         setContentView(binding.root)
         step = savedInstanceState?.getInt(KEY_STEP, STEP_WELCOME) ?: STEP_WELCOME
@@ -595,7 +595,7 @@ class OnboardingActivity : AppCompatActivity() {
             ).apply { shape = GradientDrawable.OVAL },
             { OnboardingChoices.colourOf(it, accents) == null }
         ) { choose(OnboardingChoices.wallpaperWrites(wallpaper?.first, accents)) }
-        AccentColor.entries.forEach { accent ->
+        AccentColor.presets.forEach { accent ->
             val color = accents.getValue(accent)
             swatches += tiles.swatch(
                 getString(EnumLabels.of(accent)),
@@ -628,7 +628,7 @@ class OnboardingActivity : AppCompatActivity() {
     private fun buildShapes(): View {
         setTexts(R.string.onboarding_shape_title, "")
         liveText = binding.onboardingSubtitle to { prefs -> getString(EnumLabels.of(prefs.iconShape)) }
-        val accent = ThemeEngine.accentColor(this, prefs.accentColor)
+        val accent = ThemeEngine.accentColor(this, prefs)
         val views = OnboardingChoices.SHAPES.map { shape ->
             val swatch = ShapeSwatchView(this)
             swatch.shape = shape
@@ -654,7 +654,7 @@ class OnboardingActivity : AppCompatActivity() {
         val renderer = IconRenderer(this)
         val current = prefs
         val custom = CustomShapeSpec.decode(current.iconShapeCustom)
-        val accent = ThemeEngine.accentColor(this, current.accentColor)
+        val accent = ThemeEngine.accentColor(this, current)
         val views = OnboardingChoices.Finish.entries.map { finish ->
             val image = ImageView(this)
             if (source != null) {

@@ -21,7 +21,6 @@ import com.supernova.launcher.ui.PressScale
 import com.supernova.launcher.ui.Steppers
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.textSizeOf
-import com.supernova.launcher.ui.theme.AccentColor
 import com.supernova.launcher.ui.theme.ColorSpec
 import com.supernova.launcher.ui.theme.PaletteFactory
 import com.supernova.launcher.ui.theme.PaletteRole
@@ -80,7 +79,7 @@ object StylePickerSheet {
         dialog.setContentView(binding.root)
 
         val prefs = viewModel.state.value.prefs
-        val fallbackSeed = ThemeEngine.accentColor(context, prefs.accentColor)
+        val fallbackSeed = ThemeEngine.accentColor(context, prefs)
         val palette = PaletteFactory.resolve(
             context, prefs.paletteSource, prefs.paletteSeed, fallbackSeed
         )

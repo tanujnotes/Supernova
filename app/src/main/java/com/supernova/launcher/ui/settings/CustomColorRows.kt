@@ -32,6 +32,7 @@ import java.util.Locale
 class CustomColorRows(
     private val context: Context,
     private val container: ViewGroup,
+    private val allowAlpha: Boolean = true,
     // Opaque RGB, and an alpha (0-255) when the hex had one.
     private val onColor: (rgb: Int, alpha: Int?) -> Unit
 ) {
@@ -129,7 +130,8 @@ class CustomColorRows(
         hex.apply {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS or
                 InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
-            filters = arrayOf(InputFilter.LengthFilter(ARGB_DIGITS), InputFilter { source, start, end, _, _, _ ->
+            val digits = if (allowAlpha) ARGB_DIGITS else RGB_DIGITS
+            filters = arrayOf(InputFilter.LengthFilter(digits), InputFilter { source, start, end, _, _, _ ->
                 val kept = source.subSequence(start, end).filter { it.isDigit() || it.uppercaseChar() in 'A'..'F' }
                 if (kept.length == end - start) null else kept
             })

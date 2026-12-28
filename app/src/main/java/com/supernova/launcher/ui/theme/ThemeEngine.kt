@@ -2,9 +2,9 @@ package com.supernova.launcher.ui.theme
 
 import android.app.Activity
 import android.content.Context
-import android.graphics.Color
 import androidx.appcompat.app.AppCompatDelegate
 import com.supernova.launcher.R
+import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.SettingEnumSerializer
 
 @kotlinx.serialization.Serializable(with = ThemeMode.Names::class)
@@ -25,9 +25,7 @@ enum class ThemeMode {
     }
 }
 
-// Curated accents: arbitrary RGB can't reach Material widget internals
-// without generating overlays at runtime, so each entry maps to a static
-// ThemeOverlay defined in themes.xml.
+// Presets have static overlays. CUSTOM uses the saved RGB and a runtime overlay.
 @kotlinx.serialization.Serializable(with = AccentColor.Names::class)
 enum class AccentColor(val colorRes: Int, val overlayRes: Int) {
     BLUE(R.color.accentBlue, R.style.ThemeOverlay_Supernova_Blue),
@@ -39,12 +37,15 @@ enum class AccentColor(val colorRes: Int, val overlayRes: Int) {
     AMBER(R.color.accentAmber, R.style.ThemeOverlay_Supernova_Amber),
     GREEN(R.color.accentGreen, R.style.ThemeOverlay_Supernova_Green),
     TEAL(R.color.accentTeal, R.style.ThemeOverlay_Supernova_Teal),
-    CYAN(R.color.accentCyan, R.style.ThemeOverlay_Supernova_Cyan);
+    CYAN(R.color.accentCyan, R.style.ThemeOverlay_Supernova_Cyan),
+    CUSTOM(R.color.accentCustom, R.style.ThemeOverlay_Supernova_Custom);
 
     // Its name in the store and in a backup, read back leniently.
     object Names : SettingEnumSerializer<AccentColor>("AccentColor", entries, BLUE)
 
     companion object {
+        val presets = entries.filterNot { it == CUSTOM }
+
         fun fromName(name: String): AccentColor = Names.parse(name)
     }
 }
@@ -62,7 +63,7 @@ object ThemeEngine {
     // daily window, minutes since midnight where an end before the start
     // wraps past midnight, and arm a main-thread re-check at the next
     // boundary so the theme flips while the launcher sits open.
-    fun applyMode(context: Context, prefs: com.supernova.launcher.data.LauncherPrefs) {
+    fun applyMode(context: Context, prefs: LauncherPrefs) {
         scheduleHandler.removeCallbacksAndMessages(null)
         val app = context.applicationContext
         val night = modeFor(prefs) { delay ->
@@ -78,7 +79,7 @@ object ThemeEngine {
     // Whether the launcher is dark under these prefs right now, from the
     // same reckoning applyMode makes; Follow system reads the system. For
     // what isn't themed by the night resources, like themed icons' tint.
-    fun isNight(context: Context, prefs: com.supernova.launcher.data.LauncherPrefs): Boolean {
+    fun isNight(context: Context, prefs: LauncherPrefs): Boolean {
         val app = context.applicationContext
         return when (modeFor(prefs, recheckIn = null)) {
             AppCompatDelegate.MODE_NIGHT_YES -> true
@@ -92,7 +93,7 @@ object ThemeEngine {
 
     // recheckIn, when given, is told how long until the answer can change.
     private fun modeFor(
-        prefs: com.supernova.launcher.data.LauncherPrefs,
+        prefs: LauncherPrefs,
         recheckIn: ((Long) -> Unit)?
     ): Int = when (prefs.themeMode) {
         ThemeMode.SYSTEM -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
@@ -131,29 +132,30 @@ object ThemeEngine {
         return until * 60_000L - second * 1000L + 2_000L
     }
 
-    // Call before setContentView.
-    fun applyAccent(activity: Activity, accent: AccentColor) {
-        activity.theme.applyStyle(accent.overlayRes, true)
+    fun accentColor(context: Context, prefs: LauncherPrefs): Int =
+        CustomAccent.selected(prefs) ?: context.getColor(prefs.accentColor.colorRes)
+
+    // Settings can override both the launcher accent and the text (#233, #281).
+    fun applySettingsAccent(activity: Activity, prefs: LauncherPrefs): Int {
+        val custom = CustomAccent.settingsAccent(activity, prefs) ?: CustomAccent.selected(prefs)
+        val text = CustomAccent.textColors(activity, CustomAccent.settingsText(activity, prefs))
+        return applyAccent(activity, prefs, custom, text)
     }
 
-    fun accentColor(context: Context, accent: AccentColor): Int =
-        context.getColor(accent.colorRes)
-
-    // The settings screens' accent: the Settings style's own Accent when one
-    // is picked (any colour, #233), else the curated Accent color. Returns the
-    // colour applied, which the activity compares to know when to recreate.
-    // Call before setContentView.
-    fun applySettingsAccent(activity: Activity, prefs: com.supernova.launcher.data.LauncherPrefs): Int {
-        val custom = CustomAccent.settingsAccent(activity, prefs)
-        // The Settings style's Text rides the same override (#281).
-        val text = CustomAccent.textColors(activity, CustomAccent.settingsText(activity, prefs))
+    // Call before setContentView. Return the accent for recreation checks.
+    fun applyAccent(
+        activity: Activity,
+        prefs: LauncherPrefs,
+        custom: Int? = CustomAccent.selected(prefs),
+        text: Map<Int, Int> = emptyMap()
+    ): Int {
         if (custom == null) {
-            overrideColors(activity, text)
-            applyAccent(activity, prefs.accentColor)
-            return accentColor(activity, prefs.accentColor)
+            if (text.isNotEmpty()) overrideColors(activity, text)
+            activity.theme.applyStyle(prefs.accentColor.overlayRes, true)
+            return accentColor(activity, prefs)
         }
         val overlay = if (overrideColors(activity, text + CustomAccent.accentColors(activity, custom))) {
-            R.style.ThemeOverlay_Supernova_Custom
+            AccentColor.CUSTOM.overlayRes
         } else {
             CustomAccent.nearest(activity, custom).overlayRes
         }

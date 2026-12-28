@@ -197,6 +197,7 @@ object EnumLabels {
         AccentColor.GREEN -> R.string.accent_green
         AccentColor.TEAL -> R.string.accent_teal
         AccentColor.CYAN -> R.string.accent_cyan
+        AccentColor.CUSTOM -> R.string.custom_color_title
     }
 
     @StringRes

@@ -49,7 +49,6 @@ import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.LaunchAnimation
 import com.supernova.launcher.ui.NavBarButtons
 import com.supernova.launcher.ui.StatusBarIcons
-import com.supernova.launcher.ui.theme.AccentColor
 import com.supernova.launcher.ui.theme.PaletteSourceMode
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.ThemeMode
@@ -261,29 +260,6 @@ object SettingsCatalogue {
         )
     }
 
-    // The accent: its dot on the row, and every option's dot in the menu.
-    private fun accentRow(context: Context, viewModel: LauncherViewModel, actions: Actions): SettingItem.Row {
-        val accents = AccentColor.entries
-        return SettingItem.Row(
-            R.string.accent_color,
-            subtitle = { context.getString(EnumLabels.of(it.accentColor)) },
-            onClick = {
-                actions.pickChoice(
-                    Choice(
-                        R.string.accent_color, accents.map { context.getString(EnumLabels.of(it)) },
-                        accents.indexOf(viewModel.state.value.prefs.accentColor),
-                        { viewModel.set(Pref.accentColor, accents[it]) },
-                        swatches = accents.map { context.getColor(it.colorRes) }
-                    )
-                )
-            },
-            look = SettingItem.RowLook(
-                R.drawable.ic_style_accent, swatch = { context.getColor(it.accentColor.colorRes) }
-            )
-        )
-    }
-
-    // A stored colour's curated entry; one not in the list reads as Default.
     private const val ANDROID_16 = 36
 
     // The reasons rows on other pages are greyed (SettingItem.blockedWhen).
@@ -2195,7 +2171,7 @@ object SettingsCatalogue {
                 onClick = actions.editThemeSchedule,
                 look = SettingItem.RowLook(R.drawable.ic_style_schedule)
             ).hiddenWhen { dependsOn(R.string.theme_mode, it.themeMode != ThemeMode.SCHEDULE) },
-            accentRow(context, viewModel, actions),
+            AccentEditor.row(context, viewModel, actions),
             SettingItem.Header(R.string.style_group_surfaces),
             SettingItem.StyleTarget(
                 R.string.settings_section_home, SurfaceId.HOME, { actions.openStylePicker(SurfaceId.HOME) },

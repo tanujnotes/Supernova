@@ -436,6 +436,8 @@ data class LauncherPrefs(
     val themeScheduleStart: Int = 1140,
     val themeScheduleEnd: Int = 420,
     val accentColor: AccentColor = AccentColor.BLUE,
+    // Remember the last custom RGB even while a preset is selected.
+    val customAccentColor: Int = android.graphics.Color.WHITE,
     // "" = follow the theme; else #AARRGGBB.
     val drawerBgColor: String = "",
     val folderBgColor: String = "",

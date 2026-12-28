@@ -463,7 +463,7 @@ class SettingsActivity : AppCompatActivity() {
                 val prefs = viewModel.state.value.prefs
                 val palette = com.supernova.launcher.ui.theme.PaletteFactory.resolve(
                     this, prefs.paletteSource, prefs.paletteSeed,
-                    com.supernova.launcher.ui.theme.ThemeEngine.accentColor(this, prefs.accentColor)
+                    com.supernova.launcher.ui.theme.ThemeEngine.accentColor(this, prefs)
                 )
                 ColorSheet(this, palette, pick).show(onPick)
             },
@@ -720,7 +720,7 @@ class SettingsActivity : AppCompatActivity() {
     private fun recreateForAccent(prefs: LauncherPrefs) {
         if (stylePickerOpen) return
         val accent = com.supernova.launcher.ui.theme.CustomAccent.settingsAccent(this, prefs)
-            ?: ThemeEngine.accentColor(this, prefs.accentColor)
+            ?: ThemeEngine.accentColor(this, prefs)
         val text = com.supernova.launcher.ui.theme.CustomAccent.settingsText(this, prefs)
         if (accent != appliedAccent || text != appliedText) {
             appliedAccent = accent
@@ -1829,7 +1829,7 @@ class SettingsActivity : AppCompatActivity() {
         dialogBinding.colorRow.setOnClickListener {
             val palette = com.supernova.launcher.ui.theme.PaletteFactory.resolve(
                 this, prefs.paletteSource, prefs.paletteSeed,
-                com.supernova.launcher.ui.theme.ThemeEngine.accentColor(this, prefs.accentColor)
+                com.supernova.launcher.ui.theme.ThemeEngine.accentColor(this, prefs)
             )
             val pick = ColorPick(R.string.folder_plate_color, plateColor, FolderIconDrawable.DEFAULT_PLATE_COLOR)
             ColorSheet(this, palette, pick).show { plateColor = it; refresh() }

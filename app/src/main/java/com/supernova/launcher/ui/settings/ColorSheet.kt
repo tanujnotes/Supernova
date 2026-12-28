@@ -18,7 +18,7 @@ import java.util.Locale
 
 // A color setting as its sheet opens: the title, the stored value
 // ("" = Default), Default's color, and how the opacity moves.
-class ColorPick(
+data class ColorPick(
     @StringRes val title: Int,
     val current: String,
     val defaultColor: Int,
@@ -28,12 +28,14 @@ class ColorPick(
     // The opacity a color starts at when it's picked, until the slider moves.
     val pickOpacity: Int = 100,
     // The Default button's name: None where Default is no color at all.
-    @StringRes val defaultLabel: Int = R.string.option_default
+    @StringRes val defaultLabel: Int = R.string.option_default,
+    // An accent is opaque and recreates Settings. Apply only on Save.
+    val isAccent: Boolean = false
 )
 
 // One color and its opacity for a setting stored as an ARGB string
 // ("" = Default), with the style sheet's swatches and opacity slider.
-// Every change goes to onPick at once; the caller decides when it is saved.
+// Changes go to onPick immediately, except for the accent which waits for Save.
 class ColorSheet(
     private val context: Context,
     private val palette: TonalPalette,
@@ -52,7 +54,9 @@ class ColorSheet(
     // unless the setting says otherwise) until the slider moves.
     private var opacityMoved = false
     private var onPick: (String) -> Unit = {}
-    private val custom = CustomColorRows(context, binding.customRows) { picked, alpha ->
+    private val custom = CustomColorRows(
+        context, binding.customRows, allowAlpha = !setting.isAccent
+    ) { picked, alpha ->
         rgb = picked
         when {
             alpha != null -> { opacity = percent(alpha shl ALPHA_SHIFT); opacityMoved = true }
@@ -63,7 +67,7 @@ class ColorSheet(
     }
 
     fun show(onPick: (String) -> Unit) {
-        this.onPick = onPick
+        if (!setting.isAccent) this.onPick = onPick
         val stored = setting.current.takeIf { it.isNotEmpty() }?.let { runCatching { it.toColorInt() }.getOrNull() }
         if (stored != null) {
             rgb = stored or OPAQUE
@@ -71,9 +75,28 @@ class ColorSheet(
             opacityMoved = opacity != setting.pickOpacity
         }
         binding.styleTitle.setText(setting.title)
-        binding.styleDefault.setText(setting.defaultLabel)
         listOf(binding.slotGroup, binding.stripText, binding.stripAccent, binding.contrastRow)
             .forEach { it.visibility = View.GONE }
+        val dialog = Sheets.open(context)
+        if (setting.isAccent) {
+            binding.opacityRow.visibility = View.GONE
+            binding.styleDefault.setText(R.string.save)
+            binding.styleDefault.setOnClickListener {
+                dialog.dismiss()
+                onPick(value())
+            }
+        } else {
+            bindOpacity()
+        }
+        render()
+        custom.show(rgb ?: defaultColor)
+        dialog.setContentView(binding.root)
+        dialog.setOnDismissListener { custom.remember() }
+        dialog.show()
+    }
+
+    private fun bindOpacity() {
+        binding.styleDefault.setText(setting.defaultLabel)
         // Default is the whole default, its opacity included (#298, #349).
         binding.styleDefault.setOnClickListener {
             opacity = defaultOpacity
@@ -97,12 +120,6 @@ class ColorSheet(
         val settle = { onPick(value()) }
         Steppers.hold(binding.opacityDown, { stepOpacity(-1) }, settle)
         Steppers.hold(binding.opacityUp, { stepOpacity(1) }, settle)
-        render()
-        custom.show(rgb ?: defaultColor)
-        val dialog = Sheets.open(context)
-        dialog.setContentView(binding.root)
-        dialog.setOnDismissListener { custom.remember() }
-        dialog.show()
     }
 
     // The opacity bar's minus and plus: a percent a tap, more while held,
@@ -126,15 +143,15 @@ class ColorSheet(
 
     // Default at its own opacity is stored as "": a percent can't carry
     // every alpha back exactly.
-    private fun isDefault() = rgb == null && opacity == defaultOpacity
+    private val isDefault get() = rgb == null && opacity == defaultOpacity
 
-    private fun color(): Int = if (isDefault()) {
+    private fun color(): Int = if (isDefault) {
         defaultColor
     } else {
         ((rgb ?: defaultColor) and OPAQUE.inv()) or (Math.round(opacity * MAX_ALPHA / FULL.toFloat()) shl ALPHA_SHIFT)
     }
 
-    private fun value(): String = if (isDefault()) "" else String.format(Locale.ROOT, "#%08X", color())
+    private fun value(): String = if (isDefault) "" else String.format(Locale.ROOT, "#%08X", color())
 
     private fun specColor(spec: ColorSpec): Int? = when {
         spec.fixed != null -> spec.fixed.toColorInt() or OPAQUE

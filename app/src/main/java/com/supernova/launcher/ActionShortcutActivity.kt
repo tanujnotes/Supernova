@@ -29,7 +29,7 @@ class ActionShortcutActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // The sheet's colours resolve through the accent overlay.
-        ThemeEngine.applyAccent(this, runBlocking { appGraph.preferences.flow.first() }.accentColor)
+        ThemeEngine.applyAccent(this, runBlocking { appGraph.preferences.flow.first() })
         val catalog = viewModel.appCatalog()
         val offered = ActionShortcut.offered(ActionShortcut.external, catalog.hasPrivateSpace())
         sheet = ActionPickerSheet.showActions(this, viewModel, getString(R.string.action_shortcut_label), offered) {

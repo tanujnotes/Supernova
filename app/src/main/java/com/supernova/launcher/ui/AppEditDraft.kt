@@ -42,7 +42,7 @@ internal class AppEditDraft(
 
     private val context = binding.root.context
     private val prefs: LauncherPrefs = viewModel.state.value.prefs
-    private val accent = ThemeEngine.accentColor(context, prefs.accentColor)
+    private val accent = ThemeEngine.accentColor(context, prefs)
     private val swatches = mutableListOf<Pair<IconShape?, ShapeSwatchView>>()
     private var savedEdit: AppOverride? = null
     private var previewJob: Job? = null

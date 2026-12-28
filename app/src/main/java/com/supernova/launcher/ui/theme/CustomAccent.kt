@@ -11,12 +11,16 @@ import com.google.android.material.color.MaterialColors
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 
-// Any accent colour, not just the curated ten (#233): the Settings style's
-// Accent recolours the settings screens through ThemeOverlay.Supernova.Custom.
+// The launcher's custom accent and the Settings style's own override (#233).
 object CustomAccent {
 
     // The accent a view's theme carries (the curated or the custom one).
     fun of(view: View): Int = MaterialColors.getColor(view, androidx.appcompat.R.attr.colorAccent)
+
+    // System controls and text on accent fills need an opaque background,
+    // including when a backup supplied an alpha channel.
+    fun selected(prefs: LauncherPrefs): Int? =
+        if (prefs.accentColor == AccentColor.CUSTOM) prefs.customAccentColor or OPAQUE else null
 
     // The Settings style's Accent as an opaque colour, or null when unset.
     fun settingsAccent(context: Context, prefs: LauncherPrefs): Int? {
@@ -97,7 +101,7 @@ object CustomAccent {
         val hsv = FloatArray(HSV_SIZE)
         Color.colorToHSV(accent, hsv)
         if (hsv[1] < GREY_SATURATION) return AccentColor.BLUE
-        return AccentColor.entries.minBy { entry ->
+        return AccentColor.presets.minBy { entry ->
             val other = FloatArray(HSV_SIZE)
             Color.colorToHSV(context.getColor(entry.colorRes), other)
             val gap = kotlin.math.abs(other[0] - hsv[0])

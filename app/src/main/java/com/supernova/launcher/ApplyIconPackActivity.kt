@@ -11,7 +11,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import com.supernova.launcher.ui.theme.ThemeEngine
-import com.supernova.launcher.ui.theme.AccentColor
 
 // The "Apply" button inside an icon pack's own app. Every pack dashboard ships
 // one per launcher it knows about, firing an action at that launcher with the
@@ -38,7 +37,7 @@ class ApplyIconPackActivity : AppCompatActivity() {
         // The accent overlay is what sets colorAccent, which the dialog's
         // colours resolve through: without it MaterialAlertDialogBuilder
         // found no theme colours and this screen crashed on open.
-        ThemeEngine.applyAccent(this, runBlocking { preferences.flow.first() }.accentColor)
+        ThemeEngine.applyAccent(this, runBlocking { preferences.flow.first() })
 
         val requested = requestedPack()
         if (requested == null) {

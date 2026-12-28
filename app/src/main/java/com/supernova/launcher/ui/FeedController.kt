@@ -715,8 +715,8 @@ class FeedController(
         // The feed's bar wears the desktop bar's styling, so that is part of
         // the key: restyling the search bar never reached the feed's.
         val key = listOf(
-            prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.accentColor, prefs.searchBarConfig,
-            prefs.feedBarButtons, prefs.themedIcons, prefs.feedShadeColor
+            prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.accentColor, prefs.customAccentColor,
+            prefs.searchBarConfig, prefs.feedBarButtons, prefs.themedIcons, prefs.feedShadeColor
         )
         if (key == appliedStyle) return
         appliedStyle = key
