@@ -51,8 +51,8 @@ enum class FolderPreviewStyle {
 // tiled grids, offset stack, rotated fan, a single row, or icon rings. The
 // plate clips to `shape` when one is set (plateShape: the folder's own pick,
 // else the icons'), and can carry an accent outline; member icons are kept
-// inside the plate. It is dressed as the icons are: a glass pane for
-// iconGlass, the icons' drop shadow for iconShadow.
+// inside the plate. The default plate follows iconGlass, and every plate
+// follows iconShadow.
 class FolderIconDrawable(
     private val members: List<Drawable>,
     private val sizePx: Int,
@@ -173,7 +173,7 @@ class FolderIconDrawable(
                     maskFilter = BlurMaskFilter(blur, BlurMaskFilter.Blur.NORMAL)
                 }
                 withTranslation(0f, drop) { drawPath(local, shadowPaint) }
-                drawPath(local, Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = CLEAR })
+                drawPath(local, Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = clearMode })
             }
             if (glass == null) {
                 drawPath(local, platePaint)
@@ -362,13 +362,19 @@ class FolderIconDrawable(
         fun plateShape(folderIconShape: String, prefs: LauncherPrefs): IconShape =
             if (folderIconShape.isEmpty()) prefs.iconShape else IconShape.fromName(folderIconShape)
 
-        fun glassFor(prefs: LauncherPrefs): PaneGlass? = GlassPrefs.icons(prefs)
+        // Only Default inherits icon glass. A fully transparent pick still
+        // counts as a colour, and the editor can preview it before saving.
+        fun glassFor(
+            prefs: LauncherPrefs,
+            match: Boolean = prefs.folderMatchWindowColor,
+            picked: String = prefs.folderPlateColor
+        ): PaneGlass? = if (match || picked.isNotEmpty()) null else GlassPrefs.icons(prefs)
 
         private const val SHADOW_COLOR = 0x4D000000
         private const val BASE_SIZE = 48f
         private const val SHADOW_BLUR = 2f
         private const val SHADOW_DROP = 1f
-        private val CLEAR = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
+        private val clearMode by lazy { PorterDuffXfermode(PorterDuff.Mode.CLEAR) }
         // Stateless apart from its grain tile, which every plate can share.
         private val painter = GlassPainter()
     }

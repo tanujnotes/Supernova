@@ -1789,24 +1789,23 @@ class SettingsActivity : AppCompatActivity() {
                 getString(EnumLabels.of(IconShape.fromName(shapeName)))
             }
             // The plate's own colour only counts while it doesn't match.
-            val colorShown = if (dialogBinding.matchColorCheck.isChecked) View.GONE else View.VISIBLE
+            val match = dialogBinding.matchColorCheck.isChecked
+            val colorShown = if (match) View.GONE else View.VISIBLE
             dialogBinding.colorRow.visibility = colorShown
             dialogBinding.colorDivider.visibility = colorShown
             dialogBinding.colorValue.text = plateColorLabel(plateColor)
             dialogBinding.folderIconPreview.setImageDrawable(
-                com.supernova.launcher.ui.FolderIconDrawable(
+                FolderIconDrawable(
                     sampleIcons,
                     dp(FOLDER_PREVIEW_DP),
                     style = prefs.folderPreviewStyle,
-                    plateColor = com.supernova.launcher.ui.FolderIconDrawable.plateColor(
-                        dialogBinding.matchColorCheck.isChecked, plateColor, resolved.surface
-                    ),
-                    shape = com.supernova.launcher.ui.FolderIconDrawable.plateShape(shapeName, prefs),
+                    plateColor = FolderIconDrawable.plateColor(match, plateColor, resolved.surface),
+                    shape = FolderIconDrawable.plateShape(shapeName, prefs),
                     customSpec = CustomShapeSpec.decode(prefs.iconShapeCustom),
                     outlineColor = if (dialogBinding.outlineCheck.isChecked) resolved.accent else 0,
                     outlineWidthPx = 2f * resources.displayMetrics.density,
                     prioritizeFirst = prefs.folderPrioritizeFirst,
-                    glass = com.supernova.launcher.ui.FolderIconDrawable.glassFor(prefs),
+                    glass = FolderIconDrawable.glassFor(prefs, match, plateColor),
                     shadow = prefs.iconShadow
                 )
             )
