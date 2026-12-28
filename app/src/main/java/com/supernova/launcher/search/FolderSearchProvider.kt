@@ -13,12 +13,15 @@ class FolderSearchProvider(
     override val id: String = ID
 
     override fun search(query: String): List<SearchResult> {
-        val all = hits().filter { it.label.isNotBlank() }
-        val matched = all.filter { it.label.startsWith(query, ignoreCase = true) } +
-            all.filter {
-                !it.label.startsWith(query, ignoreCase = true) &&
-                    it.label.contains(query, ignoreCase = true)
+        val key = query.searchKey()
+        val matched = hits().filter { it.label.isNotBlank() }.mapNotNull { hit ->
+            val rank = when {
+                hit.label.startsWith(query, ignoreCase = true) -> 0
+                hit.label.contains(query, ignoreCase = true) -> 1
+                else -> JapaneseSearch.match(hit.label.searchKey(), key)?.tier?.plus(2)
             }
+            rank?.let { hit to it }
+        }.sortedBy { it.second }.map { it.first }
         return matched.take(MAX_RESULTS).map { hit ->
             SearchResult.Folder(hit.itemId, hit.groupId, hit.label, icon(hit))
         }

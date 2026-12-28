@@ -208,6 +208,18 @@ class SearchOrchestratorTest {
     }
 
     @Test
+    fun japaneseMidWordReadingsStayWithinTheMatchedAppAndProfile() {
+        val row = shortcutResult("新写真")
+        val app = LaunchableApp(row.packageName, "Main", "Camera")
+        fun retained(match: LaunchableApp) = ShortcutSearchProvider.matching(
+            listOf(row), "shashin", listOf(SearchResult.App(match))
+        )
+        assertEquals(listOf(row), retained(app))
+        assertTrue(retained(app.copy(userSerial = 1)).isEmpty())
+        assertTrue(retained(app.copy(packageName = "other")).isEmpty())
+    }
+
+    @Test
     fun newQueryCancelsThePreviousAsyncPass() = runTest {
         val async = FakeProvider("shortcuts") { listOf(shortcutResult(it)) }
         val subject = orchestrator(this, emptyList(), listOf(async))

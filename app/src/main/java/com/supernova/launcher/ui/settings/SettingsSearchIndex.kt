@@ -3,6 +3,7 @@ package com.supernova.launcher.ui.settings
 import android.content.Context
 import androidx.annotation.StringRes
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.search.JapaneseSearch
 import com.supernova.launcher.search.searchKey
 import com.supernova.launcher.ui.LauncherViewModel
 
@@ -50,6 +51,7 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
         val words = query.trim().searchKey().split(' ').filter { it.isNotEmpty() }
         if (words.isEmpty()) return emptyList()
         val byTitle = ArrayList<Hit>()
+        val byReading = ArrayList<Hit>()
         val byDescription = ArrayList<Hit>()
         for (entry in entries) {
             // visibleIf is what no setting can change (Android version,
@@ -58,11 +60,18 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
             if (offered && words.all { entry.haystack.contains(it) }) {
                 byTitle.add(Hit(entry, byDescription = false))
                 if (byTitle.size >= limit) break
-            } else if (offered && words.all { entry.haystack.contains(it) || entry.describedBy(it) }) {
-                byDescription.add(Hit(entry, byDescription = true))
+            } else if (offered) {
+                val missing = words.filterNot {
+                    entry.haystack.contains(it) || JapaneseSearch.match(entry.haystack, it) != null
+                }
+                if (missing.isEmpty()) {
+                    byReading.add(Hit(entry, byDescription = false))
+                } else if (missing.all(entry::describedBy)) {
+                    byDescription.add(Hit(entry, byDescription = true))
+                }
             }
         }
-        return (byTitle + byDescription).take(limit)
+        return (byTitle + byReading + byDescription).take(limit)
     }
 
     companion object {

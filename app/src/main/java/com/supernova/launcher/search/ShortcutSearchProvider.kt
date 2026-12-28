@@ -85,7 +85,7 @@ class ShortcutSearchProvider(
             for (shortcut in shortcuts) {
                 if (results.size >= MAX_RESULTS) break
                 val label = labelOf(shortcut)
-                if (label.isEmpty() || !label.contains(trimmed, ignoreCase = true)) continue
+                if (label.isEmpty() || !containsQuery(label, trimmed)) continue
                 if (seen.add(keyOf(app.userSerial, shortcut))) {
                     results.add(result(app.userSerial, shortcut, label, app.label))
                 }
@@ -164,6 +164,7 @@ class ShortcutSearchProvider(
         const val ID = "shortcuts"
         private const val MAX_APPS = 3
         private const val MAX_RESULTS = 6
+        private const val READING_WORD_RANK = 3
         private const val MIN_NAME_QUERY = 2
         private const val INDEX_TTL_MS = 10_000L
         private const val PUBLISHED =
@@ -181,7 +182,7 @@ class ShortcutSearchProvider(
             val apps = immediate.filterIsInstance<SearchResult.App>().take(MAX_APPS)
             return previous.filter { shortcut ->
                 val byName = query.length >= MIN_NAME_QUERY && nameRank(shortcut.label, query) != null
-                byName || shortcut.label.contains(query, ignoreCase = true) && apps.any {
+                byName || containsQuery(shortcut.label, query) && apps.any {
                     it.app.userSerial == shortcut.userSerial && it.app.packageName == shortcut.packageName
                 }
             }
@@ -218,6 +219,10 @@ class ShortcutSearchProvider(
             "$serial/$packageName/$activityClass" in activities
         }
 
+        private fun containsQuery(label: String, query: String): Boolean =
+            label.contains(query, ignoreCase = true) ||
+                JapaneseSearch.match(label.searchKey(), query.searchKey()) != null
+
         // A shortcut found by its own name: 0 when the label starts with the
         // query, 1 when one of its words does, null otherwise. Mid-word hits
         // are left to the app's own shortcuts, or every "a" would match.
@@ -227,7 +232,11 @@ class ShortcutSearchProvider(
                 label.isEmpty() || query.isEmpty() -> null
                 label.startsWith(query, ignoreCase = true) -> 0
                 words.any { it.startsWith(query, ignoreCase = true) } -> 1
-                else -> null
+                else -> when (JapaneseSearch.match(label.searchKey(), query.searchKey())?.tier) {
+                    AppMatcher.TIER_PREFIX, AppMatcher.TIER_READING -> 2
+                    AppMatcher.TIER_WORD_PREFIX, AppMatcher.TIER_READING + 1 -> READING_WORD_RANK
+                    else -> null
+                }
             }
         }
     }

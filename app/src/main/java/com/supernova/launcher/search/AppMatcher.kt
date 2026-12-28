@@ -36,10 +36,12 @@ object AppMatcher {
     const val TIER_PREFIX = 0
     const val TIER_WORD_PREFIX = 1
     const val TIER_SUBSTRING = 2
+    const val TIER_READING = 3
+    const val TIER_APPROXIMATE = 6
     // A run across word starts.
-    const val TIER_LOOSE = 3
+    const val TIER_LOOSE = 7
     // One typo off a word start.
-    const val TIER_TYPO = 4
+    const val TIER_TYPO = 8
 
     fun matches(label: String, query: String): Boolean = match(label, query) != null
 
@@ -71,6 +73,7 @@ object AppMatcher {
         }
         val at = l.indexOf(q)
         if (at >= 0) return result(TIER_SUBSTRING, listOf(at until at + q.length))
+        JapaneseSearch.match(l, q)?.let { return result(it.tier, it.ranges) }
         runsFrom(l, starts, 0, q, 0)?.let { return result(TIER_LOOSE, it) }
         if (q.length >= TYPO_MIN_CHARS) oneTypo(l, starts, q)?.let { return result(TIER_TYPO, listOf(it)) }
         return null
@@ -101,7 +104,7 @@ object AppMatcher {
 
     private fun isSeparator(c: Char): Boolean = c == ' ' || c == '-' || c == '_' || c == '.' || c == '&' || c == '+' || c == '/'
 
-    private fun wordStarts(l: String): List<Int> {
+    internal fun wordStarts(l: String): List<Int> {
         val starts = ArrayList<Int>(4)
         for (i in l.indices) {
             if (!isSeparator(l[i]) && (i == 0 || isSeparator(l[i - 1]))) starts.add(i)

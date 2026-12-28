@@ -18,6 +18,18 @@ class SettingsSearchIndexTest {
         SettingItem.Toggle(2, get = { false }, set = {}, visibleIf = visibleIf)
 
     @Test
+    fun japaneseReadingsRespectSectionVisibilityAndDescriptionPriority() {
+        val title = SettingsSearchIndex.Entry(1, toggle(), "画面", "設定")
+        val literal = entry("gamen settei", toggle())
+        val description = entry("Other", toggle(), "gamen settei")
+        val index = SettingsSearchIndex(listOf(description, title, literal, entry("画面 設定", toggle { false })))
+        val hits = index.search("gamen settei", LauncherPrefs())
+        assertEquals(listOf(literal, title, description), hits.map { it.entry })
+        assertEquals(listOf(false, false, true), hits.map { it.byDescription })
+        assertEquals(title, index.search("せってい", LauncherPrefs()).single().entry)
+    }
+
+    @Test
     fun accentsAreOptionalInTitlesSectionsKeywordsAndDescriptions() {
         val item = SettingsSearchIndex.Entry(1, toggle(), "Menú", "Tamaño", "Ícono", "Cuadrícula")
         val index = SettingsSearchIndex(listOf(item))

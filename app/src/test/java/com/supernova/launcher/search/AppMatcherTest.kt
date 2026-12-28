@@ -142,4 +142,91 @@ class AppMatcherTest {
         )
         assertEquals(listOf(0 until 1, 4 until 6), results.last().highlight)
     }
+
+    @Test
+    fun kanaMatchInEitherScriptAndWidth() {
+        for (query in listOf("かめら", "カメラ", "ｶﾒﾗ")) {
+            for (label in listOf("カメラ", "かめら", "ｶﾒﾗ")) {
+                assertEquals("$query in $label", AppMatcher.TIER_PREFIX, tier(label, query))
+            }
+        }
+        assertEquals(listOf("メッセージ"), AppMatcher.filter(listOf("カメラ", "メッセージ"), "めっせーじ") { it })
+        assertEquals(listOf(0 until 6), ranges("YouTube", "ｙｏｕｔｕｂ"))
+        assertNull(AppMatcher.match("カメラ", "めも"))
+    }
+
+    @Test
+    fun halfWidthVoicedKanaKeepTheBoldingOnTheLabel() {
+        assertEquals(listOf(0 until 5), ranges("ﾊﾞﾝｸﾞ帳", "ばんぐ"))
+        assertEquals(listOf(5 until 6), ranges("ﾊﾞﾝｸﾞ帳", "帳"))
+        assertEquals(listOf(3 until 6), ranges("My ﾊﾟﾝ", "パン"))
+        assertEquals(listOf(0 until 2), ranges("バンク", "ﾊﾞﾝ"))
+    }
+
+    @Test
+    fun kanaFindKanjiByReading() {
+        val names = mapOf(
+            "写真" to "しゃしん", "設定" to "せってい", "時計" to "とけい", "電話" to "でんわ", "電卓" to "でんたく",
+            "連絡先" to "れんらくさき", "地図" to "ちず", "天気予報" to "てんきよほう", "乗換案内" to "のりかえあんない",
+            "乗り換え案内" to "のりかえあんない", "壁紙" to "かべがみ", "万歩計" to "まんぽけい", "学校" to "がっこう",
+            "楽天市場" to "らくてんいちば", "日経電子版" to "にっけいでんし", "音楽" to "おんがく", "家計簿" to "かけいぼ",
+            "計算機" to "けいさんき", "三井住友銀行" to "みついすみともぎんこう", "食べログ" to "たべろぐ"
+        )
+        for ((name, reading) in names) {
+            // Every step of typing it, in either script.
+            for (length in 1..reading.length) {
+                val typed = reading.take(length)
+                assertEquals("$typed in $name", AppMatcher.TIER_READING, tier(name, typed))
+            }
+        }
+        assertEquals(AppMatcher.TIER_READING, tier("写真", "ｼｬｼﾝ"))
+        assertEquals(listOf("写真"), AppMatcher.filter(names.keys.toList(), "しゃしん") { it })
+    }
+
+    @Test
+    fun romajiFindKanaAndKanji() {
+        val names = mapOf(
+            "カメラ" to "kamera", "メモ" to "memo", "ﾒﾓ" to "memo", "写真" to "shashin", "設定" to "settei",
+            "メッセージ" to "messe-ji", "乗換案内" to "norikaeannai", "学校" to "gakkou", "マッチ" to "matchi",
+            "信用" to "shinyou", "こんにちは" to "konnichiha", "漢字" to "kanji", "電卓" to "dentaku"
+        )
+        for ((name, romaji) in names) {
+            // Every step of typing it: no letter on the way loses the app.
+            for (length in 1..romaji.length) {
+                val typed = romaji.take(length)
+                assertEquals("$typed in $name", AppMatcher.TIER_READING, tier(name, typed))
+            }
+        }
+        // The other system, and a keyboard midway through a kana.
+        assertEquals(AppMatcher.TIER_READING, tier("写真", "syasin"))
+        assertEquals(AppMatcher.TIER_READING, tier("写真", "しゃs"))
+        assertEquals(listOf(7 until 9), ranges("Google 翻訳", "honyaku"))
+        // English that isn't romaji finds no Japanese name.
+        assertNull(AppMatcher.match("毎日新聞", "mail"))
+        assertNull(AppMatcher.match("カメラ", "calendar"))
+    }
+
+    @Test
+    fun readingsInsideALabel() {
+        assertEquals(AppMatcher.TIER_READING + 1, tier("Google 翻訳", "ほんやく"))
+        assertEquals(listOf(7 until 9), ranges("Google 翻訳", "ほんやく"))
+        assertEquals(AppMatcher.TIER_READING + 2, tier("天気予報", "よほう"))
+        assertEquals(listOf(2 until 4), ranges("ﾊﾟ写真", "しゃしん"))
+        assertNull(AppMatcher.match("天気予報", "よ"))
+        assertNull(AppMatcher.match("写真", "でんわ"))
+    }
+
+    @Test
+    fun readingsNeverCompleteOrOutrankWrittenMatches() {
+        val apps = listOf("写真", "Shashin", "My Shashin").map {
+            com.supernova.launcher.data.LaunchableApp(it, "Main", it)
+        }
+        val results = AppSearchProvider({ apps }, { mapOf(AppSearchProvider.countKey(apps.first()) to 99) })
+            .search("shashin").filterIsInstance<SearchResult.App>()
+        assertEquals(listOf("Shashin", "My Shashin", "写真"), results.map { it.app.label })
+        assertNull(results.last().prefixEnd("shashin"))
+        assertEquals(AppMatcher.TIER_APPROXIMATE, tier("メッセージ", "messeji"))
+        assertEquals(listOf(3..4), ranges("Ca\u0300写真", "shashin"))
+        assertNull(AppMatcher.match("写真", "sha".repeat(1000)))
+    }
 }
