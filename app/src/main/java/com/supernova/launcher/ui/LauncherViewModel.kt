@@ -43,6 +43,7 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.LauncherRepository
 import com.supernova.launcher.data.PausedApps
 import com.supernova.launcher.data.Pref
+import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.data.PrefSpec
 import com.supernova.launcher.data.PrivateSpace
 import com.supernova.launcher.data.TabFolders
@@ -162,10 +163,25 @@ class LauncherViewModel(
     // need more than their own key written keep a function of their own.
     fun <T : Any> set(spec: PrefSpec<T>, value: T) = persist { preferences.set(spec, value) }
 
+    // OK commits both orientations together, even if Settings closes while
+    // DataStore is still processing an earlier write (#760).
+    fun setDrawerGrid(rows: Int, columns: Int, rowsLand: Int, columnsLand: Int) = persist {
+        withContext(kotlinx.coroutines.NonCancellable) {
+            preferences.setAll(
+                listOf(
+                    PrefWrite(Pref.drawerRows, rows),
+                    PrefWrite(Pref.drawerColumns, columns),
+                    PrefWrite(Pref.drawerRowsLand, rowsLand),
+                    PrefWrite(Pref.drawerColumnsLand, columnsLand)
+                )
+            )
+        }
+    }
+
     // Several settings in one write (the first run's looks). With replant,
     // the planted first-run layout is built again for the grid they set; not
     // once the first run is done, as a restored backup marks it.
-    fun setAll(writes: List<com.supernova.launcher.data.PrefWrite<*>>, replant: Boolean = false) = persist {
+    fun setAll(writes: List<PrefWrite<*>>, replant: Boolean = false) = persist {
         preferences.setAll(writes)
         if (replant && !preferences.onboardingDone()) {
             val prefs = preferences.snapshot()

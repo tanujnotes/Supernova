@@ -1726,10 +1726,7 @@ class SettingsActivity : AppCompatActivity() {
             .setTitle(R.string.drawer_grid)
             .setView(dialogBinding.root)
             .setPositiveButton(R.string.ok) { _, _ ->
-                viewModel.set(Pref.drawerRows, portrait[0])
-                viewModel.set(Pref.drawerColumns, portrait[1])
-                viewModel.set(Pref.drawerRowsLand, landscape[0])
-                viewModel.set(Pref.drawerColumnsLand, landscape[1])
+                viewModel.setDrawerGrid(portrait[0], portrait[1], landscape[0], landscape[1])
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
