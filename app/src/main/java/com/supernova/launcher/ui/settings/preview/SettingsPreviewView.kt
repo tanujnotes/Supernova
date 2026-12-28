@@ -1098,8 +1098,8 @@ class SettingsPreviewView @JvmOverloads constructor(
 
     // The providers' marks under the web row, as the chips set them.
     private fun searchMarks(prefs: LauncherPrefs, resolved: com.supernova.launcher.ui.theme.ResolvedSurface): View? {
-        if (com.supernova.launcher.search.SearchChip.decode(prefs.searchChips).isEmpty()) return null
-        val marks = com.supernova.launcher.ui.FrequentAppsRowView(context)
+        if (!com.supernova.launcher.ui.SearchMarks.hasProviders(prefs)) return null
+        val marks = com.supernova.launcher.ui.SearchMarksView(context)
         marks.bindProviders(
             com.supernova.launcher.ui.SearchMarks.entries(
                 context, prefs, com.supernova.launcher.data.IconRenderer(context), resolved.accent

@@ -333,6 +333,7 @@ object Pref {
     val searchBarWidgetId = int("search_bar_widget_id")
     val searchBarWidgetProvider = text("search_bar_widget_provider")
     val searchChips = text("search_chips")
+    val customSearchChips = text("custom_search_chips")
     val homeSearch = bool("home_search")
     val homeButtonAction = text("home_button_action")
     val homeButtonOnMainPage = bool("home_button_on_main_page")

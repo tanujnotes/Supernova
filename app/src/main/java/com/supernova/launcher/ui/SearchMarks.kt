@@ -2,36 +2,35 @@ package com.supernova.launcher.ui
 
 import android.content.Context
 import android.graphics.drawable.Drawable
+import android.widget.LinearLayout
 import com.supernova.launcher.R
 import com.supernova.launcher.data.IconRenderer
 import com.supernova.launcher.data.IconShape
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.search.CustomSearchChip
 import com.supernova.launcher.search.SearchChip
+import com.supernova.launcher.search.SearchTarget
 import com.supernova.launcher.search.WebProvider
+import com.supernova.launcher.ui.settings.EnumLabels
 
 // The "Search with" row both search surfaces show when a query matches nothing
 // locally: the configured providers as brand marks. Shared so the app drawer
 // and the global overlay answer an empty search identically.
 object SearchMarks {
 
-    @androidx.annotation.StringRes
-    fun labelOf(chip: SearchChip): Int = when (chip) {
-        SearchChip.PLAY_STORE -> R.string.chip_play_store
-        SearchChip.MAPS -> R.string.chip_maps
-        SearchChip.YOUTUBE -> R.string.chip_youtube
-        SearchChip.WIKIPEDIA -> R.string.chip_wikipedia
-        SearchChip.SPOTIFY -> R.string.chip_spotify
-        SearchChip.GOOGLE -> R.string.chip_google
+    fun label(context: Context, chip: SearchTarget): String = when (chip) {
+        is SearchChip -> context.getString(EnumLabels.of(chip))
+        is CustomSearchChip -> chip.name
     }
 
     // False with every provider unticked: there is no "Search with" to show.
     fun hasProviders(prefs: LauncherPrefs?): Boolean =
-        SearchChip.decode(prefs?.searchChips.orEmpty()).isNotEmpty()
+        SearchTarget.configured(prefs).isNotEmpty()
 
     // The web engine leads, so a web search stays reachable even when Google is
     // not one of the chips.
-    fun chipsFor(prefs: LauncherPrefs?): List<SearchChip> {
-        val configured = SearchChip.decode(prefs?.searchChips.orEmpty())
+    fun chipsFor(prefs: LauncherPrefs?): List<SearchTarget> {
+        val configured = SearchTarget.configured(prefs)
         val engine = when (prefs?.searchWebProvider ?: WebProvider.GOOGLE) {
             WebProvider.GOOGLE -> SearchChip.GOOGLE
             else -> null
@@ -44,12 +43,16 @@ object SearchMarks {
         prefs: LauncherPrefs?,
         renderer: IconRenderer,
         accentColor: Int,
-        onTap: (SearchChip) -> Unit
+        onTap: (SearchTarget) -> Unit
     ): List<FrequentAppsRowView.Entry> = chipsFor(prefs).map { chip ->
-        FrequentAppsRowView.Entry(
-            context.getString(labelOf(chip)),
-            markFor(context, chip, renderer, accentColor)
-        ) { onTap(chip) }
+        val label = label(context, chip)
+        val installed = (chip as? SearchChip)?.let { markFor(context, it, renderer) }
+        val icon = installed ?: MonogramDrawable(
+            label.substring(0, label.offsetByCodePoints(0, 1)).uppercase(),
+            (0x33 shl 24) or (accentColor and 0xFFFFFF),
+            accentColor.takeIf { it != 0 } ?: context.getColor(R.color.textPrimary)
+        )
+        FrequentAppsRowView.Entry(label, icon) { onTap(chip) }
     }
 
     // Rendered marks, by chip and the renderer's look: the row rebinds on
@@ -63,13 +66,12 @@ object SearchMarks {
     private fun markFor(
         context: Context,
         chip: SearchChip,
-        renderer: IconRenderer,
-        accentColor: Int
-    ): Drawable {
+        renderer: IconRenderer
+    ): Drawable? {
         val key = "${chip.name}|${renderer.iconSizePx}|${renderer.shadow}|${renderer.glass}|" +
             "${renderer.reshapeLegacy}|${renderer.normalizeSize}"
         val known = synchronized(rendered) { key in rendered }
-        val installed = if (known) {
+        return if (known) {
             synchronized(rendered) { rendered[key] }?.newDrawable(context.resources)
         } else {
             renderInstalled(context, chip, renderer).also { mark ->
@@ -78,13 +80,6 @@ object SearchMarks {
                 if (mark == null || state != null) synchronized(rendered) { rendered[key] = state }
             }
         }
-        if (installed != null) return installed
-        val label = context.getString(labelOf(chip))
-        return MonogramDrawable(
-            label.take(1).uppercase(),
-            (0x33 shl 24) or (accentColor and 0xFFFFFF),
-            accentColor.takeIf { it != 0 } ?: context.getColor(R.color.textPrimary)
-        )
     }
 
     // Circles regardless of the icon-shape pref: these read as buttons in a
@@ -93,4 +88,18 @@ object SearchMarks {
         chip.iconPackage
             ?.let { pkg -> runCatching { context.packageManager.getApplicationIcon(pkg) }.getOrNull() }
             ?.let { renderer.render(it, shape = IconShape.CIRCLE) }
+}
+
+// The same icon rows as before, wrapping instead of dropping providers beyond the first row.
+internal class SearchMarksView(context: Context) : LinearLayout(context) {
+    init {
+        orientation = VERTICAL
+    }
+
+    fun bindProviders(entries: List<FrequentAppsRowView.Entry>, alignment: SearchGridAlignment? = null) {
+        removeAllViews()
+        entries.chunked(FrequentAppsRowView.MAX_ITEMS).forEach { row ->
+            addView(FrequentAppsRowView(context).apply { bindProviders(row, alignment) })
+        }
+    }
 }

@@ -50,7 +50,7 @@ class DrawerController(
     private val onWebSearch: (String) -> Unit,
     // Empty-state "Search with" marks hand off to the same opener the overlay
     // uses, so a drawer search and a global one end up in the same place.
-    private val onChipSearch: (com.supernova.launcher.search.SearchChip, String) -> Unit,
+    private val onChipSearch: (com.supernova.launcher.search.SearchTarget, String) -> Unit,
     private val onGlobalSearch: () -> Unit,
     // Pull to search: the search window over the drawer, which stays open
     // under it as it was (#619).

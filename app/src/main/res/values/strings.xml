@@ -1333,4 +1333,7 @@
     <string name="a11y_taller">Make taller</string>
     <string name="a11y_shorter">Make shorter</string>
     <string name="a11y_no_room">No free spot there</string>
+    <string name="search_chip_add">Add provider</string>
+    <string name="search_chip_edit">Edit %1$s</string>
+    <string name="search_chip_invalid" formatted="false">Enter an HTTPS URL with %s where the search goes</string>
 </resources>

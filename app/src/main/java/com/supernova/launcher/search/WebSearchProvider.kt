@@ -89,7 +89,7 @@ data class WebEngine(val provider: WebProvider, val customUrl: String = "") {
 // Every URL is launched with ACTION_VIEW; a missing handler (no Play Store, no
 // maps app) falls back to the chip's web page, and with nothing to open it
 // the user is told and the search stays.
-enum class SearchChip {
+enum class SearchChip : SearchTarget {
     PLAY_STORE,
     MAPS,
     YOUTUBE,
@@ -109,7 +109,7 @@ enum class SearchChip {
             GOOGLE -> "com.google.android.googlequicksearchbox"
         }
 
-    fun url(query: String): String = when (this) {
+    override fun url(query: String): String = when (this) {
         PLAY_STORE -> "market://search?q=${encodeQuery(query)}"
         MAPS -> "geo:0,0?q=${encodeQuery(query)}"
         YOUTUBE -> "https://www.youtube.com/results?search_query=${encodeQuery(query)}"
@@ -120,7 +120,7 @@ enum class SearchChip {
 
     // The web page for a chip whose own link needs an app (market:, geo:),
     // opened when no app takes that link; null where url is a web page already.
-    fun fallbackUrl(query: String): String? = when (this) {
+    override fun fallbackUrl(query: String): String? = when (this) {
         PLAY_STORE -> "https://play.google.com/store/search?q=${encodeQuery(query)}&c=apps"
         MAPS -> "https://www.google.com/maps/search/?api=1&query=${encodeQuery(query)}"
         else -> null
@@ -149,7 +149,7 @@ enum class SearchChip {
 
 // URLEncoder is form-encoding (space -> '+'), which every target above
 // accepts in query parameters.
-private fun encodeQuery(query: String): String = URLEncoder.encode(query, "UTF-8")
+internal fun encodeQuery(query: String): String = URLEncoder.encode(query, "UTF-8")
 
 // Always offers the fallback: one "search the web" row plus the chip row.
 // The provider is read per query so a settings change applies immediately.
@@ -157,7 +157,7 @@ class WebSearchProvider(
     private val provider: () -> WebEngine,
     // Empty (the user unticked every chip) drops the row rather than drawing
     // an empty scroller.
-    private val chips: () -> List<SearchChip> = { SearchChip.defaults }
+    private val chips: () -> List<SearchTarget> = { SearchChip.defaults }
 ) : SearchProvider {
 
     override val id: String = ID

@@ -2247,28 +2247,10 @@ class SettingsActivity : AppCompatActivity() {
         )
     }
 
-    // Multi-select over the whole chip set; the stored order follows the enum,
-    // which is the order the row draws them in.
     private fun showSearchChipsEditor() {
-        val all = com.supernova.launcher.search.SearchChip.entries
-        val labels = all.map { getString(EnumLabels.of(it)) }.toTypedArray()
-        val selected = com.supernova.launcher.search.SearchChip
-            .decode(viewModel.state.value.prefs.searchChips)
-        val checked = BooleanArray(all.size) { all[it] in selected }
-
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.search_chips)
-            .setMultiChoiceItems(labels, checked) { _, which, isChecked -> checked[which] = isChecked }
-            .setPositiveButton(R.string.ok) { _, _ ->
-                viewModel.set(
-                    Pref.searchChips,
-                    com.supernova.launcher.search.SearchChip.encode(
-                        all.filterIndexed { index, _ -> checked[index] }
-                    )
-                )
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
+        com.supernova.launcher.ui.settings.SearchChipsEditor(this, viewModel.state.value.prefs).show { writes ->
+            viewModel.setAll(writes)
+        }
     }
 
     // The app pickers: search, ticked apps first, and nothing applied until

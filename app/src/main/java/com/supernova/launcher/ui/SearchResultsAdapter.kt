@@ -27,7 +27,7 @@ import com.supernova.launcher.databinding.ItemSearchDividerBinding
 import com.supernova.launcher.databinding.ItemSearchHeaderBinding
 import com.supernova.launcher.databinding.ItemSearchRowBinding
 import com.supernova.launcher.databinding.ItemSearchTopHitBinding
-import com.supernova.launcher.search.SearchChip
+import com.supernova.launcher.search.SearchTarget
 import com.supernova.launcher.search.SearchResult
 import com.supernova.launcher.ui.theme.Contrast
 import kotlin.math.roundToInt
@@ -55,7 +55,7 @@ class SearchResultsAdapter(
         val onContact: (SearchResult.Contact) -> Unit,
         val onContactCall: (String) -> Unit,
         val onContactMessage: (String) -> Unit,
-        val onChip: (SearchChip, String) -> Unit,
+        val onChip: (SearchTarget, String) -> Unit,
         val onWeb: (SearchResult.Web) -> Unit,
         val onCopyCalculation: (String) -> Unit,
         val onFrequentApp: (View, LaunchableApp) -> Unit,
@@ -338,7 +338,7 @@ class SearchResultsAdapter(
                 maxLines = 1
                 setPadding((16 * density).toInt(), (4 * density).toInt(), (16 * density).toInt(), 0)
             }) as FlowLayout)
-            TYPE_PROVIDER_ICONS -> ProviderIconsHolder(fullWidth(FrequentAppsRowView(parent.context)) as FrequentAppsRowView)
+            TYPE_PROVIDER_ICONS -> ProviderIconsHolder(fullWidth(SearchMarksView(parent.context)) as SearchMarksView)
             TYPE_FREQUENT -> FrequentHolder(fullWidth(FrequentAppsRowView(parent.context)) as FrequentAppsRowView)
             TYPE_APP_TABS -> AppTabsHolder(fullWidth(SearchAppTabsView(parent.context)) as SearchAppTabsView)
             else -> RowHolder(ItemSearchRowBinding.inflate(inflater, parent, false))
@@ -826,7 +826,7 @@ class SearchResultsAdapter(
     // Brand marks for the configured providers, the web engine first so a web
     // search stays reachable even when Google is not one of the chips.
     private inner class ProviderIconsHolder(
-        private val view: FrequentAppsRowView
+        private val view: SearchMarksView
     ) : RecyclerView.ViewHolder(view) {
         fun bind(query: String) {
             view.bindProviders(

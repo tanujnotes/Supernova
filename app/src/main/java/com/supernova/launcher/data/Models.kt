@@ -517,8 +517,10 @@ data class LauncherPrefs(
     val searchBarWidgetId: Int = 0,
     val searchBarWidgetProvider: String = "",
     // Which alternate-target chips the results row offers, in order
-    // (SearchChip names); "" = the built-in four, "NONE" = no row.
+    // (SearchChip names); "" = the built-in four, "NONE" = no presets.
     val searchChips: String = "",
+    // User-defined targets, including unchecked ones, as a JSON list.
+    val customSearchChips: String = "",
     // Pressing home while already on the default page opens search. Kept for
     // compat: homeButtonAction supersedes it ("" derives from this flag).
     val homeSearch: Boolean = false,

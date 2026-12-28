@@ -30,7 +30,7 @@ import com.supernova.launcher.search.SearchOrchestrator
 import com.supernova.launcher.search.SearchResult
 import com.supernova.launcher.search.ShortcutSearchProvider
 import com.supernova.launcher.search.WebProvider
-import com.supernova.launcher.search.SearchChip
+import com.supernova.launcher.search.SearchTarget
 import com.supernova.launcher.search.WebSearchProvider
 import com.supernova.launcher.search.prefixEnd
 import com.supernova.launcher.search.viewIntent
@@ -488,7 +488,7 @@ class SearchController(
             com.supernova.launcher.search.CardSearchProvider { viewModel.feedCards() },
             WebSearchProvider(
                 provider = { com.supernova.launcher.search.WebEngine.of(viewModel.state.value.prefs) },
-                chips = { SearchChip.decode(viewModel.state.value.prefs.searchChips) }
+                chips = { SearchTarget.configured(viewModel.state.value.prefs) }
             )
         )
         val async = listOf(

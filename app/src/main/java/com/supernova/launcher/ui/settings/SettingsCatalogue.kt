@@ -1191,11 +1191,13 @@ object SettingsCatalogue {
                 SettingItem.Row(
                     R.string.search_chips,
                     subtitle = {
-                        val chips = com.supernova.launcher.search.SearchChip.decode(it.searchChips)
+                        val chips = com.supernova.launcher.search.SearchTarget.configured(it)
                         if (chips.isEmpty()) {
                             context.getString(R.string.option_none)
                         } else {
-                            chips.joinToString(", ") { chip -> context.getString(EnumLabels.of(chip)) }
+                            chips.joinToString(", ") { chip ->
+                                com.supernova.launcher.ui.SearchMarks.label(context, chip)
+                            }
                         }
                     },
                     onClick = actions.editSearchChips

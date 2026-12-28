@@ -24,7 +24,7 @@ class AppDrawerAdapter(
     private val onLongPress: (View, LaunchableApp) -> Unit,
     private val onWebSearch: () -> Unit,
     // Tap on one of the "Search with" marks shown when nothing matched.
-    private val onChip: (com.supernova.launcher.search.SearchChip, String) -> Unit = { _, _ -> },
+    private val onChip: (com.supernova.launcher.search.SearchTarget, String) -> Unit = { _, _ -> },
     private val onFolderClick: (View, FolderEntry) -> Unit = { _, _ -> },
     // A folder long-pressed: its menu, and a drag that puts a copy on the
     // home screen.
@@ -498,7 +498,7 @@ class AppDrawerAdapter(
                     )
                 }
             )
-            TYPE_WEB -> MarksHolder(FrequentAppsRowView(parent.context).apply {
+            TYPE_WEB -> MarksHolder(SearchMarksView(parent.context).apply {
                 layoutParams = RecyclerView.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
                 )
@@ -780,8 +780,8 @@ class AppDrawerAdapter(
         }
     }
 
-    inner class MarksHolder(
-        private val view: FrequentAppsRowView
+    private inner class MarksHolder(
+        private val view: SearchMarksView
     ) : RecyclerView.ViewHolder(view) {
         fun bind() {
             view.bindProviders(
