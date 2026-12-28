@@ -1251,9 +1251,12 @@ class LauncherActivity :
         super.onResume()
         // An instant page change while stopped can leave the new page
         // transformed as an invisible neighbour. Wait for the new layout.
-        if (::binding.isInitialized && appliedScrollEffect != ScrollEffect.NONE) {
+        if (::binding.isInitialized && ::workspaceAdapter.isInitialized) {
             val pager = binding.workspacePager
-            pager.doOnPreDraw { pager.requestTransform() }
+            pager.doOnPreDraw {
+                workspaceAdapter.reclaimWidgetsOnResume()
+                if (appliedScrollEffect != ScrollEffect.NONE) pager.requestTransform()
+            }
         }
         // Cleared after onNewIntent, which runs first on the way back in.
         val returning = appReturn.takeIf { startedSinceResume }

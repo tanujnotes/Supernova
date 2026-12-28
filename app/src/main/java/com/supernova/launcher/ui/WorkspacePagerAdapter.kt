@@ -270,7 +270,12 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
     }
 
     fun claimWidgetsInView() {
-        if (!looping) return
+        if (looping) reclaimWidgetsOnResume()
+    }
+
+    // Returning from another activity may not produce a scroll callback.
+    // Check even a single page, leaving fully attached widgets untouched.
+    fun reclaimWidgetsOnResume() {
         val list = list ?: return
         for (i in 0 until list.childCount) {
             val child = list.getChildAt(i)
