@@ -7,6 +7,40 @@ import kotlin.math.hypot
 
 class ScreenCornersTest {
     @Test
+    fun dockBehindNavigationUsesTheChosenRadiusAboveAndScreenCornersBelow() {
+        val corners = ScreenCorners(102, 96, 104, 100)
+        assertArrayEquals(
+            floatArrayOf(42f, 42f, 96f, 102f),
+            corners.dockRadii(42f, edgeToEdge = true, behindNav = true), 0f
+        )
+        assertArrayEquals(
+            floatArrayOf(0f, 0f, 96f, 102f),
+            corners.dockRadii(0f, edgeToEdge = true, behindNav = true), 0f
+        )
+    }
+
+    @Test
+    fun dockBehindNavigationKeepsUnreportedBottomCornersSquare() {
+        assertArrayEquals(
+            floatArrayOf(42f, 42f, 0f, 0f),
+            ScreenCorners.NONE.dockRadii(42f, edgeToEdge = true, behindNav = true), 0f
+        )
+    }
+
+    @Test
+    fun dockAboveNavigationRoundsTheBottomOnlyWhenInset() {
+        val corners = ScreenCorners(102, 96, 104, 100)
+        assertArrayEquals(
+            floatArrayOf(42f, 42f, 0f, 0f),
+            corners.dockRadii(42f, edgeToEdge = true, behindNav = false), 0f
+        )
+        assertArrayEquals(
+            floatArrayOf(42f, 42f, 42f, 42f),
+            corners.dockRadii(42f, edgeToEdge = false, behindNav = false), 0f
+        )
+    }
+
+    @Test
     fun drawerUsesOnlyTheTopCornersAndFallsBackIndependently() {
         val corners = ScreenCorners(102, 102, 104, 96)
         assertArrayEquals(floatArrayOf(104f, 104f, 96f, 96f, 0f, 0f, 0f, 0f), corners.drawerRadii(84f), 0f)
