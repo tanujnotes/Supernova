@@ -170,11 +170,7 @@ class FeedCardRoutes(
     private fun remove(card: FeedCard, anchor: View) {
         val index = viewModel.feedCards().indexOfFirst { it.id == card.id }
         viewModel.removeFeedCard(card.id)
-        com.google.android.material.snackbar.Snackbar
-            .make(
-                anchor.rootView, R.string.card_removed,
-                com.google.android.material.snackbar.Snackbar.LENGTH_LONG
-            )
+        snackbar(anchor.rootView, R.string.card_removed)
             .setAction(R.string.undo) { viewModel.restoreFeedCard(card, index.coerceAtLeast(0)) }
             .show()
     }

@@ -156,12 +156,7 @@ object CustomCardEditorSheet {
             val index = viewModel.feedCards().indexOfFirst { it.id == removed.id }
             viewModel.removeFeedCard(removed.id)
             dialog.dismiss()
-            com.google.android.material.snackbar.Snackbar
-                .make(
-                    activity.findViewById(android.R.id.content),
-                    R.string.card_removed,
-                    com.google.android.material.snackbar.Snackbar.LENGTH_LONG
-                )
+            snackbar(activity.findViewById(android.R.id.content), R.string.card_removed)
                 .setAction(R.string.undo) { viewModel.restoreFeedCard(removed, index.coerceAtLeast(0)) }
                 .show()
         }

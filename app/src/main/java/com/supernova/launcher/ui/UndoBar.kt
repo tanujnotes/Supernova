@@ -38,14 +38,14 @@ class UndoBar {
             current.entry = entry
             previous.onEnd(BaseTransientBottomBar.BaseCallback.DISMISS_EVENT_CONSECUTIVE, false)
             current.bar.setText(text).setDuration(duration)
-            current.bar.anchorView = null
+            current.bar.anchorAboveDock(host)
             current.bar.view.elevation = current.elevation
             setup(current.bar)
             // Already showing: this only starts its time again.
             current.bar.show()
             return
         }
-        val bar = Snackbar.make(host, text, duration)
+        val bar = snackbar(host, text, duration)
         val next = Showing(bar, host, bar.view.elevation, entry)
         bar.setAction(R.string.undo) {
             next.undone = true

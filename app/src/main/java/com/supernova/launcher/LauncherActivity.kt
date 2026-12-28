@@ -99,6 +99,7 @@ import com.supernova.launcher.gesture.GestureDefaults
 import com.supernova.launcher.gesture.HomeButtonAction
 import com.supernova.launcher.gesture.HomeGestureDetector
 import com.google.android.material.snackbar.Snackbar
+import com.supernova.launcher.ui.snackbar
 import com.supernova.launcher.notification.NotificationPreview
 import com.supernova.launcher.notification.SupernovaNotificationListener
 import com.supernova.launcher.ui.Animations
@@ -4116,7 +4117,7 @@ class LauncherActivity :
                 // Raised over the drawer and the search window it was hidden
                 // from: at its own elevation it drew under them, and a tap
                 // on Undo opened the app beneath (#137).
-                Snackbar.make(binding.root, getString(R.string.app_hidden, app.label), Snackbar.LENGTH_LONG)
+                snackbar(binding.root, getString(R.string.app_hidden, app.label))
                     .setAction(R.string.undo) { viewModel.setAppHidden(app, false) }
                     .apply { view.elevation = dp(OVER_OVERLAYS_ELEVATION_DP) }
                     .show()
@@ -4538,11 +4539,7 @@ class LauncherActivity :
             },
             onEnd = { event, last -> removalEnded(item, event, last) }
         )
-        undoBar.show(host, getString(R.string.item_removed), UNDO_DURATION_MS, undo) { bar ->
-            if (host === binding.root && binding.dockBar.visibility == View.VISIBLE) {
-                bar.anchorView = binding.dockBar
-            }
-        }
+        undoBar.show(host, getString(R.string.item_removed), UNDO_DURATION_MS, undo)
     }
 
     // A removal's bar went, or the next removal took it over: unless Undo
@@ -4571,14 +4568,12 @@ class LauncherActivity :
         refresh?.invoke(model)
         // Already A-Z: nothing to take back.
         if (com.supernova.launcher.data.LabelOrder.sorted(members) { it.label }.map { it.id } == manual) return
-        val bar = Snackbar
-            .make(host, R.string.folder_sorted, UNDO_DURATION_MS)
+        val bar = snackbar(host, R.string.folder_sorted, UNDO_DURATION_MS)
             .setAction(R.string.undo) {
                 val sorted = viewModel.state.value.model
                 viewModel.reorderFolder(folderId, manual)
                 refresh?.invoke(sorted)
             }
-        if (host === binding.root && binding.dockBar.isVisible) bar.anchorView = binding.dockBar
         bar.show()
     }
 
@@ -4684,10 +4679,7 @@ class LauncherActivity :
                 // Over the Desktop previews scrim, so Undo isn't a tap on the scrim.
                 if (desktopPreviews.isShowing) bar.view.elevation = dp(OVER_PREVIEWS_ELEVATION_DP)
                 // In edit mode, over the peeking Widgets sheet rather than under it.
-                when {
-                    ::editMode.isInitialized && editMode.isOpen -> bar.anchorView = binding.editWidgetSheet
-                    binding.dockBar.isVisible -> bar.anchorView = binding.dockBar
-                }
+                if (::editMode.isInitialized && editMode.isOpen) bar.anchorView = binding.editWidgetSheet
             }
         }
     }
@@ -4706,9 +4698,7 @@ class LauncherActivity :
                 if (last && event != Snackbar.Callback.DISMISS_EVENT_ACTION) removeEmptyPages(emptied = page)
             }
         )
-        undoBar.show(binding.root, text, UNDO_DURATION_MS, undo) { bar ->
-            if (binding.dockBar.isVisible) bar.anchorView = binding.dockBar
-        }
+        undoBar.show(binding.root, text, UNDO_DURATION_MS, undo)
     }
 
     // Posted: a drag can end inside the pickup of the next one (its settle cut
