@@ -26,6 +26,7 @@ object AppLanguage {
     // the same entry. Each is named in itself, for someone who can't read
     // the language the app shows now. AppLanguageTest holds this to res.
     val LANGUAGES = listOf(
+        Language("cs", "Čeština"),
         Language("de", "Deutsch"),
         Language("en-US", "English"),
         Language("es", "Español"),

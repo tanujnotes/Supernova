@@ -1,0 +1,1366 @@
+<resources>
+    <!-- Název na obrazovce zkratek, kterou zobrazují jiné aplikace (KWGT, Tasker a výběry zkratek jiných launcherů); ladicí sestavení ho mění. -->
+    <string name="action_shortcut_label">Akce aplikace Super Launcher</string>
+    <string name="settings">Nastavení</string>
+    <string name="default_launcher">Výchozí launcher</string>
+    <string name="add_page">Přidat stránku</string>
+    <string name="remove_page">Odebrat tuto stránku</string>
+    <string name="page_removed">Stránka odebrána</string>
+    <string name="set_default_page">Nastavit jako domovskou stránku</string>
+    <string name="move_page_left">Posunout stránku doleva</string>
+    <string name="move_page_right">Posunout stránku doprava</string>
+    <string name="settings_title">Nastavení launcheru</string>
+    <string name="search_apps">Hledat aplikace</string>
+    <string name="drawer_search_hint">Hledat</string>
+    <!-- "Domů" znamená domovská obrazovka; používá se zde i ve všech textech, které ji zmiňují. -->
+    <string name="add_to_home">Přidat na plochu</string>
+    <string name="app_info">Informace o aplikaci</string>
+    <string name="uninstall">Odinstalovat</string>
+    <string name="uninstall_system_app">Systémové aplikace nelze odinstalovat</string>
+    <string name="remove">Odebrat</string>
+    <string name="save">Uložit</string>
+    <string name="cancel">Zrušit</string>
+    <string name="folder">Složka</string>
+    <string name="folder_name">Název složky</string>
+    <!-- Přesune aplikaci ze složky na domovskou obrazovku. -->
+    <string name="remove_from_folder">Přesunout na plochu</string>
+    <string name="widget">Widget</string>
+    <string name="widget_resize">Změnit velikost</string>
+    <!-- Nabídka po dlouhém stisku ikony domovské obrazovky nebo složky: změnit na 2×2 buňky, ikona dvakrát větší a zpět. -->
+    <string name="large_icon">Velká ikona</string>
+    <string name="normal_icon">Běžná ikona</string>
+    <string name="padding">Odsazení</string>
+    <string name="bring_to_front">Přenést dopředu</string>
+    <string name="send_to_back">Přenést dozadu</string>
+    <string name="pin_shortcut_title">Přidat „%1$s“ na plochu?</string>
+    <string name="pin_widget_title">Přidat widget „%1$s“ na plochu?</string>
+    <string name="widget_picker_empty">Nejsou k dispozici žádné widgety</string>
+    <string name="widget_search_no_matches">Nic neodpovídá „%1$s“</string>
+    <string name="home_action_wallpaper">Tapety</string>
+    <string name="wallpaper_apps">Aplikace s tapetami</string>
+    <string name="wallpaper_from_files">Obrázek ze souborů</string>
+    <!-- Obrazovka ořezávání, která se otevře pro obrázek ze souborů, a místo, kam jej může Nastavit tapetu umístit. -->
+    <string name="wallpaper_set">Nastavit tapetu</string>
+    <string name="wallpaper_crop_description">Obrázek tapety. Tažením ho posunete, stažením prstů přiblížíte.</string>
+    <string name="wallpaper_target_home">Plocha</string>
+    <string name="wallpaper_target_lock">Zamykací obrazovka</string>
+    <string name="wallpaper_target_both">Plocha i zamykací obrazovka</string>
+    <string name="wallpaper_load_failed">Obrázek se nepodařilo načíst jako tapetu</string>
+    <string name="wallpaper_set_failed">Tapetu se nepodařilo nastavit</string>
+    <string name="home_action_settings">Nastavení</string>
+    <plurals name="widget_count">
+        <item quantity="one">%1$d widget</item>
+        <item quantity="few">%1$d widgety</item>
+        <item quantity="many">%1$d widgetu</item>
+        <item quantity="other">%1$d widgetů</item>
+    </plurals>
+    <string name="no_room_on_page">Na této stránce není místo</string>
+    <string name="no_room_anywhere">Na žádné stránce není místo</string>
+    <string name="widget_not_in_dock">Tento widget se do doku nevejde</string>
+    <string name="shortcut_not_in_dock">Nejprve ho přidejte na plochu a potom přesuňte do doku</string>
+    <string name="added_to_page">Přidáno na stránku %1$d</string>
+    <string name="widget_span">%1$d × %2$d</string>
+    <string name="widget_add_interrupted">Nastavení widgetu bylo přerušeno. Zkuste to znovu.</string>
+    <string name="widget_settings">Nastavení widgetu</string>
+    <string name="widget_bind_failed">Widget se nepodařilo přidat</string>
+    <string name="widget_configure_failed">Nastavení widgetu se nepodařilo otevřít</string>
+    <string name="widget_provider_missing">Widget už není k dispozici</string>
+    <string name="widget_finish_setup">%1$s\nKlepnutím dokončíte nastavení</string>
+    <string name="export_backup">Exportovat zálohu</string>
+    <string name="import_backup">Importovat zálohu</string>
+    <string name="import_backup_subtitle">Záloha aplikace Super Launcher nebo záložní soubor z jiného launcheru</string>
+    <string name="backup_exported">Záloha exportována</string>
+    <!-- Tyto čtyři věty následují po sobě v jedné zprávě, proto je každá samostatnou větou. -->
+    <plurals name="backup_imported_count">
+        <item quantity="one">Obnovena %1$d položka.</item>
+        <item quantity="few">Obnoveny %1$d položky.</item>
+        <item quantity="many">Obnoveno %1$d položky.</item>
+        <item quantity="other">Obnoveno %1$d položek.</item>
+    </plurals>
+    <!-- Nahrazuje backup_imported_count v potvrzovacím dialogu před obnovením. -->
+    <plurals name="backup_preview_count">
+        <item quantity="one">Obnoví se %1$d položka.</item>
+        <item quantity="few">Obnoví se %1$d položky.</item>
+        <item quantity="many">Obnoví se %1$d položky.</item>
+        <item quantity="other">Obnoví se %1$d položek.</item>
+    </plurals>
+    <plurals name="backup_dropped_apps">
+        <item quantity="one">Vynechána %1$d chybějící aplikace.</item>
+        <item quantity="few">Vynechány %1$d chybějící aplikace.</item>
+        <item quantity="many">Vynecháno %1$d chybějící aplikace.</item>
+        <item quantity="other">Vynecháno %1$d chybějících aplikací.</item>
+    </plurals>
+    <plurals name="backup_widgets_rebind">
+        <item quantity="one">Možná bude potřeba znovu nastavit %1$d widget.</item>
+        <item quantity="few">Možná bude potřeba znovu nastavit %1$d widgety.</item>
+        <item quantity="many">Možná bude potřeba znovu nastavit %1$d widgetu.</item>
+        <item quantity="other">Možná bude potřeba znovu nastavit %1$d widgetů.</item>
+    </plurals>
+    <plurals name="backup_left_out">
+        <item quantity="one">Vynechána %1$d položka, pro kterou Super Launcher nemá místo.</item>
+        <item quantity="few">Vynechány %1$d položky, pro které Super Launcher nemá místo.</item>
+        <item quantity="many">Vynecháno %1$d položky, pro které Super Launcher nemá místo.</item>
+        <item quantity="other">Vynecháno %1$d položek, pro které Super Launcher nemá místo.</item>
+    </plurals>
+    <string name="backup_export_failed">Export se nezdařil: %1$s</string>
+    <string name="backup_import_failed">Import se nezdařil: %1$s</string>
+    <!-- Každý důvod končí „Import se nezdařil: %1$s“, proto nepoužívejte velké první písmeno ani tečku. -->
+    <string name="import_not_a_backup">nejde o zálohu launcheru</string>
+    <string name="import_nothing_to_bring">v záloze není nic k importu</string>
+    <string name="import_cant_open">soubor nelze otevřít; kopii ve složce Stažené soubory se možná otevřít podaří</string>
+    <string name="import_no_layout">soubor neobsahuje rozložení plochy</string>
+    <string name="import_too_many_files">záloha obsahuje příliš mnoho souborů</string>
+    <string name="import_too_big">soubor je pro zálohu příliš velký</string>
+    <!-- Nahrazuje ukončení všech zpráv typu „… se nezdařil: %1$s“, když telefon neuvádí důvod. -->
+    <string name="failure_unknown">neznámá chyba</string>
+    <!-- Karty zásuvky vytvořené z kategorií aplikací jiného launcheru. -->
+    <string name="import_tab_contacts">Kontakty</string>
+    <string name="import_tab_internet">Internet</string>
+    <string name="import_tab_media">Média</string>
+    <string name="import_tab_utilities">Nástroje</string>
+    <string name="shortcut_failed">Zástupce nelze spustit</string>
+    <string name="shortcut_gone">Tento zástupce už neexistuje. Znovu ho přidejte z aplikace %1$s.</string>
+    <string name="unable_to_launch">Aplikaci %1$s nelze spustit</string>
+    <string name="grid_rows">Řádky</string>
+    <string name="grid_cols">Sloupce</string>
+    <string name="dock_count">Počet pozic v doku</string>
+    <string name="show_labels">Zobrazovat názvy ikon</string>
+    <string name="wallpaper_scroll">Posouvat tapetu se stránkami</string>
+    <string name="subgrid">Umístění v podmřížce (poloviční buňky)</string>
+    <string name="badges">Odznaky oznámení</string>
+    <string name="badges_need_access_summary">Klepnutím povolíte zobrazování odznaků</string>
+    <string name="popup_needs_access_summary">Klepnutím povolíte zobrazování oznámení v nabídce</string>
+    <string name="notification_access_title">Povolit přístup k oznámením</string>
+    <string name="notification_access_badges">Odznaky se počítají z oznámení, proto Super Launcher potřebuje přístup k oznámením. Čtou se pouze v tomto telefonu.</string>
+    <string name="notification_access_popup">Nabídka po dlouhém stisku zobrazuje oznámení aplikace, proto Super Launcher potřebuje přístup k oznámením. Čtou se pouze v tomto telefonu.</string>
+    <string name="notification_access_media">Karta médií zobrazuje přehrávaný obsah z oznámení, proto Super Launcher potřebuje přístup k oznámením. Čtou se pouze v tomto telefonu.</string>
+    <string name="permission_in_app_info">Android se už znovu nezeptá. Povolte to v Informacích o aplikaci v části Oprávnění</string>
+    <string name="notification_access_restricted">Pokud je přepínač přístupu k oznámením neaktivní, Android ho blokuje, protože Super Launcher nebyl nainstalován z Obchodu Play. Otevřete Informace o aplikaci, klepněte na nabídku \u22ee vpravo nahoře, vyberte Povolit omezená nastavení a znovu otevřete obrazovku přístupu k oznámením.</string>
+    <string name="open_settings">Otevřít nastavení</string>
+    <string name="not_now">Teď ne</string>
+    <string name="continue_label">Pokračovat</string>
+    <string name="accessibility_needed_title">Používat službu zpřístupnění?</string>
+    <string name="accessibility_needed_message">Super Launcher používá službu zpřístupnění Androidu pouze k uzamčení obrazovky, otevření přehledu posledních aplikací a rychlého nastavení, když jim přiřadíte gesto.\n\nNečte obsah obrazovky ani to, co píšete, a neshromažďuje žádná data. Super Launcher nemá přístup k internetu, takže z telefonu nic neodesílá.\n\nPokud souhlasíte, na další obrazovce Super Launcher zapněte. Kdykoli ji tam můžete vypnout.</string>
+    <string name="accessibility_agree">Souhlasím</string>
+    <string name="accessibility_decline">Nesouhlasím</string>
+    <string name="gestures_need_accessibility">Vyžaduje službu zpřístupnění</string>
+    <string name="gestures_need_accessibility_summary">Některá gesta vyžadují zapnutí této služby. Klepnutím ji zapnete</string>
+    <string name="device_admin_confirm_title">Uzamknout pomocí správce zařízení?</string>
+    <string name="device_admin_inactive">Správce zařízení je vypnutý</string>
+    <string name="device_admin_inactive_summary">Uzamčení obrazovky nebude fungovat, dokud ho nezapnete. Klepnutím ho zapnete</string>
+    <string name="icon_pack">Balíček ikon</string>
+    <string name="scroll_effect">Efekt posouvání stránek</string>
+    <string name="icon_shape">Tvar ikony</string>
+    <string name="reset_custom_icons">Obnovit vlastní ikony</string>
+    <!-- Pod položkou Obnovit vlastní ikony: nejsou nastavena žádná vlastní ikona. -->
+    <string name="reset_custom_icons_none">Žádné nejsou nastaveny</string>
+    <string name="reset_custom_icons_none_toast">Žádná aplikace, složka ani zástupce nemá vlastní ikonu</string>
+    <string name="reset_custom_icons_message">Ikony ve vybraných skupinách se vrátí na výchozí, včetně nastaveného tvaru a stylu. Názvy, skryté popisky, akce přejetím a velikosti ikon zůstanou.</string>
+    <string name="reset_custom_icons_apps">Aplikace v nabídce</string>
+    <string name="reset_custom_icons_placed_apps">Aplikace na ploše</string>
+    <string name="reset_custom_icons_folders">Složky a karty</string>
+    <string name="reset_custom_icons_shortcuts">Zástupci a kontakty</string>
+    <string name="reset_hidden_labels">Obnovit skryté popisky</string>
+    <!-- Pod položkou Obnovit skryté popisky: žádné popisky nejsou skryté. -->
+    <string name="reset_hidden_labels_none">Žádné nejsou skryté</string>
+    <string name="reset_hidden_labels_empty">Žádná aplikace, složka ani zástupce nemá skrytý popisek</string>
+    <string name="reset_hidden_labels_confirm">Znovu se zobrazí popisky všech aplikací, složek a zástupců, u kterých jste je skryli. Názvy, ikony a akce přejetím zůstanou.</string>
+    <plurals name="custom_icon_apps">
+        <item quantity="one">%d aplikace</item>
+        <item quantity="few">%d aplikace</item>
+        <item quantity="many">%d aplikace</item>
+        <item quantity="other">%d aplikací</item>
+    </plurals>
+    <plurals name="custom_icon_folders">
+        <item quantity="one">%d složka</item>
+        <item quantity="few">%d složky</item>
+        <item quantity="many">%d složky</item>
+        <item quantity="other">%d složek</item>
+    </plurals>
+    <plurals name="custom_icon_shortcuts">
+        <item quantity="one">%d zástupce</item>
+        <item quantity="few">%d zástupci</item>
+        <item quantity="many">%d zástupce</item>
+        <item quantity="other">%d zástupců</item>
+    </plurals>
+    <string name="gestures">Gesta</string>
+    <string name="accessibility_description">Aplikace Super Launcher umožňuje pomocí gest uzamknout obrazovku, otevřít přehled posledních aplikací a rychlé nastavení. Nečte obrazovku ani neshromažďuje data. Její použití je volitelné.</string>
+    <string name="hidden_apps">Skryté aplikace</string>
+    <string name="drawer_groups">Skupiny nabídky aplikací</string>
+    <string name="drawer_style">Styl nabídky aplikací</string>
+    <string name="style_vertical_grid">Svislá mřížka</string>
+    <string name="style_paged_grid">Vodorovné stránky</string>
+    <string name="style_vertical_list">Seznam</string>
+    <string name="drawer_columns_auto">Automaticky</string>
+    <string name="drawer_grid">Mřížka nabídky aplikací</string>
+    <string name="drawer_grid_value">%1$s × %2$s</string>
+    <string name="drawer_grid_rows_note">Řádky rovnoměrně vyplní výšku nabídky; při automatickém nastavení budou blízko u sebe</string>
+    <string name="drawer_grid_value_land">%1$s, na šířku %2$s</string>
+    <string name="drawer_grid_land_note">Automatické nastavení na šířku použije mřížku na výšku rozšířenou podle potřeby</string>
+    <string name="grid_portrait">Na výšku</string>
+    <string name="grid_landscape">Na šířku</string>
+    <string name="drawer_auto_keyboard">Zobrazit po otevření klávesnici</string>
+    <string name="drawer_swipe_indicator">Indikátor přejetí</string>
+    <string name="drawer_swipe_indicator_summary">Zobrazit malou šipku nad dokem</string>
+    <string name="drawer_swipe_haptic">Haptická odezva</string>
+    <string name="drawer_swipe_haptic_summary">Zavibrovat při zahájení otevírání nabídky přejetím nahoru</string>
+    <string name="drawer_tab_bar">Umístění panelu karet</string>
+    <!-- Kam se umístí lišta karet nebo vyhledávání zásuvky; volba Skryté nic nezobrazuje. -->
+    <string name="tab_bar_top">Nahoře</string>
+    <string name="tab_bar_bottom">Dole</string>
+    <string name="tab_bar_none">Skrytý</string>
+    <string name="drawer_tab_bar_hidden_note">Skrytý — nabídka zobrazuje všechny aplikace</string>
+    <string name="drawer_tab_bar_no_tabs">%1$s · přidejte karty ve Skupinách nabídky aplikací</string>
+    <string name="drawer_frequent_row">Horní řádek</string>
+    <string name="drawer_frequent_row_summary">Řádek aplikací nad seznamem aplikací</string>
+    <string name="drawer_sort_buttons">Tlačítka řazení</string>
+    <string name="drawer_sort_buttons_summary">Mění pořadí od začátku seznamu aplikací</string>
+    <string name="drawer_sort_apps_desc">Pořadí aplikací: %1$s</string>
+    <string name="drawer_remember_position">Zapamatovat pozici</string>
+    <string name="drawer_auto_close">Zavírat automaticky</string>
+    <string name="drawer_folders_first">Zobrazit složky jako první</string>
+    <string name="smart_folders">Chytré složky</string>
+    <string name="smart_folders_summary">Seskupí aplikace do složek podle kategorií</string>
+    <!-- Názvy chytrých složek, jedna pro každou kategorii aplikací. Cestování obsahuje mapové aplikace. -->
+    <string name="category_games">Hry</string>
+    <string name="category_entertainment">Zábava</string>
+    <string name="category_image">Fotky</string>
+    <string name="category_social">Sociální sítě</string>
+    <string name="category_news">Zprávy</string>
+    <string name="category_maps">Cestování</string>
+    <string name="category_productivity">Produktivita</string>
+    <string name="category_finance">Finance</string>
+    <string name="drawer_icon_scale">Velikost ikon</string>
+    <string name="drawer_bg_opacity">Neprůhlednost pozadí</string>
+    <string name="drawer_bg_blur">Rozostření pozadí</string>
+    <string name="drawer_fast_scroller">Rychlé posouvání</string>
+    <string name="drawer_labels">Popisky ikon</string>
+    <string name="drawer_sort">Pořadí řazení</string>
+    <!-- Možnosti řazení aplikací v zásuvce. -->
+    <string name="sort_alpha">Abecedně</string>
+    <string name="sort_alpha_reverse">Obráceně abecedně</string>
+    <string name="sort_install">Naposledy nainstalované</string>
+    <string name="sort_most_used">Nejčastěji otevřené</string>
+    <string name="sort_recently_used">Nedávno použité</string>
+    <string name="drawer_work_tab">Samostatná karta Práce</string>
+    <string name="drawer_default_tab">Výchozí karta</string>
+    <string name="drawer_hide_all_tab">Skrýt kartu Vše</string>
+    <string name="edit">Upravit</string>
+    <string name="hide_label">Skrýt popisek</string>
+    <string name="change_icon">Změnit ikonu</string>
+    <string name="select_apps">Vybrat aplikace</string>
+    <string name="checklist_hide_placed">Skrýt aplikace v jiných skupinách</string>
+    <string name="drawer_tab_empty">Na této kartě zatím nejsou žádné aplikace</string>
+    <string name="sort">Seřadit</string>
+    <string name="move_to_drawer">Přesunout do nabídky aplikací</string>
+    <string name="move_to_drawer_as_folder">Složka v nabídce aplikací</string>
+    <string name="move_to_drawer_tab">Nová karta</string>
+    <!-- Před seznamem karet zásuvky, ze kterého lze vybírat. -->
+    <string name="move_to_drawer_put_in">Umístit do</string>
+    <string name="move_to_drawer_tab_hint">Její aplikace budou na vlastní kartě s názvem „%1$s“.</string>
+    <!-- Tlačítko, které potvrzuje přesun do zásuvky. -->
+    <string name="move">Přesunout</string>
+    <plurals name="move_to_drawer_summary">
+        <item quantity="one">„%1$s“ · %2$d aplikace</item>
+        <item quantity="few">„%1$s“ · %2$d aplikace</item>
+        <item quantity="many">„%1$s“ · %2$d aplikace</item>
+        <item quantity="other">„%1$s“ · %2$d aplikací</item>
+    </plurals>
+    <plurals name="move_to_drawer_stays">
+        <item quantity="one">%d zástupce nelze přesunout do nabídky aplikací, proto zůstane na ploše.</item>
+        <item quantity="few">%d zástupce nelze přesunout do nabídky aplikací, proto zůstanou na ploše.</item>
+        <item quantity="many">%d zástupce nelze přesunout do nabídky aplikací, proto zůstane na ploše.</item>
+        <item quantity="other">%d zástupců nelze přesunout do nabídky aplikací, proto zůstanou na ploše.</item>
+    </plurals>
+    <string name="moved_to_drawer">Přesunuto do nabídky aplikací</string>
+    <plurals name="moved_to_drawer_left_behind">
+        <item quantity="one">Přesunuto do nabídky aplikací. %d zástupce zůstal na ploše</item>
+        <item quantity="few">Přesunuto do nabídky aplikací. %d zástupci zůstali na ploše</item>
+        <item quantity="many">Přesunuto do nabídky aplikací. Na ploše zůstalo %d zástupce</item>
+        <item quantity="other">Přesunuto do nabídky aplikací. %d zástupců zůstalo na ploše</item>
+    </plurals>
+    <!-- Přepínač: ořízne ikonu do jejího tvaru. -->
+    <string name="reshape">Upravit tvar</string>
+    <string name="reshape_summary">Přizpůsobit ikonu tvaru ikon</string>
+    <string name="folder_menu">Možnosti složky</string>
+    <!-- Co čtečka obrazovky oznámí při otevření nabídky po dlouhém stisku ikony: název aplikace nebo složky, například „Chrome, možnosti“. -->
+    <string name="popup_menu_title">%1$s, možnosti</string>
+    <string name="reset">Obnovit</string>
+    <string name="pick_icon">Vybrat ikonu</string>
+    <string name="no_icons_in_pack">V tomto balíčku nebyly nalezeny žádné ikony</string>
+    <string name="search_icons_hint">Hledat ikony</string>
+    <string name="option_default">Výchozí</string>
+    <string name="folder_shape_match_icons">Stejný jako ikony</string>
+    <!-- Volba, která nic nevybere. -->
+    <string name="option_none">Žádný</string>
+    <!-- Karty zásuvky: všechny aplikace, aplikace pracovního profilu a aplikace soukromého prostoru. -->
+    <string name="drawer_all">Vše</string>
+    <string name="drawer_work">Práce</string>
+    <string name="drawer_private">Soukromé</string>
+    <!-- Soukromý prostor je zamčený nebo odemčený; níže následují tlačítka pro přepnutí stavu. -->
+    <string name="private_space_locked">Uzamčeno</string>
+    <string name="private_space_unlocked">Odemčeno</string>
+    <string name="private_space_lock">Zamknout</string>
+    <string name="private_space_unlock">Odemknout</string>
+    <string name="private_space_install">Instalovat</string>
+    <string name="private_space_settings">Nastavení</string>
+    <!-- Karta Práce během pozastavení pracovního profilu a její tlačítko pozastavení. -->
+    <string name="work_apps_paused_title">Pracovní aplikace jsou pozastavené</string>
+    <string name="work_apps_paused_body">Pracovní aplikace vám nemohou posílat oznámení, využívat baterii ani zjišťovat polohu</string>
+    <string name="work_apps_turn_on">Zapnout pracovní aplikace</string>
+    <string name="work_apps_turn_off">Vypnout pracovní aplikace</string>
+    <!-- Karta akce Soukromý prostor (#75): její řádky nabídky a zpráva, když telefon nemá soukromý prostor k otevření. -->
+    <string name="private_space_install_apps">Instalovat aplikace</string>
+    <string name="private_space_open_settings">Nastavení soukromého prostoru</string>
+    <string name="private_space_missing">V tomto telefonu není soukromý prostor</string>
+    <string name="group_name">Název skupiny</string>
+    <string name="edit_group_apps">Vybrat aplikace</string>
+    <string name="hide_app">Skrýt v nabídce aplikací</string>
+    <string name="unhide_app">Zobrazit</string>
+    <string name="set_swipe_up_action">Nastavit akci přejetí nahoru</string>
+    <!-- Co potažení ikony udělá: nic. -->
+    <string name="swipe_none">Nic</string>
+    <string name="swipe_up_title">Přejetí nahoru</string>
+    <string name="swipe_down_title">Přejetí dolů</string>
+    <string name="swipe_to_open_folder">Přejetím otevřít složku</string>
+    <string name="swipe_to_open_folder_summary">Klepnutím otevřete první aplikaci, přejetím nahoru složku</string>
+    <string name="open_folder">Otevřít složku</string>
+    <string name="set_swipe_down_action">Nastavit akci přejetí dolů</string>
+    <string name="icon_row">Ikona</string>
+    <string name="icon_photo">Fotka</string>
+    <!-- Zdroj výběru ikon zobrazující vlastní ikonu každé nainstalované aplikace. -->
+    <string name="icon_source_apps">Ikony aplikací</string>
+    <string name="photo_from_gallery">Fotka z galerie</string>
+    <string name="photo_from_files">Fotka ze souborů</string>
+    <string name="photo_load_failed">Obrázek se nepodařilo načíst</string>
+    <string name="icon_pack_system">Výchozí systémové</string>
+    <string name="icon_pack_none_installed">Nejsou nainstalovány žádné balíčky ikon</string>
+    <string name="icon_pack_apply">Použít</string>
+    <string name="icon_pack_apply_confirm">Použít balíček %1$s pro ikony aplikací?</string>
+    <string name="icon_pack_applied">Použit balíček %1$s</string>
+    <string name="icon_pack_apply_unknown">Tento balíček ikon není nainstalován</string>
+    <string name="app_icon">Ikona aplikace</string>
+
+    <string name="label_size">Velikost popisku</string>
+    <string name="label_size_value">%1$d sp</string>
+    <string name="label_color">Barva popisku</string>
+    <string name="style_home_label_color">Barva popisku na ploše</string>
+    <string name="label_shadow">Stín popisku</string>
+    <string name="icon_shadow">Stín ikony</string>
+    <string name="icon_glass">Skleněné pozadí</string>
+    <!-- Druhy skla za ikonou. „Čiré“ znamená průhledné sklo, nikoli sloveso. -->
+    <string name="icon_glass_frosted">Matné</string>
+    <string name="icon_glass_clear">Průhledné</string>
+    <string name="icon_glass_smoked">Zatmavené</string>
+    <string name="glass_frost">Matnost</string>
+    <string name="glass_tint">Odstín barvy</string>
+    <string name="folder_glass_blur">Rozostření pozadí</string>
+    <string name="folder_glass_blur_note">Rozostří tapetu a ikony za oknem</string>
+    <string name="icon_swipe_indicator">Označit ikony s akcí přejetím</string>
+    <string name="badge_style">Styl odznaku</string>
+    <!-- Odznak je značka na ikoně aplikace, která má oznámení. Tečky nezobrazují číslo, Číselné tečky číslo zobrazují a Dynamické odznaky ikonu oznámení. -->
+    <string name="badge_style_dots">Tečky</string>
+    <string name="badge_style_numeric">Tečky s číslem</string>
+    <string name="badge_style_dynamic">Dynamické odznaky</string>
+    <string name="badged_apps">Aplikace s odznaky</string>
+    <string name="badged_apps_all">Všechny aplikace</string>
+    <string name="badge_color">Barva odznaku</string>
+    <string name="badge_color_icon">Stejná jako ikona aplikace</string>
+    <string name="badge_text_color">Barva čísla</string>
+    <string name="badge_corner_radius">Zaoblení rohů</string>
+    <string name="badge_outline">Obrys</string>
+    <string name="badge_position">Pozice odznaku</string>
+    <string name="badge_on_corner">Odznak v rohu</string>
+    <string name="badge_on_corner_summary">Polovinou přesahuje ikonu, zakrývá tak menší část</string>
+    <string name="badge_size">Velikost odznaku</string>
+    <string name="badge_test">Testovací odznak oznámení</string>
+    <string name="badge_test_summary">Zobrazit oznámení a odznak na ikoně Nastavení</string>
+    <string name="badge_test_channel">Testovací oznámení</string>
+    <string name="badge_test_title">Testovací oznámení</string>
+    <string name="badge_test_text">Nastavení Supernovy má nový odznak. Klepnutím ho odstraníte.</string>
+    <string name="badge_test_blocked">Super Launcher nemá povoleno odesílat oznámení</string>
+    <string name="shortcut_unusable">Tohoto zástupce nelze použít</string>
+    <string name="pos_top_right">Vpravo nahoře</string>
+    <string name="pos_top_left">Vlevo nahoře</string>
+    <string name="pos_bottom_right">Vpravo dole</string>
+    <string name="pos_bottom_left">Vlevo dole</string>
+    <string name="folder_preview_style">Náhled složky</string>
+    <!-- Jak ikona složky uspořádá aplikace, které obsahuje. -->
+    <string name="preview_grid">Mřížka</string>
+    <string name="preview_stack">Stoh</string>
+    <string name="preview_fan">Vějíř</string>
+    <string name="preview_line">Řada</string>
+    <string name="preview_radial">Kruh</string>
+    <string name="preview_radial_dense">Hustý kruh</string>
+    <string name="preview_grid_3x3">Mřížka 3 × 3</string>
+    <string name="folder_mode">Styl otevření složky</string>
+    <!-- Jak se složka otevře: jako malé okno nebo na celé obrazovce. -->
+    <string name="folder_mode_window">Okno</string>
+    <string name="folder_mode_immersive">Celá obrazovka</string>
+    <string name="folder_scroll">Posouvání složky</string>
+    <string name="folder_scroll_vertical">Svisle</string>
+    <string name="folder_scroll_horizontal">Vodorovné stránky</string>
+    <string name="folder_icon_appearance">Vzhled ikony složky</string>
+    <string name="folder_icon_shape">Tvar pozadí</string>
+    <string name="folder_icon_outline">Obrys barvou zvýraznění</string>
+    <string name="folder_match_window_color">Použít barvu okna složky</string>
+    <string name="folder_plate_color">Barva</string>
+    <string name="folder_columns">Sloupce</string>
+    <string name="folder_columns_auto">Automaticky</string>
+    <string name="folder_labels">Popisky ikon</string>
+    <string name="folder_close_on_launch">Zavřít po spuštění</string>
+    <string name="color_default">Výchozí</string>
+    <string name="color_white">Bílá</string>
+    <string name="color_black">Černá</string>
+    <string name="color_red">Červená</string>
+    <string name="color_orange">Oranžová</string>
+    <string name="color_yellow">Žlutá</string>
+    <string name="color_green">Zelená</string>
+    <string name="color_cyan">Azurová</string>
+    <string name="color_blue">Modrá</string>
+    <string name="color_purple">Fialová</string>
+    <string name="settings_section_home">Plocha</string>
+    <string name="settings_section_dock">Dok</string>
+    <string name="settings_section_drawer">Nabídka aplikací</string>
+    <string name="settings_section_folders">Složky</string>
+    <string name="settings_section_icons">Ikony a popisky</string>
+    <string name="theme_mode">Motiv</string>
+    <string name="theme_system">Podle systému</string>
+    <string name="theme_light">Světlý</string>
+    <string name="theme_dark">Tmavý</string>
+    <string name="accent_color">Barva zvýraznění</string>
+    <string name="accent_blue">Modrá</string>
+    <string name="accent_indigo">Indigová</string>
+    <string name="accent_purple">Fialová</string>
+    <string name="accent_pink">Růžová</string>
+    <string name="accent_red">Červená</string>
+    <string name="accent_orange">Oranžová</string>
+    <string name="accent_amber">Jantarová</string>
+    <string name="accent_green">Zelená</string>
+    <string name="accent_teal">Modrozelená</string>
+    <string name="accent_cyan">Azurová</string>
+    <!-- Co čtečka obrazovky oznámí u ikony složky: její název a potom slovo složka. -->
+    <string name="folder_named_desc">%1$s, složka</string>
+    <!-- Co čtečka obrazovky oznámí u ikony aplikace s odznakem oznámení: její název a počet oznámení. -->
+    <plurals name="icon_notifications_desc">
+        <item quantity="one">%1$s, %2$d oznámení</item>
+        <item quantity="few">%1$s, %2$d oznámení</item>
+        <item quantity="many">%1$s, %2$d oznámení</item>
+        <item quantity="other">%1$s, %2$d oznámení</item>
+    </plurals>
+    <!-- Co čtečka obrazovky oznámí u ikony složky s odznakem oznámení: její název, slovo složka a počet oznámení jejích aplikací. -->
+    <plurals name="folder_notifications_desc">
+        <item quantity="one">%1$s, složka, %2$d oznámení</item>
+        <item quantity="few">%1$s, složka, %2$d oznámení</item>
+        <item quantity="many">%1$s, složka, %2$d oznámení</item>
+        <item quantity="other">%1$s, složka, %2$d oznámení</item>
+    </plurals>
+    <string name="page_desc">Stránka %1$d z %2$d</string>
+    <!-- Oznámení čtečky obrazovky při návratu na plochu. -->
+    <string name="home_page_pane_title">Domovská obrazovka, stránka %1$d z %2$d</string>
+    <!-- Oznámení čtečky obrazovky při otevření složky; %1$s je její název. -->
+    <string name="folder_opened_pane_title">Složka %1$s otevřena</string>
+    <!-- Jako folder_opened_pane_title, pro složku s více stránkami: stránka, na které se otevře, a jejich počet. -->
+    <string name="folder_opened_pane_title_page">Složka %1$s otevřena, stránka %2$d z %3$d</string>
+    <!-- Jako folder_opened_pane_title, pro složku bez názvu. -->
+    <string name="folder_opened_pane_title_unnamed">Složka otevřena</string>
+    <!-- Jako folder_opened_pane_title_page, pro složku bez názvu. -->
+    <string name="folder_opened_pane_title_page_unnamed">Složka otevřena, stránka %1$d z %2$d</string>
+    <!-- Oznámení čtečky obrazovky při zavření složky tlačítkem Zpět, Domů nebo klepnutím mimo ni. -->
+    <string name="folder_closed">Složka zavřena</string>
+    <!-- Oznámení čtečky obrazovky při otevření nabídky aplikací ve stylu stránek. -->
+    <string name="drawer_pane_title_page">Nabídka aplikací, stránka %1$d z %2$d</string>
+    <string name="auto_backups">Automatické zálohy</string>
+    <string name="no_auto_backups">Zatím žádné automatické zálohy</string>
+    <string name="auto_backups_latest">Poslední %1$s</string>
+    <string name="restore_backup_q">Obnovit tuto zálohu?</string>
+    <string name="import_confirm_own">Tím se plocha i všechna nastavení nahradí údaji ze zálohy. Předtím se současné nastavení uloží do Automatických záloh.</string>
+    <string name="import_confirm_other_look">Tím se plocha nahradí rozložením ze zálohy jiného launcheru včetně mřížek, vzhledu složek, velikostí ikon, popisků a balíčku ikon. Ostatní nastavení zůstanou. Předtím se současné nastavení uloží do Automatických záloh.</string>
+    <string name="restore">Obnovit</string>
+    <string name="settings_section_backup">Záloha</string>
+    <string name="back">Zpět</string>
+
+    <string name="gesture_swipe_up">Přejetí nahoru</string>
+    <string name="gesture_swipe_down">Přejetí dolů</string>
+    <string name="gesture_double_tap">Dvojité klepnutí</string>
+    <string name="gesture_pinch_in">Stažení prstů k sobě</string>
+    <string name="gesture_pinch_out">Rozevření prstů</string>
+    <string name="gesture_two_finger_swipe_up">Přejetí dvěma prsty nahoru</string>
+    <string name="gesture_two_finger_swipe_down">Přejetí dvěma prsty dolů</string>
+
+    <string name="action_none">Nic</string>
+    <string name="action_open_drawer">Otevřít nabídku aplikací</string>
+    <string name="action_expand_notifications">Rozbalit oznámení</string>
+    <string name="action_open_settings">Otevřít nastavení launcheru</string>
+    <string name="action_lock_screen">Uzamknout obrazovku</string>
+    <string name="action_default_page">Přejít na domovskou stránku</string>
+    <string name="action_open_search">Otevřít vyhledávání</string>
+    <string name="action_recents">Nedávné aplikace</string>
+    <string name="action_quick_settings">Rychlé nastavení</string>
+    <string name="action_assistant">Asistent</string>
+    <string name="action_launch_app">Spustit aplikaci</string>
+    <string name="action_launch_shortcut">Spustit zástupce</string>
+    <string name="action_first_item_in_folder">První položka ve složce</string>
+    <string name="assistant_unavailable">Není k dispozici žádná aplikace asistenta</string>
+
+    <string name="shape_system">Výchozí systémový</string>
+    <!-- Tvary ikon pojmenované podle toho, jako co vypadají. -->
+    <string name="shape_circle">Kruh</string>
+    <string name="shape_squircle">Zaoblený čtverec</string>
+    <string name="shape_rounded_square">Zaoblený čtverec</string>
+    <string name="shape_square">Čtverec</string>
+    <string name="shape_teardrop">Kapka</string>
+    <string name="shape_hexagon">Šestiúhelník</string>
+    <string name="shape_pebble">Oblázek</string>
+    <string name="shape_vessel">Váza</string>
+    <string name="shape_pentagon">Pětiúhelník</string>
+    <string name="shape_hexagon_rounded">Zaoblený šestiúhelník</string>
+    <string name="shape_heptagon">Sedmiúhelník</string>
+    <string name="shape_octagon">Osmiúhelník</string>
+    <string name="shape_crop">Ořez</string>
+    <string name="shape_flower">Květina</string>
+    <string name="shape_platform">Platforma</string>
+    <string name="shape_custom">Vlastní</string>
+    <string name="custom_shape_title">Vlastní tvar</string>
+    <string name="corner_top_left">Vlevo nahoře</string>
+    <string name="corner_top_right">Vpravo nahoře</string>
+    <string name="corner_bottom_left">Vlevo dole</string>
+    <string name="corner_bottom_right">Vpravo dole</string>
+    <!-- Jak je oříznutý roh vlastního tvaru ikony. -->
+    <string name="corner_round">Zaoblit</string>
+    <string name="corner_squircle">Zaoblený čtverec</string>
+    <string name="corner_cut">Oříznout</string>
+    <string name="dock_bg_behind_nav">Kreslit za navigačním pruhem</string>
+    <string name="dock_bg_padding">Odsadit pozadí od okrajů</string>
+    <string name="folder_shadow">Stín okna</string>
+    <string name="drawer_infinite_scroll">Nekonečné posouvání</string>
+    <string name="drawer_page_effect">Efekt přechodu mezi stránkami</string>
+    <string name="drawer_transition">Animace přechodu</string>
+    <!-- Jak se otevře zásuvka aplikací. -->
+    <string name="transition_slide_up">Vysunout nahoru</string>
+    <string name="transition_zoom">Přiblížení</string>
+    <string name="transition_fade">Prolnutí</string>
+    <string name="popup_card_bg">Seskupit zástupce na kartě</string>
+    <string name="popup_group_shortcuts">Vizuálně seskupit zástupce</string>
+    <string name="popup_action_icons">Akce jako ikony</string>
+    <string name="popup_action_icons_summary">Akce nabídky v jednom řádku ikon</string>
+    <string name="popup_group_shortcuts_summary">Zástupci a oznámení ve vlastních dlaždicích</string>
+    <string name="popup_style">Styl nabídky po dlouhém stisku</string>
+    <!-- Vzhledy nabídky po dlouhém stisku. Android 12 znamená verzi Androidu. -->
+    <string name="popup_style_block">Blok</string>
+    <string name="popup_style_pills">Pilulky</string>
+    <string name="popup_style_android12">Android 12</string>
+    <string name="folder_show_name">Zobrazit název složky</string>
+    <string name="folder_show_count">Zobrazit počet aplikací</string>
+    <string name="folder_window_radius">Zaoblení rohů okna</string>
+    <string name="drawer_bar_filled">Plné pozadí</string>
+    <string name="drawer_search_bar">Vyhledávací pole nabídky</string>
+    <string name="drawer_scrubber_color">Barva rychlého posouvání</string>
+    <!-- Zabraňuje změně karty při bočním potažení. -->
+    <string name="drawer_isolate_tabs">Oddělit karty</string>
+    <string name="drawer_isolate_tabs_summary">Zabránit změně karty při vodorovném přejetí</string>
+    <string name="drawer_tabs_loop">Procházet karty dokola</string>
+    <string name="drawer_tabs_loop_summary">Přejetím přejdete z poslední karty na první</string>
+    <string name="drawer_tab_style">Typ karty</string>
+    <string name="tab_style_classic">Klasická</string>
+    <string name="tab_style_bubble">Bublina</string>
+    <string name="drawer_tab_content">Obsah karty</string>
+    <string name="tab_content_label">Popisek</string>
+    <string name="tab_content_icon">Ikona</string>
+    <string name="tab_content_both">Popisek a ikona</string>
+    <string name="drawer_tab_align">Zarovnání karet</string>
+    <string name="tab_align_start">Vlevo</string>
+    <string name="tab_align_center">Na střed</string>
+    <string name="group_keep_in_main">Ponechat aplikace na hlavní kartě</string>
+    <string name="group_keep_in_main_summary">Aplikace zůstanou i na hlavní kartě</string>
+    <!-- Následuje po ostatních údajích o skupině, proto bez velkého písmene: „5 aplikací · ponecháno na hlavní kartě“. -->
+    <string name="group_kept_in_main">ponecháno na hlavní kartě</string>
+    <!-- Stránka Skupiny zásuvky: její seznam, vlastní stránka skupiny a panel Nová karta / Nová složka. -->
+    <plurals name="group_apps_count">
+        <item quantity="one">%d aplikace</item>
+        <item quantity="few">%d aplikace</item>
+        <item quantity="many">%d aplikace</item>
+        <item quantity="other">%d aplikací</item>
+    </plurals>
+    <plurals name="group_folders_count">
+        <item quantity="one">%d složka</item>
+        <item quantity="few">%d složky</item>
+        <item quantity="many">%d složky</item>
+        <item quantity="other">%d složek</item>
+    </plurals>
+    <plurals name="group_tabs_count">
+        <item quantity="one">%d karta</item>
+        <item quantity="few">%d karty</item>
+        <item quantity="many">%d karty</item>
+        <item quantity="other">%d karet</item>
+    </plurals>
+    <string name="move_up">Posunout nahoru</string>
+    <string name="move_down">Posunout dolů</string>
+    <!-- Štítky skupiny v seznamu: výchozí karta a chytrá složka. -->
+    <string name="group_default_tag">Výchozí</string>
+    <string name="group_smart_tag">Chytrá</string>
+    <string name="group_tab_hint">Přetažením řádku nastavíte pořadí na panelu karet.</string>
+    <string name="group_folder_hint">Složky se zobrazují v seznamu aplikací v tomto pořadí. Přetažením do Karet vytvoříte kartu.</string>
+    <string name="group_tab_bar_hidden">Panel karet je skrytý, proto se karty v nabídce aplikací nezobrazují. Znovu je zobrazíte nastavením Umístění panelu karet na stránce Nabídka aplikací.</string>
+    <string name="groups_intro">Uspořádejte si nabídku aplikací podle sebe. Skupina je soubor aplikací zobrazený jako karta nebo složka.</string>
+    <string name="groups_tabs_blurb">Stránky nabídky aplikací, mezi kterými přejíždíte, například Hry nebo Cestování.</string>
+    <string name="groups_folders_blurb">Související aplikace sdružené v jedné dlaždici seznamu aplikací.</string>
+    <string name="group_show_as">Zobrazit jako</string>
+    <string name="group_type_tab">Karta</string>
+    <string name="group_type_tab_hint">Zobrazuje se na panelu karet nabídky aplikací.</string>
+    <string name="group_type_folder_hint">Zobrazuje se jako jedna dlaždice v seznamu aplikací.</string>
+    <string name="group_folder_icon">Ikona složky</string>
+    <string name="group_tab_icon">Ikona karty</string>
+    <string name="group_folder_icon_change">Změnit</string>
+    <string name="group_put_in">Umístit do</string>
+    <string name="group_put_in_nowhere">Žádná karta ani složka</string>
+    <!-- %1$s je seznam karet a složek, ve kterých se tato složka nachází. -->
+    <string name="group_folder_in">Složka v %1$s</string>
+    <string name="group_more_apps">+%d</string>
+    <string name="group_default_tab_summary">Nabídka aplikací se otevře na této kartě</string>
+    <string name="delete_tab">Smazat kartu</string>
+    <string name="delete_folder_group">Smazat složku</string>
+    <string name="group_deleted">%1$s smazána</string>
+    <string name="group_name_required">Zadejte název</string>
+    <string name="new_tab">Nová karta</string>
+    <string name="group_settings">Nastavení skupiny</string>
+    <string name="show_hidden_apps">Zobrazit skryté aplikace</string>
+    <string name="hide_hidden_apps">Znovu skrýt skryté aplikace</string>
+    <string name="app_hidden">%1$s skryta v nabídce aplikací</string>
+    <string name="hide_apps">Skrýt aplikace</string>
+    <string name="new_folder_group">Nová složka</string>
+    <string name="group_tabs_header">Karty</string>
+    <string name="group_folders_header">Složky</string>
+    <string name="group_empty">Prázdná</string>
+    <string name="picker_tab_apps">Aplikace</string>
+    <string name="swipe_down_haptic">Haptická odezva při přejetí dolů</string>
+    <string name="swipe_down_haptic_summary">Při přejetí dolů a otevření oznámení krátce zavibrovat</string>
+    <string name="picker_tab_shortcuts">Zástupci</string>
+    <string name="search_folders">Hledat složky</string>
+    <string name="theme_schedule">Plán</string>
+    <string name="theme_auto">Automaticky (od západu do východu slunce)</string>
+    <string name="theme_schedule_times">Plán tmavého režimu</string>
+    <string name="theme_schedule_range">%1$s \u2013 %2$s</string>
+    <string name="theme_schedule_from">Tmavý režim od</string>
+    <string name="theme_schedule_until">Tmavý režim do</string>
+    <string name="themed_icons_autogen">Vytvářet chybějící tematické ikony</string>
+    <string name="search_window_mode">Styl okna vyhledávání</string>
+    <!-- Jak se otevře hledání: na celé obrazovce nebo v okně. -->
+    <string name="search_window_immersive">Celá obrazovka</string>
+    <string name="search_window_window">Okno</string>
+    <string name="search_apps_one_row">Omezit aplikace na jeden řádek</string>
+    <string name="search_apps_one_row_summary">Výsledky aplikací v jediném řádku s vodorovným posouváním</string>
+    <!-- Tlačítka: zavolat nebo napsat kontaktu. -->
+    <string name="contact_call">Zavolat</string>
+    <string name="contact_message">Zpráva</string>
+    <string name="search_contact_cards">Zobrazení karet kontaktů</string>
+    <string name="about">O aplikaci</string>
+    <string name="section_about_subtitle">Verze, novinky a nahlášení problému</string>
+    <string name="about_version">Verze</string>
+    <string name="about_license">Licence open source</string>
+    <string name="about_whats_new">Co je nového</string>
+    <string name="about_whats_new_summary">Změny v této verzi</string>
+    <string name="about_whats_new_title">Co je nového ve verzi %1$s</string>
+    <string name="about_whats_new_none">Tato sestava neobsahuje poznámky k vydání.</string>
+    <string name="about_report_issue">Nahlásit problém</string>
+    <string name="about_report_issue_summary">Otevře nové hlášení na GitHubu</string>
+    <string name="about_device_details">Super Launcher %1$s, Android %2$s (API %3$d), %4$s</string>
+    <string name="about_no_browser">Žádná aplikace nedokáže otevřít odkazy</string>
+    <string name="about_source">Zdrojový kód</string>
+    <string name="about_privacy">Zásady ochrany soukromí</string>
+    <string name="about_privacy_summary">Neshromažďují se žádná data; nic neopouští tento telefon</string>
+    <string name="crash_log">Protokol pádů</string>
+    <string name="crash_log_none">Nebyly zaznamenány žádné pády</string>
+    <plurals name="crash_log_count">
+        <item quantity="one">Zaznamenán %1$d pád</item>
+        <item quantity="few">Zaznamenány %1$d pády</item>
+        <item quantity="many">Zaznamenáno %1$d pádu</item>
+        <item quantity="other">Zaznamenáno %1$d pádů</item>
+    </plurals>
+    <plurals name="crash_log_message">
+        <item quantity="one">Je zaznamenán %1$d pád. Sdílejte protokol s vývojářem a potom ho vymažte, aby příští hlášení obsahovalo jen nové pády.</item>
+        <item quantity="few">Jsou zaznamenány %1$d pády. Sdílejte protokol s vývojářem a potom ho vymažte, aby příští hlášení obsahovalo jen nové pády.</item>
+        <item quantity="many">Je zaznamenáno %1$d pádu. Sdílejte protokol s vývojářem a potom ho vymažte, aby příští hlášení obsahovalo jen nové pády.</item>
+        <item quantity="other">Je zaznamenáno %1$d pádů. Sdílejte protokol s vývojářem a potom ho vymažte, aby příští hlášení obsahovalo jen nové pády.</item>
+    </plurals>
+    <string name="crash_log_recovered_message">Žádné pády nejsou zaznamenány, ale protokol obsahuje problémy, ze kterých se aplikace zotavila. Pokud něco nefunguje, sdílejte ho s vývojářem a potom ho vymažte.</string>
+    <string name="crash_log_share">Sdílet protokol pádů</string>
+    <!-- Krátké, aby se všechna tři tlačítka dialogu vešla na jeden řádek. -->
+    <string name="crash_log_share_button">Sdílet</string>
+    <!-- Tlačítko: odstraní záznam o pádu. Zachovejte krátký text. -->
+    <string name="crash_log_clear">Vymazat</string>
+    <string name="crash_log_subject">Protokol o pádu Super Launcher</string>
+    <string name="crash_log_share_failed">Protokol pádů se nepodařilo sdílet: %1$s</string>
+    <string name="about_license_text">Super Launcher je svobodný software vydaný pod licencí GNU Affero General Public License v3.0. Podle podmínek této licence ho můžete šířit a upravovat; neposkytuje se na něj žádná záruka. Úplné znění je v souboru LICENSE ve zdrojovém repozitáři.</string>
+    <string name="section_home_subtitle">Mřížka, ikony, popisky a stránky</string>
+    <string name="section_dock_subtitle">Ikony, pozadí a stránky</string>
+    <string name="section_drawer_subtitle">Rozvržení, styl a skupiny</string>
+    <string name="section_search_subtitle">Poskytovatelé a okno vyhledávání</string>
+    <string name="section_feed_subtitle">Stránka před plochou a její karty</string>
+    <string name="section_folders_subtitle">Okno, ikona a popisky</string>
+    <string name="section_icons_subtitle">Tvar, balíčky, popisky a odznaky</string>
+    <string name="section_gestures_subtitle">Přejetí, klepnutí, stažení prstů a tlačítko plochy</string>
+    <string name="section_backup_subtitle">Zálohování, obnovení nebo reset</string>
+    <string name="advanced">Rozšířené</string>
+    <string name="group_layout">Rozvržení</string>
+    <string name="group_animations">Animace</string>
+    <string name="group_system">Systém</string>
+    <string name="group_pages">Stránky</string>
+    <string name="group_tabs">Karty a skupiny</string>
+    <string name="group_providers">Poskytovatelé</string>
+    <string name="group_icons">Ikony</string>
+    <string name="group_appearance">Vzhled</string>
+    <string name="group_label_rows">Popisky</string>
+    <string name="group_badges">Odznaky</string>
+    <string name="group_popup">Vyskakovací nabídka</string>
+    <string name="group_editing">Úpravy</string>
+    <string name="group_search_window">Okno vyhledávání</string>
+    <string name="group_folder_window">Okno</string>
+    <string name="group_one_finger">Jedním prstem</string>
+    <string name="group_two_fingers">Dvěma prsty</string>
+    <!-- Ukázka písma při zobrazení vzhledu písma. -->
+    <string name="style_strip_sample">Aa</string>
+
+    <string name="dock_enabled">Zobrazit dok</string>
+    <string name="dock_pages">Stránky doku</string>
+    <string name="dock_bg_style">Pozadí doku</string>
+    <string name="dock_bg_opacity">Neprůhlednost pozadí</string>
+    <string name="dock_bg_blur">Rozostření pozadí</string>
+    <string name="dock_bg_radius">Zaoblení pozadí</string>
+    <string name="dock_labels">Popisky ikon</string>
+    <string name="dock_icon_scale">Velikost ikon</string>
+    <!-- Pozadí doku. -->
+    <string name="dock_bg_none">Žádné</string>
+    <string name="dock_bg_rounded">Zaoblený obdélník</string>
+    <string name="dock_bg_square">Čtverec</string>
+    <string name="opacity_percent">%1$d%%</string>
+    <string name="color_with_opacity">%1$s, %2$d%%</string>
+    <!-- Posuvníky pro výběr barvy: její odstín a světlost nebo tmavost. -->
+    <string name="color_hue">Barva</string>
+    <string name="color_shade">Odstín</string>
+    <string name="color_hex">Hexadecimální</string>
+    <string name="color_recent">Nedávné</string>
+    <string name="custom_color_title">Vlastní barva</string>
+    <string name="dock_padding_h">Vodorovné odsazení</string>
+    <string name="dock_padding_v">Svislé odsazení</string>
+    <string name="drawer_padding_h">Vodorovné odsazení</string>
+    <string name="drawer_padding_v">Svislé odsazení</string>
+    <string name="desktop_padding_h">Vodorovné odsazení stránky</string>
+    <string name="desktop_padding_v">Svislé odsazení stránky</string>
+    <string name="padding_dp_value">%1$d dp</string>
+    <string name="desktop_locked">Uzamknout rozvržení</string>
+    <string name="widget_overlap">Povolit umisťování položek přes widgety</string>
+    <string name="widget_padding">Odsazení widgetu</string>
+    <string name="desktop_locked_toast">Rozvržení je uzamčeno</string>
+    <!-- Tlačítko ve zprávě „Rozvržení je uzamčeno“ a text, který se zobrazí po jeho stisknutí. -->
+    <string name="desktop_unlock">Odemknout</string>
+    <string name="desktop_unlocked_toast">Rozvržení odemčeno</string>
+    <string name="desktop_unlocked_until_launch">Rozvržení zůstane odemčené, dokud neotevřete aplikaci nebo nevypnete obrazovku</string>
+    <!-- Panel režimu úprav při uzamčeném rozvržení: popis zámku a přepínač automatického opětovného uzamčení s významem každého stavu. -->
+    <string name="desktop_unlock_hint">Dlouhým stiskem zámku povolíte změny plochy</string>
+    <string name="desktop_auto_relock">Automaticky znovu zamknout</string>
+    <string name="desktop_auto_relock_on">Rozvržení se znovu uzamkne po otevření aplikace nebo vypnutí obrazovky</string>
+    <string name="desktop_auto_relock_off">Rozvržení zůstane odemčené (znovu ho zamknete v Nastavení &gt; Plocha &gt; Rozšířené &gt; Uzamknout rozvržení)</string>
+    <string name="page_indicator">Indikátor stránky</string>
+    <string name="page_indicator_auto_hide">Automaticky skrývat indikátor stránky</string>
+    <string name="page_indicator_auto_hide_summary">Zobrazovat pouze při změně stránky</string>
+    <string name="page_indicator_color">Barva indikátoru</string>
+    <string name="infinite_scroll">Nekonečné posouvání</string>
+    <string name="remove_empty_pages">Odebrat prázdné stránky</string>
+    <string name="remove_empty_pages_one_summary">Jedna prázdná stránka může zůstat; další se odeberou po opuštění</string>
+    <!-- Vzhledy indikátoru stránky pod stránkami domovské obrazovky. -->
+    <string name="indicator_none">Žádný</string>
+    <string name="indicator_dots">Tečky</string>
+    <string name="indicator_line">Čára</string>
+    <string name="home_orientation">Orientace obrazovky</string>
+    <!-- Další slova, podle kterých hledání nastavení najde Orientaci obrazovky. -->
+    <string name="home_orientation_keywords">na šířku na výšku otočit otočení automatické otáčení</string>
+    <string name="orientation_default">Výchozí (na výšku)</string>
+    <string name="orientation_default_tablet">Výchozí (podle automatického otáčení)</string>
+    <string name="orientation_system_owned">Na tabletech toto nastavení určuje Android podle systémového automatického otáčení</string>
+    <string name="orientation_auto_rotate">Automatické otáčení</string>
+    <string name="orientation_portrait">Vynutit orientaci na výšku</string>
+    <string name="orientation_landscape">Vynutit orientaci na šířku</string>
+    <string name="overlap_when_placing">Povolit překrývání při umístění</string>
+    <string name="overlap_when_placing_summary">Přetažená položka může překrýt jinou</string>
+    <!-- Nastavení, které je zapnuté nebo vypnuté. -->
+    <string name="mode_on">Zapnuto</string>
+    <string name="mode_off">Vypnuto</string>
+    <!-- Volba nastavení „Posouvat tapetu se stránkami“ opačně. -->
+    <string name="wallpaper_scroll_reverse">Obráceně</string>
+    <string name="reshape_legacy">Upravit tvar starších ikon</string>
+    <string name="reshape_legacy_auto">Pouze změnit velikost</string>
+    <string name="reshape_legacy_on">Změnit velikost a přidat pozadí</string>
+    <string name="normalize_icon_size">Sjednotit velikost ikon</string>
+    <string name="normalize_icon_size_summary">Zmenšit velké ikony podle pokynů Material</string>
+    <!-- Potažení (směrem nahoru) za konec seznamu aplikací otevře hledání. -->
+    <string name="drawer_pull_to_search">Tažením hledat</string>
+    <string name="folder_prioritize_first">Upřednostnit první ikonu</string>
+    <string name="folder_prioritize_first_summary">První aplikace bude v ikoně složky velká, ostatní malé</string>
+    <string name="label_customize">Přizpůsobit popisky</string>
+    <string name="folder_icon_scale">Velikost ikony</string>
+
+    <!-- Animace přechodu mezi stránkami pojmenované podle toho, jak působí. -->
+    <string name="effect_none">Žádný</string>
+    <string name="effect_simple">Jednoduchý</string>
+    <string name="effect_zoom">Přiblížení</string>
+    <string name="effect_accordion">Harmonika</string>
+    <string name="effect_flip">Překlopení</string>
+    <string name="effect_depth">Hloubka</string>
+    <string name="effect_cube">Kostka</string>
+    <string name="effect_card_stack">Stoh karet</string>
+    <string name="effect_tablet">Tablet</string>
+    <string name="effect_revolving_door">Otočné dveře</string>
+    <string name="effect_flip_vertical">Svislé překlopení</string>
+    <string name="effect_in_and_out">Dovnitř a ven</string>
+    <string name="effect_glass">Sklo</string>
+    <string name="effect_wipe">Setření</string>
+    <string name="effect_zoom_fade">Přiblížení a prolnutí</string>
+    <string name="effect_throw">Odhození</string>
+
+    <string name="stepper_decrease">Zmenšit</string>
+    <string name="stepper_increase">Zvětšit</string>
+    <string name="ok">OK</string>
+    <string name="desktop_grid">Mřížka plochy</string>
+    <string name="grid_value">%1$d × %2$d</string>
+    <string name="widget_corner_radius">Zaoblení rohů widgetu</string>
+    <string name="show_scrims">Zobrazit stín</string>
+    <string name="show_scrims_summary">Jemné stínování za stavovým pruhem a dokem</string>
+    <string name="wallpaper_zoom">Efekt přiblížení tapety</string>
+    <string name="auto_add_apps">Přidávat nové aplikace na plochu</string>
+    <string name="label_font">Písmo popisku</string>
+    <string name="label_single_line">Jednořádkové popisky</string>
+    <string name="label_even_rows">Rovnoměrné rozestupy řádků</string>
+    <string name="label_even_rows_summary">Řádky ponechají místo pro dvouřádkové popisky</string>
+    <!-- Lišta velikosti ikon a karta Popisek na domovské obrazovce. Karta pojmenovává ovládací prvky stručně, protože jsou pod nadpisem „Popisek“; hledání používá delší názvy uvedené výše. -->
+    <string name="icon_size">Velikost ikony</string>
+    <!-- Pod lištou velikosti ikon, když se ikony zmenší, aby se vešly do mřížky. -->
+    <string name="icon_size_fitted">Ikony jsou největší, jaké se do této mřížky vejdou. Pro větší ikony použijte méně řádků nebo sloupců.</string>
+    <string name="label_group">Popisky ikon</string>
+    <string name="label_card_size">Velikost</string>
+    <string name="label_card_font">Písmo</string>
+    <!-- Pod řádkem Popisek: jeho velikost a poté písmo. -->
+    <string name="label_group_summary">%1$s · písmo %2$s</string>
+    <string name="label_card_shadow">Stín</string>
+    <string name="label_card_single_line">Jeden řádek</string>
+    <string name="font_default">Výchozí</string>
+    <string name="font_condensed">Zúžené</string>
+    <string name="font_serif">Patkové</string>
+    <string name="font_monospace">Neproporcionální</string>
+    <string name="dock_infinite_scroll">Nekonečné posouvání</string>
+    <string name="dock_match_desktop">Stejná velikost ikon jako na ploše</string>
+    <!-- Dok vykreslený přes domovskou obrazovku. -->
+    <string name="dock_overlay">Zobrazit jako překryv</string>
+    <string name="dock_overlay_summary">Dok bude překrývat plochu, místo aby byl pod ní</string>
+    <string name="dock_auto_close">Zavírat automaticky</string>
+    <string name="dock_remember_position">Zapamatovat pozici</string>
+    <!-- Názvy skupin na stránkách seskupeného nastavení (kořenový seznam a Styl). -->
+    <string name="settings_group_screens">Obrazovky</string>
+    <string name="settings_group_customize">Přizpůsobení</string>
+    <string name="style_group_theme">Motiv</string>
+    <string name="style_group_surfaces">Plochy</string>
+    <string name="style_tab">Styl</string>
+    <string name="color_palette">Paleta barev</string>
+    <!-- Odkud pocházejí barvy aplikace. -->
+    <string name="palette_system">Systém</string>
+    <string name="palette_wallpaper">Tapeta</string>
+    <string name="palette_custom">Vlastní</string>
+    <string name="palette_seed_title">Vlastní barva palety</string>
+    <string name="palette_seed_hint">Barva v šestnáctkové soustavě, např. 3366FF</string>
+    <string name="palette_seed_invalid">Neplatná šestnáctková barva</string>
+    <string name="style_popup">Vyskakovací nabídka</string>
+    <string name="style_cards">Karty</string>
+    <string name="style_bar_glass_note">Sklo nahrazuje barvu plochy. Nastavuje se na vlastní stránce panelu.</string>
+    <!-- Části povrchu (dok, zásuvka atd.), kterým lze nastavit barvu. -->
+    <string name="style_slot_surface">Pozadí</string>
+    <string name="style_slot_text">Text</string>
+    <string name="style_slot_accent">Zvýraznění</string>
+    <string name="style_fixed_colors">Pevné barvy</string>
+    <!-- Názvy barev v paletě. -->
+    <string name="style_role_primary">Primární varianta</string>
+    <string name="style_role_neutral">Neutrální</string>
+    <string name="style_role_neutral_variant">Neutrální varianta</string>
+    <string name="style_opacity">Neprůhlednost</string>
+    <!-- Stránka experimentálních nastavení. -->
+    <string name="labs">Laboratoř</string>
+    <string name="group_home_button">Tlačítko plochy</string>
+    <string name="section_labs_subtitle">Experimenty a nástroje pro motivy ikon</string>
+    <string name="labs_show_component">Zobrazit komponentu v dialogu úprav</string>
+    <string name="labs_show_component_summary">Zobrazit název komponenty v panelu úprav aplikace</string>
+    <string name="labs_big_grid">Možnosti větší mřížky</string>
+    <string name="labs_big_grid_summary">Mřížky až 24×24, více sloupců doku, nabídky aplikací a složek</string>
+    <string name="labs_export_png">Zobrazit Exportovat PNG v nabídce po dlouhém stisku</string>
+    <string name="labs_export_png_summary">Přidá Exportovat PNG do nabídek položek na ploše</string>
+    <string name="export_png">Exportovat PNG</string>
+    <string name="export_png_saved">PNG uloženo</string>
+    <string name="export_png_failed">PNG se nepodařilo uložit: %1$s</string>
+    <string name="export_png_lost">PNG se nepodařilo uložit: Super Launcher se restartoval, když byl otevřen výběr souboru</string>
+    <string name="labs_export_icons">Exportovat ikony</string>
+    <string name="labs_export_icons_summary">Uložit všechny ikony aplikací a soubor appfilter.xml do archivu ZIP</string>
+    <string name="labs_export_icons_failed">Ikony se nepodařilo exportovat: %1$s</string>
+    <plurals name="labs_icons_exported">
+        <item quantity="one">Exportována %d ikona</item>
+        <item quantity="few">Exportovány %d ikony</item>
+        <item quantity="many">Exportováno %d ikony</item>
+        <item quantity="other">Exportováno %d ikon</item>
+    </plurals>
+    <string name="labs_clear_icon_cache">Vymazat mezipaměť ikon</string>
+    <string name="permissions">Oprávnění</string>
+    <string name="section_permissions_subtitle">Kontakty, kalendář, přístup k oznámením a další</string>
+    <string name="permission_contacts">Kontakty</string>
+    <!-- Každé „_use“ uvádí účel oprávnění za jeho stavem, proto bez velkého písmene a tečky: „Povoleno · kontakty ve vyhledávání a informačním kanálu“. -->
+    <string name="permission_contacts_use">kontakty ve vyhledávání a na informační stránce</string>
+    <string name="permission_calendar">Kalendář</string>
+    <string name="permission_calendar_use">karta kalendáře na informační stránce</string>
+    <string name="permission_notifications">Přístup k oznámením</string>
+    <string name="permission_notifications_use">odznaky, oznámení ve vyskakovací nabídce a karta médií</string>
+    <string name="permission_post_notifications">Odesílání oznámení</string>
+    <string name="permission_post_notifications_use">testovací odznak oznámení</string>
+    <string name="permission_accessibility">Zpřístupnění</string>
+    <string name="permission_accessibility_use">gesta pro uzamčení obrazovky nebo otevření nedávných aplikací a rychlého nastavení</string>
+    <string name="permission_device_admin">Správce zařízení</string>
+    <string name="permission_device_admin_use">uzamčení obrazovky pomocí správce zařízení</string>
+    <string name="permission_status_line">%1$s · %2$s</string>
+    <string name="permission_allowed">Povoleno</string>
+    <string name="permission_not_allowed">Nepovoleno</string>
+    <string name="permission_on">Zapnuto</string>
+    <string name="permission_off">Vypnuto</string>
+    <string name="device_admin_off_title">Vypnout správce zařízení?</string>
+    <string name="device_admin_off_message">Uzamykání obrazovky pomocí správce zařízení nebude fungovat, dokud ho znovu nezapnete.</string>
+    <string name="turn_off">Vypnout</string>
+    <string name="labs_clear_icon_cache_summary">Znovu vykreslit všechny ikony a znovu načíst balíček ikon</string>
+    <string name="labs_icon_cache_cleared">Mezipaměť ikon vymazána</string>
+    <string name="style_min_contrast">Minimální kontrast</string>
+    <string name="style_min_contrast_summary">Odstíny textu se zesvětlí či ztmaví, aby zůstaly takto vzdálené od plochy</string>
+    <string name="style_min_contrast_value">%dΔ</string>
+    <string name="style_corner_radius">Zaoblení rohů</string>
+    <string name="style_preview_sample">Ukázkový text</string>
+
+    <string name="settings_section_search">Vyhledávání</string>
+    <string name="search_hint">Hledat</string>
+    <string name="search_web_provider">Internetový vyhledávač</string>
+    <!-- Volba webového vyhledávače: jeden z uživatelem přidaných. -->
+    <string name="search_web_custom">Vlastní</string>
+    <string name="search_web_custom_url">Adresa vyhledávání</string>
+    <string name="search_web_custom_title">Vlastní vyhledávač</string>
+    <!-- Zachovejte oba řetězce %s: jsou to údaje, které uživatel zadá, nikoli text doplněný zde. -->
+    <string name="search_web_custom_message" formatted="false">Adresa vyhledávání, kde %s nahradí hledaný výraz. Například: https://example.org/search?q=%s</string>
+    <string name="search_web_custom_invalid">Zadejte adresu začínající na https://</string>
+    <string name="search_contacts">Hledat kontakty</string>
+    <string name="search_shortcuts">Hledat zástupce aplikací</string>
+    <string name="search_calculator">Kalkulačka</string>
+    <string name="search_hidden_apps">Hledat skryté aplikace</string>
+    <string name="search_hidden_apps_summary">Skryté aplikace se budou zobrazovat ve výsledcích vyhledávání</string>
+    <string name="search_private_keyboard">Soukromý režim klávesnice</string>
+    <string name="search_private_keyboard_summary">Požádat klávesnici, aby se z vyhledávání neučila</string>
+    <string name="home_button_action">Akce tlačítka plochy</string>
+    <string name="settings_search_hint">Hledat v nastavení</string>
+    <string name="desktop_search_bar">Vyhledávací pole na ploše</string>
+    <string name="search_bar_placement">Umístění</string>
+    <string name="search_bar_none">Žádné</string>
+    <string name="search_bar_above_dock">Nad dokem</string>
+    <string name="search_bar_below_dock">Pod dokem</string>
+    <string name="search_bar_persistent">Vždy zobrazovat dole</string>
+    <string name="search_bar_top">Vždy zobrazovat nahoře</string>
+    <string name="search_bar_widget">Widget pracovního prostoru</string>
+    <string name="search_bar_wireframe">Drátěný styl</string>
+    <string name="search_bar_wireframe_summary">Pouze obrys bez výplně</string>
+    <string name="search_bar_shadow">Stín</string>
+    <!-- Tyto tři položky pojmenovávají nápovědu ve vyhledávacím poli: použijte stejné slovo jako u search_hint. -->
+    <string name="search_bar_hint_text">Zobrazit text „Hledat“</string>
+    <string name="drawer_bar_hint_text">Zobrazit text „Hledat“</string>
+    <string name="search_window_hint_text">Zobrazit text „Hledat“</string>
+    <string name="search_recent_searches">Nedávná hledání</string>
+    <string name="search_recent_searches_summary">Uchovávají se pouze při vypnutém Soukromém režimu klávesnice</string>
+    <!-- Přepínač pro aplikace zobrazované v prázdném vyhledávacím okně: řádek nedávných aplikací, nebo ve stylu Okno tři níže uvedené karty. -->
+    <string name="search_suggested_apps">Navrhované aplikace</string>
+    <!-- „Okno“ je volba stylu vyhledávacího okna (search_window_window). -->
+    <string name="search_suggested_apps_summary">Nedávné aplikace nebo ve stylu Okno karty Často používané, Nedávné a Nové/aktualizované</string>
+    <!-- Karty nad aplikacemi v prázdném vyhledávacím okně (styl Okno). -->
+    <string name="search_tab_frequent">Často používané</string>
+    <string name="search_tab_recent">Nedávné</string>
+    <!-- Aplikace nainstalované nebo aktualizované v poslední době. -->
+    <string name="search_tab_new_updated">Nové/aktualizované</string>
+    <string name="search_bar_chips">Tlačítka</string>
+    <string name="search_bar_chip_voice">Hlasové vyhledávání</string>
+    <string name="search_bar_chip_assistant">Asistent</string>
+    <string name="search_bar_chip_date">Datum</string>
+    <string name="drawer_search_global">Vyhledávání v nabídce otevře globální vyhledávání</string>
+    <string name="drawer_keyboard_turns_off_global">Tím se také vypne „Vyhledávání v nabídce otevře globální vyhledávání“, abyste mohli psát do vlastního vyhledávacího pole nabídky. Opětovné zapnutí zabrání otevření klávesnice při otevření nabídky aplikací.</string>
+    <string name="turn_on">Zapnout</string>
+    <!-- %1$s je vyhledávač a %2$s hledaný výraz. -->
+    <string name="search_web_for">Vyhledat „%2$s“ pomocí %1$s</string>
+    <string name="search_demo_calc">12 × 8 = 96</string>
+    <string name="search_demo_shortcut">Zástupce aplikace</string>
+    <string name="preview_popup_notification">2 nové zprávy</string>
+    <string name="search_demo_contact">Kontakt</string>
+    <string name="search_demo_folder">Složka</string>
+    <string name="copied_to_clipboard">Zkopírováno do schránky</string>
+    <string name="contacts_permission_needed">Povolte přístup ke kontaktům pro jejich vyhledávání</string>
+    <string name="search_bar_chip_store">Obchod s aplikacemi</string>
+    <!-- Aplikace Mapy. -->
+    <string name="chip_maps">Mapy</string>
+    <string name="chip_wikipedia">Wikipedie</string>
+    <!-- Před řádkem aplikací a webů, ve kterých lze hledat. -->
+    <string name="search_with">Hledat pomocí</string>
+    <string name="search_recent_header">Nedávná hledání</string>
+    <!-- Tlačítko: odstraní nedávná hledání. -->
+    <string name="search_recent_clear">Vymazat</string>
+    <string name="search_recent_desc">Znovu vyhledat %1$s</string>
+    <string name="search_no_matches">V tomto telefonu nebyly nalezeny žádné výsledky</string>
+    <!-- Proč je nastavení zašedlé: na co a kde čeká. Nastavení a stránky pojmenovávejte podle jejich vlastních textů. -->
+    <string name="needs_drawer_search_bar">Vyžaduje vyhledávací pole nabídky v části Nabídka aplikací</string>
+    <string name="needs_swipe_up_drawer">Vyžaduje nastavení gesta Přejetí nahoru pro otevření nabídky aplikací v části Gesta</string>
+    <string name="needs_dock">Vyžaduje dok v části Dok</string>
+    <string name="needs_badges">Vyžaduje odznaky oznámení v části Ikony a popisky</string>
+    <string name="needs_two_line_labels">V části Plocha jsou zapnuté jednořádkové popisky</string>
+    <string name="needs_animations">V části Plocha jsou vypnuté animace</string>
+    <string name="needs_phone_animations">V nastavení telefonu jsou vypnuté animace</string>
+    <string name="infinite_scroll_summary">Přejetím za poslední stránku přejdete na první; vypne gesta přejetí doleva a doprava</string>
+    <string name="settings_search_no_matches">Žádné nastavení neodpovídá „%1$s“</string>
+    <!-- Výsledek hledání nastavení má skrytou stránku: co ji znovu zobrazí (#133). -->
+    <string name="settings_search_needs_on">Vyžaduje zapnutí možnosti %1$s</string>
+    <string name="settings_search_needs_off">Vyžaduje vypnutí možnosti %1$s</string>
+    <string name="settings_search_depends_on">Závisí na možnosti %1$s</string>
+    <!-- Tlačítko: vymění vyhledávací panel za jiný widget. -->
+    <string name="search_bar_replace">Nahradit</string>
+    <string name="search_bar_settings">Nastavení vyhledávacího pole</string>
+    <string name="search_bar_restore">Použít vestavěné pole</string>
+    <string name="search_bar_widget_gone">Tento widget už není k dispozici</string>
+    <string name="search_chips">Tlačítka poskytovatelů vyhledávání</string>
+
+    <!-- Fáze 6: gesta -->
+    <string name="gesture_swipe_left">Přejetí doleva</string>
+    <string name="gesture_swipe_right">Přejetí doprava</string>
+    <string name="gesture_left_right_conflict">Přejetí doleva/doprava</string>
+    <string name="gesture_left_right_conflict_summary">Nefungují při zapnutém nekonečném posouvání</string>
+    <string name="gesture_double_tap_swipe_up">Dvojité klepnutí a přejetí nahoru</string>
+    <string name="gesture_double_tap_swipe_down">Dvojité klepnutí a přejetí dolů</string>
+    <string name="gesture_rotate_cw">Otočení dvěma prsty po směru hodinových ručiček</string>
+    <string name="gesture_rotate_ccw">Otočení dvěma prsty proti směru hodinových ručiček</string>
+
+    <!-- Fáze 6: akce -->
+    <string name="action_toggle_status_bar">Přepnout stavový pruh</string>
+    <string name="action_toggle_dock">Přepnout dok</string>
+    <string name="action_jump_to_page">Přejít na stránku</string>
+    <string name="action_desktop_previews">Náhledy plochy</string>
+    <string name="action_open_feed">Informační stránka</string>
+    <string name="action_voice_search">Hlasové vyhledávání</string>
+    <string name="action_private_space">Soukromý prostor</string>
+    <string name="settings_launcher_label">Nastavení Supernovy</string>
+    <string name="lock_method">Způsob uzamčení obrazovky</string>
+    <string name="lock_method_accessibility">Služba zpřístupnění</string>
+    <string name="lock_method_device_admin">Správce zařízení</string>
+    <string name="lock_admin_explanation">Umožní aplikaci Super Launcher uzamknout obrazovku. Nikdy nemaže data ani nespravuje hesla.</string>
+    <string name="lock_admin_note">Správce zařízení uzamkne obrazovku okamžitě, ale poté se vypne biometrické odemykání. Před odinstalací správce vypněte.</string>
+    <string name="lock_method_root">Root</string>
+    <string name="root_asking">Žádost o přístup root…</string>
+    <string name="root_granted">Přístup root povolen</string>
+    <string name="root_unavailable">Root není v tomto zařízení k dispozici</string>
+    <string name="root_denied">Přístup root byl odepřen</string>
+    <string name="root_timed_out">Požadavek na root vypršel</string>
+    <string name="voice_search_unavailable">Nebyly nalezeny žádné aplikace pro hlasové vyhledávání</string>
+    <string name="page_number">Stránka %1$d</string>
+
+    <!-- Fáze 6: animace spuštění -->
+    <string name="launch_animation">Animace aplikace</string>
+    <string name="anim_system">Výchozí systémová</string>
+    <!-- Jak se otevřená aplikace zobrazí, pojmenované podle vzhledu. -->
+    <string name="anim_adaptive_icon">Adaptivní ikona</string>
+    <string name="anim_circle">Kruh</string>
+    <string name="anim_reveal">Odhalení</string>
+    <string name="anim_slide_up">Vysunout nahoru</string>
+    <string name="anim_zoom">Přiblížení</string>
+    <string name="anim_blink">Bliknutí</string>
+    <string name="anim_slide_left">Vysunout doleva</string>
+    <string name="disable_animations">Vypnout animace</string>
+    <string name="animation_speed">Rychlost animace</string>
+    <!-- Rychlosti animací. -->
+    <string name="anim_speed_relaxed">Pomalá</string>
+    <string name="anim_speed_fast">Rychlá</string>
+
+    <!-- Fáze 6: přetahování UX -->
+    <string name="drop_targets">Cíle přetažení</string>
+    <string name="drop_targets_summary">Při přetahování zobrazit nahoře možnosti Odebrat, Informace o aplikaci a Odinstalovat</string>
+    <!-- Lišta s tlačítkem Zpět, která se zobrazí po odstranění něčeho. -->
+    <string name="undo_remove">Panel Zpět po odebrání</string>
+    <string name="item_removed">Odebráno</string>
+    <string name="undo">Zpět</string>
+    <string name="folder_sorted">Seřazeno A–Z</string>
+
+    <!-- Fáze 6: vyskakovací nabídka -->
+    <string name="popup_menu_rows">Položky vyskakovací nabídky</string>
+    <!-- Pod položkami Vyskakovací nabídka: kolik dalších řádků má každá nabídka. -->
+    <string name="popup_rows_summary">%1$d na ploše · %2$d v nabídce aplikací</string>
+    <string name="popup_shortcut_mode">Zástupci aplikací</string>
+    <string name="popup_shortcuts_show">Zobrazit</string>
+    <string name="popup_shortcuts_hide">Skrýt</string>
+    <string name="popup_shortcuts_minimised">Minimalizovat</string>
+    <string name="popup_expand_menu">Nabídka</string>
+    <string name="popup_notifications">Zobrazit oznámení</string>
+    <string name="popup_row_store">Zobrazit v obchodě</string>
+    <string name="popup_row_close_app">Zavřít aplikaci</string>
+    <!-- Položky nabídky po dlouhém stisku aplikace. Znovu spustit ji zavře a otevře znovu. -->
+    <string name="popup_row_relaunch">Spustit znovu</string>
+    <string name="popup_row_save_apk">Uložit APK</string>
+    <string name="app_closed">Úlohy aplikace „%s“ na pozadí byly zavřeny</string>
+    <string name="apk_saved">APK uloženo</string>
+    <string name="apk_saved_base">Základní APK uloženo (aplikace používá rozdělené soubory APK)</string>
+    <string name="apk_save_failed">APK se nepodařilo uložit</string>
+
+    <!-- Fáze 6: lišta oznámení / systémové prvky -->
+    <string name="hide_status_bar">Skrýt stavový pruh</string>
+    <string name="status_bar_icons">Barva ikon stavového pruhu</string>
+    <string name="status_icons_auto">Podle motivu</string>
+    <string name="status_icons_wallpaper">Automaticky</string>
+    <string name="status_icons_dark">Tmavé ikony</string>
+    <string name="status_icons_light">Světlé ikony</string>
+    <string name="transparent_nav">Průhledný navigační pruh</string>
+    <string name="transparent_status">Průhledný stavový pruh</string>
+    <string name="nav_bar_buttons">Barva tlačítek navigačního pruhu</string>
+    <string name="nav_buttons_status_bar">Stejná jako stavový pruh</string>
+    <string name="home_button_main_page_only">Pouze na domovské stránce</string>
+    <string name="home_return_default_page">Vrátit se na výchozí stránku</string>
+    <string name="home_return_default_page_summary">Tlačítko plochy z aplikace nebo po zhasnutí obrazovky přejde na výchozí stránku</string>
+
+    <!-- Fáze 7: stránka informačního kanálu -->
+    <string name="settings_section_feed">Informační stránka</string>
+    <string name="feed_enabled">Zobrazovat před první stránkou</string>
+    <string name="feed_enabled_subtitle">Zobrazit informační stránku jako další stránku plochy před první stránkou</string>
+    <string name="feed_card_colors">Barvy karet</string>
+    <string name="feed_edge_swipe">Otevřít přejetím od levého okraje</string>
+    <string name="feed_show_search">Vyhledávací pole</string>
+    <string name="feed_bg_blur">Rozostření pozadí</string>
+    <string name="feed_shade_color">Barva stínování</string>
+    <string name="feed_show_media">Zobrazit při přehrávání médií</string>
+    <string name="cards_media_title">Ovládání médií</string>
+    <string name="feed_show_calendar">Zobrazit nadcházející události</string>
+    <string name="feed_show_contacts">Zobrazit oblíbené kontakty</string>
+    <string name="feed_media_needs_access">Vyžaduje přístup k oznámením</string>
+    <string name="feed_media_needs_access_summary">Klepnutím povolíte zobrazování přehrávaného obsahu na kartě</string>
+    <string name="feed_disabled_hint">Nejprve v Nastavení povolte informační stránku</string>
+    <string name="feed_calendar_title">Kalendář</string>
+    <string name="feed_calendar_permission">Povolte přístup ke kalendáři pro zobrazení nadcházejících událostí</string>
+    <string name="feed_contacts_title">Oblíbené kontakty</string>
+    <string name="feed_contacts_permission">Povolte přístup ke kontaktům pro zobrazení oblíbených kontaktů</string>
+    <string name="feed_grant_access">Povolit přístup</string>
+    <string name="calendar_permission_needed">Karta kalendáře vyžaduje oprávnění ke kalendáři</string>
+    <string name="contacts_permission_feed_needed">Karta kontaktů vyžaduje oprávnění ke kontaktům</string>
+    <string name="media_play_pause">Přehrát nebo pozastavit</string>
+    <string name="media_next">Další skladba</string>
+    <string name="media_previous">Předchozí skladba</string>
+    <string name="feed_settings">Nastavení informační stránky</string>
+    <string name="feed_empty_title">Vaše informační stránka</string>
+    <string name="feed_empty_text">Mějte widgety, aplikace a zástupce, které nejčastěji používáte, na dosah jediného přejetí z plochy.</string>
+    <string name="feed_add_title">Přidat na informační stránku</string>
+    <string name="feed_add_widget">Přidat widget</string>
+    <string name="feed_add_widget_short">Widget</string>
+    <string name="feed_add_widget_desc">Libovolná velikost až do celé stránky</string>
+    <string name="feed_add_shortcuts">Aplikace a zástupci</string>
+    <string name="feed_add_shortcuts_cta">Přidat aplikace a zástupce</string>
+    <string name="feed_add_shortcuts_desc">Až šest položek na jedné kartě</string>
+    <string name="feed_ready_made">Připravené karty</string>
+    <string name="card_menu_remove">Odebrat</string>
+    <string name="card_removed">Karta odebrána</string>
+    <string name="card_name_optional">Název (nepovinný)</string>
+    <!-- Co karta obsahuje. -->
+    <string name="card_widget_kind">Widget</string>
+    <string name="card_widget_change">Změnit</string>
+    <string name="card_items_label">Aplikace a zástupci</string>
+    <string name="card_widget_items">Zástupci pod widgetem</string>
+    <string name="card_items_count">%1$d z %2$d</string>
+    <!-- Tlačítko. Zachovejte znaménko plus. -->
+    <string name="card_items_add">+  Přidat</string>
+    <string name="card_item_earlier">Přesunout výše</string>
+    <string name="card_item_later">Přesunout níže</string>
+    <string name="card_item_remove">Odebrat %1$s</string>
+    <string name="card_large_tile">Zobrazit první jako velkou dlaždici</string>
+    <string name="card_summary_widget">Widget</string>
+    <string name="card_summary_fills">Widget · Celá obrazovka</string>
+    <plurals name="card_items_summary">
+        <item quantity="one">%d aplikace nebo zástupce</item>
+        <item quantity="few">%d aplikace nebo zástupci</item>
+        <item quantity="many">%d aplikace nebo zástupce</item>
+        <item quantity="other">%d aplikací a zástupců</item>
+    </plurals>
+    <string name="card_frame">Pozadí karty</string>
+    <string name="card_frame_desc">Vypnutím zobrazíte samotný widget</string>
+    <string name="card_reorder">Přetažením změníte pořadí</string>
+    <string name="card_add_action">Přidat akci</string>
+    <string name="card_menu_edit">Upravit</string>
+    <string name="card_fullscreen_note">Vyplní celou obrazovku. Název karty, zástupci ani pozadí se nezobrazí.</string>
+    <string name="card_menu_add">Přidat kartu</string>
+    <string name="card_menu_resize">Změnit velikost</string>
+    <string name="card_menu_fullscreen">Celá obrazovka</string>
+    <string name="card_menu_fullscreen_off">Ukončit režim celé obrazovky</string>
+    <string name="card_untitled">Karta</string>
+    <string name="card_widget_unavailable">Widget není k dispozici</string>
+    <string name="search_cards">Hledat karty</string>
+    <string name="settings_section_cards">Karty</string>
+    <string name="cards_add">Přidat kartu</string>
+    <string name="today">Dnes</string>
+    <string name="tomorrow">Zítra</string>
+
+    <!-- Úvodní nastavení: první spuštění – uvítání, poté šest možností nad živým náhledem domovské obrazovky a nakonec hotový domovský vzhled. -->
+    <string name="onboarding_welcome_to">Vítejte v aplikaci</string>
+    <string name="onboarding_tagline">Plocha s nekonečnými možnostmi přizpůsobení</string>
+    <string name="onboarding_design_home">Navrhnout plochu</string>
+    <string name="onboarding_import_lead">Přecházíte z jiného launcheru?</string>
+    <!-- Zachovejte značky u: podtrhávají text jako odkaz. -->
+    <string name="onboarding_import_action"><u>Importovat nastavení</u></string>
+    <string name="onboarding_privacy_line">Super Launcher neshromažďuje žádná data. Nic neopouští váš telefon.</string>
+    <string name="onboarding_privacy_link"><u>Zásady ochrany soukromí</u></string>
+    <string name="onboarding_previous">Předchozí</string>
+    <string name="onboarding_skip">Přeskočit</string>
+    <string name="onboarding_look_title">Vyberte výchozí vzhled</string>
+    <string name="onboarding_look_summary">Jedním klepnutím změníte vzhled celé obrazovky. V dalších krocích ho můžete doladit.</string>
+    <!-- Hotové vzhledy domovské obrazovky. -->
+    <string name="onboarding_look_classic">Klasický</string>
+    <string name="onboarding_look_glass">Sklo</string>
+    <string name="onboarding_look_quiet">Nenápadný</string>
+    <string name="onboarding_look_bold">Výrazný</string>
+    <!-- Tlačítko: vytvoří náhodný vzhled. -->
+    <string name="onboarding_shuffle">Vylosovat jedinečný vzhled</string>
+    <string name="onboarding_color_title">Vyberte barvu</string>
+    <string name="onboarding_color_summary">Zabarví vyhledávání, nabídky a tónované ikony.</string>
+    <string name="onboarding_shape_title">Vyberte tvar ikon</string>
+    <string name="onboarding_finish_title">Vyberte povrch</string>
+    <string name="onboarding_finish_summary">Skleněný povrch nechá prosvítat tapetu.</string>
+    <!-- Jak jsou ikony upravené: ve vlastních barvách nebo tónované jednou barvou. -->
+    <string name="onboarding_finish_original">Původní</string>
+    <string name="onboarding_finish_tinted">Tónované</string>
+    <string name="onboarding_finish_glass">Sklo</string>
+    <string name="onboarding_density_title">Kolik se toho vejde na stránku?</string>
+    <string name="onboarding_density_summary">Méně větších ikon, nebo více menších.</string>
+    <!-- Kolik ikon se vejde na jednu stránku, od nejméně. -->
+    <string name="onboarding_density_roomy">Prostorné</string>
+    <string name="onboarding_density_balanced">Vyvážené</string>
+    <string name="onboarding_density_packed">Husté</string>
+    <!-- Velikost mřížky: řádky × sloupce, jak se zobrazí v Nastavení. -->
+    <string name="onboarding_grid_size">%1$d × %2$d</string>
+    <string name="onboarding_names_title">Zobrazte názvy aplikací</string>
+    <string name="onboarding_names_summary">Vyberte styl písma nebo názvy skryjte.</string>
+    <!-- Vzhledy písem pro názvy aplikací. -->
+    <string name="onboarding_names_standard">Standardní</string>
+    <string name="onboarding_names_narrow">Úzké</string>
+    <string name="onboarding_names_serif">Patkové</string>
+    <string name="onboarding_names_mono">Neproporcionální</string>
+    <string name="onboarding_names_hidden">Skryté</string>
+    <!-- Ukázka, ve které se vzhled písma zobrazí. -->
+    <string name="onboarding_names_sample">Aa</string>
+    <string name="onboarding_done_title">Tohle je vaše plocha.</string>
+    <string name="onboarding_done_later">Vše můžete později změnit v Nastavení v části Rychlý start.</string>
+    <string name="onboarding_set_home">Nastavit jako plochu</string>
+    <string name="onboarding_done_rerun">Hotovo</string>
+    <!-- Jedna volba ze seznamu kroku, tak jak ji přečte čtečka obrazovky. -->
+    <string name="onboarding_selected">%1$s, vybráno</string>
+    <string name="next">Další</string>
+
+    <!-- Fáze 8: další položky zálohování -->
+    <string name="share_backup">Sdílet zálohu</string>
+    <string name="reset_to_default">Obnovit výchozí nastavení</string>
+    <string name="reset_to_default_subtitle">Vymazat rozvržení a všechna nastavení</string>
+    <string name="reset_to_default_message">Rozvržení plochy se vymaže a všechna nastavení se obnoví. Předtím se uloží snímek do Automatických záloh, takže ho bude možné obnovit.</string>
+    <string name="reset_done">Výchozí nastavení launcheru obnoveno</string>
+    <string name="reset_failed">Obnovení se nezdařilo: %1$s</string>
+    <string name="quick_start">Rychlý start</string>
+    <string name="quick_start_subtitle">Znovu spustit úvodní nastavení</string>
+    <string name="restart_launcher">Restartovat Super Launcher</string>
+    <!-- Kořenový seznam je pod hlavičkou Super Launcher (#360); Záloha ponechává dlouhý název. -->
+    <string name="restart_link">Restartovat</string>
+    <string name="restart_launcher_subtitle">Zavřít a znovu otevřít launcher</string>
+    <!-- Nastavení > Jazyk (#462): vlastní jazyk Super Launcher nebo jazyk telefonu. -->
+    <string name="app_language">Jazyk</string>
+    <string name="app_language_system">Výchozí systémový</string>
+    <string name="restart_launcher_q">Restartovat Super Launcher?</string>
+    <string name="restart_launcher_message">Nastavení a plocha se zavřou a znovu otevřou. O nic nepřijdete.</string>
+    <string name="restart">Restartovat</string>
+    <!-- Řádek vyskakovací nabídky, který přímo přejde na widgety jedné aplikace. -->
+    <string name="widgets_row">Widgety</string>
+    <!-- Přepínač: zobrazuje odznaky také na složkách. -->
+    <string name="folder_badges">Odznaky složek</string>
+    <string name="themed_icons">Tematické ikony</string>
+    <string name="icon_variant">Styl ikony</string>
+    <!-- Styl ikony jedné aplikace. -->
+    <string name="variant_default">Výchozí</string>
+    <string name="variant_themed">Tematická</string>
+    <string name="variant_original">Původní</string>
+    <string name="variant_default_hint">Řídí se launcherem: jeho tvarem ikon, sklem a tematickými ikonami.</string>
+    <string name="variant_themed_hint">Jednobarevná ikona na tónovaném podkladu, i když jsou tematické ikony vypnuté.</string>
+    <string name="variant_original_hint">Ikona v podobě od vývojáře aplikace. Použije se pouze zde zvolený tvar.</string>
+    <!-- Náhled na panelu úprav: ikona tak, jak bude vypadat, a co se liší od výchozího nastavení. -->
+    <string name="edit_preview">Náhled</string>
+    <string name="edit_name">Název</string>
+    <string name="edit_no_changes">Beze změn</string>
+    <string name="edit_change_renamed">Přejmenováno</string>
+    <string name="edit_change_hidden">Název skryt</string>
+    <string name="edit_change_icon">Ikona: %1$s</string>
+    <string name="edit_shape_default">Výchozí (tvar launcheru)</string>
+    <plurals name="save_changes">
+        <item quantity="one">Uložit %d změnu</item>
+        <item quantity="few">Uložit %d změny</item>
+        <item quantity="many">Uložit %d změny</item>
+        <item quantity="other">Uložit %d změn</item>
+    </plurals>
+    <!-- Režim úprav domovské obrazovky -->
+    <string name="edit_widgets_title">Widgety</string>
+    <string name="search_widgets_hint">Hledat widgety</string>
+    <string name="edit_home_page">Výchozí domovská stránka</string>
+    <string name="edit_make_home_page">Nastavit jako výchozí domovskou stránku</string>
+    <string name="edit_home_page_set">Nastaveno jako domovská stránka</string>
+    <string name="shortcut_row_subtitle">Zástupce</string>
+    <string name="launcher_action_row_subtitle">Akce launcheru</string>
+    <!-- Aktivita je jedna obrazovka aplikace, jak ji nazývá Android. -->
+    <string name="activities_row_subtitle">Libovolná aktivita aplikace</string>
+    <plurals name="shortcut_count">
+        <item quantity="one">%d zástupce</item>
+        <item quantity="few">%d zástupci</item>
+        <item quantity="many">%d zástupce</item>
+        <item quantity="other">%d zástupců</item>
+    </plurals>
+    <!-- Přidat na domovský povrch (fáze 1) -->
+    <string name="add_category_activities">Aktivity</string>
+    <string name="no_activities">Žádné aktivity</string>
+    <string name="search_activities_hint">Hledat aktivity</string>
+    <!-- Pod aplikací ve výběru aktivit: kolik jejích aktivit nabízí. -->
+    <plurals name="activity_count">
+        <item quantity="one">%d aktivita</item>
+        <item quantity="few">%d aktivity</item>
+        <item quantity="many">%d aktivity</item>
+        <item quantity="other">%d aktivit</item>
+    </plurals>
+    <string name="launch_failed">Tuto položku se nepodařilo spustit</string>
+    <!-- Přesunutí položky (#607): pokyny čtečky obrazovky pro výběr cíle ikony na ploše, v doku nebo ve složce. -->
+    <string name="a11y_edit_home">Upravit plochu</string>
+    <string name="a11y_move_item">Přesunout položku</string>
+    <string name="a11y_cancel_move">Zrušit přesun</string>
+    <string name="a11y_move_cancelled">Přesun zrušen</string>
+    <string name="a11y_moving">Přesouvá se %1$s. Vyberte cílové místo, nebo se vraťte a přesun zrušte.</string>
+    <string name="a11y_spot_cell">Řádek %1$d, sloupec %2$d</string>
+    <string name="a11y_moved_to_cell">Přesunuto na řádek %1$d, sloupec %2$d</string>
+    <string name="a11y_spot_dock">Pozice v doku %1$d</string>
+    <string name="a11y_moved_to_dock">Přesunuto na pozici %1$d v doku</string>
+    <string name="a11y_spot_new_folder">Vytvořit složku s položkou %1$s</string>
+    <string name="a11y_folder_created">Vytvořena složka s položkou %1$s</string>
+    <string name="a11y_spot_into_folder">Přidat do složky %1$s</string>
+    <string name="a11y_added_to_folder">Přidáno do složky %1$s</string>
+    <string name="a11y_spot_position">Pozice %1$d z %2$d</string>
+    <string name="a11y_moved_to_position">Přesunuto na pozici %1$d z %2$d</string>
+    <string name="a11y_swatch_tone">%1$s, tone %2$d</string>
+    <string name="a11y_expanded">Rozbaleno</string>
+    <string name="a11y_collapsed">Sbaleno</string>
+    <string name="a11y_expand">Rozbalit</string>
+    <string name="a11y_collapse">Sbalit</string>
+    <string name="a11y_decrease">Zmenšit %1$s</string>
+    <string name="a11y_increase">Zvětšit %1$s</string>
+    <string name="a11y_preview">Náhled těchto nastavení</string>
+    <string name="a11y_resized">Velikost změněna</string>
+    <string name="a11y_wider">Zvětšit šířku</string>
+    <string name="a11y_narrower">Zmenšit šířku</string>
+    <string name="a11y_taller">Zvětšit výšku</string>
+    <string name="a11y_shorter">Zmenšit výšku</string>
+    <string name="a11y_no_room">Není tam volné místo</string>
+    <string name="search_chip_add">Přidat poskytovatele</string>
+    <string name="search_chip_edit">Upravit %1$s</string>
+    <string name="search_chip_invalid" formatted="false">Zadejte adresu URL s protokolem HTTPS a místo hledaného výrazu vložte %s</string>
+</resources>

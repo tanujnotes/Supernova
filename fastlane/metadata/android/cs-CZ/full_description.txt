@@ -1,0 +1,36 @@
+<p>Super Launcher je domovská obrazovka, kterou si můžete přizpůsobit podle toho, jak telefon používáte. Funguje zcela offline: bez účtu, sledování, reklam a oprávnění k internetu.</p>
+
+<p><b>Domovská obrazovka a dok</b></p>
+<ul>
+<li>Nastavitelná mřížka, velikost ikon, popisky a okraje a dok s více stránkami</li>
+<li>Widgety s možností změny velikosti, odsazení a překrývání (přenést dopředu nebo dozadu)</li>
+<li>Více stránek s efekty posouvání a indikátorem stránky</li>
+<li>Složky s vlastními náhledy, pozadími a otevřením přejetím</li>
+</ul>
+
+<p><b>Nabídka aplikací</b></p>
+<ul>
+<li>Svislá mřížka, seznam nebo vodorovné stránky s rychlou rolovací lištou</li>
+<li>Karty a složky k seskupování aplikací, samostatná karta Práce a skryté aplikace</li>
+<li>Řádek nedávno otevřených aplikací a okamžité vyhledávání aplikací, kontaktů a výpočtů</li>
+</ul>
+
+<p><b>Vzhled</b></p>
+<ul>
+<li>Balíčky ikon, vlastní ikony a tvary ikon, včetně tematických ikon</li>
+<li>Odznaky oznámení v několika stylech (vyžaduje přístup k oznámením)</li>
+<li>Světlý, tmavý a automatický noční režim</li>
+<li>Animace spouštění aplikací, otevření nabídky aplikací a přechodu mezi stránkami</li>
+</ul>
+
+<p><b>Gesta</b></p>
+<p>Přejetí, dvojité klepnutí, stažení prstů a gesta dvěma prsty mohou otevírat aplikace, zástupce, nabídku aplikací, oznámení nebo vyhledávání a zamykat obrazovku.</p>
+
+<p><b>Informační stránka a karty</b></p>
+<p>Volitelná stránka vedle domovské obrazovky s kalendářem, ovládáním médií, oblíbenými kontakty a vlastními kartami. Karty mohou obsahovat aplikace, zástupce nebo widget a lze měnit jejich pořadí, velikost a barvu.</p>
+
+<p><b>Záloha</b></p>
+<p>Exportujte celé rozložení i nastavení do souboru a obnovte je, nebo přeneste domovskou obrazovku ze zálohy jiného launcheru.</p>
+
+<p><b>Oprávnění</b></p>
+<p>Každé oprávnění je volitelné a používá se pouze pro funkci, která o něj žádá: kontakty pro vyhledávání a informační stránku, kalendář pro kartu kalendáře, telefon pro přímé volání ze zástupců, přístup k oznámením pro odznaky a kartu médií a služba zpřístupnění nebo správce zařízení pro gesta, která zamknou obrazovku nebo otevřou přehled posledních aplikací a rychlé nastavení.</p>

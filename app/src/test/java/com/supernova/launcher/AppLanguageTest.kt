@@ -28,17 +28,18 @@ class AppLanguageTest {
 
     @Test
     fun `a tag finds its own language first, then one of the same language`() {
-        assertEquals(1, AppLanguage.indexOf("en-US"))
-        assertEquals(1, AppLanguage.indexOf("en-GB"))
-        assertEquals(5, AppLanguage.indexOf("hu-HU"))
-        assertEquals(7, AppLanguage.indexOf("pt-BR"))
-        assertEquals(7, AppLanguage.indexOf("pt-PT"))
-        assertEquals(8, AppLanguage.indexOf("tr-TR"))
-        assertEquals(9, AppLanguage.indexOf("el-GR"))
-        assertEquals(11, AppLanguage.indexOf("ja-JP"))
-        assertEquals(12, AppLanguage.indexOf("zh-cn"))
-        assertEquals(13, AppLanguage.indexOf("zh-TW"))
-        assertEquals(0, AppLanguage.indexOf("de-AT"))
+        assertEquals(0, AppLanguage.indexOf("cs-CZ"))
+        assertEquals(2, AppLanguage.indexOf("en-US"))
+        assertEquals(2, AppLanguage.indexOf("en-GB"))
+        assertEquals(6, AppLanguage.indexOf("hu-HU"))
+        assertEquals(8, AppLanguage.indexOf("pt-BR"))
+        assertEquals(8, AppLanguage.indexOf("pt-PT"))
+        assertEquals(9, AppLanguage.indexOf("tr-TR"))
+        assertEquals(10, AppLanguage.indexOf("el-GR"))
+        assertEquals(12, AppLanguage.indexOf("ja-JP"))
+        assertEquals(13, AppLanguage.indexOf("zh-cn"))
+        assertEquals(14, AppLanguage.indexOf("zh-TW"))
+        assertEquals(1, AppLanguage.indexOf("de-AT"))
     }
 
     @Test
@@ -50,6 +51,7 @@ class AppLanguageTest {
 
     @Test
     fun `a shipped language is named in itself, any other by Java`() {
+        assertEquals("Čeština", AppLanguage.nameOf("cs-CZ"))
         assertEquals("English", AppLanguage.nameOf("en-GB"))
         assertEquals("Magyar", AppLanguage.nameOf("hu-HU"))
         assertEquals("Русский", AppLanguage.nameOf("ru"))
