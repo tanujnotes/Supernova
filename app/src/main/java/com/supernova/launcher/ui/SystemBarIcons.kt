@@ -7,15 +7,14 @@ import com.supernova.launcher.data.LauncherPrefs
 // Which icon tint the home screen's system bars get. True means the
 // light-bar appearance, i.e. dark icons (isAppearanceLight*Bars).
 object SystemBarIcons {
-    // AUTO follows the theme (light theme = light bar = dark icons). WALLPAPER
-    // asks what is under the bar each time (a wallpaper change re-applies):
+    // AUTO is "Follow theme". WALLPAPER is "Automatic" and checks what is
+    // under the bar each time (a wallpaper change re-applies):
     // the open drawer's surface while it covers the bar, as the reference
     // launcher's icons turn dark over a light drawer and back over the
     // wallpaper (#502), else the wallpaper. An opaque bar is drawn black
     // whatever is under it. A wallpaper with no colours (some live ones) has
     // no dark text hint, so it gets light icons, as a wallpaper with no hints
-    // does; it used to fall back to the theme, and a light theme put dark
-    // icons over a dark wallpaper.
+    // does.
     fun lightBar(
         choice: StatusBarIcons,
         night: Boolean,
@@ -49,9 +48,17 @@ object SystemBarIcons {
 
     // surface: the open drawer's colour while it covers the bars.
     fun lightStatusBar(context: Context, prefs: LauncherPrefs, surface: Int? = null): Boolean =
-        lightBar(prefs.darkStatusIcons, isNight(context), prefs.transparentStatus, surfaceDarkIcons(surface)) {
-            WallpaperStatusIcons.darkIcons(context)
-        }
+        lightStatusBar(prefs, isNight(context), surfaceDarkIcons(surface)) { WallpaperStatusIcons.darkIcons(context) }
+
+    // The black top scrim darkens the wallpaper, but sits behind the drawer.
+    internal fun lightStatusBar(
+        prefs: LauncherPrefs,
+        night: Boolean,
+        surfaceDarkIcons: Boolean?,
+        wallpaperDarkIcons: () -> Boolean?
+    ): Boolean = lightBar(prefs.darkStatusIcons, night, prefs.transparentStatus, surfaceDarkIcons) {
+        if (prefs.showScrims) false else wallpaperDarkIcons()
+    }
 
     fun lightNavBar(context: Context, prefs: LauncherPrefs, surface: Int? = null): Boolean =
         lightBar(navChoice(prefs), isNight(context), prefs.transparentNav, surfaceDarkIcons(surface)) {

@@ -1091,7 +1091,8 @@ class LauncherActivity :
             if (which and WallpaperManager.FLAG_SYSTEM != 0) {
                 if (colors != null && colors == handledWallpaperColors) return@OnColorsChangedListener
                 handledWallpaperColors = colors
-                if (colors != null) com.supernova.launcher.ui.WallpaperStatusIcons.announced = colors
+                // A wallpaper without colours must not inherit the previous one's dark-text hint.
+                com.supernova.launcher.ui.WallpaperStatusIcons.announced = colors
                 com.supernova.launcher.ui.theme.Styles.onWallpaperChanged()
                 // A Wallpaper palette's themed icons: nothing recreates the
                 // activity for that one.
@@ -1249,10 +1250,8 @@ class LauncherActivity :
         refreshHomePaneTitle()
         // The bars' tints again, set or not: the wallpaper may have changed
         // with nothing announced while an app was in front, and the window
-        // may not have kept what was set before it was shown (#502). Edit
-        // mode's sheet sets the navigation bar's own.
-        val editing = ::editMode.isInitialized && editMode.isOpen
-        if (::binding.isInitialized && !editing) applyBarIcons(viewModel.state.value.prefs, force = true)
+        // may not have kept what was set before it was shown (#502).
+        if (::binding.isInitialized) applyBarIcons(viewModel.state.value.prefs, force = true)
         // The dock's blur again if the phone's Reduce transparency changed
         // while the launcher was away; its key skips it otherwise. Only once
         // the dock has been set up from the saved settings.
@@ -2483,7 +2482,8 @@ class LauncherActivity :
         appliedBarIcons = icons
         WindowInsetsControllerCompat(window, binding.root).apply {
             isAppearanceLightStatusBars = icons.first
-            isAppearanceLightNavigationBars = icons.second
+            // Edit mode's sheet owns the navigation buttons until it closes.
+            if (!::editMode.isInitialized || !editMode.isOpen) isAppearanceLightNavigationBars = icons.second
         }
     }
 

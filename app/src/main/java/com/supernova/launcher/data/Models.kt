@@ -567,10 +567,9 @@ data class LauncherPrefs(
     // App-launch transition style (ui/LaunchAnimation name). REVEAL is the
     // pre-phase-6 clip-reveal behavior; Adaptive icon is the default.
     val launchAnimation: LaunchAnimation = LaunchAnimation.ADAPTIVE_ICON,
-    // System chrome: status bar hidden on the launcher, forced icon tint
-    // (ui/StatusBarIcons name; AUTO follows the theme), nav bar transparency.
     val hideStatusBar: Boolean = false,
-    val darkStatusIcons: StatusBarIcons = StatusBarIcons.AUTO,
+    // The default is Automatic. The stored name AUTO means Follow theme.
+    val darkStatusIcons: StatusBarIcons = StatusBarIcons.WALLPAPER,
     val transparentNav: Boolean = true,
     // Nav bar button tint (ui/NavBarButtons); AUTO follows the theme.
     val navBarButtons: NavBarButtons = NavBarButtons.AUTO,

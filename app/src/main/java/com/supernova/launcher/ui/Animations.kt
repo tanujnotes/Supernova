@@ -131,7 +131,7 @@ enum class StatusBarIcons {
     DARK;
 
     // Its name in the store and in a backup, read back leniently.
-    object Names : SettingEnumSerializer<StatusBarIcons>("StatusBarIcons", entries, AUTO)
+    object Names : SettingEnumSerializer<StatusBarIcons>("StatusBarIcons", entries, WALLPAPER)
 
     companion object {
         fun fromName(name: String): StatusBarIcons = Names.parse(name)

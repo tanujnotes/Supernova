@@ -1,10 +1,14 @@
 package com.supernova.launcher
 
+import android.app.WallpaperManager
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Color
 import android.os.ParcelFileDescriptor
 import android.provider.Settings
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
@@ -16,6 +20,7 @@ import com.supernova.launcher.data.Pref
 import com.supernova.launcher.fixture.ConfigurableWidget
 import com.supernova.launcher.ui.DesktopSearchBarConfig
 import com.supernova.launcher.ui.SearchBarConfig
+import com.supernova.launcher.ui.StatusBarIcons
 import com.supernova.launcher.ui.WidgetController
 import com.supernova.launcher.widget.SupernovaWidgetHost
 import kotlinx.coroutines.delay
@@ -55,6 +60,43 @@ class LauncherSystemTest {
             assertTrue(device.wait(Until.hasObject(workspace), WAIT_MS))
         } finally {
             if (previous != null && previous != launcher) shell("cmd package set-home-activity $previous")
+        }
+    }
+
+    @Test
+    fun automaticStatusIconsFollowWallpaperChanges() = runBlocking {
+        val store = context.appGraph.preferences
+        val before = store.snapshot()
+        val wallpaper = WallpaperManager.getInstance(context)
+        val image = Bitmap.createBitmap(512, 512, Bitmap.Config.ARGB_8888)
+        try {
+            store.set(Pref.darkStatusIcons, StatusBarIcons.WALLPAPER)
+            store.set(Pref.showScrims, false)
+            store.set(Pref.transparentStatus, true)
+            store.set(Pref.hideStatusBar, false)
+            context.startActivity(Intent(context, LauncherActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            assertTrue(device.wait(Until.hasObject(workspace), WAIT_MS))
+            for (color in listOf(Color.WHITE, Color.BLACK)) {
+                image.eraseColor(color)
+                wallpaper.setBitmap(image, null, false, WallpaperManager.FLAG_SYSTEM)
+                withTimeout(WAIT_MS) {
+                    var darkIcons: Boolean? = null
+                    while (darkIcons != (color == Color.WHITE)) {
+                        delay(100)
+                        val launcher = resumedLauncher()
+                        instrumentation.runOnMainSync {
+                            val window = launcher.window
+                            darkIcons = WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars
+                        }
+                    }
+                }
+            }
+        } finally {
+            image.recycle()
+            store.set(Pref.showScrims, before.showScrims)
+            store.set(Pref.hideStatusBar, before.hideStatusBar)
+            store.set(Pref.transparentStatus, before.transparentStatus)
+            store.set(Pref.darkStatusIcons, before.darkStatusIcons)
         }
     }
 

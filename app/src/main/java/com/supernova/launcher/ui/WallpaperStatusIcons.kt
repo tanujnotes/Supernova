@@ -30,22 +30,24 @@ object WallpaperStatusIcons {
         return darkIcons(colors)
     }
 
-    private fun darkIcons(colors: WallpaperColors): Boolean =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            darkIconsForHints(colors.colorHints)
-        } else {
-            hiddenHints(colors)?.let(::darkIconsForHints)
-                ?: darkIconsForColor(colors.primaryColor.toArgb())
-        }
+    private fun darkIcons(colors: WallpaperColors): Boolean {
+        val hints = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) colors.colorHints else hiddenHints(colors)
+        return darkIconsForWallpaper(hints, ColorUtils.calculateLuminance(colors.primaryColor.toArgb()))
+    }
 
     private fun hiddenHints(colors: WallpaperColors): Int? = runCatching {
         WallpaperColors::class.java.getMethod("getColorHints").invoke(colors) as Int
     }.getOrNull()
 
-    fun darkIconsForHints(hints: Int): Boolean = hints and HINT_SUPPORTS_DARK_TEXT != 0
+    // A dark-text hint can disagree with a dark primary colour (#741).
+    // Below 0.18 relative luminance white has more contrast than black.
+    fun darkIconsForWallpaper(hints: Int?, luminance: Double): Boolean =
+        if (hints == null) luminance > DARK_TEXT_LUMINANCE
+        else hints and HINT_SUPPORTS_DARK_TEXT != 0 && luminance >= MIN_DARK_TEXT_LUMINANCE
 
     // A light main colour wants dark icons.
     fun darkIconsForColor(argb: Int): Boolean = ColorUtils.calculateLuminance(argb) > DARK_TEXT_LUMINANCE
 
     private const val DARK_TEXT_LUMINANCE = 0.5
+    private const val MIN_DARK_TEXT_LUMINANCE = 0.18
 }

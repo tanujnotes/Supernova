@@ -9,6 +9,36 @@ import org.junit.Test
 
 class SystemBarIconsTest {
     @Test
+    fun defaultStatusIconsFollowWallpaperChangesRegardlessOfTheme() {
+        val prefs = LauncherPrefs()
+        for (night in listOf(false, true)) {
+            assertTrue(SystemBarIcons.lightStatusBar(prefs, night, null) { true })
+            assertFalse(SystemBarIcons.lightStatusBar(prefs, night, null) { false })
+            assertFalse(SystemBarIcons.lightStatusBar(prefs, night, null) { null })
+        }
+    }
+
+    @Test
+    fun automaticStatusIconsRespectBlackBandAndScrimBehindDrawer() {
+        val prefs = LauncherPrefs(showScrims = true)
+        assertFalse(SystemBarIcons.lightStatusBar(prefs, false, null) { true })
+        assertTrue(SystemBarIcons.lightStatusBar(prefs, false, true) { false })
+        assertFalse(SystemBarIcons.lightStatusBar(prefs.copy(transparentStatus = false), false, true) { true })
+    }
+
+    @Test
+    fun explicitStatusChoicesOverrideTheBackground() {
+        fun darkIcons(choice: StatusBarIcons, night: Boolean) =
+            SystemBarIcons.lightStatusBar(LauncherPrefs(darkStatusIcons = choice), night, null) {
+                error("Explicit choices should not read the wallpaper")
+            }
+        assertTrue(darkIcons(StatusBarIcons.LIGHT, night = true))
+        assertFalse(darkIcons(StatusBarIcons.DARK, night = false))
+        assertTrue(darkIcons(StatusBarIcons.AUTO, night = false))
+        assertFalse(darkIcons(StatusBarIcons.AUTO, night = true))
+    }
+
+    @Test
     fun navButtonsCanFollowTheStatusBarChoice() {
         val prefs = LauncherPrefs(
             darkStatusIcons = StatusBarIcons.WALLPAPER,
@@ -21,6 +51,7 @@ class SystemBarIconsTest {
     @Test
     fun navButtonsDefaultToTheTheme() {
         assertEquals(NavBarButtons.AUTO, LauncherPrefs().navBarButtons)
+        assertEquals(StatusBarIcons.AUTO, SystemBarIcons.navChoice(LauncherPrefs()))
         assertEquals(NavBarButtons.AUTO, NavBarButtons.fromName("SOMETHING_ELSE"))
     }
 
