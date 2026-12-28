@@ -4,6 +4,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.drawable.AdaptiveIconDrawable
+import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import androidx.core.graphics.createBitmap
@@ -42,6 +43,29 @@ class IconSizeTableTest {
             // Twice the base size, so a pixel is half a percent.
             resolutionScale = 2f
         }
+
+    @Test
+    fun shapedDiscExtendsItsBackingWithoutZoomingTheLogo() {
+        val art = picture { paint ->
+            paint.color = DISC_COLOR
+            drawCircle(SIDE / 2f, SIDE / 2f, BIG_DISC / 2, paint)
+            paint.color = GLYPH_COLOR
+            drawCircle(SIDE / 2f, SIDE / 2f, SIDE / 4f, paint)
+        }
+        for (mode in listOf(ReshapeLegacy.ON, ReshapeLegacy.AUTO)) {
+            val renderer = renderer(reshape = mode)
+            val square = renderer.renderOwnIcon(art, IconShape.SQUARE, null, null) as BitmapDrawable
+            val circle = renderer.renderOwnIcon(art, IconShape.CIRCLE, null, null) as BitmapDrawable
+            val corner = renderer.iconSizePx / 10
+            // The average of antialiased edge pixels may differ by one channel level.
+            val backing = square.bitmap.getPixel(corner, corner)
+            assertEquals(255, Color.alpha(backing))
+            assertTrue(Color.red(backing) >= 254 && Color.green(backing) <= 1 && Color.blue(backing) <= 1)
+            assertEquals(Color.TRANSPARENT, circle.bitmap.getPixel(corner, corner))
+            assertEquals(width(circle, GLYPH_COLOR), width(square, GLYPH_COLOR))
+            assertTrue(width(square, GLYPH_COLOR) > 0)
+        }
+    }
 
     @Test
     fun largeFolderArtUsesItsOwnResolutionAndLeavesNormalIconsAlone() {

@@ -306,7 +306,7 @@ class IconRenderer(context: Context) {
             val shapePath = shape.pathFor(size.toFloat(), customShape)
             val mask = shapePath ?: glassPainter.systemMask(AdaptiveIconDrawable(Color.BLACK.toDrawable(), null), size)
             // A logo goes on a plate with On; Auto leaves it as it is.
-            legacyTile(picture, mask) ?: legacyDisc(picture, mask)
+            legacyTile(picture, mask) ?: legacyDisc(picture, mask, shapePath != null && shape != IconShape.CIRCLE)
                 ?: if (reshapeLegacy == ReshapeLegacy.ON) legacyLogo(picture, mask)
                 else legacyAsIs(source, shape, customShape)
         } else {
@@ -442,11 +442,19 @@ class IconRenderer(context: Context) {
     // icon's width inside its shape, as big as the icons beside it. As a
     // logo it sat at 72% of them, so at any icon size it looked a size
     // behind (#231). Null for one that isn't a disc.
-    private fun legacyDisc(picture: Bitmap, mask: Path): Drawable? {
+    private fun legacyDisc(picture: Bitmap, mask: Path, extendBacking: Boolean): Drawable? {
         val size = iconSizePx
         val pixels = IntArray(size * size)
         picture.getPixels(pixels, 0, size, 0, 0, size, size)
         val box = PictureFrame.disc(pixels, size) ?: return null
+        // Clipping a circle cannot fill a squircle's corners. Extend only a
+        // backing that reaches all four sides, behind the original artwork.
+        if (extendBacking) {
+            val slack = (size * BakedBacking.TILE_SLACK).roundToInt()
+            BakedBacking.clear(pixels, size)?.takeIf { BakedBacking.spans(it, box, slack) }?.let {
+                Canvas(picture).drawColor(it.backing, PorterDuff.Mode.DST_OVER)
+            }
+        }
         return filledMask(picture, box, mask, 1f)
     }
 
