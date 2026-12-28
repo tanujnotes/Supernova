@@ -101,6 +101,56 @@ class PopupShortcutModeTest {
     }
 
     @Test
+    fun switchingAnimatesThroughIntermediateHeightsInBothDirections() {
+        org.junit.Assume.assumeTrue(android.animation.ValueAnimator.areAnimatorsEnabled())
+        ActivityScenario.launch(SettingsActivity::class.java).use { scenario ->
+            lateinit var popup: SupernovaPopupMenu
+            lateinit var root: ViewGroup
+            scenario.onActivity { activity ->
+                popup = SupernovaPopupMenu(activity, surface, speed = 2f)
+                popup.addRow("Edit", R.drawable.ic_menu_edit) {}
+                popup.addShortcuts(PopupShortcutMode.MINIMISED, listOf("One", "Two", "Three")) {
+                    popup.addShortcut(it, null) {}
+                }
+                popup.show(activity.findViewById(R.id.settingsTabs))
+                root = popup.window.contentView as ViewGroup
+            }
+            instrumentation.waitForIdleSync()
+            val card = root.getChildAt(0)
+            val heights = mutableListOf<Int>()
+            val tops = mutableSetOf(card.top)
+            val bottoms = mutableSetOf(card.bottom)
+            scenario.onActivity {
+                card.addOnLayoutChangeListener { _, _, top, _, bottom, _, _, _, _ ->
+                    heights.add(bottom - top)
+                    tops.add(top)
+                    bottoms.add(bottom)
+                }
+            }
+            val initial = card.height
+            fun switch(label: String): List<Int> {
+                scenario.onActivity {
+                    heights.clear()
+                    root.tap(label)
+                }
+                android.os.SystemClock.sleep(600)
+                instrumentation.waitForIdleSync()
+                return heights.toList()
+            }
+            val growing = switch(shortcuts)
+            val expanded = card.height
+            val shrinking = switch(menu)
+            scenario.onActivity {
+                popup.dismiss()
+                assertEquals(initial, card.height)
+                assertTrue(tops.size == 1 || bottoms.size == 1)
+                assertTrue(growing.any { it in (initial + 1) until expanded })
+                assertTrue(shrinking.any { it in (initial + 1) until expanded })
+            }
+        }
+    }
+
+    @Test
     fun showHideAndEmptyListsHaveNoDisclosure() {
         instrumentation.runOnMainSync {
             for (mode in PopupShortcutMode.entries) {
