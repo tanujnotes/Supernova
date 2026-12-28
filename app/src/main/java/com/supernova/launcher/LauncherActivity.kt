@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.app.WallpaperManager
 import android.appwidget.AppWidgetProviderInfo
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.pm.LauncherApps
@@ -37,7 +38,9 @@ import androidx.core.view.children
 import androidx.core.view.isGone
 import androidx.core.view.updateLayoutParams
 import androidx.activity.addCallback
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
 import androidx.activity.viewModels
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
@@ -697,9 +700,22 @@ class LauncherActivity :
         }.onFailure { Toast.makeText(this, R.string.launch_failed, Toast.LENGTH_SHORT).show() }
     }
 
-    // A wallpaper image from any folder: the system file picker reaches
-    // every storage provider and file manager, where the photo picker shows
-    // only the media library.
+    // Without a system photo picker AndroidX falls back to Files. Give an
+    // installed gallery a chance first so both choices don't open Recents.
+    private object WallpaperPhotoPicker : PickVisualMedia() {
+        override fun createIntent(context: Context, input: PickVisualMediaRequest): Intent {
+            val picker = super.createIntent(context, input)
+            if (picker.action != Intent.ACTION_OPEN_DOCUMENT) return picker
+            val gallery = Intent(Intent.ACTION_PICK).setType("image/*")
+            return if (gallery.resolveActivity(context.packageManager) != null) gallery else picker
+        }
+    }
+
+    private val pickWallpaperPhotoLauncher =
+        registerForActivityResult(WallpaperPhotoPicker) { uri ->
+            if (uri != null) openWallpaperCrop(uri)
+        }
+
     private val pickWallpaperFileLauncher =
         registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) openWallpaperCrop(uri)
@@ -5954,18 +5970,23 @@ class LauncherActivity :
         return prefs.searchWindowMode == com.supernova.launcher.data.SearchWindowMode.WINDOW || !drawerTypable
     }
 
-    // Wallpapers: the installed wallpaper apps, or an image from any folder.
     private fun showWallpaperSources() {
-        val sources = arrayOf(getString(R.string.wallpaper_apps), getString(R.string.wallpaper_from_files))
+        val sources = listOf(R.string.wallpaper_apps, R.string.photo_from_gallery, R.string.wallpaper_from_files)
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.home_action_wallpaper)
-            .setItems(sources) { _, which ->
-                if (which == 0) {
-                    runLogged("open wallpaper picker") { startActivity(Intent(Intent.ACTION_SET_WALLPAPER)) }
-                } else {
-                    runLogged("open wallpaper file picker") { pickWallpaperFileLauncher.launch(arrayOf("image/*")) }
-                        .onFailure { Toast.makeText(this, R.string.launch_failed, Toast.LENGTH_SHORT).show() }
-                }
+            .setItems(sources.map(::getString).toTypedArray()) { _, which ->
+                runLogged("open wallpaper picker") {
+                    when (sources[which]) {
+                        R.string.wallpaper_apps -> startActivity(Intent(Intent.ACTION_SET_WALLPAPER))
+                        R.string.photo_from_gallery -> pickWallpaperPhotoLauncher.launch(
+                            PickVisualMediaRequest(
+                                mediaType = PickVisualMedia.ImageOnly,
+                                defaultTab = PickVisualMedia.DefaultTab.AlbumsTab
+                            )
+                        )
+                        R.string.wallpaper_from_files -> pickWallpaperFileLauncher.launch(arrayOf("image/*"))
+                    }
+                }.onFailure { Toast.makeText(this, R.string.launch_failed, Toast.LENGTH_SHORT).show() }
             }
             .showTracked()
     }

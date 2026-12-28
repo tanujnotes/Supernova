@@ -30,7 +30,7 @@ import kotlinx.coroutines.withContext
 import kotlin.math.max
 import kotlin.math.roundToInt
 
-// Sets an image picked from files as the wallpaper. The image fills the
+// Sets an image from the gallery or files as the wallpaper. It fills the
 // screen to be moved and zoomed into place, and Set wallpaper asks where it
 // goes: the home screen, the lock screen, or both. The system's own crop
 // screen set both with no choice on many phones (One UI's among them), so
