@@ -40,7 +40,7 @@ internal fun AppCatalog.retryLaunch(
     options: android.os.Bundle?,
     failure: RuntimeException
 ) {
-    val user = userForSerial(app.userSerial) ?: throw failure
+    val user = launchUser(context, app.userSerial) ?: throw failure
     val launcherApps = context.getSystemService(LauncherApps::class.java)
     val listed = launcherApps.getActivityList(app.packageName, user)
         .filter { it.user == user && it.componentName.packageName == app.packageName }
@@ -58,3 +58,26 @@ internal fun AppCatalog.retryLaunch(
     intent.sourceBounds = bounds
     context.startActivity(intent, options)
 }
+
+// A cached handle can outlive its clone profile. Verify it at launch and
+// recover via LauncherApps if the OEM's reverse lookup is unavailable.
+internal fun AppCatalog.launchUser(context: Context, serial: Long): android.os.UserHandle? = when {
+    serial < 0 -> null
+    serial == ownSerial -> android.os.Process.myUserHandle()
+    else -> {
+        val manager = context.getSystemService(android.os.UserManager::class.java)
+        val cached = userForSerial(serial)
+        cached?.takeIf { manager.getSerialNumberForUser(it) == serial } ?: context.listedProfile(serial)
+    }
+}
+
+internal fun Context.listedProfile(serial: Long): android.os.UserHandle? {
+    val manager = getSystemService(android.os.UserManager::class.java)
+    val profiles = getSystemService(LauncherApps::class.java).profiles
+    return matchingProfile(serial, profiles, manager::getSerialNumberForUser)
+}
+
+// User ids (including OEM clone ids) are reusable. Only a unique serial
+// match can recover a profile. In particular, -1 means an unknown user.
+internal fun <T> matchingProfile(serial: Long, profiles: List<T>, serialOf: (T) -> Long): T? =
+    if (serial < 0) null else profiles.singleOrNull { serialOf(it) == serial }
