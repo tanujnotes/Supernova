@@ -316,14 +316,14 @@ class FolderIconDrawable(
 
     // Nine mini icons tiled 3 x 3.
     private fun drawGrid3x3(canvas: Canvas) {
-        val padding = bounds.width() * 0.10f
-        val gap = bounds.width() * 0.03f
-        val cell = ((bounds.width() - (padding * 2) - gap * 2) / 3f).toInt()
+        val cell = (bounds.width() * GRID_3X3_CELL_RATIO).toInt()
+        val gap = (bounds.width() * GRID_3X3_GAP_RATIO).toInt().coerceAtLeast(1)
+        val padding = (bounds.width() - 3 * cell - 2 * gap) / 2
         shownNine.forEachIndexed { index, drawable ->
             val col = index % 3
             val row = index / 3
-            val left = (bounds.left + padding + col * (cell + gap)).toInt()
-            val top = (bounds.top + padding + row * (cell + gap)).toInt()
+            val left = bounds.left + padding + col * (cell + gap)
+            val top = bounds.top + padding + row * (cell + gap)
             drawable.setBounds(left, top, left + cell, top + cell)
             drawable.draw(canvas)
         }
@@ -372,6 +372,8 @@ class FolderIconDrawable(
 
         private const val GRID_PADDING_RATIO = 0.09f
         private const val GRID_GAP_RATIO = 0.02f
+        private const val GRID_3X3_CELL_RATIO = 0.26f
+        private const val GRID_3X3_GAP_RATIO = 0.01f
         private const val SHADOW_COLOR = 0x4D000000
         private const val BASE_SIZE = 48f
         private const val SHADOW_BLUR = 2f
