@@ -15,6 +15,7 @@ import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherModel
+import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.NestedFolders
 import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.data.isLargeIcon
@@ -24,6 +25,26 @@ import kotlin.math.roundToInt
 // A drawer shortcut as the item it becomes on the home screen: the app it
 // belongs to, and its own icon to keep with the item.
 class ShortcutItem(val owner: LaunchableApp, val iconBase64: String?)
+
+private const val HALF_CELL = 0.5f
+
+// The drag picture points at the centre of a large icon. Snap its top-left
+// corner and keep the entire footprint inside the grid.
+internal fun largeIconRect(
+    item: LauncherItem,
+    prefs: LauncherPrefs,
+    rawCellX: Float,
+    rawCellY: Float
+): WorkspaceGeometry.CellRect {
+    val step = if (prefs.subgrid) HALF_CELL else 1f
+    fun anchor(center: Float, span: Int, count: Int): Float {
+        val snapped = ((center - span / 2f) / step).roundToInt() * step
+        return snapped.coerceIn(0f, (count - span).coerceAtLeast(0).toFloat())
+    }
+    val left = anchor(rawCellX, item.spanX, prefs.gridCols)
+    val top = anchor(rawCellY, item.spanY, prefs.gridRows)
+    return WorkspaceGeometry.CellRect(left, top, left + item.spanX, top + item.spanY)
+}
 
 // What a drag does to a page of the home screen: the preview while it
 // hovers (the icons in the way sliding aside, a folder target left still),
@@ -108,7 +129,7 @@ class WorkspaceDrops(
                 val large = movingItem.isLargeIcon
                 val target = when {
                     widget -> widgetDropRect(movingItem, cellX, cellY, rawCellX, rawCellY)
-                    large -> largeIconRect(movingItem, rawCellX, rawCellY)
+                    large -> largeIconRect(movingItem, prefs, rawCellX, rawCellY)
                     else -> iconRectAt(workspaceX, workspaceY, prefs.gridCols, prefs.gridRows)
                 }
                 val (spanX, spanY) = if (widget || large) WorkspaceGeometry.wholeSpans(target) else 1 to 1
@@ -122,7 +143,8 @@ class WorkspaceDrops(
                 if (widget) {
                     viewModel.moveWidget(payload.itemId, page, target, moves.orEmpty())
                 } else if (large) {
-                    // On the 2x2 the hover outlined, centred on it.
+                    // Only the fallback cell is rounded. The saved centre
+                    // keeps the half-cell offset shown by the outline.
                     viewModel.moveItemToWorkspace(
                         payload.itemId, page, target.left.roundToInt(), target.top.roundToInt(),
                         (target.left + target.right) / 2f / prefs.gridCols,
@@ -284,16 +306,6 @@ class WorkspaceDrops(
         }
     }
 
-    // The whole cells a large icon dropped here takes: the square of its
-    // span nearest the picture's centre (`rawCellX`, `rawCellY`), inside the
-    // grid. Whole cells, subgrid or not, as a large icon is made on them.
-    private fun largeIconRect(item: LauncherItem, rawCellX: Float, rawCellY: Float): WorkspaceGeometry.CellRect {
-        val prefs = viewModel.state.value.prefs
-        val left = (rawCellX - item.spanX / 2f).roundToInt().coerceIn(0, (prefs.gridCols - item.spanX).coerceAtLeast(0))
-        val top = (rawCellY - item.spanY / 2f).roundToInt().coerceIn(0, (prefs.gridRows - item.spanY).coerceAtLeast(0))
-        return WorkspaceGeometry.cellRect(left, top, item.spanX, item.spanY)
-    }
-
     // The one-cell square an icon occupies when dropped at a normalized
     // position - the same rect WorkspaceGeometry.itemRect derives for it.
     private fun iconRectAt(workspaceX: Float, workspaceY: Float, cols: Int, rows: Int): WorkspaceGeometry.CellRect {
@@ -381,7 +393,7 @@ class WorkspaceDrops(
                 if (item.itemType == ItemType.WIDGET) {
                     widgetDropRect(item, cellX, cellY, rawCellX, rawCellY) to setOf(item.id)
                 } else if (item.isLargeIcon) {
-                    largeIconRect(item, rawCellX, rawCellY) to setOf(item.id)
+                    largeIconRect(item, prefs, rawCellX, rawCellY) to setOf(item.id)
                 } else {
                     snappedIconRect() to setOf(item.id)
                 }
@@ -480,9 +492,6 @@ class WorkspaceDrops(
         const val FOLDER_CENTER_ZONE = 0.35f
         const val FOLDER_PULSE_SCALE = 1.18f
         const val FOLDER_PULSE_MS = 90L
-
-        // An icon's point is its centre, half a cell in from its cell's edge.
-        const val HALF_CELL = 0.5f
 
         // Material fast-out-slow-in, as control points.
         const val EASE_OUT_X = 0.4f
