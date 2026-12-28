@@ -1,5 +1,6 @@
 package com.supernova.launcher
 
+import android.animation.ValueAnimator
 import android.graphics.Color
 import android.view.ContextThemeWrapper
 import android.view.MotionEvent
@@ -10,6 +11,7 @@ import androidx.core.view.descendants
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.UiDevice
 import com.supernova.launcher.ui.PopupMenuStyle
 import com.supernova.launcher.ui.PopupShortcutMode
 import com.supernova.launcher.ui.SupernovaPopupMenu
@@ -133,7 +135,35 @@ class PopupShortcutModeTest {
 
     @Test
     fun switchingAnimatesThroughIntermediateHeightsInBothDirections() {
-        org.junit.Assume.assumeTrue(android.animation.ValueAnimator.areAnimatorsEnabled())
+        // CI disables animations globally. Only change the disposable runner's
+        // scale, and restore it before another test starts.
+        if (InstrumentationRegistry.getArguments().getString("supernovaDisposable") != "true") {
+            org.junit.Assume.assumeTrue(ValueAnimator.areAnimatorsEnabled())
+            return checkAnimatedSwitch()
+        }
+        val device = UiDevice.getInstance(instrumentation)
+        val scale = device.executeShellCommand("settings get global animator_duration_scale").trim()
+        try {
+            device.executeShellCommand("settings put global animator_duration_scale 1")
+            awaitAnimatorState(true)
+            checkAnimatedSwitch()
+        } finally {
+            val restore = if (scale == "null") "delete global animator_duration_scale"
+                else "put global animator_duration_scale $scale"
+            device.executeShellCommand("settings $restore")
+            awaitAnimatorState(scale.toFloatOrNull() != 0f)
+        }
+    }
+
+    private fun awaitAnimatorState(enabled: Boolean) {
+        val deadline = android.os.SystemClock.uptimeMillis() + 5_000
+        while (ValueAnimator.areAnimatorsEnabled() != enabled && android.os.SystemClock.uptimeMillis() < deadline) {
+            android.os.SystemClock.sleep(20)
+        }
+        assertEquals(enabled, ValueAnimator.areAnimatorsEnabled())
+    }
+
+    private fun checkAnimatedSwitch() {
         ActivityScenario.launch(SettingsActivity::class.java).use { scenario ->
             lateinit var popup: SupernovaPopupMenu
             lateinit var root: ViewGroup
