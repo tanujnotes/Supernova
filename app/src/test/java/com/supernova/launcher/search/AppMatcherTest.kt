@@ -43,6 +43,27 @@ class AppMatcherTest {
     }
 
     @Test
+    fun completionIncludesTypedSpacesOnlyWhenTheyMatchTheLabel() {
+        val app = com.supernova.launcher.data.LaunchableApp("app", "Main", "Play Store")
+        val provider = AppSearchProvider(apps = { listOf(app) })
+        fun end(query: String) = (provider.search(query).single() as SearchResult.App).prefixEnd(query)
+        assertEquals(4, end("play"))
+        assertEquals(5, end("play "))
+        assertEquals(6, end("play s"))
+        assertNull(end("pla "))
+        assertNull(end("play  "))
+        assertNull(end("play store "))
+    }
+
+    @Test
+    fun searchPreservesThaiAndHindiVowels() {
+        assertNull(AppMatcher.match("ทนาย", "ที่นี่"))
+        assertEquals(AppMatcher.TIER_PREFIX, tier("ที่นี่", "ที่"))
+        assertNull(AppMatcher.match("कुल", "केले"))
+        assertEquals(AppMatcher.TIER_PREFIX, tier("केले", "के"))
+    }
+
+    @Test
     fun prefixOfTheLabelIsTheBestTier() {
         assertEquals(AppMatcher.TIER_PREFIX, tier("Play Store", "pla"))
         assertEquals(listOf(0 until 3), ranges("Play Store", "pla"))

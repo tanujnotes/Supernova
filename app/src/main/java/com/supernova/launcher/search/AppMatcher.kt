@@ -15,8 +15,10 @@ internal fun String.searchKey(): String {
 // A typo can highlight the first letters too. Only a real prefix supplies
 // an inline completion or a top hit, ending at the original label offset.
 internal fun SearchResult.App.prefixEnd(query: String): Int? {
-    val range = highlight.singleOrNull() ?: return null
-    return (range.last + 1).takeIf { range.first == 0 && app.label.substring(range).searchKey() == query.searchKey() }
+    val range = highlight.singleOrNull()?.takeIf { it.first == 0 } ?: return null
+    // Matching trims whitespace, but completion starts after any typed spaces.
+    val end = range.last + 1 + (query.length - query.trimEnd().length)
+    return end.takeIf { it <= app.label.length && app.label.substring(0, it).searchKey() == query.searchKey() }
 }
 
 // Label matching shared by the drawer filter, the search window and card

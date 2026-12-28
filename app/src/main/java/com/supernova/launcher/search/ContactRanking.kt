@@ -59,7 +59,9 @@ object ContactRanking {
     // Accents aside, the way the provider matched them: "ale" finds "Álex"
     // there, so it ranks with the other "Ale…" names here.
     fun fold(text: String): String =
-        Normalizer.normalize(text, Normalizer.Form.NFD).replace(COMBINING_MARKS, "")
+        Normalizer.normalize(text, Normalizer.Form.NFD).replace(COMBINING_DIACRITICS, "")
 
-    private val COMBINING_MARKS = Regex("\\p{Mn}+")
+    // Restrict folding to the Combining Diacritical Marks block. Other
+    // nonspacing marks include essential vowel signs in Thai and Hindi.
+    private val COMBINING_DIACRITICS = Regex("[\u0300-\u036f]+")
 }
