@@ -37,7 +37,7 @@ You can import your settings from Lawnchair, Nova or Smart Launcher to get start
 
 ##
 
-Please ⭐️ if you can.
+Please ⭐️ if you can. Help us get to 1k stars before the year ends.
 
 Thank you!
 
