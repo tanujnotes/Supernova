@@ -3119,7 +3119,7 @@ class LauncherActivity :
         )
         val resolvedDock = com.supernova.launcher.ui.theme.Styles.resolve(this, prefs)
             .of(com.supernova.launcher.ui.theme.SurfaceId.DOCK)
-        val dockRadii = screenCorners.dockRadii(dockRadius, edge, dockBehindNav)
+        val dockRadii = screenCorners.dockRadii(dockRadius, dockBehindNav)
         // Off before the background goes back: taking it off takes the
         // background with it.
         val blurPx = dockBlurPx(prefs)

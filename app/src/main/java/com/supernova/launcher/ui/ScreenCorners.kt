@@ -13,11 +13,9 @@ import kotlin.math.sqrt
 data class ScreenCorners(val bottomLeft: Int, val bottomRight: Int, val topLeft: Int, val topRight: Int) {
     // Dock background, blur and clipping use [TL, TR, BR, BL]. Only the
     // bottom corners meet the screen when the dock extends behind navigation.
-    fun dockRadii(radiusPx: Float, edgeToEdge: Boolean, behindNav: Boolean): FloatArray {
-        if (behindNav) return floatArrayOf(radiusPx, radiusPx, bottomRight.toFloat(), bottomLeft.toFloat())
-        val bottom = if (edgeToEdge) 0f else radiusPx
-        return floatArrayOf(radiusPx, radiusPx, bottom, bottom)
-    }
+    fun dockRadii(radiusPx: Float, behindNav: Boolean): FloatArray =
+        if (behindNav) floatArrayOf(radiusPx, radiusPx, bottomRight.toFloat(), bottomLeft.toFloat())
+        else floatArrayOf(radiusPx, radiusPx, radiusPx, radiusPx)
 
     // GradientDrawable takes an x/y pair per corner, clockwise from top left.
     fun drawerRadii(fallbackPx: Float): FloatArray {

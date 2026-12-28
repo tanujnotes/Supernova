@@ -13,13 +13,15 @@ object SurfaceShapes {
             if (radiiPx == null) {
                 cornerRadius = defaultRadiusPx
             } else {
-                // GradientDrawable wants [TL, TL, TR, TR, BR, BR, BL, BL].
-                cornerRadii = floatArrayOf(
-                    radiiPx[0], radiiPx[0], radiiPx[1], radiiPx[1],
-                    radiiPx[2], radiiPx[2], radiiPx[3], radiiPx[3]
-                )
+                cornerRadii = drawableRadii(radiiPx)
             }
         }
+
+    // GradientDrawable wants [TL, TL, TR, TR, BR, BR, BL, BL].
+    fun drawableRadii(radiiPx: FloatArray): FloatArray = floatArrayOf(
+        radiiPx[0], radiiPx[0], radiiPx[1], radiiPx[1],
+        radiiPx[2], radiiPx[2], radiiPx[3], radiiPx[3]
+    )
 
     // Re-colors a background made by background() in place, so callers don't
     // need to rebuild on alpha/color changes.

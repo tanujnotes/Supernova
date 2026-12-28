@@ -26,6 +26,7 @@ import com.supernova.launcher.ui.LabelContext
 import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.MenuPlace
+import com.supernova.launcher.ui.ScreenCorners
 import com.supernova.launcher.ui.SearchBarButtons
 import com.supernova.launcher.ui.alignSearchBarDate
 import com.supernova.launcher.ui.SearchBarChip
@@ -38,6 +39,7 @@ import com.supernova.launcher.ui.textSizeOf
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
+import com.supernova.launcher.ui.theme.SurfaceShapes
 
 // Renders one PreviewKind from a LauncherPrefs snapshot. bind() rebuilds the
 // tree and resolves surface colors (committed prefs only); tick() runs on
@@ -109,9 +111,8 @@ class SettingsPreviewView @JvmOverloads constructor(
     private val listIconViews = mutableListOf<PreviewIcon>()
     // Home strip: the row its padding bar insets.
     private var homeRow: View? = null
-    // Dock: whether its background runs to the edges with square bottom
-    // corners (behind the navigation bar, or not inset).
-    private var dockSquareBottom = false
+    // Only a dock behind navigation takes the screen's bottom corners.
+    private var dockScreenCorners: ScreenCorners? = null
     // Folder window: its cells, re-sized as the icon size bar moves, the
     // column count they were laid out for, and the app count by the name.
     private val folderCells = mutableListOf<View>()
@@ -155,7 +156,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         drawerTabsView = null
         listIconViews.clear()
         homeRow = null
-        dockSquareBottom = false
+        dockScreenCorners = null
         folderCells.clear()
         folderColumnCount = 0
         folderNameRow = null
@@ -319,7 +320,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             surfaceBg, withAlpha(storedAlpha(prefs, SurfaceId.DOCK) ?: prefs.dockBgOpacity)
         )
         // The radius bar ticks here too.
-        if (prefs.dockBgStyle == DockBgStyle.ROUNDED) roundDock(dp(prefs.dockBgRadius).toFloat())
+        roundDock(if (prefs.dockBgStyle == DockBgStyle.ROUNDED) dp(prefs.dockBgRadius).toFloat() else 0f)
         slotViews.forEachIndexed { index, slot ->
             slot.visibility = if (index < prefs.dockCount) VISIBLE else GONE
         }
@@ -344,11 +345,8 @@ class SettingsPreviewView @JvmOverloads constructor(
 
     private fun roundDock(radius: Float) {
         val bg = surfaceBg as? GradientDrawable ?: return
-        if (dockSquareBottom) {
-            bg.cornerRadii = floatArrayOf(radius, radius, radius, radius, 0f, 0f, 0f, 0f)
-        } else {
-            bg.cornerRadius = radius
-        }
+        val corners = dockScreenCorners ?: ScreenCorners.NONE
+        bg.cornerRadii = SurfaceShapes.drawableRadii(corners.dockRadii(radius, behindNav = dockScreenCorners != null))
     }
 
     private fun tickFolder(prefs: LauncherPrefs) {
@@ -734,9 +732,9 @@ class SettingsPreviewView @JvmOverloads constructor(
 
         val bg = prefs.dockBgStyle != DockBgStyle.NONE
         val slot = BottomChrome.barSlot(SearchBarConfig.decode(prefs.searchBarConfig).desktop, prefs.dockEnabled)
-        dockSquareBottom = BottomChrome.edgeToEdge(prefs, slot)
-        val behindNav = dockSquareBottom && prefs.dockBgBehindNav
-        val fullBleed = dockSquareBottom && !behindNav
+        val edge = BottomChrome.edgeToEdge(prefs, slot)
+        val behindNav = edge && prefs.dockBgBehindNav
+        if (behindNav) dockScreenCorners = ScreenCorners.of(rootWindowInsets)
         val nav = navBarInset()
         val bar = newRow()
         val bgPadV = if (bg) dp(DOCK_BG_PADDING_V_DP) else 0
@@ -744,9 +742,9 @@ class SettingsPreviewView @JvmOverloads constructor(
             dp(prefs.dockPaddingH), dp(prefs.dockPaddingV) + bgPadV,
             dp(prefs.dockPaddingH), dp(prefs.dockPaddingV) + bgPadV + if (behindNav) nav else 0
         )
-        dockBackground(prefs, resolved)?.let { drawable ->
-            surfaceBg = drawable
-            bar.background = drawable
+        if (bg) {
+            surfaceBg = GradientDrawable()
+            bar.background = surfaceBg
         }
         // Every slot the dock can have, Big grid's included; binding shows
         // dockCount of them.
@@ -762,9 +760,9 @@ class SettingsPreviewView @JvmOverloads constructor(
             slotViews += column
             bar.addView(column, slotParams())
         }
-        addDockContent(bar, side = if (!bg || dockSquareBottom) 0 else dp(DOCK_SIDE_MARGIN_DP), bottom = when {
+        addDockContent(bar, side = if (!bg || edge) 0 else dp(DOCK_SIDE_MARGIN_DP), bottom = when {
             behindNav -> 0
-            fullBleed -> nav
+            edge -> nav
             else -> nav + dp(DOCK_SIDE_MARGIN_DP)
         })
     }
@@ -822,22 +820,6 @@ class SettingsPreviewView @JvmOverloads constructor(
             FitWidthFrame(context, keepsHeight = false, childWidth = resources.displayMetrics.widthPixels)
                 .apply { addView(content) },
             LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.BOTTOM)
-        )
-    }
-
-    // The dock's background, its bottom corners square when it runs to the
-    // edges (LauncherActivity.dockBackgroundDrawable).
-    private fun dockBackground(
-        prefs: LauncherPrefs,
-        resolved: com.supernova.launcher.ui.theme.ResolvedSurface
-    ): Drawable? {
-        val radius = when (prefs.dockBgStyle) {
-            DockBgStyle.NONE -> return null
-            DockBgStyle.ROUNDED -> dp(prefs.dockBgRadius).toFloat()
-            DockBgStyle.SQUARE -> 0f
-        }
-        return com.supernova.launcher.ui.theme.SurfaceShapes.background(
-            resolved.surface, if (dockSquareBottom) floatArrayOf(radius, radius, 0f, 0f) else null, radius
         )
     }
 

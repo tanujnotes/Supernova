@@ -220,15 +220,11 @@ data class LauncherPrefs(
     // 0 is off, the default. Only offered on a One UI model that blurs
     // behind views (SamsungBlur).
     val dockBgBlur: Int = 0,
-    // Dock background runs flush to the window's bottom edge (no side or
-    // bottom margins, square bottom corners), meeting the transparent nav
-    // bar the way a draw-behind-navigation option reads. The window
-    // itself is not edge-to-edge, so this is visual, not literal.
+    // A dock extending behind navigation follows the screen's bottom
+    // corners and keeps the chosen radius at the top.
     val dockBgBehindNav: Boolean = false,
-    // The dock background's "Padding": on, the background slab is inset from
-    // the screen edges; off, it spans the full width and sits flush on the
-    // navigation bar (square bottom corners), without reaching under it -
-    // that is what dockBgBehindNav adds on top. Off by default.
+    // Above navigation, the background can be inset or span the full
+    // width. Both use the chosen radius on all four corners.
     val dockBgPadding: Boolean = false,
     // Off by default: dock icons go unlabelled.
     val dockLabels: Boolean = false,
