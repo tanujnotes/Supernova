@@ -7,11 +7,8 @@ import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.SurfaceId
 import kotlin.math.roundToInt
 
-// The Dock's and the App drawer's background opacity is one value, the
-// page's "Background opacity" pref, set from that page or from the Style
-// sheet. The sheet used to store its own (style.alpha), which then overrode
-// the page's slider for good; a stored one is cleared as either is moved.
-// Values here are percents, as both sliders show them.
+// The Style sheet edits the Dock and App drawer background opacity prefs
+// in percent. An older style.alpha takes precedence until the next edit.
 object SurfaceOpacity {
 
     fun handles(id: SurfaceId): Boolean = id == SurfaceId.DOCK || id == SurfaceId.DRAWER
@@ -23,17 +20,8 @@ object SurfaceOpacity {
     // At 100%: nothing behind the surface shows through.
     fun isOpaque(prefs: LauncherPrefs, id: SurfaceId): Boolean = effective(prefs, id) >= PERCENT
 
-    // The page's slider before anything was set: Default in the sheet.
+    // Default in the sheet restores the original preference value.
     fun defaultPercent(id: SurfaceId): Int = (pref(LauncherPrefs(), id) * PERCENT).roundToInt()
-
-    // From the page's slider.
-    fun set(viewModel: LauncherViewModel, id: SurfaceId, percent: Int) {
-        val prefs = viewModel.state.value.prefs
-        setPref(viewModel, id, percent)
-        if (StyleConfig.decode(prefs.styleConfig).styleFor(id).alpha != null) {
-            viewModel.set(Pref.styleConfig, withoutAlpha(prefs, id))
-        }
-    }
 
     // The sheet clears style.alpha itself, in the config it is editing.
     fun setPref(viewModel: LauncherViewModel, id: SurfaceId, percent: Int) {
@@ -45,8 +33,7 @@ object SurfaceOpacity {
         }
     }
 
-    // A slider position drawn before it is written: the page's live preview,
-    // the sheet's strip.
+    // The sheet previews the slider position before it is written.
     fun preview(prefs: LauncherPrefs, id: SurfaceId, percent: Int): LauncherPrefs {
         val cleared = prefs.copy(styleConfig = withoutAlpha(prefs, id))
         val value = percent / PERCENT

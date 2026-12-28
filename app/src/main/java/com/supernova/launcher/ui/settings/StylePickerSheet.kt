@@ -333,8 +333,7 @@ object StylePickerSheet {
                 return
             }
             if (SurfaceOpacity.handles(surfaceId)) {
-                // The page's own slider holds it; one stored here
-                // before goes, or it would override that for good.
+                // Clear any older style alpha so the preference takes effect.
                 SurfaceOpacity.setPref(viewModel, surfaceId, percent)
                 style = style.copy(alpha = null)
             } else {
@@ -375,14 +374,23 @@ object StylePickerSheet {
             binding.opacitySeek.progress = initial
             binding.opacityValue.text = context.getString(R.string.opacity_percent, initial)
             binding.opacitySeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                private var dragging = false
+
                 override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
                     binding.opacityValue.text = context.getString(R.string.opacity_percent, progress)
                     if (editingLabels()) binding.stripText.setTextColor(labelAtOpacity(progress))
+                    // Keyboard and accessibility actions have no touch release.
+                    if (fromUser && !dragging) applyOpacity(progress)
                 }
 
-                override fun onStartTrackingTouch(seekBar: SeekBar) = Unit
+                override fun onStartTrackingTouch(seekBar: SeekBar) {
+                    dragging = true
+                }
 
-                override fun onStopTrackingTouch(seekBar: SeekBar) = applyOpacity(seekBar.progress)
+                override fun onStopTrackingTouch(seekBar: SeekBar) {
+                    dragging = false
+                    applyOpacity(seekBar.progress)
+                }
             })
             // A percent a tap, or held; the bar's own listener keeps the
             // label, and the write waits for the press to end.

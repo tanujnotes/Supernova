@@ -720,8 +720,18 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
     ) : RecyclerView.ViewHolder(binding.root) {
         fun bind(item: SettingItem.StyleTarget, prefs: LauncherPrefs) {
             binding.settingTitle.setText(item.title)
+            val context = binding.root.context
+            val opacity = if (SurfaceOpacity.handles(item.surface)) {
+                context.getString(
+                    R.string.color_with_opacity, context.getString(R.string.style_opacity),
+                    SurfaceOpacity.effective(prefs, item.surface)
+                )
+            } else {
+                null
+            }
+            androidx.core.view.ViewCompat.setStateDescription(binding.root, opacity)
             val resolved = com.supernova.launcher.ui.theme.Styles
-                .resolve(binding.root.context, prefs).of(item.surface)
+                .resolve(context, prefs).of(item.surface)
             val density = binding.root.resources.displayMetrics.density
             binding.styleStrip.background = com.supernova.launcher.ui.theme.SurfaceShapes.background(
                 resolved.surface,

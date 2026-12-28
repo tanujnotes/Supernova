@@ -364,6 +364,18 @@ object SettingsCatalogue {
         R.string.color_purple to "#FF8E24AA"
     )
 
+    // The same editor as the Style tab. Keep the old slider names searchable
+    // without listing a second result for each Background row.
+    internal class BackgroundRows(private val actions: Actions) {
+        val dock = row(SurfaceId.DOCK, R.string.dock_bg_opacity)
+            .hiddenWhen(dockBgHidden).waitsOn(R.string.dock_enabled, dockOff).nested()
+        val drawer = row(SurfaceId.DRAWER, R.string.drawer_bg_opacity)
+
+        private fun row(surface: SurfaceId, @StringRes oldName: Int) = SettingItem.StyleTarget(
+            R.string.style_slot_surface, surface, { actions.openStylePicker(surface) }
+        ).searchableBy(oldName)
+    }
+
     fun sections(
         context: Context,
         viewModel: LauncherViewModel,
@@ -372,6 +384,7 @@ object SettingsCatalogue {
         val rows = Rows(context, viewModel, actions)
         val motionRows = MotionChoiceSheet.Rows(context, viewModel, actions.pickChoice)
         val glassRows = GlassRows(context, actions)
+        val backgrounds = BackgroundRows(actions)
         // The drawer field's Top/Bottom/None, on its own page and on the
         // App drawer page.
         val drawerBarLabel = { placement: DrawerBarPlacement ->
@@ -675,15 +688,7 @@ object SettingsCatalogue {
                     get = { it.dockBgStyle != DockBgStyle.NONE },
                     set = { viewModel.set(Pref.dockBgStyle, if (it) DockBgStyle.ROUNDED else DockBgStyle.NONE) }
                 ).waitsOn(R.string.dock_enabled, dockOff),
-                SettingItem.Slider(
-                    R.string.dock_bg_opacity,
-                    min = 0, max = 100,
-                    step = 5,
-                    get = { SurfaceOpacity.effective(it, SurfaceId.DOCK) },
-                    set = { SurfaceOpacity.set(viewModel, SurfaceId.DOCK, it) },
-                    display = { context.getString(R.string.opacity_percent, it) },
-                    preview = { p, v -> SurfaceOpacity.preview(p, SurfaceId.DOCK, v) }
-                ).hiddenWhen(dockBgHidden).waitsOn(R.string.dock_enabled, dockOff).nested(),
+                backgrounds.dock,
                 // Only where the phone blurs behind a view: One UI's blur
                 // (SamsungBlur). An opaque dock hides it, so none is drawn.
                 SettingItem.Slider(
@@ -941,15 +946,7 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.drawerPaddingV, it) },
                     display = { context.getString(R.string.padding_dp_value, it) }
                 ),
-                SettingItem.Slider(
-                    R.string.drawer_bg_opacity,
-                    min = 0, max = 100,
-                    step = 5,
-                    get = { SurfaceOpacity.effective(it, SurfaceId.DRAWER) },
-                    set = { SurfaceOpacity.set(viewModel, SurfaceId.DRAWER, it) },
-                    display = { context.getString(R.string.opacity_percent, it) },
-                    preview = { p, v -> SurfaceOpacity.preview(p, SurfaceId.DRAWER, v) }
-                ),
+                backgrounds.drawer,
                 // Only where the phone blurs behind a window; an opaque
                 // drawer would hide the blur, so it waits on the opacity.
                 SettingItem.Slider(
@@ -964,7 +961,7 @@ object SettingsCatalogue {
                     },
                     preview = { p, v -> p.copy(drawerBgBlur = v) },
                     visibleIf = { com.supernova.launcher.ui.WindowBlur.canConfigure(context) }
-                ).waitsOn(R.string.drawer_bg_opacity) { SurfaceOpacity.isOpaque(it, SurfaceId.DRAWER) },
+                ).waitsOn(backgrounds.drawer.title) { SurfaceOpacity.isOpaque(it, SurfaceId.DRAWER) },
                 SettingItem.Toggle(
                     R.string.drawer_labels,
                     get = { it.drawerLabels },
@@ -1405,8 +1402,7 @@ object SettingsCatalogue {
                         visibleIf = { com.supernova.launcher.ui.WindowBlur.canConfigure(context) }
                     ).waitsOn(R.string.feed_enabled, feedOff)
                 )
-                // The shade over the wallpaper, its opacity in the same sheet,
-                // in fives as the drawer's Background opacity.
+                // The shade over the wallpaper and its opacity in the same sheet.
                 add(
                     SettingItem.Row(
                         R.string.feed_shade_color,
