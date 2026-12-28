@@ -164,7 +164,9 @@ class DrawerTileMeasurementTest {
             search.drawerIconTop = null
             val normal = row(0).findViewById<View>(R.id.appIcon)
             assertEquals(context.dp(12), (normal.parent as View).top + normal.top)
-            val providers = row(search.itemCount - 1) as android.view.ViewGroup
+            val rows = row(search.itemCount - 1) as android.view.ViewGroup
+            // SearchMarksView groups providers into rows. Measure the buttons in the first row.
+            val providers = rows.getChildAt(0) as android.view.ViewGroup
             val first = providers.getChildAt(0)
             val last = providers.getChildAt(providers.childCount - 1)
             assertEquals(action.width, first.width - first.paddingLeft - first.paddingRight)
