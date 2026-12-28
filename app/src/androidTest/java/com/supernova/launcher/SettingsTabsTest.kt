@@ -36,11 +36,9 @@ class SettingsTabsTest {
     fun homeLabelOpacityAndResetLeaveTheBackgroundAlone() = runBlocking<Unit> {
         assumeTrue(InstrumentationRegistry.getArguments().getString("supernovaDisposable") == "true")
         val instrumentation = InstrumentationRegistry.getInstrumentation()
-        val device = UiDevice.getInstance(instrumentation)
         val context = instrumentation.targetContext
         val store = context.appGraph.preferences
         val before = store.snapshot()
-        fun tap(id: String) = requireNotNull(device.wait(Until.findObject(By.res(context.packageName, id)), 5000L)).click()
         try {
             store.set(Pref.labelColor, "#FF123456")
             ActivityScenario.launch(SettingsActivity::class.java).use { scenario ->
@@ -52,23 +50,34 @@ class SettingsTabsTest {
                 }
                 // The sheet reads the color once, when it opens.
                 withTimeout(5000L) { model.state.first { it.loaded && it.prefs.labelColor == "#FF123456" } }
-                scenario.onActivity { StylePickerSheet.show(it, model, SurfaceId.HOME) }
-                tap("slotText")
-                assertTrue(device.wait(Until.hasObject(By.res(context.packageName, "slotText").checked(true)), 5000L))
-                // One click, independent of touch timing on the press-and-hold stepper.
-                val down = instrumentation.uiAutomation.rootInActiveWindow
-                    .findAccessibilityNodeInfosByViewId("${context.packageName}:id/opacityDown").single()
-                assertTrue(down.performAction(AccessibilityNodeInfo.ACTION_CLICK))
-                val changed = withTimeout(5000L) { store.flow.first { it.labelColor != "#FF123456" } }
-                assertEquals("#FC123456", changed.labelColor)
-                tap("slotSurface")
-                tap("slotText")
-                val percent = context.getString(R.string.opacity_percent, 99)
-                assertTrue(device.hasObject(By.res(context.packageName, "opacityValue").text(percent)))
-                tap("styleDefault")
-                val reset = withTimeout(5000L) { store.flow.first { it.labelColor.isEmpty() } }
-                assertEquals(before.styleConfig, reset.styleConfig)
-                device.pressBack()
+                lateinit var sheet: android.app.Dialog
+                scenario.onActivity { sheet = StylePickerSheet.show(it, model, SurfaceId.HOME) }
+                instrumentation.waitForIdleSync()
+                // Use this sheet's controls, even if the sheet is still sliding into view.
+                fun tap(id: Int) {
+                    val control = checkNotNull(sheet.findViewById<View>(id))
+                    assertTrue(control.isShown)
+                    assertTrue(control.performAccessibilityAction(AccessibilityNodeInfo.ACTION_CLICK, null))
+                }
+                try {
+                    scenario.onActivity {
+                        tap(R.id.slotText)
+                        tap(R.id.opacityDown)
+                    }
+                    val changed = withTimeout(5000L) { store.flow.first { it.labelColor != "#FF123456" } }
+                    assertEquals("#FC123456", changed.labelColor)
+                    scenario.onActivity {
+                        tap(R.id.slotSurface)
+                        tap(R.id.slotText)
+                        val percent = context.getString(R.string.opacity_percent, 99)
+                        assertEquals(percent, sheet.findViewById<TextView>(R.id.opacityValue)?.text.toString())
+                        tap(R.id.styleDefault)
+                    }
+                    val reset = withTimeout(5000L) { store.flow.first { it.labelColor.isEmpty() } }
+                    assertEquals(before.styleConfig, reset.styleConfig)
+                } finally {
+                    scenario.onActivity { sheet.dismiss() }
+                }
             }
         } finally {
             store.set(Pref.labelColor, before.labelColor)

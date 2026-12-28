@@ -65,7 +65,7 @@
     <ID>CyclomaticComplexMethod:SettingsAdapter.kt$SettingsAdapter$private fun rebuild()</ID>
     <ID>CyclomaticComplexMethod:SettingsCatalogue.kt$SettingsCatalogue$fun sections( context: Context, viewModel: LauncherViewModel, actions: Actions ): List&lt;SettingsSection&gt;</ID>
     <ID>CyclomaticComplexMethod:ShortcutSearchProvider.kt$ShortcutSearchProvider$override fun search(query: String): List&lt;SearchResult&gt;</ID>
-    <ID>CyclomaticComplexMethod:StylePickerSheet.kt$StylePickerSheet$fun show(context: Context, viewModel: LauncherViewModel, surfaceId: SurfaceId, onDismiss: () -&gt; Unit = {})</ID>
+    <ID>CyclomaticComplexMethod:StylePickerSheet.kt$StylePickerSheet$fun show(context: Context, viewModel: LauncherViewModel, surfaceId: SurfaceId, onDismiss: () -&gt; Unit = {}): Dialog</ID>
     <ID>CyclomaticComplexMethod:WidgetPickerAdapter.kt$WidgetPickerAdapter$private fun rebuild()</ID>
     <ID>CyclomaticComplexMethod:WorkspaceDrops.kt$WorkspaceDrops$override fun onDropToWorkspace( payload: DragPayload, page: Int, cellX: Int, cellY: Int, workspaceX: Float, workspaceY: Float, rawCellX: Float, rawCellY: Float ): Boolean</ID>
     <ID>CyclomaticComplexMethod:WorkspaceDrops.kt$WorkspaceDrops$private fun previewReorder(offsets: Map&lt;String, Pair&lt;Int, Int&gt;&gt;, animate: Boolean = true)</ID>
@@ -106,7 +106,7 @@
     <ID>LongMethod:LiveDragController.kt$LiveDragController$private fun onLiveDragRelease(rawX: Float, rawY: Float)</ID>
     <ID>LongMethod:SettingsActivity.kt$SettingsActivity$override fun onCreate(savedInstanceState: Bundle?)</ID>
     <ID>LongMethod:SettingsCatalogue.kt$SettingsCatalogue$fun sections( context: Context, viewModel: LauncherViewModel, actions: Actions ): List&lt;SettingsSection&gt;</ID>
-    <ID>LongMethod:StylePickerSheet.kt$StylePickerSheet$fun show(context: Context, viewModel: LauncherViewModel, surfaceId: SurfaceId, onDismiss: () -&gt; Unit = {})</ID>
+    <ID>LongMethod:StylePickerSheet.kt$StylePickerSheet$fun show(context: Context, viewModel: LauncherViewModel, surfaceId: SurfaceId, onDismiss: () -&gt; Unit = {}): Dialog</ID>
     <ID>LongMethod:WorkspaceDrops.kt$WorkspaceDrops$override fun onDropToWorkspace( payload: DragPayload, page: Int, cellX: Int, cellY: Int, workspaceX: Float, workspaceY: Float, rawCellX: Float, rawCellY: Float ): Boolean</ID>
     <ID>LongMethod:WorkspacePagerAdapter.kt$WorkspacePagerAdapter.PageViewHolder$fun bind(page: Int)</ID>
     <ID>LongParameterList:AppDrawerAdapter.kt$AppDrawerAdapter$( private val appCatalog: AppCatalog, private val decorateIcon: (Drawable?, LaunchableApp) -&gt; Drawable?, private val decorateFolderIcon: (Drawable, FolderEntry) -&gt; Drawable = { icon, _ -&gt; icon }, private val onClick: (View, LaunchableApp) -&gt; Unit, private val onLongPress: (View, LaunchableApp) -&gt; Unit, private val onWebSearch: () -&gt; Unit, // Tap on one of the "Search with" marks shown when nothing matched. private val onChip: (com.supernova.launcher.search.SearchTarget, String) -&gt; Unit = { _, _ -&gt; }, private val onFolderClick: (View, FolderEntry) -&gt; Unit = { _, _ -&gt; }, // A folder long-pressed: its menu, and a drag that puts a copy on the // home screen. private val onFolderLongPress: (View, FolderEntry) -&gt; Unit = { _, _ -&gt; } )</ID>
