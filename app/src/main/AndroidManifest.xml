@@ -16,8 +16,7 @@
          used by the contacts search provider (and the feed's starred
          contacts card). -->
     <uses-permission android:name="android.permission.READ_CONTACTS" />
-    <!-- Runtime-gated; asked for the first time a Direct dial shortcut
-         (an ACTION_CALL intent from the Contacts app) is tapped. -->
+    <!-- Requested on the first direct dial shortcut or contact call from search. -->
     <uses-permission android:name="android.permission.CALL_PHONE" />
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
     <!-- The popup menu's optional Close app / Relaunch rows. -->

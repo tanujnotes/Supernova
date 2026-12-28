@@ -693,7 +693,7 @@ class SearchResultsAdapter(
                     callbacks.onContactCall(number)
                 }
                 addActionButton(R.drawable.ic_action_message, R.string.contact_message) {
-                    callbacks.onContactMessage(number)
+                    callbacks.onContactMessage(contact.normalizedNumber ?: number)
                 }
             }
         }

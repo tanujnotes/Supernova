@@ -1998,6 +1998,7 @@ class LauncherActivity :
         )
         search.appActions = { drawerAppActions(it) }
         search.onContactLongPress = ::longPressContact
+        search.onContactAction = { launchIntent(it, null) }
         // The drawer search is the search window: the drawer's field feeds
         // the same results (top hit, bold tiles, "Search with") and completes
         // inline. An app or shortcut launched from there behaves like any
@@ -3727,9 +3728,13 @@ class LauncherActivity :
             Toast.makeText(this, R.string.launch_failed, Toast.LENGTH_SHORT).show()
             return
         }
+        launchIntent(intent, anchor)
+    }
+
+    private fun launchIntent(intent: Intent, anchor: View?) {
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        // A Direct dial shortcut places the call itself, which needs the
-        // phone permission; ask once, then call (or dial, when refused).
+        // Direct dial shortcuts and calls from search share the same
+        // permission request and dialer fallback.
         if (intent.action == Intent.ACTION_CALL &&
             checkSelfPermission(android.Manifest.permission.CALL_PHONE) != PackageManager.PERMISSION_GRANTED
         ) {

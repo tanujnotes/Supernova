@@ -26,7 +26,7 @@ most are off until you turn the feature on.
 | Notification access | Notification badges, notifications in an app's long-press menu, and the feed's media card | Only when you turn on one of these |
 | Accessibility service | Locking the screen, opening Recent apps and opening Quick settings from a gesture. It reads no screen content and nothing you type | Only after you agree in Super Launcher's dialog and switch it on in Android's settings |
 | Device admin (force lock only) | Locking the screen from a gesture, as an alternative to the accessibility service. It can't wipe data or change passwords | Only if you choose this lock method |
-| Phone (`CALL_PHONE`) | Direct dial shortcuts placed on the home screen | The first time you tap one |
+| Phone (`CALL_PHONE`) | Direct dial shortcuts and the call button on contacts in search results | The first time you use either action. If you decline, the dialer opens with the number filled in. |
 | Post notifications | The "Test notification badge" row in Settings | Only when you tap that row |
 | Private space apps (`ACCESS_HIDDEN_PROFILES`) | Showing Android 15+ private space apps while Super Launcher is your home app | Granted at install |
 | Set wallpaper, close apps, request uninstall | Setting a wallpaper you picked, the optional Close app row, and uninstalling an app you chose | Granted at install; used only when you take that action |

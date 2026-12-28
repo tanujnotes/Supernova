@@ -23,6 +23,7 @@ import com.supernova.launcher.databinding.ActivityLauncherBinding
 import com.supernova.launcher.databinding.ViewSearchOverlayBinding
 import com.supernova.launcher.runLogged
 import com.supernova.launcher.search.AppSearchProvider
+import com.supernova.launcher.search.ContactAction
 import com.supernova.launcher.search.ContactSearchProvider
 import com.supernova.launcher.search.MathSearchProvider
 import com.supernova.launcher.search.SearchOrchestrator
@@ -127,6 +128,8 @@ class SearchController(
 
     // A contact long-press offers Add to Home and a drag to a chosen cell.
     var onContactLongPress: (View, SearchResult.Contact) -> Unit = { _, _ -> }
+
+    var onContactAction: (Intent) -> Unit = {}
 
     private var overlay: ViewSearchOverlayBinding? = null
     private var overlaySurface: Surface? = null
@@ -643,19 +646,11 @@ class SearchController(
             surface.dismiss()
         },
         onContactCall = { number ->
-            runLogged("dial contact") {
-                binding.root.context.startActivity(
-                    Intent(Intent.ACTION_DIAL, android.net.Uri.parse("tel:$number"))
-                )
-            }
+            onContactAction(ContactAction.call(number).intent())
             surface.dismiss()
         },
         onContactMessage = { number ->
-            runLogged("message contact") {
-                binding.root.context.startActivity(
-                    Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("smsto:$number"))
-                )
-            }
+            onContactAction(ContactAction.message(number).intent())
             surface.dismiss()
         },
         onChip = { chip, query ->

@@ -35,7 +35,8 @@ sealed class SearchResult {
         val name: String,
         val photo: android.graphics.drawable.Drawable?,
         // First phone number, resolved only when contact cards are on (D4).
-        val phoneNumber: String? = null
+        val phoneNumber: String? = null,
+        val normalizedNumber: String? = null
     ) : SearchResult()
     // A launcher folder (workspace item or drawer folder-group); exactly one
     // of itemId / groupId is set. The icon is resolved at match time.
