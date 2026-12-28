@@ -750,14 +750,19 @@ class LauncherActivity :
                 viewModel.addPage()
                 refreshPreviewsSoon()
             }
-            override fun removePage(page: Int) {
-                if (com.supernova.launcher.ui.DesktopLock.refused(this@LauncherActivity, viewModel)) return
-                if (viewModel.workspaceItems(page).isEmpty()) {
+            override fun removePage(page: Int): Boolean {
+                if (com.supernova.launcher.ui.DesktopLock.refused(this@LauncherActivity, viewModel)) return false
+                val deletion = if (viewModel.workspaceItems(page).isEmpty()) {
                     viewModel.removePage(page)
                 } else {
                     removePageWithUndo(page, onUndo = ::refreshPreviewsSoon)
                 }
-                refreshPreviewsSoon()
+                // Rebuild only after the write finishes, including a refused removal.
+                lifecycleScope.launch {
+                    deletion.join()
+                    refreshPreviewsSoon()
+                }
+                return true
             }
             override fun movePage(from: Int, to: Int) {
                 if (com.supernova.launcher.ui.DesktopLock.refused(this@LauncherActivity, viewModel)) return
@@ -4589,9 +4594,13 @@ class LauncherActivity :
     // ids while the Undo bar shows, so Undo brings the same widgets back;
     // they go once the bar ends without one. `onRemoved` runs once the page
     // has gone, `onUndo` once Undo is tapped.
-    private fun removePageWithUndo(page: Int, onUndo: () -> Unit = {}, onRemoved: () -> Unit = {}) {
+    private fun removePageWithUndo(
+        page: Int,
+        onUndo: () -> Unit = {},
+        onRemoved: () -> Unit = {}
+    ): kotlinx.coroutines.Job {
         val count = workspaceAdapter.realPageCount
-        viewModel.removePageWithItems(page) { removed ->
+        return viewModel.removePageWithItems(page) { removed ->
             onRemoved()
             removed.widgets.forEach(widgets::onWidgetItemRemoved)
             if (!viewModel.state.value.prefs.undoRemove) {
