@@ -1036,14 +1036,6 @@ class LauncherActivity :
         activeFolderAdapter?.refreshIcons()
     }
 
-    // Phase 8 first-run gate. GRANDFATHERING: existing users must never see
-    // the wizard - an install that already has layout items or has been
-    // through the old home prompt predates onboarding, so onboarding_done is
-    // written silently and control falls through to the normal home-role
-    // prompt. Items the wizard planted itself as it opened don't count. Until
-    // the wizard finishes or is skipped (both write the flag), this re-checks
-    // on every launcher create, so pressing Home mid-wizard isn't a trap: it
-    // simply re-opens next launch.
     private fun maybeShowOnboarding() {
         if (startedAsHome()) {
             // The first run that just made this the home app finishes from
@@ -1056,8 +1048,13 @@ class LauncherActivity :
         lifecycleScope.launch {
             if (!viewModel.onboardingDone()) {
                 val hasItems = viewModel.hasModelItems()
-                val predates = hasItems && !viewModel.defaultLayoutSeeded()
-                if (predates || viewModel.homePromptShown()) {
+                val skipWelcome = canSkipWelcome(
+                    hasItems = hasItems,
+                    seeded = viewModel.defaultLayoutSeeded(),
+                    homePromptShown = viewModel.homePromptShown(),
+                    holdsHome = HomeRole.isHeld(this@LauncherActivity)
+                )
+                if (skipWelcome) {
                     viewModel.markOnboardingDone()
                 } else {
                     // A run left unfinished opening again: for a report that

@@ -52,7 +52,6 @@ object StoreRecovery {
     suspend fun recover(
         context: Context,
         repository: LauncherRepository,
-        preferences: LauncherPreferences,
         catalog: AppCatalog
     ): Boolean {
         val lost = corrupted || withContext(Dispatchers.IO) {
@@ -75,7 +74,6 @@ object StoreRecovery {
         }
         if (restored != null) {
             corrupted = false
-            preferences.markOnboardingComplete()
             Diagnostics.note(why, "Restored ${restored.name}")
         }
         return restored != null

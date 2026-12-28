@@ -1147,8 +1147,7 @@ class LauncherRepository(private val context: Context) {
             context.supernovaStore.edit { prefs ->
                 if (snapshotFirst) snapshotBeforeReplace(prefs)
                 prefs[StoreKeys.model] = json.encodeToString(model)
-                LauncherPreferences.writeAll(prefs, restoredPrefs)
-                prefs.remove(StoreKeys.retiredFolderSortAz)
+                LauncherPreferences.writeRestored(prefs, restoredPrefs)
             }
         }
         ShortcutPins.repin(context, model.items)

@@ -59,7 +59,7 @@ class SupernovaApp : Application() {
                 // An unreadable store came back empty: the newest automatic
                 // backup goes in before anything reads the settings.
                 com.supernova.launcher.data.StoreRecovery.recover(
-                    this@SupernovaApp, graph.repository, preferences, graph.catalog
+                    this@SupernovaApp, graph.repository, graph.catalog
                 )
                 preferences.snapshot()
             }

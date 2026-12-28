@@ -42,6 +42,18 @@ class LauncherPreferences(private val context: Context) {
         // device-local state, not settings, and stay out of both.
         fun writeAll(target: MutablePreferences, prefs: LauncherPrefs) = PrefStoreFormat.write(target, prefs)
 
+        // A confirmed restore completes setup even when the restored layout is empty.
+        internal fun writeRestored(target: MutablePreferences, prefs: LauncherPrefs) {
+            writeAll(target, prefs)
+            target.remove(StoreKeys.retiredFolderSortAz)
+            writeOnboardingComplete(target)
+        }
+
+        private fun writeOnboardingComplete(target: MutablePreferences) {
+            target[StoreKeys.onboardingDone] = true
+            target[StoreKeys.homePromptShown] = true
+        }
+
         // updateDrawerGroups inside an edit that writes more than the groups.
         internal fun editDrawerGroups(
             prefs: MutablePreferences,
@@ -373,9 +385,6 @@ class LauncherPreferences(private val context: Context) {
     // marked) if the scope is cancelled between them - observed in the wild
     // from an interrupted first run.
     suspend fun markOnboardingComplete() {
-        context.supernovaStore.edit {
-            it[StoreKeys.onboardingDone] = true
-            it[StoreKeys.homePromptShown] = true
-        }
+        context.supernovaStore.edit { writeOnboardingComplete(it) }
     }
 }
