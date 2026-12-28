@@ -3,9 +3,7 @@ package com.supernova.launcher
 import android.appwidget.AppWidgetManager
 import android.content.Intent
 import android.graphics.Point
-import android.os.SystemClock
-import android.view.MotionEvent
-import android.view.ViewConfiguration
+import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
@@ -142,7 +140,7 @@ class LayoutEditTest {
         onLauncher { it.findViewById<ViewPager2>(R.id.workspacePager).setCurrentItem(0, false) }
         device.waitForIdle()
         fun bounds(id: Int) = android.graphics.Rect().also { rect ->
-            onLauncher { assertTrue(it.findViewById<android.view.View>(id).getGlobalVisibleRect(rect)) }
+            onLauncher { assertTrue(it.findViewById<View>(id).getGlobalVisibleRect(rect)) }
         }
         val pager = bounds(R.id.workspacePager)
         val x = pager.centerX()
@@ -150,24 +148,13 @@ class LayoutEditTest {
         device.swipe(x, y, x, y, 160)
         assertTrue("Edit Home did not open", shows("editRemovePage"))
         device.waitForIdle()
-        val button = bounds(R.id.editRemovePage)
-        fun tap(): Long {
-            val down = SystemClock.uptimeMillis()
-            for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
-                val event = MotionEvent.obtain(
-                    down, SystemClock.uptimeMillis(), action,
-                    button.exactCenterX(), button.exactCenterY(), 0
-                )
-                event.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
-                assertTrue(instrumentation.uiAutomation.injectInputEvent(event, false))
-                event.recycle()
-            }
-            return down
+        // Input injection can take longer than the double-tap window on CI.
+        // Deliver both clicks together. PageRemovalTest covers the timing boundary.
+        onLauncher { activity ->
+            val remove = activity.findViewById<View>(R.id.editRemovePage)
+            assertTrue(remove.isShown && remove.isEnabled)
+            repeat(2) { assertTrue(remove.performClick()) }
         }
-        val first = tap()
-        SystemClock.sleep((first + 180 - SystemClock.uptimeMillis()).coerceAtLeast(0))
-        val interval = tap() - first
-        assertTrue("Taps were ${interval}ms apart", interval < ViewConfiguration.getDoubleTapTimeout())
         assertTrue("Undo did not appear", shows("snackbar_action"))
         fun checkPages(expected: List<LauncherItem>) {
             val model = runBlocking { graph.repository.modelFlow.first() }
