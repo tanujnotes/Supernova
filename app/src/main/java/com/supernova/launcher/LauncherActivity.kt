@@ -3409,7 +3409,8 @@ class LauncherActivity :
         // default page is on.
         val cameFromBackground = startedSinceResume
         val onHome = pressedOnHome(intent)
-        val keepDrawerOpen = keepDrawerForHomePress(cameFromBackground)
+        // Home always dismisses the drawer. Remember position controls its
+        // next opening, and auto-close only affects returning via Back.
         // Read before the reset moves the pager off it.
         // The dock counts too: a press on home with the dock on a side page
         // brings it back to its main page rather than running the action.
@@ -3437,7 +3438,7 @@ class LauncherActivity :
         // A folder card the same swipe closed on its first touch (#110), read
         // after the reset, whose own closes don't count twice.
         val closed = com.supernova.launcher.ui.OpenDialogs.dismissAll(this) or
-            resetToHome(scroll, keepDrawerOpen, keepPage, animateFolder = !cameFromBackground) or
+            resetToHome(scroll, keepDrawer = false, keepPage = keepPage, animateFolder = !cameFromBackground) or
             cardSwipeClose.takeFor(SystemClock.uptimeMillis()) or promptClosed
         // A press on the home screen itself also slides the dock back to its
         // main page. One made in another app leaves it, unless onStop already
@@ -3478,21 +3479,6 @@ class LauncherActivity :
     // A page change the user didn't ask for on the home screen itself (Return
     // to default page), made at once rather than scrolled.
     private fun movesPageUnseen(onHome: Boolean, keepPage: Boolean): Boolean = !onHome && !keepPage
-
-    // Whether a home press spares the drawer. drawerAutoClose off keeps a
-    // drawer that stayed open behind a launched app open on return home, when
-    // Remember position is on; with it off the press closes that drawer at
-    // once, so the next open lands on the default tab at the top (#275). A
-    // home press while the launcher itself is frontmost resets it like any
-    // launcher.
-    private fun keepDrawerForHomePress(cameFromBackground: Boolean): Boolean {
-        val prefs = viewModel.state.value.prefs
-        if (!cameFromBackground || prefs.drawerAutoClose) return false
-        if (!prefs.drawerRememberPosition && ::drawer.isInitialized && drawer.isExpanded) {
-            hideDrawer(instant = true)
-        }
-        return prefs.drawerRememberPosition
-    }
 
     private fun launchApp(app: LaunchableApp, anchor: View? = null) {
         launchWithAnimation(anchor) { bounds, options ->

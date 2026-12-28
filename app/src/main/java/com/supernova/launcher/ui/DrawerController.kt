@@ -1218,7 +1218,7 @@ class DrawerController(
         // Global-on-tap mode makes the field non-focusable, so the tap never
         // reaches the IME; the click routes to the global overlay instead.
         binding.drawerSearch.setOnClickListener {
-            if (searchGlobalOnTap) onGlobalSearch()
+            if (searchGlobalOnTap) onGlobalSearch() else showKeyboard()
         }
         // The field is one text line tall inside the 56dp pill, so a tap on
         // the pill around it, or on the magnifier, landed on nothing and
@@ -1791,7 +1791,11 @@ class DrawerController(
 
                 override fun onAnimationEnd(animation: android.animation.Animator) {
                     if (progressAnimator === animation) progressAnimator = null
-                    if (!cancelled) end?.invoke()
+                    if (!cancelled) {
+                        // Finish even when the last animated frame was skipped.
+                        if (to == 1f && morphSource != null) setProgress(1f, translate = followBottom, content)
+                        end?.invoke()
+                    }
                 }
             })
             start()

@@ -98,7 +98,11 @@ class AppCatalog(
         val privateUser = privateSpaceUser()
         val self = android.os.Process.myUserHandle()
         val apps = launcherApps.profiles.flatMap { user ->
-            val serial = serialFor(user)
+            // Clone ids may be reused. Refresh both directions at each scan.
+            val serial = userManager.getSerialNumberForUser(user)
+            if (serial < 0) return@flatMap emptyList()
+            serialsByUser[user] = serial
+            usersBySerial[serial] = user
             val isPrivate = user == privateUser
             val isWork = user != self && !isPrivate && profiles.isWorkUser(user)
             // A locked private space shows nothing anywhere, search included.
@@ -778,12 +782,19 @@ class AppCatalog(
         sourceBounds: android.graphics.Rect? = null,
         options: android.os.Bundle? = null
     ) {
-        val user = requireNotNull(userForSerial(app.userSerial)) { "Unknown user ${app.userSerial}" }
+        val user = requireNotNull(launchUser(context, app.userSerial)) { "Unknown user ${app.userSerial}" }
         if (OwnSettings.started(context, app, user, sourceBounds, options)) return
         launcherApps.startMainActivity(
             ComponentName(app.packageName, app.className), user, sourceBounds, options
         )
     }
+
+    internal fun retryLaunch(
+        app: LaunchableApp,
+        bounds: android.graphics.Rect?,
+        options: android.os.Bundle?,
+        failure: RuntimeException
+    ) = retryLaunch(context, app, bounds, options, failure)
 
     fun openAppInfo(packageName: String, className: String?, userSerial: Long) {
         val user = userForSerial(userSerial)
@@ -845,8 +856,9 @@ class AppCatalog(
     fun privateSpaceInstall(): IntentSender? = profiles.privateSpaceInstall()
 
     fun userForSerial(serial: Long): UserHandle? {
+        if (serial < 0) return null
         usersBySerial[serial]?.let { return it }
-        val user = userManager.getUserForSerialNumber(serial) ?: return null
+        val user = userManager.getUserForSerialNumber(serial) ?: context.listedProfile(serial) ?: return null
         usersBySerial[serial] = user
         return user
     }
