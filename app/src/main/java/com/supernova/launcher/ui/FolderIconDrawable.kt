@@ -147,8 +147,8 @@ class FolderIconDrawable(
             FolderPreviewStyle.STACK -> drawStack(canvas)
             FolderPreviewStyle.FAN -> drawFan(canvas)
             FolderPreviewStyle.LINE -> drawLine(canvas)
-            FolderPreviewStyle.RADIAL -> drawRadial(canvas, shownSeven, ringScale = 0.26f, centerScale = 0.34f)
-            FolderPreviewStyle.RADIAL_DENSE -> drawRadial(canvas, shownNine, ringScale = 0.22f, centerScale = 0.30f)
+            FolderPreviewStyle.RADIAL -> drawRadial(canvas, shownSeven, ringScale = 0.28f, centerScale = 0.36f)
+            FolderPreviewStyle.RADIAL_DENSE -> drawRadial(canvas, shownNine, ringScale = 0.235f, centerScale = 0.32f)
             FolderPreviewStyle.GRID_3X3 -> drawGrid3x3(canvas)
         }
     }
