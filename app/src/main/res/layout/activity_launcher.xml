@@ -577,6 +577,9 @@
             android:id="@+id/editWidgetHeader"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:contentDescription="@string/edit_widgets_title"
+            android:focusable="true"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingHorizontal="@dimen/space_ml"
@@ -595,6 +598,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/space_md"
+                android:importantForAccessibility="no"
                 android:text="@string/edit_widgets_title"
                 android:textColor="@color/textPrimary"
                 android:textSize="@dimen/text_title" />
