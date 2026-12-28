@@ -182,7 +182,7 @@ enum class WallpaperScrollMode {
     REVERSE;
 
     companion object {
-        private const val ONE_PAGE_OFFSET = 0.5f
+        private const val CENTER_OFFSET = 0.5f
 
         // "" derives from the legacy wallpaperScroll flag.
         fun fromPrefs(prefs: LauncherPrefs): WallpaperScrollMode =
@@ -199,9 +199,12 @@ enum class WallpaperScrollMode {
     }
 
     // Where across the wallpaper (0..1) the screen sits at this scroll
-    // position, in pages: a one-page home screen sits in the middle.
+    // position, in pages. A fixed wallpaper and a single page both sit in the middle.
     fun offset(scrollPosition: Float, pages: Int): Float {
-        val forward = if (pages <= 1) ONE_PAGE_OFFSET else (scrollPosition / (pages - 1)).coerceIn(0f, 1f)
+        if (this == OFF || pages <= 1) return CENTER_OFFSET
+        val forward = (scrollPosition / (pages - 1)).coerceIn(0f, 1f)
         return if (this == REVERSE) 1f - forward else forward
     }
+
+    fun step(pages: Int): Float = if (this == OFF || pages <= 1) 0f else 1f / (pages - 1)
 }

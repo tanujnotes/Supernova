@@ -85,6 +85,18 @@ class WallpaperCropTest {
     }
 
     @Test
+    fun turningOffScrollingCentersTheWallpaperFromEitherEdge() {
+        for (mode in listOf(WallpaperScrollMode.ON, WallpaperScrollMode.REVERSE)) {
+            assertEquals(0.5f, mode.step(3), delta)
+            for (page in listOf(0f, 2f)) {
+                assertEquals(0.5f, WallpaperScrollMode.OFF.offset(page, 3), delta)
+                assertEquals(0f, WallpaperScrollMode.OFF.step(3), delta)
+            }
+        }
+        assertEquals(0f, WallpaperScrollMode.ON.step(1), delta)
+    }
+
+    @Test
     fun theHomePagesOffsetFollowsTheScrollMode() {
         assertEquals(0.5f, WallpaperScrollMode.ON.offset(0f, 1), delta)
         assertEquals(0f, WallpaperScrollMode.ON.offset(0f, 3), delta)

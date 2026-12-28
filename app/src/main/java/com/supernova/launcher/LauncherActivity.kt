@@ -1828,13 +1828,14 @@ class LauncherActivity :
 
     // Parallax for live and static wallpapers: report our scroll position as a
     // 0..1 offset so the wallpaper pans with the pages.
-    private fun updateWallpaperOffset(scrollPosition: Float) {
+    private fun updateWallpaperOffset(scrollPosition: Float, sync: Boolean = false) {
         val mode = WallpaperScrollMode.fromPrefs(viewModel.state.value.prefs)
-        if (mode == WallpaperScrollMode.OFF) return
+        // Reset a previous page's offset on sync, without sending it on every swipe frame.
+        if (!sync && mode == WallpaperScrollMode.OFF) return
         val token = binding.root.windowToken ?: return
         val pages = workspaceAdapter.realPageCount
         val offset = mode.offset(scrollPosition, pages)
-        val step = if (pages <= 1) 0f else 1f / (pages - 1)
+        val step = mode.step(pages)
         com.supernova.launcher.ui.WallpaperOffsets.send(this, token, offset, step)
     }
 
@@ -1843,8 +1844,10 @@ class LauncherActivity :
     private fun syncWallpaperToPage() {
         if (!::workspaceAdapter.isInitialized) return
         val pager = binding.workspacePager
-        if (pager.scrollState == androidx.viewpager2.widget.ViewPager2.SCROLL_STATE_IDLE) {
-            updateWallpaperOffset(workspaceAdapter.realPage(pager.currentItem).toFloat())
+        if (pager.scrollState == androidx.viewpager2.widget.ViewPager2.SCROLL_STATE_IDLE ||
+            WallpaperScrollMode.fromPrefs(viewModel.state.value.prefs) == WallpaperScrollMode.OFF
+        ) {
+            updateWallpaperOffset(workspaceAdapter.realPage(pager.currentItem).toFloat(), sync = true)
         }
     }
 
@@ -2309,6 +2312,9 @@ class LauncherActivity :
                     val last = lastRenderedState
                     lastRenderedState = state
                     if (last != null && state.onlyPageMovedFrom(last)) return@collect
+                    if (last == null || WallpaperScrollMode.fromPrefs(last.prefs) != WallpaperScrollMode.fromPrefs(state.prefs)) {
+                        syncWallpaperToPage()
+                    }
                     // Disable-animations forces the NONE transformer path.
                     applyScrollEffect(
                         if (Animations.pageEffects(state.prefs)) {
