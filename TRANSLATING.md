@@ -28,25 +28,25 @@ Then open an issue and attach the file (zip it or rename it to `.txt` if GitHub 
 
 ## Words
 
-| English | German | Spanish | French | Polish | Portuguese (Brazil) | Russian | Italian | Chinese (Simplified) | Greek | Turkish | Japanese |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| Home screen | Startbildschirm | pantalla de inicio | écran d’accueil | ekran główny | tela inicial | главный экран | schermata Home | 主屏幕 | Αρχική οθόνη | Ana ekran | ホーム画面 |
-| Home page (the main one) | Startseite | página principal | page d’accueil | strona główna | página principal | главная страница | pagina principale | 主页 | Αρχική σελίδα | Ana sayfa | メインページ |
-| Dock | Dock | dock | dock | dock | dock | док-панель | dock | Dock 栏 | Dock | Dock | ドック |
-| App drawer | App-Drawer | cajón de aplicaciones | tiroir d’applications | menu aplikacji | gaveta de apps | меню приложений | cassetto delle app | 应用抽屉 | συρτάρι εφαρμογών | uygulama çekmecesi | アプリドロワー |
-| Feed | Feed | feed | flux | kanał informacji | feed | лента | feed | 信息流 | Ροή | Akış | フィード |
-| Card (in the feed) | Karte | tarjeta | carte | karta | cartão | карточка | card | 卡片 | κάρτα | kart | カード |
-| Tab | Tab | pestaña | onglet | zakładka | aba | вкладка | scheda | 标签页 | καρτέλα | sekme | タブ |
-| Folder | Ordner | carpeta | dossier | folder | pasta | папка | cartella | 文件夹 | φάκελος | klasör | フォルダ |
-| Notification badge | Benachrichtigungs-Badge, Badge | insignia de notificación | pastille de notification | plakietka powiadomienia | emblema de notificação | бейдж уведомлений, бейдж | badge di notifica, badge | 通知角标、角标 | ένδειξη | bildirim rozeti, rozet | 通知バッジ、バッジ |
-| Label (under an icon) | Beschriftung | etiqueta | libellé | etykieta | rótulo | подпись | etichetta | 名称 | ετικέτα | etiket | ラベル |
-| Icon pack | Icon-Paket | paquete de iconos | pack d’icônes | paczka ikon | pacote de ícones | набор иконок | pacchetto di icone | 图标包 | πακέτο εικονιδίων | simge paketi | アイコンパック |
-| Themed icons | Themen-Icons | iconos temáticos | icônes thématiques | ikony tematyczne | ícones temáticos | тематические иконки | icone a tema | 主题图标 | θεματικά εικονίδια | temalı simgeler | テーマ別アイコン |
-| Gesture | Geste | gesto | geste | gest | gesto | жест | gesto | 手势 | χειρονομία | hareket | ジェスチャー |
-| Swipe up | Nach oben wischen | deslizar hacia arriba | balayage vers le haut | przesunięcie w górę | deslizar para cima | свайп вверх | scorri verso l’alto | 上滑 | σύρση προς τα πάνω | yukarı kaydırma | 上にスワイプ |
-| Long-press menu, popup menu | Kontextmenü | menú contextual | menu contextuel | menu podręczne | menu de contexto | контекстное меню | menu contestuale | 长按菜单 | μενού παρατεταμένου πατήματος | uzun basma menüsü | 長押しメニュー |
-| Backup | Sicherung | copia de seguridad | sauvegarde | kopia zapasowa | backup | резервная копия | backup | 备份 | αντίγραφο ασφαλείας | yedek | バックアップ |
-| Speaks to the user as | du | tú | vous | ty | você | вы | tu | 你 | εσείς | siz | です・ます |
+| English | German | Spanish | French | Polish | Portuguese (Brazil) | Russian | Italian | Chinese (Simplified) | Greek | Turkish | Japanese | Chinese (Traditional) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Home screen | Startbildschirm | pantalla de inicio | écran d’accueil | ekran główny | tela inicial | главный экран | schermata Home | 主屏幕 | Αρχική οθόνη | Ana ekran | ホーム画面 | 主畫面 |
+| Home page (the main one) | Startseite | página principal | page d’accueil | strona główna | página principal | главная страница | pagina principale | 主页 | Αρχική σελίδα | Ana sayfa | メインページ | 首頁 |
+| Dock | Dock | dock | dock | dock | dock | док-панель | dock | Dock 栏 | Dock | Dock | ドック | Dock |
+| App drawer | App-Drawer | cajón de aplicaciones | tiroir d’applications | menu aplikacji | gaveta de apps | меню приложений | cassetto delle app | 应用抽屉 | συρτάρι εφαρμογών | uygulama çekmecesi | アプリドロワー | 應用程式抽屜 |
+| Feed | Feed | feed | flux | kanał informacji | feed | лента | feed | 信息流 | Ροή | Akış | フィード | 資訊頁 |
+| Card (in the feed) | Karte | tarjeta | carte | karta | cartão | карточка | card | 卡片 | κάρτα | kart | カード | 卡片 |
+| Tab | Tab | pestaña | onglet | zakładka | aba | вкладка | scheda | 标签页 | καρτέλα | sekme | タブ | 分頁 |
+| Folder | Ordner | carpeta | dossier | folder | pasta | папка | cartella | 文件夹 | φάκελος | klasör | フォルダ | 資料夾 |
+| Notification badge | Benachrichtigungs-Badge, Badge | insignia de notificación | pastille de notification | plakietka powiadomienia | emblema de notificação | бейдж уведомлений, бейдж | badge di notifica, badge | 通知角标、角标 | ένδειξη | bildirim rozeti, rozet | 通知バッジ、バッジ | 通知標記、標記 |
+| Label (under an icon) | Beschriftung | etiqueta | libellé | etykieta | rótulo | подпись | etichetta | 名称 | ετικέτα | etiket | ラベル | 名稱 |
+| Icon pack | Icon-Paket | paquete de iconos | pack d’icônes | paczka ikon | pacote de ícones | набор иконок | pacchetto di icone | 图标包 | πακέτο εικονιδίων | simge paketi | アイコンパック | 圖示包 |
+| Themed icons | Themen-Icons | iconos temáticos | icônes thématiques | ikony tematyczne | ícones temáticos | тематические иконки | icone a tema | 主题图标 | θεματικά εικονίδια | temalı simgeler | テーマ別アイコン | 主題圖示 |
+| Gesture | Geste | gesto | geste | gest | gesto | жест | gesto | 手势 | χειρονομία | hareket | ジェスチャー | 手勢 |
+| Swipe up | Nach oben wischen | deslizar hacia arriba | balayage vers le haut | przesunięcie w górę | deslizar para cima | свайп вверх | scorri verso l’alto | 上滑 | σύρση προς τα πάνω | yukarı kaydırma | 上にスワイプ | 向上滑動 |
+| Long-press menu, popup menu | Kontextmenü | menú contextual | menu contextuel | menu podręczne | menu de contexto | контекстное меню | menu contestuale | 长按菜单 | μενού παρατεταμένου πατήματος | uzun basma menüsü | 長押しメニュー | 長按選單 |
+| Backup | Sicherung | copia de seguridad | sauvegarde | kopia zapasowa | backup | резервная копия | backup | 备份 | αντίγραφο ασφαλείας | yedek | バックアップ | 備份 |
+| Speaks to the user as | du | tú | vous | ty | você | вы | tu | 你 | εσείς | siz | です・ます | 你 |
 
 ## For maintainers
 
@@ -81,3 +81,4 @@ Turn on the *Cleanup translation files* add-on for the App component, and leave 
 * German: [@R7010A](https://github.com/R7010A)
 * Japanese: [@Banana-Niku87729](https://github.com/Banana-Niku87729)
 * Polish: [@tmpjx555](https://github.com/tmpjx555)
+* Traditional Chinese: [@ShiroMiruku](https://github.com/ShiroMiruku)
