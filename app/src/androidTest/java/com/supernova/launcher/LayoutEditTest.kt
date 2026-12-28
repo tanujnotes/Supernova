@@ -356,6 +356,59 @@ class LayoutEditTest {
     }
 
     @Test
+    fun pagedDrawerCrossesTabsAtPageBoundaries() {
+        val members = graph.catalog.listLaunchableApps().filterNot { it.work || it.privateSpace }
+            .take(8).map { "${it.userSerial}/${it.packageName}/${it.className}" }.toSet()
+        runBlocking {
+            graph.preferences.set(Pref.drawerStyle, DrawerStyle.PAGED_GRID)
+            graph.preferences.set(Pref.drawerColumns, 2)
+            graph.preferences.set(Pref.drawerRows, 2)
+            graph.preferences.set(Pref.drawerInfiniteScroll, false)
+            graph.preferences.set(Pref.drawerAutoKeyboard, false)
+            graph.preferences.set(Pref.drawerRememberPosition, false)
+            graph.preferences.set(Pref.drawerTabBar, com.supernova.launcher.ui.DrawerTabBar.TOP)
+            graph.preferences.set(Pref.drawerHideAllTab, false)
+            graph.preferences.set(Pref.drawerDefaultTab, "")
+            graph.preferences.set(Pref.drawerTabsNoSwipe, false)
+            graph.preferences.set(Pref.drawerTabsLoop, false)
+            graph.preferences.set(Pref.drawerGroups, setOf(DrawerGroup("Other", members, keepInMain = true).encode()))
+        }
+        device.waitForIdle()
+        context.startActivity(ExternalActions.intentFor(context, GestureBinding(GestureAction.OPEN_DRAWER)))
+        assertTrue(shows("drawerPager"))
+        device.waitForIdle()
+        lateinit var pager: ViewPager2
+        lateinit var tabs: com.google.android.material.tabs.TabLayout
+        var last = 0
+        onLauncher {
+            pager = it.findViewById(R.id.drawerPager)
+            tabs = it.findViewById(R.id.drawerTabs)
+            last = checkNotNull(pager.adapter).itemCount - 1
+            assertTrue(last > 0)
+            pager.setCurrentItem(last, false)
+        }
+        device.waitForIdle()
+        val area = checkNotNull(device.findObject(By.res(appId, "drawerPager"))).visibleBounds
+        val quarter = area.width() / 4
+        val dx = if (pager.layoutDirection == android.view.View.LAYOUT_DIRECTION_RTL) -quarter else quarter
+        fun swipe(distance: Int) {
+            device.swipe(area.centerX() + distance, area.centerY(), area.centerX() - distance, area.centerY(), 22)
+            device.waitForIdle()
+        }
+        swipe(dx)
+        onLauncher {
+            assertEquals(1, tabs.selectedTabPosition)
+            assertEquals(0, pager.currentItem)
+        }
+        swipe(-dx)
+        onLauncher {
+            assertEquals(0, tabs.selectedTabPosition)
+            assertEquals(last, pager.currentItem)
+        }
+        device.pressBack()
+    }
+
+    @Test
     fun pageTurnsUseShortPaneTitlesAndLeaveTheWindowTitleAlone() {
         runBlocking {
             graph.preferences.set(Pref.removeEmptyPages, false)

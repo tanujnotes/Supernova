@@ -280,13 +280,31 @@ class DrawerController(
         tabSwipe?.settle?.end()
     }
 
-    private fun tabSwipeable(): Boolean =
-        currentStyle != DrawerStyle.PAGED_GRID &&
-            !viewModel.state.value.prefs.drawerTabsNoSwipe &&
-            binding.drawerTabs.visibility == View.VISIBLE && binding.drawerTabs.tabCount >= 2
+    private fun tabPaging(): DrawerTabPaging {
+        val prefs = viewModel.state.value.prefs
+        return DrawerTabPaging(binding.drawerTabs.tabCount, prefs.drawerTabsNoSwipe, prefs.drawerTabsLoop)
+    }
 
-    // A sideways swipe on the list moves to the neighbouring group tab (not
-    // for the paged grid, which uses horizontal scroll for its pages).
+    private fun tabSwipeable(): Boolean {
+        if (binding.drawerTabs.visibility != View.VISIBLE || !tabPaging().linked) return false
+        return currentStyle != DrawerStyle.PAGED_GRID || binding.drawerSearch.text.isNullOrEmpty()
+    }
+
+    // TabSwipeDrag gives a physical side. Match the pager's page order in RTL.
+    private fun tabDelta(side: Int): Int {
+        val rtl = binding.drawerPager.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        return if (currentStyle == DrawerStyle.PAGED_GRID && rtl) -side else side
+    }
+
+    private fun canTurnPage(delta: Int): Boolean {
+        if (currentStyle != DrawerStyle.PAGED_GRID) return false
+        val pager = binding.drawerPager
+        return pager.scrollState != androidx.viewpager2.widget.ViewPager2.SCROLL_STATE_IDLE ||
+            DrawerTabPaging.canPage(pager.currentItem, pagerAdapter.pages.size, delta)
+    }
+
+    // The list and the pager (including a single page) share the same tab
+    // drag. An empty paged tab shows the list with its empty state.
     private fun attachTabSwipe() {
         // From the first layout on, so the All tab's is known before the
         // first swipe. The header rides in the list in a holder of its own,
@@ -300,6 +318,8 @@ class DrawerController(
                 binding.drawerListContainer,
                 object : TabSwipeDrag.Host {
                     override fun swipeable() = tabSwipeable()
+
+                    override fun canPage(delta: Int) = canTurnPage(tabDelta(delta))
 
                     override fun hasTab(delta: Int) = adjacentTab(delta) != null
 
@@ -339,7 +359,10 @@ class DrawerController(
                         behavior.state = BottomSheetBehavior.STATE_EXPANDED
                     }
                 }
-            ).also { tabSwipe = it }
+            ).also {
+                tabSwipe = it
+                (binding.drawerPager.getChildAt(0) as? RecyclerView)?.addOnItemTouchListener(it)
+            }
         )
     }
 
@@ -350,6 +373,7 @@ class DrawerController(
     private var peekList: EdgeFadeRecyclerView? = null
     private var peekAdapter: AppDrawerAdapter? = null
     private var peekIndex = -1
+    private var peekDelta = 0
     // The All tab's list header height (top row, sort strip), as last laid
     // out: with no snapshot of it, the neighbour's list starts that far
     // down, so its apps sit where they will once the tab lands.
@@ -363,17 +387,19 @@ class DrawerController(
             hideTabPeek()
             return
         }
-        val peek = showTabPeek(next)
+        val peek = showTabPeek(next, tabDelta(delta))
         peek.translationX = delta * container.width.toFloat()
         moveTabIndicator(next, abs(offset) / container.width.coerceAtLeast(1))
     }
 
-    private fun showTabPeek(index: Int): EdgeFadeRecyclerView {
+    private fun showTabPeek(index: Int, delta: Int): EdgeFadeRecyclerView {
         val peek = peekList ?: newTabPeek()
         binding.drawerSheet.clipChildren = false
-        if (index != peekIndex || peek.visibility != View.VISIBLE) {
+        // Two looping tabs can show different pages of the same neighbour.
+        if (index != peekIndex || delta != peekDelta || peek.visibility != View.VISIBLE) {
             peekIndex = index
-            bindTabPeek(peek, binding.drawerTabs.getTabAt(index)?.tag)
+            peekDelta = delta
+            bindTabPeek(peek, binding.drawerTabs.getTabAt(index)?.tag, delta)
             peek.visibility = View.VISIBLE
         }
         return peek
@@ -496,21 +522,27 @@ class DrawerController(
     }
 
     // The swipe preview and the selected tab must start at the same row.
-    private fun bindTabPeek(peek: EdgeFadeRecyclerView, tab: Any?) {
+    private fun bindTabPeek(peek: EdgeFadeRecyclerView, tab: Any?, delta: Int) {
         val prefs = viewModel.state.value.prefs
         val list = binding.drawerRecycler
         val adapter = peekAdapter ?: return
-        val columns = if (currentStyle == DrawerStyle.VERTICAL_GRID) columnCount(prefs) else 1
-        val header = bindPeekHeader(adapter, tab, prefs)
+        val paged = currentStyle == DrawerStyle.PAGED_GRID
+        val columns = if (currentStyle == DrawerStyle.VERTICAL_LIST) 1 else columnCount(prefs)
+        val header = if (paged) 0 else bindPeekHeader(adapter, tab, prefs)
         peek.setPadding(list.paddingLeft, list.paddingTop + header, list.paddingRight, list.paddingBottom)
         peek.fadeTop = list.fadeTop
         peek.fadeBottom = list.fadeBottom
-        adapter.displayMode = this.adapter.displayMode
-        adapter.tileWidthPx = this.adapter.tileWidthPx
-        adapter.tileHeightPx = this.adapter.tileHeightPx
-        adapter.tileContentPx = this.adapter.tileContentPx
-        adapter.tileCompactPx = this.adapter.tileCompactPx
-        lastDisplay?.let { adapter.setDisplay(it.first, it.second, it.third) }
+        if (paged) {
+            adapter.setHeader(null)
+            configurePage(adapter, columns)
+        } else {
+            adapter.displayMode = this.adapter.displayMode
+            adapter.tileWidthPx = this.adapter.tileWidthPx
+            adapter.tileHeightPx = this.adapter.tileHeightPx
+            adapter.tileContentPx = this.adapter.tileContentPx
+            adapter.tileCompactPx = this.adapter.tileCompactPx
+            lastDisplay?.let { adapter.setDisplay(it.first, it.second, it.third) }
+        }
         val manager = peek.layoutManager as? DrawerLayoutManager
         if (manager == null || manager.spanCount != columns) {
             peek.layoutManager = DrawerLayoutManager(context, columns).apply {
@@ -522,7 +554,13 @@ class DrawerController(
         val content = tabContent(tab, prefs)
         adapter.emptyState = content.emptyState
         adapter.submit(content.apps, content.folders, prefs.drawerFoldersFirst, listOrder(prefs), replace = true)
-        restoreTabList(peek, tab)
+        if (paged) {
+            val pages = adapter.items().chunked(pageRows(prefs) * columns)
+            adapter.submitPage(pages.getOrNull(DrawerTabPaging.landingPage(pages.size, delta)).orEmpty())
+            peek.scrollToPosition(0)
+        } else {
+            restoreTabList(peek, tab)
+        }
     }
 
     // The bar's indicator slides with the swipe, as a pager's tabs do, and
@@ -541,24 +579,18 @@ class DrawerController(
 
     // The tab that way from the selected one, or null at an end with Loop
     // tabs off.
-    private fun adjacentTab(delta: Int): Int? {
-        val tabs = binding.drawerTabs
-        val count = tabs.tabCount
-        val current = (0 until count).firstOrNull { tabs.getTabAt(it)?.isSelected == true } ?: return null
-        // Loop tabs: past the last tab is the first, before the first the last.
-        val next = if (viewModel.state.value.prefs.drawerTabsLoop) {
-            Math.floorMod(current + delta, count)
-        } else {
-            (current + delta).coerceIn(0, count - 1)
-        }
-        return next.takeIf { it != current }
+    private fun adjacentTab(side: Int): Int? {
+        val delta = tabDelta(side)
+        // A drag can reverse after leaving a page edge.
+        if (canTurnPage(delta)) return null
+        return tabPaging().adjacent(binding.drawerTabs.selectedTabPosition, delta)
     }
 
     private fun selectAdjacentTab(delta: Int) {
         val next = adjacentTab(delta) ?: return
         // The swipe's own way, so a wrap still slides in from the side the
         // finger came from rather than from the far end.
-        swipeDirection = delta
+        swipeDirection = tabDelta(delta)
         binding.drawerTabs.getTabAt(next)?.select()
     }
 
@@ -1325,7 +1357,7 @@ class DrawerController(
                 if (!sameTab) rememberTabPosition()
                 selectedTab = tab.tag
                 submit(replace = !sameTab)
-                if (!sameTab) restoreTabPosition()
+                if (!sameTab) restoreTabPosition(if (swipeLanding) direction else 0)
                 // submit() has cut the pages; only a query filters again.
                 val query = binding.drawerSearch.text?.toString().orEmpty()
                 if (query.isNotEmpty()) {
@@ -2432,15 +2464,29 @@ class DrawerController(
         if (anchor == null) list.scrollToPosition(0) else list.layoutManager?.onRestoreInstanceState(anchor)
     }
 
-    private fun restoreTabPosition() {
+    private fun restoreTabPosition(delta: Int) {
         if (currentStyle != DrawerStyle.PAGED_GRID) {
             restoreTabList(binding.drawerRecycler, selectedTab)
             return
         }
-        val last = pagerAdapter.pages.lastIndex
-        if (last < 0) return
-        val page = (tabPages[tabKey(selectedTab)] ?: 0).coerceAtMost(last)
-        binding.drawerPager.setCurrentItem(pagerAdapter.firstPosition() + page, false)
+        val pager = binding.drawerPager
+        val key = tabKey(selectedTab)
+        fun land() {
+            val pages = pagerAdapter.pages.size
+            if (pages == 0) return
+            val page = DrawerTabPaging.landingPage(pages, delta, tabPages[key] ?: 0)
+            pager.setCurrentItem(pagerAdapter.firstPosition() + page, false)
+        }
+        land()
+        // Entering All can add the frequent row and change the last page.
+        // Wait for the height listener's re-cut, including from an empty tab.
+        if (delta < 0 && pager.visibility == View.VISIBLE) {
+            pager.doOnLayout {
+                pager.post {
+                    if (key == tabKey(selectedTab) && currentStyle == DrawerStyle.PAGED_GRID) land()
+                }
+            }
+        }
     }
 
     // The same tab by what it shows: a rebuilt bar holds new group objects.
@@ -3312,12 +3358,7 @@ class DrawerController(
             (recycler.layoutManager as GridLayoutManager).spanCount = columns
             val side = sidePaddingPx()
             if (recycler.paddingLeft != side || recycler.paddingRight != side) recycler.setPadding(side, 0, side, 0)
-            pageAdapter.displayMode = AppDrawerAdapter.DisplayMode.TILE
-            pageAdapter.tileWidthPx = gridWidthPx() / columns
-            pageAdapter.tileHeightPx = pageTileHeightPx
-            pageAdapter.tileContentPx = pageTileContentPx
-            pageAdapter.tileCompactPx = pageTileCompactPx
-            lastDisplay?.let { pageAdapter.setDisplay(it.first, it.second, it.third) }
+            configurePage(pageAdapter, columns)
             pageAdapter.submitPage(items)
         }
 
@@ -3327,6 +3368,15 @@ class DrawerController(
 
         // See stockSparePages.
         fun stockTile(target: Int): Boolean = pageAdapter.stockTile(recycler, target)
+    }
+
+    private fun configurePage(pageAdapter: AppDrawerAdapter, columns: Int) {
+        pageAdapter.displayMode = AppDrawerAdapter.DisplayMode.TILE
+        pageAdapter.tileWidthPx = gridWidthPx() / columns
+        pageAdapter.tileHeightPx = pageTileHeightPx
+        pageAdapter.tileContentPx = pageTileContentPx
+        pageAdapter.tileCompactPx = pageTileCompactPx
+        lastDisplay?.let { pageAdapter.setDisplay(it.first, it.second, it.third) }
     }
 
     private val pagerAdapter by lazy { DrawerPagerAdapter() }
@@ -3439,17 +3489,21 @@ class DrawerController(
         fitPageRows(rows, columns)
         val perPage = (rows * columns).coerceAtLeast(1)
         val pages = adapter.items().chunked(perPage)
-        val wasEmpty = pagerAdapter.pages.isEmpty()
+        val infinite = tabPaging().infinitePages(prefs.drawerInfiniteScroll)
+        val modeChanged = infinite != pagerAdapter.infinite
+        val oldCount = pagerAdapter.pages.size
+        val oldPage = pager.currentItem % oldCount.coerceAtLeast(1)
         pagerAdapter.columns = columns
-        pagerAdapter.infinite = prefs.drawerInfiniteScroll
+        pagerAdapter.infinite = infinite
         pagerAdapter.pages = pages
         if (pager.adapter !== pagerAdapter) {
             pager.adapter = pagerAdapter
         } else {
             pagerAdapter.notifyDataSetChanged()
         }
-        if (pagerAdapter.infinite && pages.size > 1 && (wasEmpty || pager.currentItem == 0)) {
-            pager.setCurrentItem(pagerAdapter.firstPosition(), false)
+        val center = infinite && (oldCount == 0 || pager.currentItem == 0)
+        if (pages.isNotEmpty() && (modeChanged || center)) {
+            pager.setCurrentItem(pagerAdapter.firstPosition() + oldPage.coerceAtMost(pages.lastIndex), false)
         }
         if (pages.size > 1) stockSparePages(perPage)
     }

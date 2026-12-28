@@ -40,6 +40,9 @@ internal class TabSwipeDrag(
     interface Host {
         fun swipeable(): Boolean
 
+        // A horizontal pager gets first choice within the current tab.
+        fun canPage(delta: Int): Boolean = false
+
         // Whether there is a tab that way (+1 the next, -1 the previous).
         fun hasTab(delta: Int): Boolean
 
@@ -111,7 +114,10 @@ internal class TabSwipeDrag(
                 val dx = abs(e.rawX - downX)
                 val dy = abs(e.rawY - downY)
                 sideways = PageSwipeGuard.isVerticalSwipe(dx, dy, slop.toFloat()) == false
-                if (dx > slop && dx > dy * SIDEWAYS_RATIO && host.swipeable()) start(rv, e.rawX)
+                if (dx > slop && dx > dy * SIDEWAYS_RATIO && host.swipeable()) {
+                    val delta = if (e.rawX < downX) 1 else -1
+                    if (!host.canPage(delta)) start(rv, e.rawX)
+                }
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 // Before the list ends its scroll, which would close the

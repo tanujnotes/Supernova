@@ -1091,11 +1091,8 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.drawerTabsNoSwipe, it) },
                     visibleIf = { viewModel.drawerTabGroups().isNotEmpty() || viewModel.hasWorkApps() },
                     subtitle = R.string.drawer_isolate_tabs_summary
-                    // Sideways swipes turn the paged style's pages.
-                ).hiddenWhen { dependsOn(R.string.drawer_style, it.drawerStyle == DrawerStyle.PAGED_GRID) }
-                    .waitsOn(R.string.drawer_tab_bar, tabsOff),
-                // Swiping past the last tab lands on the first (#234). Tab
-                // swipes are off with Isolate tabs and in the paged style.
+                ).waitsOn(R.string.drawer_tab_bar, tabsOff),
+                // Swiping past the last tab lands on the first (#234).
                 SettingItem.Toggle(
                     R.string.drawer_tabs_loop,
                     get = { it.drawerTabsLoop },
@@ -1103,8 +1100,7 @@ object SettingsCatalogue {
                     visibleIf = { viewModel.drawerTabGroups().isNotEmpty() || viewModel.hasWorkApps() },
                     subtitle = R.string.drawer_tabs_loop_summary
                 ).hiddenWhen {
-                    dependsOn(R.string.drawer_style, it.drawerStyle == DrawerStyle.PAGED_GRID)
-                        ?: needsOff(R.string.drawer_isolate_tabs, it.drawerTabsNoSwipe)
+                    needsOff(R.string.drawer_isolate_tabs, it.drawerTabsNoSwipe)
                 }.waitsOn(R.string.drawer_tab_bar, tabsOff),
                 SettingItem.Toggle(
                     R.string.smart_folders,
