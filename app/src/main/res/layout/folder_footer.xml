@@ -3,18 +3,20 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical">
+    android:orientation="vertical"
+    android:paddingTop="@dimen/space_xs"
+    android:paddingBottom="6dp">
 
     <View
         android:id="@+id/folderDivider"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/divider_thin"
-        android:layout_marginHorizontal="6dp" />
+        android:layout_height="@dimen/divider_thin" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_xs"
+        android:layout_marginHorizontal="@dimen/space_ms"
+        android:layout_marginTop="@dimen/space_xxs"
         android:baselineAligned="false"
         android:gravity="center_vertical"
         android:orientation="horizontal">
@@ -32,7 +34,7 @@
             android:maxLength="@integer/label_max_length"
             android:maxLines="1"
             android:gravity="start|center_vertical"
-            android:minHeight="@dimen/touch_min"
+            android:minHeight="@dimen/folder_footer_height"
             android:paddingHorizontal="@dimen/space_ms"
             android:paddingVertical="0dp"
             android:textColor="@color/textPrimary"
@@ -54,12 +56,13 @@
         <TextView
             android:id="@+id/folderAction"
             style="@style/DrawerPrivateButton"
+            android:layout_height="@dimen/folder_footer_height"
             android:visibility="gone" />
 
         <ImageView
             android:id="@+id/folderEditButton"
             android:layout_width="@dimen/touch_min"
-            android:layout_height="@dimen/touch_min"
+            android:layout_height="@dimen/folder_footer_height"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/folder_menu"
             android:scaleType="center"

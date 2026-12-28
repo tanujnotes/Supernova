@@ -45,10 +45,6 @@
 
         <include
             android:id="@+id/folderFooter"
-            layout="@layout/folder_footer"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/space_ms"
-            android:layout_marginBottom="@dimen/space_sm" />
+            layout="@layout/folder_footer" />
     </LinearLayout>
 </FrameLayout>

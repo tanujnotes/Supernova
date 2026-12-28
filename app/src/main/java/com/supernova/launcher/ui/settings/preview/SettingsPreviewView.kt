@@ -915,11 +915,11 @@ class SettingsPreviewView @JvmOverloads constructor(
         )
         folderCardBg = background
 
+        val pad = resources.getDimensionPixelSize(R.dimen.space_ms)
         val card = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setBackground(background)
-            val pad = dp(FOLDER_CARD_PAD_DP)
-            setPadding(pad, pad, pad, pad)
+            setPadding(0, pad, 0, resources.getDimensionPixelSize(R.dimen.space_xs))
         }
         folderCard = card
 
@@ -950,13 +950,12 @@ class SettingsPreviewView @JvmOverloads constructor(
                 folderCells += column
                 cells.addView(column, LinearLayout.LayoutParams(cell, LinearLayout.LayoutParams.WRAP_CONTENT))
             }
-            card.addView(
-                cells,
-                LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply { gravity = Gravity.CENTER_HORIZONTAL }
-            )
+            val wrap = LinearLayout.LayoutParams.WRAP_CONTENT
+            card.addView(cells, LinearLayout.LayoutParams(wrap, wrap).apply {
+                gravity = Gravity.CENTER_HORIZONTAL
+                setMargins(pad, 0, pad, 0)
+                if (rowIndex == 1) bottomMargin = resources.getDimensionPixelSize(R.dimen.space_sm)
+            })
         }
 
         addFolderFooter(card, resolved.text)
@@ -990,7 +989,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         footer.folderEditButton.visibility = VISIBLE
         footer.folderEditButton.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         footer.folderCount.text = com.supernova.launcher.AppFormat.number(context, FOLDER_SAMPLE_APPS)
-        card.addView(footer.root, matchWidth().apply { topMargin = dp(8) })
+        card.addView(footer.root, matchWidth())
     }
 
     // Search demo: the window as it opens, with a stock query and
@@ -1742,9 +1741,6 @@ class SettingsPreviewView @JvmOverloads constructor(
         // The apps the closed icon shows, which the window's automatic
         // column count is worked out for.
         const val FOLDER_SAMPLE_APPS = 9
-        // The window's padding, its name's padding and its shadow
-        // (popup_folder.xml).
-        const val FOLDER_CARD_PAD_DP = 12
         const val FOLDER_ELEVATION_DP = 8
         // The real window's fallback radius.
         const val DEFAULT_FOLDER_RADIUS_DP = com.supernova.launcher.ui.FolderPopup.DEFAULT_WINDOW_RADIUS_DP.toFloat()

@@ -17,6 +17,7 @@ import android.view.ViewTreeObserver
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.PopupWindow
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnLayout
@@ -34,9 +35,15 @@ private const val DIVIDER_ALPHA = 0x1C
 private const val COUNT_ALPHA = 0xB3
 
 internal fun FolderFooterBinding.applyFooterColors(text: Int) {
-    folderDivider.setBackgroundColor(androidx.core.graphics.ColorUtils.setAlphaComponent(text, DIVIDER_ALPHA))
+    val line = ColorUtils.setAlphaComponent(text, DIVIDER_ALPHA)
+    val clear = ColorUtils.setAlphaComponent(text, 0)
+    // Fade the outer quarters and keep the middle half at full divider opacity.
+    folderDivider.background = GradientDrawable(
+        GradientDrawable.Orientation.LEFT_RIGHT,
+        intArrayOf(clear, line, line, line, clear)
+    )
     folderTitle.setTextColor(text)
-    folderCount.setTextColor(androidx.core.graphics.ColorUtils.setAlphaComponent(text, COUNT_ALPHA))
+    folderCount.setTextColor(ColorUtils.setAlphaComponent(text, COUNT_ALPHA))
     folderEditButton.imageTintList = android.content.res.ColorStateList.valueOf(text)
     folderAction.setTextColor(text)
 }
