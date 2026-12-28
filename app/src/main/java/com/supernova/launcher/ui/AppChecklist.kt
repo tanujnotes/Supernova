@@ -137,7 +137,7 @@ class AppChecklist<T>(
     }
 
     // "Hide apps in other groups", on by default and remembered.
-    private fun placedSwitch(): View = androidx.appcompat.widget.SwitchCompat(context).apply {
+    private fun placedSwitch(): View = FadingSwitch(context).apply {
         text = context.getString(R.string.checklist_hide_placed)
         isChecked = hidePlaced
         val padH = context.dp(SWITCH_PAD_H_DP)

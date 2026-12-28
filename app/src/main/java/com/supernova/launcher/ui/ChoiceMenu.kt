@@ -9,7 +9,6 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.PopupWindow
 import android.widget.ScrollView
-import android.widget.TextView
 import com.supernova.launcher.R
 import com.supernova.launcher.ui.theme.ResolvedSurface
 import com.supernova.launcher.ui.theme.SurfaceShapes
@@ -347,7 +346,7 @@ object ChoiceMenu {
             }
 
             addView(
-                TextView(context).apply {
+                FadingTextView(context).apply {
                     text = label
                     setTextColor(if (checked) surface.accent else surface.text)
                     textSizeOf(R.dimen.text_body)
@@ -355,7 +354,6 @@ object ChoiceMenu {
                         typeface = android.graphics.Typeface.create(MEDIUM_FAMILY, android.graphics.Typeface.NORMAL)
                     }
                     maxLines = 2
-                    ellipsize = android.text.TextUtils.TruncateAt.END
                 },
                 LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             )

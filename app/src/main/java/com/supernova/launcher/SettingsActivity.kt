@@ -9,7 +9,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
-import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
@@ -58,6 +57,8 @@ import com.supernova.launcher.gesture.HomeButtonAction
 import com.supernova.launcher.notification.SupernovaNotificationListener
 import com.supernova.launcher.ui.Animations
 import com.supernova.launcher.ui.ChoiceMenu
+import com.supernova.launcher.ui.FadingCheckBox
+import com.supernova.launcher.ui.FadingTextView
 import com.supernova.launcher.ui.FolderIconDrawable
 import com.supernova.launcher.ui.FolderPreviewStyle
 import com.supernova.launcher.ui.LabelStyler
@@ -2039,7 +2040,7 @@ class SettingsActivity : AppCompatActivity() {
             alpha = if (isEnabled) 1f else DISABLED_ALPHA
         }
         kinds.forEach { kind ->
-            column.addView(android.widget.CheckBox(this).apply {
+            column.addView(FadingCheckBox(this).apply {
                 text = resetKindLabel(kind, count.of(kind))
                 minHeight = dpPx(TICK_ROW_MIN_DP)
                 // The box drawable has no inset of its own.
@@ -2526,7 +2527,7 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         fun header(titleRes: Int) {
-            column.addView(android.widget.TextView(this).apply {
+            column.addView(FadingTextView(this).apply {
                 text = getString(titleRes)
                 setTextColor(com.supernova.launcher.ui.theme.CustomAccent.of(column))
                 textSizeOf(R.dimen.text_secondary)
@@ -2539,7 +2540,7 @@ class SettingsActivity : AppCompatActivity() {
             selected: MutableSet<com.supernova.launcher.ui.PopupExtraRow>
         ) {
             choices.forEach { row ->
-                column.addView(android.widget.CheckBox(this).apply {
+                column.addView(FadingCheckBox(this).apply {
                     text = getString(EnumLabels.of(row))
                     // The box drawable has no inset of its own.
                     setPaddingRelative(dpPx(12), paddingTop, paddingEnd, paddingBottom)

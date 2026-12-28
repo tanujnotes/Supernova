@@ -24,7 +24,6 @@
         android:layout_marginStart="@dimen/space_md"
         android:layout_weight="1"
         android:checkMark="?android:attr/listChoiceIndicatorMultiple"
-        android:ellipsize="end"
         android:gravity="center_vertical"
         android:maxLines="1"
         android:minHeight="44dp"

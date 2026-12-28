@@ -550,7 +550,7 @@
                 android:textColor="@color/textSecondary"
                 android:textSize="@dimen/text_body" />
 
-            <androidx.appcompat.widget.SwitchCompat
+            <com.supernova.launcher.ui.FadingSwitch
                 android:id="@+id/editLockedRelock"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

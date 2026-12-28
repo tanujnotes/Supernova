@@ -7,7 +7,6 @@ import android.view.View
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.SeekBar
-import android.widget.TextView
 import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.content.res.AppCompatResources
@@ -265,17 +264,16 @@ object CustomCardEditorSheet {
                 LinearLayout.LayoutParams(size, size).apply { marginEnd = context.dp(8) }
             )
         }
-        addView(TextView(context).apply {
+        addView(FadingTextView(context).apply {
             text = label
             maxLines = 1
             maxWidth = context.dp(180)
-            ellipsize = android.text.TextUtils.TruncateAt.END
             setTextColor(context.getColor(R.color.textPrimary))
             textSize = 14f
         })
         // A text ×, not a drawable: the remove button.
         addView(
-            TextView(context).apply {
+            FadingTextView(context).apply {
                 text = "×"
                 gravity = Gravity.CENTER
                 textSize = 18f
@@ -288,7 +286,7 @@ object CustomCardEditorSheet {
         )
     }
 
-    private fun addChip(context: Context, onTap: () -> Unit): View = TextView(context).apply {
+    private fun addChip(context: Context, onTap: () -> Unit): View = FadingTextView(context).apply {
         text = context.getString(R.string.card_items_add)
         gravity = Gravity.CENTER
         minHeight = context.dp(44)

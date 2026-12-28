@@ -46,6 +46,7 @@ import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.databinding.ActivityOnboardingBinding
 import com.supernova.launcher.runLogged
+import com.supernova.launcher.ui.FadingTextView
 import com.supernova.launcher.ui.LabelFont
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.PressScale
@@ -608,7 +609,7 @@ class OnboardingActivity : AppCompatActivity() {
         }
         val column = tiles.vertical()
         column.addView(tiles.grid(COLOR_COLUMNS, swatches, gapDp = OnboardingTiles.GAP_DP), tiles.matchWrap())
-        val name = TextView(this).apply {
+        val name = FadingTextView(this).apply {
             setTextColor(Color.WHITE)
             textSize = NAME_SP
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
@@ -710,7 +711,7 @@ class OnboardingActivity : AppCompatActivity() {
             mini.cellColor = MINI_GRID
             mini.set(rows, cols)
             column.addView(mini, LinearLayout.LayoutParams(dp(GRID_W_DP), dp(GRID_H_DP)))
-            column.addView(TextView(this).apply {
+            column.addView(FadingTextView(this).apply {
                 text = getString(R.string.onboarding_grid_size, rows, cols)
                 setTextColor(getColor(R.color.onboardingSummary))
                 textSize = SMALL_SP
@@ -728,7 +729,7 @@ class OnboardingActivity : AppCompatActivity() {
     private fun buildNames(): View {
         setTexts(R.string.onboarding_names_title, getString(R.string.onboarding_names_summary))
         val views = OnboardingChoices.Names.entries.map { names ->
-            val sample = TextView(this).apply {
+            val sample = FadingTextView(this).apply {
                 setText(R.string.onboarding_names_sample)
                 setTextColor(Color.WHITE)
                 textSize = SAMPLE_SP
@@ -757,7 +758,7 @@ class OnboardingActivity : AppCompatActivity() {
     private fun buildDone(): View {
         setTexts(R.string.onboarding_done_title, "")
         liveText = binding.onboardingSubtitle to { prefs -> summary(prefs) }
-        return TextView(this).apply {
+        return FadingTextView(this).apply {
             if (!isRerun) setText(R.string.onboarding_done_later)
             setTextColor(getColor(R.color.onboardingSummary))
             textSize = SMALL_TEXT_SP

@@ -81,7 +81,7 @@ class SearchAppTabsView(context: Context) : LinearLayout(context) {
 
     // A tab: its label over its underline, in a cell that picks it.
     private fun tab(tab: SearchAppTab): Triple<TextView, View, LinearLayout> {
-        val label = TextView(context).apply {
+        val label = FadingTextView(context).apply {
             setText(
                 when (tab) {
                     SearchAppTab.FREQUENT -> R.string.search_tab_frequent

@@ -16,6 +16,7 @@ import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.databinding.FolderFooterBinding
+import com.supernova.launcher.ui.FadingTextView
 import com.supernova.launcher.ui.applyFooterColors
 import com.supernova.launcher.ui.BadgeLook
 import com.supernova.launcher.ui.BottomChrome
@@ -565,7 +566,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         field.addView(icon, LinearLayout.LayoutParams(dp(DRAWER_ICON_DP), dp(DRAWER_ICON_DP)).apply {
             marginEnd = dp(DRAWER_ICON_GAP_DP)
         })
-        field.addView(TextView(context).apply {
+        field.addView(FadingTextView(context).apply {
             if (SearchBarConfig.decode(prefs.searchBarConfig).drawer.hint) setText(R.string.drawer_search_hint)
             textSize = DRAWER_HINT_SP
             maxLines = 1
@@ -1117,7 +1118,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             imageTintList = android.content.res.ColorStateList.valueOf(SearchBarButtons.iconTint(resolved.text))
         }
         row.addView(icon, LinearLayout.LayoutParams(dp(20), dp(20)).apply { marginEnd = dp(8) })
-        val text = TextView(context).apply {
+        val text = FadingTextView(context).apply {
             text = SEARCH_DEMO_QUERY
             setTextColor(resolved.text)
             maxLines = 1
@@ -1174,7 +1175,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             imageTintList = android.content.res.ColorStateList.valueOf(resolved.accent)
         }
         card.addView(avatar, LinearLayout.LayoutParams(dp(26), dp(26)).apply { marginEnd = dp(10) })
-        val text = TextView(context).apply {
+        val text = FadingTextView(context).apply {
             text = context.getString(R.string.search_demo_contact)
             setTextColor(resolved.text)
             maxLines = 1
@@ -1224,7 +1225,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             imageTintList = android.content.res.ColorStateList.valueOf(resolved.text)
         }
         row.addView(icon, LinearLayout.LayoutParams(dp(22), dp(22)).apply { marginEnd = dp(10) })
-        val text = com.supernova.launcher.ui.FadingTextView(context).apply {
+        val text = FadingTextView(context).apply {
             this.text = label
             setTextColor(resolved.text)
             maxLines = 1
@@ -1490,7 +1491,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             image,
             LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
         )
-        val text = com.supernova.launcher.ui.FadingTextView(context)
+        val text = FadingTextView(context)
         text.text = label
         text.maxLines = 1
         text.setPaddingRelative(dp(DRAWER_ROW_SIDE_DP), 0, 0, 0)
@@ -1550,7 +1551,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             image,
             LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
         )
-        val text = com.supernova.launcher.ui.FadingTextView(context)
+        val text = FadingTextView(context)
         text.text = label
         text.maxLines = labelLines
         text.gravity = Gravity.CENTER_HORIZONTAL

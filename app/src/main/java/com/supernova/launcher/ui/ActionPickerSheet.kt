@@ -90,13 +90,16 @@ class ActionPickerSheet private constructor(
             orientation = LinearLayout.VERTICAL
             setPadding(0, 0, 0, context.dp(BOTTOM_PADDING_DP))
         }
-        LayoutInflater.from(context).inflate(R.layout.sheet_handle, root, true)
-        root.addView(TextView(context, null, 0, R.style.SheetTitle).apply { text = title })
+        val inflater = LayoutInflater.from(context)
+        inflater.inflate(R.layout.sheet_handle, root, true)
+        val heading = inflater.inflate(R.layout.sheet_title, root, false) as TextView
+        heading.text = title
+        root.addView(heading)
         val list = RecyclerView(context).apply {
             layoutManager = LinearLayoutManager(context)
             adapter = this@ActionPickerSheet.adapter
         }
-        val search = LayoutInflater.from(context).inflate(R.layout.sheet_picker_search, root, false) as EditText
+        val search = inflater.inflate(R.layout.sheet_picker_search, root, false) as EditText
         root.addView(search)
         if (lists != Lists.APPS) search.setHint(R.string.search_hint)
         if (lists != Lists.ALL) {
@@ -141,7 +144,7 @@ class ActionPickerSheet private constructor(
         list: RecyclerView,
         rows: () -> List<Row>
     ): () -> Unit {
-        val empty = TextView(context).apply {
+        val empty = FadingTextView(context).apply {
             setTextColor(context.getColor(R.color.textSecondary))
             textSize = LABEL_SP
             gravity = Gravity.CENTER
@@ -295,11 +298,10 @@ class ActionPickerSheet private constructor(
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
             val context = parent.context
             val icon = ImageView(context).apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
-            val label = TextView(context).apply {
+            val label = FadingTextView(context).apply {
                 textSize = LABEL_SP
                 setTextColor(textColor)
                 maxLines = 1
-                ellipsize = android.text.TextUtils.TruncateAt.END
             }
             val root = LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL

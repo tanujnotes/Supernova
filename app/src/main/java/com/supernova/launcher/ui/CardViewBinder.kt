@@ -11,7 +11,6 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.TextView
 import com.supernova.launcher.R
 import com.supernova.launcher.databinding.ItemFeedCustomBinding
 import com.supernova.launcher.widget.SupernovaWidgetHostView
@@ -262,7 +261,7 @@ class CardViewBinder(
                     // The stand-in where the widget can't be hosted: the
                     // settings rendering, or an id left unbound by a restore.
                     container.addView(
-                        TextView(context).apply {
+                        FadingTextView(context).apply {
                             setText(R.string.card_widget_unavailable)
                             setTextColor((0xB3 shl 24) or (textColor and 0xFFFFFF))
                             textSizeOf(R.dimen.text_body)

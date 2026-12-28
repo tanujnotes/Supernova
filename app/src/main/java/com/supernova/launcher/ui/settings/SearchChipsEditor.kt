@@ -10,7 +10,6 @@ import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.ScrollView
-import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
@@ -19,6 +18,7 @@ import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.search.CustomSearchChip
 import com.supernova.launcher.search.SearchChip
 import com.supernova.launcher.ui.DialogField
+import com.supernova.launcher.ui.FadingCheckBox
 import com.supernova.launcher.ui.dp
 
 // Keep both lists local until Save so Cancel also undoes additions, edits and removals.
@@ -74,7 +74,7 @@ internal class SearchChipsEditor(private val context: Context, prefs: LauncherPr
     }
 
     private fun checkBox(label: String, checked: Boolean, change: (Boolean) -> Unit) =
-        MaterialCheckBox(context).apply {
+        FadingCheckBox(context).apply {
             text = label
             minHeight = dp(TOUCH_DP)
             isChecked = checked

@@ -488,7 +488,7 @@ class AppDrawerAdapter(
         return when (viewType) {
             TYPE_ROW -> RowHolder(rowBinding(inflater, parent))
             TYPE_MARKS_HEADER -> HeaderHolder(
-                android.widget.TextView(parent.context).apply {
+                FadingTextView(parent.context).apply {
                     setText(R.string.search_with)
                     setTextColor(parent.context.getColor(R.color.textSecondary))
                     val pad = (16 * resources.displayMetrics.density).toInt()
@@ -729,12 +729,12 @@ class AppDrawerAdapter(
             layoutParams = RecyclerView.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
             )
-            addView(android.widget.TextView(context).apply {
+            addView(FadingTextView(context).apply {
                 setTextColor(context.getColor(R.color.textSecondary))
                 gravity = android.view.Gravity.CENTER
             })
             // A text button in the accent, as dialogs' are.
-            addView(android.widget.TextView(context).apply {
+            addView(FadingTextView(context).apply {
                 setTextColor(com.supernova.launcher.ui.theme.CustomAccent.of(this))
                 textSize = EMPTY_BUTTON_SP
                 typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)

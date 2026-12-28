@@ -14,9 +14,11 @@ import android.text.StaticLayout
 import android.text.TextDirectionHeuristics
 import android.text.TextUtils
 import android.util.AttributeSet
-import androidx.appcompat.widget.AppCompatTextView
+import android.widget.TextView
 import androidx.core.graphics.withClip
+import androidx.core.graphics.withSave
 import androidx.core.graphics.withTranslation
+import com.google.android.material.textview.MaterialTextView
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
@@ -36,30 +38,16 @@ import kotlin.math.min
 // fades with it and whatever is behind shows through: there is no color to
 // match. Like the platform's fading edges it shortens when the text only
 // just overflows, so a name a pixel too wide is not dimmed for two letters.
-//
-// Lines are capped with maxLines; singleLine would scroll the text sideways
-// instead. An ellipsize from XML, a style or code is ignored. Compound
-// drawables don't draw while the text fades; labels here have none.
-class FadingTextView @JvmOverloads constructor(
+open class FadingTextView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = android.R.attr.textViewStyle
-) : AppCompatTextView(context, attrs, defStyleAttr) {
+) : MaterialTextView(context, attrs, defStyleAttr) {
+    private val fade = TextFade(this)
 
-    // The rest of the text from the last visible line on, laid out as one
-    // line. TextView lays the text out anew for new text, size, typeface or
-    // width, so its layout is the key.
-    private var tail: Layout? = null
-    private var tailSource: Layout? = null
-    private var tailLine = -1
+    override fun setEllipsize(where: TextUtils.TruncateAt?) = super.setEllipsize(where.withoutEnd())
 
-    private val matrix = Matrix()
-    private var gradient: LinearGradient? = null
-    private var fadePaint: Paint? = null
-
-    override fun setEllipsize(where: TextUtils.TruncateAt?) {
-        super.setEllipsize(null)
-    }
+    override fun onDraw(canvas: Canvas) = fade.draw(canvas) { super.onDraw(canvas) }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
@@ -74,36 +62,81 @@ class FadingTextView @JvmOverloads constructor(
             setMeasuredDimension(measuredWidthAndState, resolveSizeAndState(needed, heightMeasureSpec, 0))
         }
     }
+}
 
-    override fun onDraw(canvas: Canvas) {
-        val layout = layout
+// Material styles (including snackbars) and toggle groups can set END
+// themselves. Keep explicit start, middle and marquee behaviour.
+internal fun TextUtils.TruncateAt?.withoutEnd() = takeUnless { it == TextUtils.TruncateAt.END }
+
+internal class TextFade(private val view: TextView) {
+    // The rest of the text from the last visible line on, laid out as one
+    // line. TextView lays the text out anew for new text, size, typeface or
+    // width, so its layout is the key.
+    private var tail: Layout? = null
+    private var tailSource: Layout? = null
+    private var tailLine = -1
+
+    private var fadeMatrix: Matrix? = null
+    private var gradient: LinearGradient? = null
+    private var fadePaint: Paint? = null
+
+    inline fun draw(canvas: Canvas, drawContent: () -> Unit) {
+        if (!drawOverflow(canvas)) {
+            drawContent()
+        } else {
+            // Let the widget draw its own check mark, icons and other
+            // decorations, but exclude the text we just drew.
+            canvas.withSave {
+                // Like the drawables, the clip stays fixed as singleLine
+                // scrolls its layout (e.g. a centred toggle button).
+                val remaining = clipOutRect(
+                    view.scrollX + view.clipLeft,
+                    (view.scrollY + view.compoundPaddingTop).toFloat(),
+                    view.scrollX + view.clipRight,
+                    (view.scrollY + view.height - view.compoundPaddingBottom).toFloat()
+                )
+                if (remaining) drawContent()
+            }
+        }
+    }
+
+    fun drawOverflow(canvas: Canvas): Boolean = with(view) {
+        val layout = layout ?: return false
+        if (tailSource != null && tailSource !== layout) {
+            tail = null
+            tailSource = null
+        }
         val room = width - compoundPaddingLeft - compoundPaddingRight
-        // Fits in maxLines, or maxLines is -1: the height is capped some
-        // other way.
-        if (layout == null || maxLines !in 1 until layout.lineCount || room <= 0) {
-            super.onDraw(canvas)
-            return
-        }
-        val last = maxLines - 1
-        val tail = tailOf(layout, last)
+        if (room <= 0 || ellipsize != null || layout.text.isEmpty()) return false
+        val last = lastVisibleLine(layout)
+        // singleLine controls lay out one very wide line instead of wrapping.
+        val single = layout.width > room && layout.lineCount == 1
+        if (!single && last == layout.lineCount - 1) return false
+        val tail = if (single) layout else tailOf(layout, last)
         val overflow = tail.getLineWidth(0) - room
-        // More lines but a short rest: a line break in the text, nothing to
-        // fade.
-        if (overflow <= 0f) {
-            super.onDraw(canvas)
-            return
+        if (overflow <= 0f) return false
+        canvas.withTranslation(scrollX.toFloat(), scrollY.toFloat()) {
+            drawFaded(this, layout, last, tail, overflow)
         }
-        drawFaded(canvas, layout, last, tail, overflow)
+        true
+    }
+
+    // A fixed-height row can run out of space before maxLines is reached.
+    private fun TextView.lastVisibleLine(layout: Layout): Int {
+        val limit = if (maxLines > 0) min(maxLines, layout.lineCount) else layout.lineCount
+        val available = height - compoundPaddingTop - compoundPaddingBottom
+        if (limit == 1 || layout.getLineTop(limit) <= available) return limit - 1
+        return (layout.getLineForVertical(available) - 1).coerceAtLeast(0)
     }
 
     // The text's room, and TextView's own clip around it: that room widened
     // by the shadow.
-    private val textLeft get() = compoundPaddingLeft.toFloat()
-    private val textRight get() = (width - compoundPaddingRight).toFloat()
-    private val clipLeft get() = textLeft + min(0f, shadowDx - shadowRadius)
-    private val clipRight get() = textRight + max(0f, shadowDx + shadowRadius)
+    private val TextView.textLeft get() = compoundPaddingLeft.toFloat()
+    private val TextView.textRight get() = (width - compoundPaddingRight).toFloat()
+    private val TextView.clipLeft get() = textLeft + min(0f, shadowDx - shadowRadius)
+    private val TextView.clipRight get() = textRight + max(0f, shadowDx + shadowRadius)
 
-    private fun drawFaded(canvas: Canvas, layout: Layout, last: Int, tail: Layout, overflow: Float) {
+    private fun TextView.drawFaded(canvas: Canvas, layout: Layout, last: Int, tail: Layout, overflow: Float) {
         // What TextView.onDraw sets before drawing its layout.
         paint.color = currentTextColor
         paint.drawableState = drawableState
@@ -111,7 +144,7 @@ class FadingTextView @JvmOverloads constructor(
         val clipBottom = height + max(0f, shadowDy + shadowRadius)
         // Where TextView puts the layout's top: past maxLines it centers the
         // visible lines through the extended padding, per the gravity.
-        val originY = extendedPaddingTop.toFloat()
+        val originY = totalPaddingTop.toFloat()
         canvas.withClip(clipLeft, clipTop, clipRight, clipBottom) {
             if (last > 0) {
                 // The lines above the last, as laid out.
@@ -139,7 +172,7 @@ class FadingTextView @JvmOverloads constructor(
 
     // Takes the text away over the last stretch of the room and everything
     // past it.
-    private fun fadeOut(canvas: Canvas, rtl: Boolean, length: Float) {
+    private fun TextView.fadeOut(canvas: Canvas, rtl: Boolean, length: Float) {
         // Clear at 0, opaque at 1 along x; DST_OUT takes that much of the
         // text away, so 1 goes on the trailing edge and past it (CLAMP).
         val gradient = gradient
@@ -148,14 +181,15 @@ class FadingTextView @JvmOverloads constructor(
         val fade = fadePaint
             ?: Paint().apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_OUT) }
                 .also { fadePaint = it }
+        val transform = fadeMatrix ?: Matrix().also { fadeMatrix = it }
         if (rtl) {
-            matrix.setScale(-length, 1f)
-            matrix.postTranslate(textLeft + length, 0f)
+            transform.setScale(-length, 1f)
+            transform.postTranslate(textLeft + length, 0f)
         } else {
-            matrix.setScale(length, 1f)
-            matrix.postTranslate(textRight - length, 0f)
+            transform.setScale(length, 1f)
+            transform.postTranslate(textRight - length, 0f)
         }
-        gradient.setLocalMatrix(matrix)
+        gradient.setLocalMatrix(transform)
         // Set again after each matrix, as View's own fading edges do: the
         // paint picks the shader's new state up here.
         fade.shader = gradient
@@ -169,7 +203,7 @@ class FadingTextView @JvmOverloads constructor(
         }
     }
 
-    private fun tailOf(layout: Layout, line: Int): Layout {
+    private fun TextView.tailOf(layout: Layout, line: Int): Layout {
         tail?.let { if (tailSource === layout && tailLine == line) return it }
         val text = layout.text
         val start = layout.getLineStart(line)

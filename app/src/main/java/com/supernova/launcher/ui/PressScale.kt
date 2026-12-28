@@ -124,12 +124,21 @@ object PressScale {
     }
 }
 
-// Gives every <Button> and <ImageButton> in a layout its press scale. Named
-// by the themes' viewInflaterClass, so it keeps its name (proguard-rules.pro).
-class PressViewInflater : MaterialComponentsViewInflater() {
+// The default for XML display text and button presses. A fully qualified
+// platform tag opts out. Editable fields keep their native scrolling.
+// Named by viewInflaterClass, so it keeps its name (proguard-rules.pro).
+internal class PressViewInflater : MaterialComponentsViewInflater() {
+
+    override fun createTextView(context: Context, attrs: AttributeSet) = FadingTextView(context, attrs)
+
+    override fun createCheckedTextView(context: Context, attrs: AttributeSet) = FadingCheckedTextView(context, attrs)
+
+    override fun createCheckBox(context: Context, attrs: AttributeSet) = FadingCheckBox(context, attrs)
+
+    override fun createRadioButton(context: Context, attrs: AttributeSet) = FadingRadioButton(context, attrs)
 
     override fun createButton(context: Context, attrs: AttributeSet): AppCompatButton =
-        super.createButton(context, attrs).also(PressScale::attach)
+        FadingButton(context, attrs).also(PressScale::attach)
 
     override fun createImageButton(context: Context, attrs: AttributeSet): AppCompatImageButton =
         super.createImageButton(context, attrs).also(PressScale::attach)

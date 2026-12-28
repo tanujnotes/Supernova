@@ -14,7 +14,6 @@ import android.widget.ImageView
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.appcompat.content.res.AppCompatResources
-import androidx.appcompat.widget.AppCompatTextView
 import androidx.core.widget.ImageViewCompat
 import com.supernova.launcher.R
 import com.supernova.launcher.SettingsActivity
@@ -167,7 +166,7 @@ private const val MAGNIFIER_INK = 3f / 24f
 // ink of its last letter that far from its end, so the inset is measured to
 // the letter rather than the text's advance; it follows the text, which
 // changes at midnight.
-private class DateChip(context: Context) : AppCompatTextView(context) {
+private class DateChip(context: Context) : FadingTextView(context) {
 
     var endInk: Int? = null
         set(value) {

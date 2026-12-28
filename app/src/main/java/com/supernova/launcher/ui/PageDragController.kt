@@ -10,7 +10,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ImageView
-import android.widget.TextView
 import androidx.core.graphics.createBitmap
 import androidx.viewpager2.widget.ViewPager2
 import com.supernova.launcher.runLogged
@@ -233,7 +232,7 @@ class PageDragController(
         }
         val source = host.pageView(page)
         if (source == null || source.width <= 0 || source.height <= 0) {
-            return TextView(context).apply {
+            return FadingTextView(context).apply {
                 text = com.supernova.launcher.AppFormat.number(context, page + 1)
                 gravity = Gravity.CENTER
                 setTextColor(android.graphics.Color.WHITE)

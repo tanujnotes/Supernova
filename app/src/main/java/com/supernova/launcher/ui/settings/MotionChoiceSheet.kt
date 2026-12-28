@@ -8,9 +8,9 @@ import android.view.ViewGroup
 import android.view.ViewOutlineProvider
 import android.widget.RadioGroup
 import androidx.core.graphics.drawable.toBitmap
-import com.google.android.material.radiobutton.MaterialRadioButton
 import com.supernova.launcher.R
 import com.supernova.launcher.databinding.SheetMotionChoiceBinding
+import com.supernova.launcher.ui.FadingRadioButton
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.Sheets
 import com.supernova.launcher.ui.settings.preview.DrawerPreviewView
@@ -80,7 +80,7 @@ object MotionChoiceSheet {
 
         val group = binding.motionOptions
         choice.labels.forEachIndexed { index, label ->
-            val row = MaterialRadioButton(activity).apply {
+            val row = FadingRadioButton(activity).apply {
                 id = View.generateViewId()
                 text = label
                 setTextColor(activity.getColor(R.color.textPrimary))

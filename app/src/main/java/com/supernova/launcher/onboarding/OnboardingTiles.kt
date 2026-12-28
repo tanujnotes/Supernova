@@ -17,12 +17,12 @@ import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.Space
-import android.widget.TextView
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.graphics.ColorUtils
 import com.supernova.launcher.data.GlassPrefs
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.PaneGlass
+import com.supernova.launcher.ui.FadingTextView
 import kotlin.math.roundToInt
 
 // The first run's choice tiles and the grids they sit in. Each tile it
@@ -61,7 +61,7 @@ internal class OnboardingTiles(private val context: Context) {
         makeButton(tile)
         if (content != null) tile.addView(content, matchWrap())
         if (showLabel) {
-            tile.addView(TextView(context).apply {
+            tile.addView(FadingTextView(context).apply {
                 text = label
                 setTextColor(Color.WHITE)
                 textSize = labelSp

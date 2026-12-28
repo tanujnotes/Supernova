@@ -24,7 +24,6 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_sm"
-        android:ellipsize="end"
         android:gravity="center_horizontal"
         android:maxLines="1"
         android:paddingHorizontal="@dimen/space_xxs"

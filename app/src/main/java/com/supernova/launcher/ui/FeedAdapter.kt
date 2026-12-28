@@ -11,7 +11,6 @@ import android.view.ViewGroup
 import android.view.ViewOutlineProvider
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.TextView
 import androidx.core.view.isNotEmpty
 import androidx.recyclerview.widget.RecyclerView
 import com.supernova.launcher.R
@@ -256,7 +255,7 @@ class FeedAdapter(
                                 clipToOutline = true
                             }
                         } else {
-                            TextView(context).apply {
+                            FadingTextView(context).apply {
                                 text = contact.displayName.take(1).uppercase()
                                 gravity = Gravity.CENTER
                                 textSizeOf(R.dimen.text_title)

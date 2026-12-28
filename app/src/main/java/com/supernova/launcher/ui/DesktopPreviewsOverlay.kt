@@ -207,7 +207,7 @@ class DesktopPreviewsOverlay(
             // Recycled page (outside the pager's offscreen window): a live
             // render isn't available, so number the placeholder instead.
             thumb.addView(
-                TextView(context).apply {
+                FadingTextView(context).apply {
                     text = (page + 1).toString()
                     setTextColor(Color.WHITE)
                     textSizeOf(R.dimen.text_headline)
@@ -266,7 +266,7 @@ class DesktopPreviewsOverlay(
         val metrics = context.resources.displayMetrics
         val thumbWidth = metrics.widthPixels / 4
         val thumbHeight = metrics.heightPixels / 4
-        return TextView(context).apply {
+        return FadingTextView(context).apply {
             text = "+"
             gravity = Gravity.CENTER
             setTextColor(Color.WHITE)
@@ -308,7 +308,7 @@ class DesktopPreviewsOverlay(
         }
 
     private fun glyphButton(glyph: String, descriptionRes: Int, onClick: () -> Unit): TextView =
-        TextView(context).apply {
+        FadingTextView(context).apply {
             text = glyph
             gravity = Gravity.CENTER
             setTextColor(Color.WHITE)

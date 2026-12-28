@@ -15,6 +15,7 @@ import androidx.core.view.isVisible
 import com.supernova.launcher.R
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.databinding.SheetStylePickerBinding
+import com.supernova.launcher.ui.FadingTextView
 import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.PressScale
@@ -524,7 +525,7 @@ object StylePickerSheet {
         return view
     }
 
-    private fun rowLabel(context: Context, textRes: Int): TextView = TextView(context).apply {
+    private fun rowLabel(context: Context, textRes: Int): TextView = FadingTextView(context).apply {
         setText(textRes)
         setTextColor(context.getColor(R.color.textSecondary))
         textSizeOf(R.dimen.text_secondary)

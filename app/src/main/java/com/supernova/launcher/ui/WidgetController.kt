@@ -16,7 +16,6 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
-import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -773,7 +772,7 @@ class WidgetController(
     // bind permission and runs the widget's own setup where it needs them.
     private fun fallbackWidgetView(item: LauncherItem): View {
         val info = installedProvider(item.widgetProvider, item.userSerial)
-        return TextView(activity).apply {
+        return FadingTextView(activity).apply {
             setBackgroundResource(R.drawable.bg_widget_fallback)
             gravity = Gravity.CENTER
             setTextColor(Color.WHITE)

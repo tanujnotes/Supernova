@@ -31,7 +31,7 @@ class SearchBarView @JvmOverloads constructor(
 
     private val pill = GradientDrawable()
     private val searchIcon = ImageView(context)
-    private val hint = TextView(context)
+    private val hint = FadingTextView(context)
     // Rebuilt from the config's chip list on every style change; the date
     // chip is remembered so midnight refreshes can find it.
     private var dateChip: TextView? = null

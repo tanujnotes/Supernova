@@ -791,7 +791,7 @@ class SearchResultsAdapter(
             layoutParams = android.widget.LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         }
         val side = context.resources.getDimensionPixelSize(R.dimen.space_md)
-        val clear = android.widget.TextView(context).apply {
+        val clear = FadingTextView(context).apply {
             setText(R.string.search_recent_clear)
             setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, context.resources.getDimension(R.dimen.text_body))
             gravity = android.view.Gravity.CENTER
