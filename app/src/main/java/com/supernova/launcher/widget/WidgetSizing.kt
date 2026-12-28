@@ -36,13 +36,22 @@ object WidgetSizing {
         val widthDp = (widthPx - hostView.paddingLeft - hostView.paddingRight) / density
         val heightDp = (heightPx - hostView.paddingTop - hostView.paddingBottom) / density
         if (widthDp <= 0f || heightDp <= 0f) return
+        // updateAppWidgetSize subtracts the system's default padding even after
+        // our host removes it. Publish the measured content bounds directly.
+        val options = bounds(widthDp.toInt(), heightDp.toInt())
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            hostView.updateAppWidgetSize(Bundle(), listOf(SizeF(widthDp, heightDp)))
-        } else {
-            // Fixed-cell host: current size is both min and max.
-            @Suppress("DEPRECATION")
-            hostView.updateAppWidgetSize(null, widthDp.toInt(), heightDp.toInt(), widthDp.toInt(), heightDp.toInt())
+            options.putParcelableArrayList(
+                AppWidgetManager.OPTION_APPWIDGET_SIZES, arrayListOf(SizeF(widthDp, heightDp))
+            )
         }
+        hostView.updateAppWidgetOptions(options)
+    }
+
+    private fun bounds(widthDp: Int, heightDp: Int) = Bundle().apply {
+        putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, widthDp)
+        putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, heightDp)
+        putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, widthDp)
+        putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, heightDp)
     }
 
     fun initialBindOptions(
@@ -54,11 +63,7 @@ object WidgetSizing {
     ): Bundle {
         val widthDp = (spanX * cellWidthPx / density).toInt()
         val heightDp = (spanY * cellHeightPx / density).toInt()
-        return Bundle().apply {
-            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, widthDp)
-            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, heightDp)
-            putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, widthDp)
-            putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, heightDp)
+        return bounds(widthDp, heightDp).apply {
             putInt(
                 AppWidgetManager.OPTION_APPWIDGET_HOST_CATEGORY,
                 AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN
