@@ -44,6 +44,8 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
+          # Use ANGLE over SwiftShader instead of the legacy direct GLES renderer.
+          emulator-options: -no-window -gpu swangle -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
           script: bash .github/scripts/launcher-tests.sh
       # Gradle only says "There were failing tests": name each one in the

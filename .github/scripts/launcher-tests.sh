@@ -21,15 +21,20 @@ tests() {
     -Pandroid.testInstrumentationRunnerArguments.supernovaDisposable=true
 }
 
+# Even logcat -d waits indefinitely when the emulator disappears.
+bounded_adb() {
+  timeout -k 5 20 adb "$@"
+}
+
 # A window has focus, and a UiAutomator dump finds something on the screen.
 ready() {
-  timeout 180 sh -c 'until adb shell dumpsys window | grep -q "mCurrentFocus=Window{"; do sleep 2; done' ||
+  timeout -k 5 180 sh -c 'until adb shell dumpsys window | grep -q "mCurrentFocus=Window{"; do sleep 2; done' ||
     return 1
-  adb shell input keyevent 82
+  bounded_adb shell input keyevent 82
   for _ in 1 2 3 4 5 6; do
-    adb shell rm -f /sdcard/window.xml
-    adb shell uiautomator dump /sdcard/window.xml >/dev/null 2>&1
-    adb shell cat /sdcard/window.xml 2>/dev/null | grep -q "<node" && return 0
+    bounded_adb shell rm -f /sdcard/window.xml
+    bounded_adb shell uiautomator dump /sdcard/window.xml >/dev/null 2>&1
+    bounded_adb shell cat /sdcard/window.xml 2>/dev/null | grep -q "<node" && return 0
     sleep 5
   done
   return 1
@@ -40,18 +45,21 @@ save() {
   out=app/build/reports/emulator/$1
   mkdir -p "$out"
   cp -R app/build/outputs/androidTest-results "$out/" 2>/dev/null
-  adb exec-out screencap -p > "$out/screen.png"
-  adb shell uiautomator dump /sdcard/window.xml >/dev/null 2>&1 && adb pull /sdcard/window.xml "$out/" >/dev/null
-  adb shell dumpsys window windows > "$out/windows.txt"
-  adb shell dumpsys accessibility > "$out/accessibility.txt"
-  adb logcat -d > "$out/logcat.txt"
+  if [[ $(bounded_adb get-state 2>/dev/null) != device ]]; then
+    echo "::error title=Emulator disconnected::Cannot collect device logs or reboot. Available test results are in emulator/$1."
+    exit 1
+  fi
+  bounded_adb exec-out screencap -p > "$out/screen.png"
+  bounded_adb shell uiautomator dump /sdcard/window.xml >/dev/null 2>&1 && bounded_adb pull /sdcard/window.xml "$out/" >/dev/null
+  bounded_adb shell dumpsys window windows > "$out/windows.txt"
+  bounded_adb shell dumpsys accessibility > "$out/accessibility.txt"
+  bounded_adb logcat -d > "$out/logcat.txt"
 }
 
 restart() {
-  adb reboot
-  timeout 60 adb wait-for-disconnect
-  adb wait-for-device
-  timeout 300 sh -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done'
+  bounded_adb reboot || return 1
+  timeout -k 5 60 adb wait-for-disconnect
+  timeout -k 5 300 sh -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done'
 }
 
 # Up to two restarts for an emulator that isn't ready.
@@ -60,7 +68,7 @@ settle() {
     ready && return 0
     save "not-ready-$n"
     echo "::warning title=Emulator restarted::The emulator wasn't ready for the tests (restart $n of 2). What it showed is in emulator/not-ready-$n of the test-results artifact."
-    restart
+    restart || exit 1
   done
   ready || echo "::warning title=Emulator not ready::Still not ready after two restarts; the tests run anyway."
 }
@@ -70,6 +78,6 @@ tests && exit 0
 
 save first-try
 echo "::warning title=Launcher tests retried::The first try failed, so the emulator restarted; the result below is the second try's. The first try's screen and logs are in emulator/first-try of the test-results artifact."
-restart
+restart || exit 1
 settle
 tests
