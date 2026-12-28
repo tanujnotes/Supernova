@@ -29,5 +29,24 @@ object WidgetFeatures {
 
     // Providers can ask to stay out of pickers (older variants kept only so
     // already-placed copies keep working).
-    fun listable(info: AppWidgetProviderInfo): Boolean = info.widgetFeatures and HIDE_FROM_PICKER == 0
+    fun listable(info: AppWidgetProviderInfo): Boolean = listable(info.widgetFeatures)
+
+    fun listable(features: Int): Boolean = features and HIDE_FROM_PICKER == 0
+
+    // The picker already excludes hidden providers. Firefox's current search
+    // bars declare only home_screen, with the same classes across channels.
+    fun fitsSearchBar(info: AppWidgetProviderInfo): Boolean =
+        fitsSearchBar(info.widgetCategory, info.provider.packageName, info.provider.className)
+
+    fun fitsSearchBar(category: Int, packageName: String, className: String): Boolean =
+        category and AppWidgetProviderInfo.WIDGET_CATEGORY_SEARCHBOX != 0 ||
+            (category and AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN != 0 &&
+                packageName in firefoxPackages && className in firefoxSearchBars)
+
+    private val firefoxPackages = setOf("org.mozilla.firefox", "org.mozilla.firefox_beta", "org.mozilla.fenix")
+    private val firefoxSearchBars = setOf(
+        "org.mozilla.fenix.widget.glance.SearchBarWidgetReceiver",
+        "org.mozilla.fenix.widget.glance.SearchBarWithLensWidgetReceiver",
+        "org.mozilla.fenix.widget.glance.CompactSearchBarWidgetReceiver"
+    )
 }

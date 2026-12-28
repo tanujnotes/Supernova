@@ -481,16 +481,12 @@ class WidgetController(
         return view
     }
 
-    // Only widgets that declare themselves search boxes are listed;
-    // anything else in that slot would be the wrong shape.
     fun showSearchWidgetPicker() {
         val prefs = viewModel.state.value.prefs
         val (cellWidth, cellHeight) = host.currentCellSizePx()
         WidgetPickerSheet.show(
             activity, cellWidth, cellHeight, prefs.gridCols, prefs.gridRows,
-            filter = { info ->
-                info.widgetCategory and AppWidgetProviderInfo.WIDGET_CATEGORY_SEARCHBOX != 0
-            },
+            filter = WidgetFeatures::fitsSearchBar,
             prefs = prefs,
             onPicked = { info -> bind(info, Target.SearchBar) },
             icons = WidgetPickerIcons.of(viewModel.appCatalog())
