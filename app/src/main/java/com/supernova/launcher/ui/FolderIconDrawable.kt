@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BlurMaskFilter
 import android.graphics.Canvas
@@ -14,10 +15,12 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.Drawable
+import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.graphics.withClip
 import androidx.core.graphics.withTranslation
+import com.supernova.launcher.R
 import com.supernova.launcher.data.CustomShapeSpec
 import com.supernova.launcher.data.GlassPainter
 import com.supernova.launcher.data.GlassPrefs
@@ -25,6 +28,8 @@ import com.supernova.launcher.data.IconShape
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.PaneGlass
 import com.supernova.launcher.data.SettingEnumSerializer
+import com.supernova.launcher.ui.theme.Contrast
+import com.supernova.launcher.ui.theme.PaletteFactory
 import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.sin
@@ -343,10 +348,30 @@ class FolderIconDrawable(
     companion object {
         const val DEFAULT_PLATE_COLOR = 0x59FFFFFF
 
-        // The plate: the folder window's colour when matched, else the
-        // picked one (Default = see-through white).
-        fun plateColor(match: Boolean, picked: String, windowSurface: Int): Int =
-            if (match) windowSurface else LabelStyler.parseColor(picked, DEFAULT_PLATE_COLOR)
+        private const val DARK_PLATE_COLOR = 0x21FFFFFF
+        private const val MID_TONE = 50.0
+        private const val ALPHA_SHIFT = 24
+        private const val OPAQUE_ALPHA = 255
+
+        // Use the visible background, including wallpaper behind a translucent drawer or dock.
+        internal fun defaultPlate(surface: Int, wallpaper: () -> Int): Int {
+            val background = when (surface ushr ALPHA_SHIFT) {
+                0 -> wallpaper()
+                OPAQUE_ALPHA -> surface
+                else -> ColorUtils.compositeColors(surface, wallpaper())
+            }
+            return if (Contrast.tone(background) < MID_TONE) DARK_PLATE_COLOR else DEFAULT_PLATE_COLOR
+        }
+
+        internal fun wallpaperColor(context: Context): Int =
+            PaletteFactory.wallpaperSeed(context) ?: WallpaperStatusIcons.announced?.primaryColor?.toArgb()
+                ?: context.getColor(R.color.background)
+
+        internal fun settingsPlate(context: Context): Int =
+            defaultPlate(context.getColor(R.color.settingsPillBg)) { context.getColor(R.color.surface) }
+
+        fun plateColor(match: Boolean, picked: String, windowSurface: Int, default: Int): Int =
+            if (match) windowSurface else LabelStyler.parseColor(picked, default)
 
         // What a folder's own icon is drawn from, for the page and dock
         // signatures: a custom icon, or Reshape turned off for one, changes

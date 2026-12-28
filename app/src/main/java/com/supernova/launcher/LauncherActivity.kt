@@ -1111,6 +1111,7 @@ class LauncherActivity :
                 handledWallpaperColors = colors
                 // A wallpaper without colours must not inherit the previous one's dark-text hint.
                 com.supernova.launcher.ui.WallpaperStatusIcons.announced = colors
+                itemIcons.onWallpaperChanged(colors?.primaryColor?.toArgb())
                 com.supernova.launcher.ui.theme.Styles.onWallpaperChanged()
                 // A Wallpaper palette's themed icons: nothing recreates the
                 // activity for that one.
@@ -1122,7 +1123,11 @@ class LauncherActivity :
                 // Palette-derived colors moved under everything the dock
                 // draws, and none of that is in its signature.
                 renderedDock = null
-                applyDockChrome(viewModel.state.value.prefs)
+                val state = viewModel.state.value
+                applyDockChrome(state.prefs)
+                if (state.iconsReady && viewModel.dockItems().any { it.itemType == ItemType.FOLDER }) {
+                    renderDock(state)
+                }
                 if (::drawer.isInitialized) drawer.invalidateStyle()
                 if (::search.isInitialized) search.invalidateStyle()
                 if (::feed.isInitialized) feed.invalidateStyle()

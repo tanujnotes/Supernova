@@ -1781,6 +1781,7 @@ class SettingsActivity : AppCompatActivity() {
             }
         }
         val resolved = Styles.resolve(this, prefs).of(SurfaceId.FOLDER)
+        val defaultPlate = FolderIconDrawable.settingsPlate(this)
 
         fun refresh() {
             dialogBinding.shapeValue.text = if (shapeName.isEmpty()) {
@@ -1799,7 +1800,7 @@ class SettingsActivity : AppCompatActivity() {
                     sampleIcons,
                     dp(FOLDER_PREVIEW_DP),
                     style = prefs.folderPreviewStyle,
-                    plateColor = FolderIconDrawable.plateColor(match, plateColor, resolved.surface),
+                    plateColor = FolderIconDrawable.plateColor(match, plateColor, resolved.surface, defaultPlate),
                     shape = FolderIconDrawable.plateShape(shapeName, prefs),
                     customSpec = CustomShapeSpec.decode(prefs.iconShapeCustom),
                     outlineColor = if (dialogBinding.outlineCheck.isChecked) resolved.accent else 0,
@@ -1831,7 +1832,7 @@ class SettingsActivity : AppCompatActivity() {
                 this, prefs.paletteSource, prefs.paletteSeed,
                 com.supernova.launcher.ui.theme.ThemeEngine.accentColor(this, prefs)
             )
-            val pick = ColorPick(R.string.folder_plate_color, plateColor, FolderIconDrawable.DEFAULT_PLATE_COLOR)
+            val pick = ColorPick(R.string.folder_plate_color, plateColor, defaultPlate)
             ColorSheet(this, palette, pick).show { plateColor = it; refresh() }
         }
         listOf(

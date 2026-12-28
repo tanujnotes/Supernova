@@ -3177,6 +3177,10 @@ class DrawerController(
     fun invalidateStyle() {
         appliedStyle = null
         applyStyle(viewModel.state.value.prefs)
+        // Folder entries hold the composed drawable, including its background.
+        if (viewModel.drawerFolderGroups().isNotEmpty()) {
+            if (populated && (isVisible || isPulling)) submit() else needsRefresh = true
+        }
     }
 
     // The fast scrollbar rides the list: none over search results, or over

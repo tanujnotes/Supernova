@@ -7,6 +7,7 @@ import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.graphics.drawable.toDrawable
 import com.supernova.launcher.data.AppOverride
 import com.supernova.launcher.data.ArtUse
+import com.supernova.launcher.data.ContainerType
 import com.supernova.launcher.data.CustomShapeSpec
 import com.supernova.launcher.data.IconThread
 import com.supernova.launcher.data.DrawerGroup
@@ -176,7 +177,8 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
                         pausedMember(member, previewMemberIcon(member, onLate, late))
                     }
                 },
-                large = folder.isLargeIcon
+                large = folder.isLargeIcon,
+                defaultColor = folderPlate(folder.container)
             )
         }
         val pending = onLate != null && late?.start(viewModel.appCatalog(), onLate) == true
@@ -257,13 +259,15 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         // Its plate and outline colors come from the resolved style, which
         // the dark or light theme and the wallpaper's palette move too.
         val state = viewModel.state.value
-        val folderLook = Styles.resolve(context, state.prefs).of(SurfaceId.FOLDER)
+        val styles = Styles.resolve(context, state.prefs)
+        val folderLook = styles.of(SurfaceId.FOLDER)
+        val drawerPlate = defaultPlate(styles.of(SurfaceId.DRAWER).surface)
         val key = "${group.hashCode()}|${members.hashCode()}|$nested|${state.iconGeneration}|" +
             "${state.prefs.hashCode()}|${state.pausedApps.hashCode()}|" +
-            "${viewModel.drawerGroups().hashCode()}|${folderLook.surface}|${folderLook.accent}"
+            "${viewModel.drawerGroups().hashCode()}|${folderLook.surface}|${folderLook.accent}|$drawerPlate"
         drawerFolderIcons.get(key)?.let { return it }
         val late = onLate?.let { LateIcons() }
-        val icon = drawerFolderIcon(group, members, nested, late)
+        val icon = drawerFolderIcon(group, members, nested, late, drawerPlate)
         val pending = onLate != null && late?.start(viewModel.appCatalog(), onLate) == true
         // One with members still to come is built again when they are.
         if (!pending) drawerFolderIcons.put(key, icon)
@@ -276,7 +280,8 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         group: DrawerGroup,
         members: List<LaunchableApp>,
         nested: Boolean,
-        late: LateIcons?
+        late: LateIcons?,
+        drawerPlate: Int
     ): Drawable =
         customFolderIcon(group.iconBase64, group.iconPack, group.iconName, group.iconRaw, use = ArtUse.FOLDER)
             ?: composedFolderIcon(
@@ -293,9 +298,12 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
                             viewModel.state.value, pick.app.userSerial, pick.app.packageName
                         )
                         is GroupPick.Folder ->
-                            drawerFolderIcon(pick.group, viewModel.drawerFolderApps(pick.group), false, late)
+                            drawerFolderIcon(
+                                pick.group, viewModel.drawerFolderApps(pick.group), false, late, drawerPlate
+                            )
                     }
-                }
+                },
+                defaultColor = drawerPlate
             )
 
     // A member's place in a preview while its icon renders.
@@ -334,13 +342,37 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         }
     }
 
+    // A wallpaper read crosses into the system. Share it across folder binds.
+    private var wallpaper: Int? = null
+
+    fun onWallpaperChanged(color: Int?) {
+        wallpaper = color
+    }
+
+    private fun defaultPlate(surface: Int): Int = FolderIconDrawable.defaultPlate(surface) {
+        wallpaper ?: FolderIconDrawable.wallpaperColor(context).also { wallpaper = it }
+    }
+
+    private fun folderPlate(container: ContainerType): Int {
+        val prefs = viewModel.state.value.prefs
+        val surface = when {
+            container == ContainerType.DOCK && prefs.dockBgStyle != DockBgStyle.NONE -> SurfaceId.DOCK
+            container == ContainerType.FOLDER -> SurfaceId.FOLDER
+            else -> return defaultPlate(0)
+        }
+        return defaultPlate(Styles.resolve(context, prefs).of(surface).surface)
+    }
+
     // The one FolderIconDrawable factory: workspace/dock previews and drawer
     // folder entries all run through it so the folder-icon appearance prefs
     // (shape, outline, clip, window color) apply everywhere.
-    fun composedFolderIcon(icons: List<Drawable>, large: Boolean = false): Drawable {
+    private fun composedFolderIcon(
+        icons: List<Drawable>,
+        large: Boolean = false,
+        defaultColor: Int = defaultPlate(0)
+    ): Drawable {
         val prefs = viewModel.state.value.prefs
-        val resolvedFolder = Styles.resolve(context, prefs)
-            .of(SurfaceId.FOLDER)
+        val resolvedFolder = Styles.resolve(context, prefs).of(SurfaceId.FOLDER)
         return FolderIconDrawable(
             // The preview draws members at mini-cell bounds. The cache hands
             // out shared instances, and a Drawable has exactly one bounds -
@@ -351,7 +383,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
             viewModel.appCatalog().folderIconSize(large),
             style = prefs.folderPreviewStyle,
             plateColor = FolderIconDrawable.plateColor(
-                prefs.folderMatchWindowColor, prefs.folderPlateColor, resolvedFolder.surface
+                prefs.folderMatchWindowColor, prefs.folderPlateColor, resolvedFolder.surface, defaultColor
             ),
             shape = FolderIconDrawable.plateShape(prefs.folderIconShape, prefs),
             customSpec = CustomShapeSpec.decode(prefs.iconShapeCustom),

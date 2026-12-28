@@ -111,7 +111,7 @@ object PaletteFactory {
         neutralVariant = ToneRamp.ramp(seed, 0.25f)
     )
 
-    private fun wallpaperSeed(context: Context): Int? = runCatching {
+    internal fun wallpaperSeed(context: Context): Int? = runCatching {
         WallpaperManager.getInstance(context)
             .getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
             ?.primaryColor?.toArgb()
