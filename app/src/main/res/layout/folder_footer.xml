@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <View
+        android:id="@+id/folderDivider"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/divider_thin"
+        android:layout_marginHorizontal="6dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_xs"
+        android:baselineAligned="false"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <EditText
+            android:id="@+id/folderTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@android:color/transparent"
+            android:hint="@string/folder_name"
+            android:imeOptions="actionDone"
+            android:importantForAutofill="no"
+            android:inputType="textCapWords"
+            android:maxLength="@integer/label_max_length"
+            android:maxLines="1"
+            android:gravity="start|center_vertical"
+            android:minHeight="@dimen/touch_min"
+            android:paddingHorizontal="@dimen/space_ms"
+            android:paddingVertical="0dp"
+            android:textColor="@color/textPrimary"
+            android:textColorHint="@color/textSecondary"
+            android:textSize="@dimen/text_body"
+            android:textStyle="normal" />
+
+        <!-- The number of apps, when the setting asks for it. -->
+        <TextView
+            android:id="@+id/folderCount"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="@dimen/space_xs"
+            android:textColor="@color/textSecondary"
+            android:textSize="@dimen/text_secondary"
+            android:visibility="gone" />
+
+        <!-- Optional action, such as Lock in private space. -->
+        <TextView
+            android:id="@+id/folderAction"
+            style="@style/DrawerPrivateButton"
+            android:visibility="gone" />
+
+        <ImageView
+            android:id="@+id/folderEditButton"
+            android:layout_width="@dimen/touch_min"
+            android:layout_height="@dimen/touch_min"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/folder_menu"
+            android:scaleType="center"
+            android:src="@drawable/ic_more_horiz"
+            app:tint="@color/textPrimary"
+            android:visibility="gone" />
+    </LinearLayout>
+</LinearLayout>

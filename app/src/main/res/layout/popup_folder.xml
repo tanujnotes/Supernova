@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/folderScrim"
     android:layout_width="wrap_content"
@@ -44,64 +43,12 @@
                 android:clipChildren="false" />
         </FrameLayout>
 
-        <!-- The title sits under the grid, at the foot of the card. -->
-        <LinearLayout
+        <include
+            android:id="@+id/folderFooter"
+            layout="@layout/folder_footer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="@dimen/space_ms"
-            android:layout_marginBottom="@dimen/space_sm"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <EditText
-                android:id="@+id/folderTitle"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:background="@android:color/transparent"
-                android:hint="@string/folder_name"
-                android:imeOptions="actionDone"
-                android:importantForAutofill="no"
-                android:inputType="textCapWords"
-                android:maxLength="@integer/label_max_length"
-                android:maxLines="1"
-                android:paddingHorizontal="@dimen/space_sm"
-                android:paddingTop="@dimen/space_sm"
-                android:textColor="@color/textPrimary"
-                android:textColorHint="@color/textSecondary"
-                android:textSize="@dimen/text_body"
-                android:textStyle="bold" />
-
-            <!-- The number of apps, when the setting asks for it. -->
-            <TextView
-                android:id="@+id/folderCount"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:paddingHorizontal="@dimen/space_xs"
-                android:paddingTop="@dimen/space_sm"
-                android:textColor="@color/textSecondary"
-                android:textSize="@dimen/text_secondary"
-                android:visibility="gone" />
-
-            <!-- A text button the caller asks for (the private space
-                 card's Lock). Its top padding matches the title's, so the
-                 two sit on one line. -->
-            <TextView
-                android:id="@+id/folderAction"
-                style="@style/DrawerPrivateButton"
-                android:paddingTop="@dimen/space_sm"
-                android:visibility="gone" />
-
-            <ImageView
-                android:id="@+id/folderEditButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/folder_menu"
-                android:padding="@dimen/space_sm"
-                android:src="@drawable/ic_more_vert"
-                app:tint="@color/textPrimary"
-                android:visibility="gone" />
-        </LinearLayout>
+            android:layout_marginBottom="@dimen/space_sm" />
     </LinearLayout>
 </FrameLayout>

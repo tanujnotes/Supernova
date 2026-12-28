@@ -15,6 +15,8 @@ import com.supernova.launcher.R
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.databinding.FolderFooterBinding
+import com.supernova.launcher.ui.applyFooterColors
 import com.supernova.launcher.ui.BadgeLook
 import com.supernova.launcher.ui.BottomChrome
 import com.supernova.launcher.ui.DockBgStyle
@@ -87,7 +89,6 @@ class SettingsPreviewView @JvmOverloads constructor(
     // a tick can move radius, shadow and the name without rebuilding.
     private var folderCard: View? = null
     private var folderCardBg: android.graphics.drawable.Drawable? = null
-    private var folderTitleView: TextView? = null
     // Search preview: the result rows keyed by the toggle that owns them, so a
     // tick can show and hide them without rebuilding the window.
     private val searchRows = mutableMapOf<String, View>()
@@ -117,8 +118,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     // column count they were laid out for, and the app count by the name.
     private val folderCells = mutableListOf<View>()
     private var folderColumnCount = 0
-    private var folderNameRow: View? = null
-    private var folderCountView: View? = null
+    private var folderFooter: FolderFooterBinding? = null
     // Icons & labels: the badged icon, re-badged as the badge bars move,
     // and the icon that wears the swipe mark.
     private var badgeIcon: ImageView? = null
@@ -143,7 +143,6 @@ class SettingsPreviewView @JvmOverloads constructor(
         surfaceBg = null
         folderCard = null
         folderCardBg = null
-        folderTitleView = null
         searchRows.clear()
         searchFillsScreen = false
         searchAppsSecondRow = null
@@ -159,8 +158,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         dockScreenCorners = null
         folderCells.clear()
         folderColumnCount = 0
-        folderNameRow = null
-        folderCountView = null
+        folderFooter = null
         badgeIcon = null
         badgeRaw = null
         swipeIcon = null
@@ -362,8 +360,8 @@ class SettingsPreviewView @JvmOverloads constructor(
         }
         sizeIcons(scale)
         styleLabels(prefs, visible = prefs.folderLabels, context = LabelContext.FOLDER)
-        folderNameRow?.visibility = if (prefs.folderShowName) VISIBLE else GONE
-        folderCountView?.visibility = if (prefs.folderShowCount) VISIBLE else GONE
+        folderFooter?.root?.visibility = if (prefs.folderShowName) VISIBLE else GONE
+        folderFooter?.folderCount?.visibility = if (prefs.folderShowCount) VISIBLE else GONE
         val glass = com.supernova.launcher.data.GlassPrefs.folder(prefs)
         folderCard?.elevation = if (prefs.folderShadow && glass == null) dp(FOLDER_ELEVATION_DP).toFloat() else 0f
         // Radius rides the style config, so the slider lands here too.
@@ -961,7 +959,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             )
         }
 
-        card.addView(folderNameRow(resolved), matchWidth())
+        addFolderFooter(card, resolved.text)
 
         // IMMERSIVE fills the screen over a scrim; the stage shows that rather
         // than pretending the card just got wider.
@@ -977,35 +975,22 @@ class SettingsPreviewView @JvmOverloads constructor(
         return FitWidthFrame(context).apply { addView(stage) }
     }
 
-    // The name under the grid, as the window has it (popup_folder.xml),
-    // with the app count beside it when asked for.
-    private fun folderNameRow(resolved: com.supernova.launcher.ui.theme.ResolvedSurface): View {
-        val title = TextView(context).apply {
-            text = context.getString(R.string.folder)
-            maxLines = 1
-            setTextColor(resolved.text)
-            textSizeOf(R.dimen.text_body)
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
-            setPadding(dp(FOLDER_TITLE_PAD_DP), dp(FOLDER_TITLE_PAD_DP), dp(FOLDER_TITLE_PAD_DP), 0)
+    // Use the popup's footer without letting the sample open the keyboard.
+    private fun addFolderFooter(card: LinearLayout, textColor: Int) {
+        val footer = FolderFooterBinding.inflate(android.view.LayoutInflater.from(context), card, false)
+        folderFooter = footer
+        footer.applyFooterColors(textColor)
+        footer.folderTitle.apply {
+            setText(R.string.folder)
+            isFocusable = false
+            isClickable = false
+            isLongClickable = false
+            keyListener = null
         }
-        folderTitleView = title
-        // The app count beside it, when asked for (popup_folder.xml).
-        val count = TextView(context).apply {
-            text = com.supernova.launcher.AppFormat.number(context, FOLDER_SAMPLE_APPS)
-            maxLines = 1
-            textSizeOf(R.dimen.text_secondary)
-            setTextColor((FOLDER_COUNT_ALPHA shl 24) or (resolved.text and 0xFFFFFF))
-            setPadding(dp(FOLDER_COUNT_PAD_DP), dp(FOLDER_TITLE_PAD_DP), dp(FOLDER_COUNT_PAD_DP), 0)
-        }
-        folderCountView = count
-        val nameRow = LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            addView(title, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-            addView(count)
-        }
-        folderNameRow = nameRow
-        return nameRow
+        footer.folderEditButton.visibility = VISIBLE
+        footer.folderEditButton.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+        footer.folderCount.text = com.supernova.launcher.AppFormat.number(context, FOLDER_SAMPLE_APPS)
+        card.addView(footer.root, matchWidth().apply { topMargin = dp(8) })
     }
 
     // Search demo: the window as it opens, with a stock query and
@@ -1760,7 +1745,6 @@ class SettingsPreviewView @JvmOverloads constructor(
         // The window's padding, its name's padding and its shadow
         // (popup_folder.xml).
         const val FOLDER_CARD_PAD_DP = 12
-        const val FOLDER_TITLE_PAD_DP = 8
         const val FOLDER_ELEVATION_DP = 8
         // The real window's fallback radius.
         const val DEFAULT_FOLDER_RADIUS_DP = com.supernova.launcher.ui.FolderPopup.DEFAULT_WINDOW_RADIUS_DP.toFloat()
@@ -1792,8 +1776,6 @@ class SettingsPreviewView @JvmOverloads constructor(
         const val DOCK_SIDE_MARGIN_DP = 10
         const val DEFAULT_NAV_DP = 24
         // The folder window's app count (popup_folder.xml, FolderPopup).
-        const val FOLDER_COUNT_ALPHA = 0xB3
-        const val FOLDER_COUNT_PAD_DP = 4
         // Icons & labels: the icons beside the menu, and the menu's share
         // of the row.
         const val ICON_ROW_APPS = 3
