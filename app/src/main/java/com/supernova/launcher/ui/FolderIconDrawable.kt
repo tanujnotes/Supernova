@@ -233,7 +233,7 @@ class FolderIconDrawable(
 
     // Up to three icons overlapping toward the bottom-right, first on top.
     private fun drawStack(canvas: Canvas) {
-        val iconSize = (bounds.width() * 0.52f).toInt()
+        val iconSize = (bounds.width() * STACK_ICON_RATIO).toInt()
         val step = (bounds.width() * 0.12f).toInt()
         val shown = shownThree
         val start = (bounds.width() - iconSize - step * (shown.size - 1)) / 2
@@ -248,7 +248,7 @@ class FolderIconDrawable(
 
     // Up to three icons splayed like held cards.
     private fun drawFan(canvas: Canvas) {
-        val iconSize = (bounds.width() * 0.5f).toInt()
+        val iconSize = (bounds.width() * FAN_ICON_RATIO).toInt()
         val cx = bounds.exactCenterX()
         val cy = bounds.exactCenterY()
         val shown = shownThree
@@ -272,7 +272,7 @@ class FolderIconDrawable(
     private fun drawLine(canvas: Canvas) {
         val shown = shownThree
         val gap = bounds.width() * 0.06f
-        val iconSize = ((bounds.width() * 0.8f - gap * (shown.size - 1)) / shown.size).toInt()
+        val iconSize = ((bounds.width() * LINE_WIDTH_RATIO - gap * (shown.size - 1)) / shown.size).toInt()
         val totalWidth = iconSize * shown.size + gap * (shown.size - 1)
         var left = bounds.left + ((bounds.width() - totalWidth) / 2f)
         val top = (bounds.exactCenterY() - iconSize / 2f).toInt()
@@ -374,6 +374,9 @@ class FolderIconDrawable(
         private const val GRID_GAP_RATIO = 0.02f
         private const val GRID_3X3_CELL_RATIO = 0.26f
         private const val GRID_3X3_GAP_RATIO = 0.01f
+        private const val STACK_ICON_RATIO = 0.56f
+        private const val FAN_ICON_RATIO = 0.54f
+        private const val LINE_WIDTH_RATIO = 0.85f
         private const val SHADOW_COLOR = 0x4D000000
         private const val BASE_SIZE = 48f
         private const val SHADOW_BLUR = 2f
