@@ -1,6 +1,8 @@
 package com.supernova.launcher.ui
 
 import android.view.View
+import androidx.core.view.doOnPreDraw
+import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
 import com.supernova.launcher.data.SettingEnumSerializer
 import kotlin.math.abs
@@ -35,6 +37,42 @@ enum class ScrollEffect {
 }
 
 object PageTransformers {
+
+    // With both pages attached, an instant jump can leave RecyclerView's
+    // child range unchanged. Selection fires, but onPageScrolled may never
+    // update the transformer or the home indicators. Check once after layout.
+    fun attachImmediateJumpSync(pager: ViewPager2, onMissedJump: (Int) -> Unit = {}) {
+        pager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
+            private var settled = RecyclerView.NO_POSITION
+
+            override fun onPageScrolled(position: Int, positionOffset: Float, positionOffsetPixels: Int) {
+                settled = if (positionOffsetPixels == 0) position else RecyclerView.NO_POSITION
+            }
+
+            override fun onPageSelected(position: Int) {
+                if (pager.scrollState == ViewPager2.SCROLL_STATE_IDLE) checkAfterLayout(position)
+            }
+
+            override fun onPageScrollStateChanged(state: Int) {
+                if (state == ViewPager2.SCROLL_STATE_IDLE) checkAfterLayout(pager.currentItem)
+            }
+
+            private fun checkAfterLayout(position: Int) {
+                if (settled == position) return
+                pager.doOnPreDraw {
+                    val list = pager.getChildAt(0) as? RecyclerView
+                    val page = list?.layoutManager?.findViewByPosition(position)
+                    val aligned = page != null && page.width > 0 && page.left == list.paddingLeft
+                    val idle = pager.currentItem == position && pager.scrollState == ViewPager2.SCROLL_STATE_IDLE
+                    if (settled != position && idle && aligned) {
+                        settled = position
+                        pager.requestTransform()
+                        onMissedJump(position)
+                    }
+                }
+            }
+        })
+    }
 
     fun forEffect(effect: ScrollEffect): ViewPager2.PageTransformer? {
         val transform: (View, Float) -> Unit = when (effect) {

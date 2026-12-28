@@ -59,6 +59,7 @@ class PageEffectPreviewView(
         // the pager's list comes before the sheet's options: left on, the
         // options never scrolled and the last ones stayed below the screen.
         pager.getChildAt(0)?.isNestedScrollingEnabled = false
+        PageTransformers.attachImmediateJumpSync(pager)
         addView(pager, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
     }

@@ -1162,6 +1162,7 @@ class DrawerController(
                 }
             }
         )
+        PageTransformers.attachImmediateJumpSync(binding.drawerPager)
         attachTabSwipe()
         attachPullToSearch()
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(binding.drawerSearchRow) { row, insets ->
