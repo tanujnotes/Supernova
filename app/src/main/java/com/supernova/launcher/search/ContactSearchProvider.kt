@@ -4,8 +4,6 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.ColorFilter
@@ -17,6 +15,9 @@ import android.net.Uri
 import android.provider.ContactsContract
 import android.provider.ContactsContract.CommonDataKinds.Phone
 import androidx.core.graphics.drawable.RoundedBitmapDrawableFactory
+import com.supernova.launcher.R
+import com.supernova.launcher.data.GalleryIconCodec
+import com.supernova.launcher.data.loadContactPhoto
 import com.supernova.launcher.runLogged
 import kotlin.math.min
 
@@ -105,12 +106,10 @@ class ContactSearchProvider(
     }.getOrNull()
 
     private fun circularPhoto(photoUri: String?): Drawable? {
-        photoUri ?: return null
-        val bitmap = runCatching {
-            context.contentResolver.openInputStream(Uri.parse(photoUri))?.use { stream ->
-                BitmapFactory.decodeStream(stream)
-            }
-        }.getOrNull() ?: return null
+        // The same photo becomes the shortcut icon when dragged to Home.
+        val rowSize = context.resources.getDimensionPixelSize(R.dimen.search_result_icon)
+        val bitmap = loadContactPhoto(context.contentResolver, photoUri, maxOf(rowSize, GalleryIconCodec.ICON_SIZE))
+            ?: return null
         return RoundedBitmapDrawableFactory.create(context.resources, bitmap).apply {
             isCircular = true
         }

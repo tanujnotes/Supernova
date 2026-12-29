@@ -245,7 +245,7 @@ class FeedAdapter(
                     binding.contactsPermissionText.visibility = View.GONE
                     binding.contactsGrantButton.visibility = View.GONE
                     val context = binding.root.context
-                    val size = dp(48)
+                    val size = context.resources.getDimensionPixelSize(R.dimen.feed_contact_icon)
                     state.contacts.forEach { contact ->
                         val tile: View = if (contact.photo != null) {
                             ImageView(context).apply {

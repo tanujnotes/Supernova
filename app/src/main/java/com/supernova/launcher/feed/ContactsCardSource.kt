@@ -1,12 +1,12 @@
 package com.supernova.launcher.feed
 
 import android.Manifest
-import android.content.ContentUris
 import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.provider.ContactsContract
+import com.supernova.launcher.R
+import com.supernova.launcher.data.loadContactPhoto
 import com.supernova.launcher.runLogged
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -78,7 +78,8 @@ class ContactsCardSource(
         val projection = arrayOf(
             ContactsContract.Contacts._ID,
             ContactsContract.Contacts.LOOKUP_KEY,
-            ContactsContract.Contacts.DISPLAY_NAME_PRIMARY
+            ContactsContract.Contacts.DISPLAY_NAME_PRIMARY,
+            ContactsContract.Contacts.PHOTO_THUMBNAIL_URI
         )
         context.contentResolver.query(
             ContactsContract.Contacts.CONTENT_URI,
@@ -88,6 +89,8 @@ class ContactsCardSource(
             ContactsContract.Contacts.DISPLAY_NAME_PRIMARY
         )?.use { cursor ->
             val contacts = ArrayList<Starred>()
+            val size = context.resources.getDimensionPixelSize(R.dimen.feed_contact_icon)
+            val photoColumn = cursor.getColumnIndexOrThrow(ContactsContract.Contacts.PHOTO_THUMBNAIL_URI)
             while (cursor.moveToNext() && contacts.size < MAX_CONTACTS) {
                 val id = cursor.getLong(0)
                 contacts.add(
@@ -95,19 +98,13 @@ class ContactsCardSource(
                         contactId = id,
                         lookupKey = cursor.getString(1).orEmpty(),
                         displayName = cursor.getString(2).orEmpty(),
-                        photo = loadThumbnail(id)
+                        photo = loadContactPhoto(context.contentResolver, cursor.getString(photoColumn), size)
                     )
                 )
             }
             contacts
         }
     }.getOrNull().orEmpty()
-
-    private fun loadThumbnail(contactId: Long): Bitmap? = runCatching {
-        val contactUri = ContentUris.withAppendedId(ContactsContract.Contacts.CONTENT_URI, contactId)
-        ContactsContract.Contacts.openContactPhotoInputStream(context.contentResolver, contactUri)
-            ?.use(BitmapFactory::decodeStream)
-    }.getOrNull()
 
     private companion object {
         const val MAX_CONTACTS = 8
