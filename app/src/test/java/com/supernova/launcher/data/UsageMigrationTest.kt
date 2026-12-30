@@ -38,6 +38,19 @@ class UsageMigrationTest {
         )
 
     @Test
+    fun `an unreadable usage file is replaced and accepts new launches`() = runBlocking {
+        val file = folder.root.resolve("usage.preferences_pb")
+        file.writeBytes(ByteArray(64) { 0xff.toByte() })
+        val usage = PreferenceDataStoreFactory.create(
+            corruptionHandler = usageCorruptionHandler, scope = scope, produceFile = { file }
+        )
+        assertEquals(emptyMap<Any, Any>(), usage.data.first().asMap())
+        val launches = setOf("0/com.a/com.a.Main=1")
+        usage.edit { it[UsageKeys.launchCounts] = launches }
+        assertEquals(launches, usage.data.first()[UsageKeys.launchCounts])
+    }
+
+    @Test
     fun `usage keys move out of the main store`() = runBlocking {
         val main = store("main")
         main.edit {
