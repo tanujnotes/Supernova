@@ -4,13 +4,29 @@ import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.TimeInterpolator
 import android.animation.ValueAnimator
+import android.content.Context
 import android.graphics.Outline
+import android.util.AttributeSet
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
+import android.widget.FrameLayout
 import androidx.core.view.children
 import com.supernova.launcher.R
 import kotlin.math.min
+
+// Finish the reveal before Android chooses a child for the press. Otherwise
+// the card's moving hit targets can open a neighbour or dismiss the folder.
+class FolderScrim(context: Context, attrs: AttributeSet?) : FrameLayout(context, attrs) {
+
+    internal var opening: Animator? = null
+
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) opening?.end()
+        return super.dispatchTouchEvent(event)
+    }
+}
 
 // A folder's card coming out of its icon, and going back into it.
 //
@@ -84,12 +100,14 @@ class FolderReveal(private val card: ViewGroup, anchor: View, private val corner
     }
 
     fun open(durationMs: Long, onOpen: () -> Unit) {
-        run(1f, durationMs, SPRING) {
+        val animator = run(1f, durationMs, SPRING) {
             // The card's own background shapes it again, as it resizes.
             card.outlineProvider = ViewOutlineProvider.BACKGROUND
             card.clipToOutline = false
             onOpen()
-        }.start()
+        }
+        (card.parent as? FolderScrim)?.opening = animator
+        animator.start()
     }
 
     // Back into the icon, from wherever the card is: still opening, or
@@ -116,6 +134,7 @@ class FolderReveal(private val card: ViewGroup, anchor: View, private val corner
                 }
 
                 override fun onAnimationEnd(animation: Animator) {
+                    (card.parent as? FolderScrim)?.let { if (it.opening === animation) it.opening = null }
                     if (running === animation) running = null
                     if (!cancelled) onEnd()
                 }
