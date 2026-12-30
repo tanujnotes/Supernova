@@ -25,6 +25,12 @@ internal class UnreadableBackupException(@param:StringRes val reason: Int) : Exc
 
 internal object BackupFiles {
 
+    fun write(context: Context, uri: Uri, payload: String) {
+        // Some providers overwrite from the start without truncating in "w" mode.
+        val stream = checkNotNull(context.contentResolver.openOutputStream(uri, "wt")) { "can't open the file" }
+        stream.bufferedWriter().use { it.write(payload) }
+    }
+
     fun read(context: Context, uri: Uri): PickedBackup {
         // The picker's own provider can refuse a file it listed (one outside
         // the folders it may read): said plainly, with what gets around it.

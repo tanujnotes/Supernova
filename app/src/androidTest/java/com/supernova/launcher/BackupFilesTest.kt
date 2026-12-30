@@ -82,6 +82,15 @@ class BackupFilesTest {
     }
 
     @Test
+    fun replacingALongerBackupLeavesOnlyTheNewDocument() {
+        val uri = Uri.fromFile(File(dir, "replace.json"))
+        BackupFiles.write(context, uri, """{"version":1,"items":[]}""")
+        val replacement = """{"version":2}"""
+        BackupFiles.write(context, uri, replacement)
+        assertEquals(replacement, (BackupFiles.read(context, uri) as PickedBackup.Own).json)
+    }
+
+    @Test
     fun placedItemsTableWithHalfCellsIsRead() {
         val db = database(
             listOf(
