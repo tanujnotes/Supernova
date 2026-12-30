@@ -303,6 +303,7 @@ class LayoutEditTest {
             graph.preferences.set(Pref.drawerAutoKeyboard, false)
             graph.preferences.set(Pref.drawerRememberPosition, false)
             graph.preferences.set(Pref.drawerPullToSearch, true)
+            graph.preferences.set(Pref.drawerBgOpacity, 0f)
         }
         device.waitForIdle()
         context.startActivity(ExternalActions.intentFor(context, GestureBinding(GestureAction.OPEN_DRAWER)))
@@ -314,11 +315,36 @@ class LayoutEditTest {
         device.swipe(x, area.centerY() - distance, x, area.centerY() + distance, 24)
         assertTrue("Search did not open", shows("searchInput"))
         device.waitForIdle()
+        onLauncher { activity ->
+            assertEquals(0f, activity.findViewById<View>(R.id.drawerSheet).alpha, 0f)
+        }
         device.pressBack()
         device.waitForIdle()
         if (device.hasObject(By.res(appId, "searchInput"))) device.pressBack()
         assertTrue("The pull dismissed the drawer", shows(id))
         device.pressBack()
+    }
+
+    @Test
+    fun reopeningSearchUsesTheNewDrawerOpacity() {
+        runBlocking {
+            graph.preferences.set(Pref.searchWindowMode, com.supernova.launcher.data.SearchWindowMode.IMMERSIVE)
+        }
+        for (opacity in listOf(0f, 1f)) {
+            runBlocking { graph.preferences.set(Pref.drawerBgOpacity, opacity) }
+            device.waitForIdle()
+            context.startActivity(ExternalActions.intentFor(context, GestureBinding(GestureAction.OPEN_SEARCH)))
+            assertTrue(shows("searchInput"))
+            device.waitForIdle()
+            onLauncher { activity ->
+                val panel = activity.findViewById<View>(R.id.searchOverlay)
+                assertEquals((255 * opacity).toInt(), panel.background.alpha)
+            }
+            device.pressBack()
+            device.waitForIdle()
+            if (device.hasObject(By.res(appId, "searchInput"))) device.pressBack()
+            device.waitForIdle()
+        }
     }
 
     @Test

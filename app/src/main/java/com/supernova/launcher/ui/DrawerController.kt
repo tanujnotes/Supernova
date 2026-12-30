@@ -669,6 +669,17 @@ class DrawerController(
         if (covered == searchOver) return
         searchOver = covered
         searchLeaving = !covered
+        // Keep the tab and scroll position for Back, but don't draw a second
+        // grid through translucent search results or let it take reader focus.
+        val sheet = binding.drawerSheet
+        if (isVisible && !isClosing) {
+            sheet.alpha = if (covered) 0f else 1f
+        }
+        sheet.importantForAccessibility = if (covered) {
+            View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        } else {
+            View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+        }
     }
 
     private fun attachPullToSearch() {
