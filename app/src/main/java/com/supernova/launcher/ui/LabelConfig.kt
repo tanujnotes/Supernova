@@ -14,7 +14,7 @@ enum class LabelContext { DESKTOP, DOCK, DRAWER, FOLDER }
 data class LabelOverride(
     // Label size in sp (9..18); null inherits labelSize.
     val size: Int? = null,
-    // LabelFont name; null inherits labelFont.
+    // Built-in LabelFont name or imported file key; null inherits labelFont.
     val font: String? = null,
     val shadow: Boolean? = null,
     val singleLine: Boolean? = null,
@@ -35,8 +35,15 @@ data class LabelOverride(
 data class LabelConfig(
     val dock: LabelOverride = LabelOverride(),
     val drawer: LabelOverride = LabelOverride(),
-    val folder: LabelOverride = LabelOverride()
+    val folder: LabelOverride = LabelOverride(),
+    val desktopFont: String? = null
 ) {
+
+    fun fontKey(font: LabelFont): String =
+        if (font == LabelFont.CUSTOM) desktopFont ?: LabelFont.DEFAULT.name else font.name
+
+    fun fontKey(font: LabelFont, surface: LabelContext): String =
+        of(surface).font ?: fontKey(font)
 
     // The override labels draw with: an empty one while switched off.
     fun of(context: LabelContext): LabelOverride = stored(context).takeIf { it.active() } ?: EMPTY_OVERRIDE
@@ -57,7 +64,7 @@ data class LabelConfig(
     }
 
     fun encode(): String =
-        if (dock.isEmpty() && drawer.isEmpty() && folder.isEmpty()) {
+        if (desktopFont == null && listOf(dock, drawer, folder).all(LabelOverride::isEmpty)) {
             ""
         } else {
             json.encodeToString(serializer(), this)

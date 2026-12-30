@@ -822,6 +822,8 @@
     <string name="font_default">Default</string>
     <string name="font_condensed">Condensed</string>
     <string name="font_serif">Serif</string>
+    <string name="font_import">Import font (TTF or OTF)…</string>
+    <string name="font_error">Couldn’t import font. Choose a valid TTF or OTF file up to 32 MB.</string>
     <string name="font_monospace">Monospace</string>
     <string name="dock_infinite_scroll">Infinite scroll</string>
     <string name="dock_match_desktop">Match desktop icon size</string>

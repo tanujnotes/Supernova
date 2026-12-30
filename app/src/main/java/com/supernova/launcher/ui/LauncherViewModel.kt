@@ -1074,6 +1074,19 @@ class LauncherViewModel(
     // Rewrites one context's slice of the labelConfig document. The transform
     // sees the stored override (values kept while switched off); an all-null
     // or switched-off one inherits the desktop labels.
+    fun setLabelFont(context: LabelContext, key: String) {
+        if (context != LabelContext.DESKTOP) {
+            updateLabelOverride(context) { it.copy(font = key) }
+            return
+        }
+        val builtIn = LabelFont.entries.firstOrNull { it.name == key }
+        val config = LabelConfig.decode(state.value.prefs.labelConfig)
+        setAll(listOf(
+            PrefWrite(Pref.labelFont, builtIn ?: LabelFont.CUSTOM),
+            PrefWrite(Pref.labelConfig, config.copy(desktopFont = key.takeIf { builtIn == null }).encode())
+        ))
+    }
+
     fun updateLabelOverride(context: LabelContext, transform: (LabelOverride) -> LabelOverride) {
         val prefs = state.value.prefs
         val config = LabelConfig.decode(prefs.labelConfig)

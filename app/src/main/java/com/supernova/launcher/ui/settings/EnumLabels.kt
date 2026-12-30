@@ -402,7 +402,7 @@ object EnumLabels {
 
     @StringRes
     fun of(font: LabelFont): Int = when (font) {
-        LabelFont.DEFAULT -> R.string.font_default
+        LabelFont.DEFAULT, LabelFont.CUSTOM -> R.string.font_default
         LabelFont.CONDENSED -> R.string.font_condensed
         LabelFont.SERIF -> R.string.font_serif
         LabelFont.MONOSPACE -> R.string.font_monospace

@@ -128,7 +128,7 @@ internal object OnboardingChoices {
 
         companion object {
             fun of(prefs: LauncherPrefs): Names =
-                if (!prefs.showLabels) HIDDEN else entries.first { it.font == prefs.labelFont }
+                if (!prefs.showLabels) HIDDEN else entries.firstOrNull { it.font == prefs.labelFont } ?: STANDARD
         }
     }
 

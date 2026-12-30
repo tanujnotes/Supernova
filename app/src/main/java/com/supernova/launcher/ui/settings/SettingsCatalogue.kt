@@ -42,7 +42,6 @@ import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.SearchBarPlacement
 import com.supernova.launcher.ui.DrawerStyle
 import com.supernova.launcher.ui.IndicatorStyle
-import com.supernova.launcher.ui.LabelFont
 import com.supernova.launcher.ui.LabelConfig
 import com.supernova.launcher.ui.LabelContext
 import com.supernova.launcher.ui.LabelOverride
@@ -100,6 +99,7 @@ object SettingsCatalogue {
         val openStylePicker: (SurfaceId) -> Unit = {},
         val showAutoBackups: () -> Unit = {},
         val exportBackup: () -> Unit = {},
+        val importFont: (LabelContext) -> Unit = {},
         val importBackup: () -> Unit = {},
         // Phase 8 backup extras: ACTION_SEND a fresh export, factory-reset
         // the layout and prefs, re-run the onboarding wizard, and the
@@ -255,10 +255,12 @@ object SettingsCatalogue {
             }
         ).foundByOldName(chip)
 
-        fun fontPick(current: LabelFont, onPick: (LabelFont) -> Unit) = pick(
-            R.string.label_font, LabelFont.entries, LabelFont.entries.indexOf(current),
-            { context.getString(EnumLabels.of(it)) }, onPick
-        )
+        fun fontPick(surface: LabelContext) {
+            actions.pickChoice(fontChoice(context, viewModel.state.value.prefs, surface,
+                importFont = { actions.importFont(surface) },
+                select = { viewModel.setLabelFont(surface, it) }
+            ))
+        }
     }
 
     private const val ANDROID_16 = 36
@@ -431,12 +433,8 @@ object SettingsCatalogue {
                     size = { it.labelSize },
                     setSize = { viewModel.set(Pref.labelSize, it) },
                     sizeDisplay = { context.getString(R.string.label_size_value, it) },
-                    font = { context.getString(EnumLabels.of(it.labelFont)) },
-                    pickFont = {
-                        rows.fontPick(viewModel.state.value.prefs.labelFont) {
-                            viewModel.set(Pref.labelFont, it)
-                        }
-                    },
+                    font = { fontName(context, it, LabelContext.DESKTOP) },
+                    pickFont = { rows.fontPick(LabelContext.DESKTOP) },
                     shadow = { it.labelShadow },
                     setShadow = { viewModel.set(Pref.labelShadow, it) },
                     singleLine = { it.labelSingleLine },
@@ -2257,7 +2255,8 @@ object SettingsCatalogue {
                             !it.isEmpty() -> it.copy(off = false)
                             else -> {
                                 val p = viewModel.state.value.prefs
-                                LabelOverride(p.labelSize, p.labelFont.name, p.labelShadow, p.labelSingleLine)
+                                val font = LabelConfig.decode(p.labelConfig).fontKey(p.labelFont)
+                                LabelOverride(p.labelSize, font, p.labelShadow, p.labelSingleLine)
                             }
                         }
                     }
@@ -2272,15 +2271,8 @@ object SettingsCatalogue {
             ).hiddenWhen { sectionHidden(it) ?: needsOn(R.string.label_customize, !customized(it)) }.nested(2),
             SettingItem.Row(
                 R.string.label_font,
-                subtitle = {
-                    context.getString(EnumLabels.of(override(it).font?.let(LabelFont::fromName) ?: it.labelFont))
-                },
-                onClick = {
-                    val prefs = viewModel.state.value.prefs
-                    rows.fontPick(override(prefs).font?.let(LabelFont::fromName) ?: prefs.labelFont) { font ->
-                        viewModel.updateLabelOverride(labelContext) { it.copy(font = font.name) }
-                    }
-                }
+                subtitle = { fontName(context, it, labelContext) },
+                onClick = { rows.fontPick(labelContext) }
             ).hiddenWhen { sectionHidden(it) ?: needsOn(R.string.label_customize, !customized(it)) }.nested(2),
             SettingItem.Toggle(
                 R.string.label_shadow,

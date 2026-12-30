@@ -7,6 +7,24 @@ import org.junit.Test
 class LabelConfigTest {
 
     @Test
+    fun importedFontSurvivesWithoutOverrides() {
+        val config = LabelConfig.decode(LabelConfig(desktopFont = "custom").encode())
+        assertEquals("custom", config.fontKey(LabelFont.CUSTOM, LabelContext.DESKTOP))
+        assertEquals("custom", config.fontKey(LabelFont.CUSTOM, LabelContext.DRAWER))
+        assertEquals("SERIF", config.fontKey(LabelFont.SERIF, LabelContext.DESKTOP))
+        assertEquals("DEFAULT", LabelConfig.EMPTY.fontKey(LabelFont.CUSTOM))
+    }
+
+    @Test
+    fun disablingCustomDrawerFontRestoresDesktopFont() {
+        val config = LabelConfig(desktopFont = "desktop", drawer = LabelOverride(font = "drawer"))
+        val decoded = LabelConfig.decode(config.encode())
+        assertEquals("drawer", decoded.fontKey(LabelFont.CUSTOM, LabelContext.DRAWER))
+        val disabled = decoded.copy(drawer = decoded.drawer.copy(off = true))
+        assertEquals("desktop", disabled.fontKey(LabelFont.CUSTOM, LabelContext.DRAWER))
+    }
+
+    @Test
     fun emptyEncodesToBlankAndDecodesBack() {
         assertEquals("", LabelConfig().encode())
         assertEquals(LabelConfig.EMPTY, LabelConfig.decode(""))

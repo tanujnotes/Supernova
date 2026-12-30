@@ -19,7 +19,8 @@ enum class LabelFont {
     DEFAULT,
     CONDENSED,
     SERIF,
-    MONOSPACE;
+    MONOSPACE,
+    CUSTOM;
 
     // Its name in the store and in a backup, read back leniently.
     object Names : SettingEnumSerializer<LabelFont>("LabelFont", entries, DEFAULT)
@@ -38,7 +39,7 @@ object LabelStyler {
 
     private fun typefaceFor(font: LabelFont): Typeface = typefaces.getOrPut(font) {
         when (font) {
-            LabelFont.DEFAULT -> Typeface.SANS_SERIF
+            LabelFont.DEFAULT, LabelFont.CUSTOM -> Typeface.SANS_SERIF
             LabelFont.CONDENSED -> Typeface.create("sans-serif-condensed", Typeface.NORMAL)
             LabelFont.SERIF -> Typeface.SERIF
             LabelFont.MONOSPACE -> Typeface.MONOSPACE
@@ -62,7 +63,8 @@ object LabelStyler {
         // A tile in a grid of rows (drawer, folder), not a list row.
         inGrid: Boolean = true
     ) {
-        val override = LabelConfig.decode(prefs.labelConfig).of(context)
+        val config = LabelConfig.decode(prefs.labelConfig)
+        val override = config.of(context)
         val surface = when (context) {
             LabelContext.DRAWER -> SurfaceId.DRAWER
             LabelContext.FOLDER -> SurfaceId.FOLDER
@@ -81,7 +83,8 @@ object LabelStyler {
         // A text color picked for the surface is the more particular choice:
         // with Label color first, the Text tab never reached the labels (#416).
         view.setTextColor(if (look?.textPicked == true) look.text else parseColor(prefs.labelColor, fallback))
-        view.typeface = typefaceFor(override.font?.let(LabelFont::fromName) ?: prefs.labelFont)
+        val key = config.fontKey(prefs.labelFont, context)
+        view.typeface = CustomFonts.load(view.context, key) ?: typefaceFor(LabelFont.fromName(key))
         applyLines(view, prefs, context, inGrid)
         if (override.shadow ?: prefs.labelShadow) {
             view.setShadowLayer(3f, 0f, 1f, 0xB3000000.toInt())

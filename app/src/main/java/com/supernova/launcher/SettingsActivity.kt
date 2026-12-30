@@ -62,6 +62,8 @@ import com.supernova.launcher.ui.FadingCheckBox
 import com.supernova.launcher.ui.FadingTextView
 import com.supernova.launcher.ui.FolderIconDrawable
 import com.supernova.launcher.ui.FolderPreviewStyle
+import com.supernova.launcher.ui.CustomFonts
+import com.supernova.launcher.ui.LabelContext
 import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.Steppers
@@ -187,6 +189,19 @@ class SettingsActivity : AppCompatActivity() {
 
     private val requestHomeRoleLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         render()
+    }
+
+    private var fontTarget: LabelContext? = null
+    private val fontPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        val target = fontTarget
+        fontTarget = null
+        if (uri != null && target != null) lifecycleScope.launch {
+            val key = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching { CustomFonts.import(applicationContext, uri) }.getOrNull()
+            }
+            if (key == null) Toast.makeText(this@SettingsActivity, R.string.font_error, Toast.LENGTH_LONG).show()
+            else viewModel.setLabelFont(target, key)
+        }
     }
 
     private val backup = com.supernova.launcher.ui.BackupTransfer(this, { viewModel }) { importedBadges ->
@@ -415,6 +430,7 @@ class SettingsActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        fontTarget = savedInstanceState?.getString("fontTarget")?.let(LabelContext::valueOf)
         com.supernova.launcher.ui.DialogDims.drawDims(theme)
         appliedAccent = ThemeEngine.applySettingsAccent(this, viewModel.state.value.prefs)
         appliedText = com.supernova.launcher.ui.theme.CustomAccent.settingsText(this, viewModel.state.value.prefs)
@@ -539,6 +555,11 @@ class SettingsActivity : AppCompatActivity() {
             pickLockMethod = ::showLockMethodPicker,
             editHiddenApps = ::showHiddenAppsPicker,
             exportBackup = backup::pickExportFile,
+            importFont = {
+                fontTarget = it
+                // Providers disagree on the MIME types for downloaded fonts.
+                fontPicker.launch(arrayOf("*/*"))
+            },
             importBackup = backup::pickImportFile,
             shareBackup = ::shareBackup,
             resetToDefaults = ::confirmResetToDefaults,
@@ -781,6 +802,7 @@ class SettingsActivity : AppCompatActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
+        outState.putString("fontTarget", fontTarget?.name)
         outState.putString(STATE_TAB, currentTab.name)
         currentSection?.let { outState.putInt(STATE_SECTION, it.title) }
         groupsPane?.editing?.let { outState.putString(STATE_GROUP, it) }
