@@ -8,6 +8,7 @@ import androidx.core.widget.doAfterTextChanged
 import com.supernova.launcher.R
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.DrawerGroupType
+import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.databinding.SheetNewGroupBinding
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.Sheets
@@ -19,7 +20,15 @@ import com.supernova.launcher.ui.Sheets
 // the field and keeps the sheet up.
 object NewGroupSheet {
 
-    fun show(context: Context, viewModel: LauncherViewModel, type: DrawerGroupType, onCreated: (DrawerGroup) -> Unit) {
+    class Move(val app: LaunchableApp, val fixedType: Boolean)
+
+    fun show(
+        context: Context,
+        viewModel: LauncherViewModel,
+        type: DrawerGroupType,
+        move: Move? = null,
+        onCreated: (DrawerGroup) -> Unit
+    ) {
         val binding = SheetNewGroupBinding.inflate(LayoutInflater.from(context))
         val dialog = Sheets.open(context)
         dialog.setContentView(binding.root)
@@ -38,7 +47,7 @@ object NewGroupSheet {
         fun create() {
             val name = binding.newGroupName.text?.toString().orEmpty().trim()
             val keep = binding.newGroupKeep.isChecked
-            val created = if (name.isEmpty()) null else viewModel.createGroup(name, picked(), keep)
+            val created = viewModel.createGroup(name, picked(), keep, move?.app)
             if (created == null) {
                 binding.newGroupNameLayout.error = context.getString(R.string.group_name_required)
             } else {
@@ -48,6 +57,11 @@ object NewGroupSheet {
         }
 
         binding.newGroupType.check(if (type == DrawerGroupType.FOLDER) R.id.newGroupFolder else R.id.newGroupTab)
+        if (move?.fixedType == true) {
+            binding.newGroupTab.isEnabled = type == DrawerGroupType.TAB
+            binding.newGroupFolder.isEnabled = type == DrawerGroupType.FOLDER
+        }
+        if (move != null) binding.newGroupCreate.setText(R.string.move)
         binding.newGroupType.addOnButtonCheckedListener { _, _, checked -> if (checked) render() }
         render()
         binding.newGroupName.doAfterTextChanged { binding.newGroupNameLayout.error = null }

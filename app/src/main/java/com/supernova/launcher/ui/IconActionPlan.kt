@@ -9,7 +9,7 @@ import com.supernova.launcher.data.ItemType
 // info and Edit come last.
 object IconActionPlan {
 
-    enum class Kind { MOVE_ITEM, ADD_TO_HOME, REMOVE, UNINSTALL, APP_INFO, EDIT }
+    enum class Kind { MOVE_ITEM, ADD_TO_HOME, MOVE_TO_GROUP, REMOVE, UNINSTALL, APP_INFO, EDIT }
 
     // A home, dock or folder icon, or a widget. moves: Move item is offered
     // for it; hasAppInfo: it names an app to show the info of; removable: an
@@ -30,10 +30,11 @@ object IconActionPlan {
         Kind.EDIT.takeUnless { type == ItemType.WIDGET }
     )
 
-    // An app in the drawer or search. toHome: its menu's Add to Home is
-    // there (a desktop not locked, an app not from Private space).
-    fun drawer(toHome: Boolean, uninstallable: Boolean): List<Kind> = listOfNotNull(
-        Kind.ADD_TO_HOME.takeIf { toHome },
+    // The drawer sorts automatically. Apps can move between groups even
+    // when Home is locked. Private space apps stay out of both.
+    fun drawer(locked: Boolean, privateSpace: Boolean, uninstallable: Boolean): List<Kind> = listOfNotNull(
+        Kind.ADD_TO_HOME.takeUnless { locked || privateSpace },
+        Kind.MOVE_TO_GROUP.takeUnless { privateSpace },
         Kind.UNINSTALL.takeIf { uninstallable },
         Kind.APP_INFO,
         Kind.EDIT

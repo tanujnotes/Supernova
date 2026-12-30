@@ -9,6 +9,7 @@ import com.supernova.launcher.data.DrawerGroupType
 import com.supernova.launcher.data.GroupPick
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.databinding.SheetAppEditBinding
+import com.supernova.launcher.ui.settings.groups.NewGroupSheet
 
 // The Edit sheet's Drawer groups row for an app opened from the drawer: the
 // drawer tabs and folders, ticked where the app is in one, so a long-press
@@ -18,9 +19,10 @@ import com.supernova.launcher.databinding.SheetAppEditBinding
 class DrawerGroupsPick(
     private val context: Context,
     private val viewModel: LauncherViewModel,
-    private val app: LaunchableApp
+    private val app: LaunchableApp,
+    only: DrawerGroupType? = null
 ) {
-    private val groups = listed(viewModel.drawerGroups())
+    private val groups = listed(viewModel.drawerGroups()).filter { only == null || it.type == only }
     private val saved = groups.map { viewModel.isPicked(GroupPick.App(app), it) }.toBooleanArray()
     private val ticks = saved.copyOf()
 
@@ -80,10 +82,44 @@ class DrawerGroupsPick(
         fun pickNow(context: Context, viewModel: LauncherViewModel, app: LaunchableApp) {
             val pick = DrawerGroupsPick(context, viewModel, app)
             if (pick.groups.isEmpty()) return
-            pick.showTicks { pending ->
-                pending.copyInto(pick.ticks)
-                pick.save()
+            pick.pickAndSave()
+        }
+
+        // A hidden tab can't be opened. With a separate Work tab, drawer
+        // folders show only personal apps. Offer only reachable destinations.
+        fun moveAction(
+            context: Context,
+            viewModel: LauncherViewModel,
+            app: LaunchableApp,
+            close: () -> Unit
+        ): IconAction {
+            val only = when {
+                !viewModel.drawerTabBarShown() -> DrawerGroupType.FOLDER
+                app.work && viewModel.workTabActive() -> DrawerGroupType.TAB
+                else -> null
             }
+            val label = when (only) {
+                DrawerGroupType.FOLDER -> R.string.a11y_move_to_folder
+                DrawerGroupType.TAB -> R.string.a11y_move_to_tab
+                null -> R.string.a11y_move_to_group
+            }
+            return IconAction(R.id.a11y_move_to_group, label) {
+                close()
+                val pick = DrawerGroupsPick(context, viewModel, app, only)
+                if (pick.groups.isEmpty()) {
+                    val move = NewGroupSheet.Move(app, fixedType = only != null)
+                    NewGroupSheet.show(context, viewModel, only ?: DrawerGroupType.FOLDER, move) {}
+                } else {
+                    pick.pickAndSave()
+                }
+            }
+        }
+    }
+
+    private fun pickAndSave() {
+        showTicks { pending ->
+            pending.copyInto(ticks)
+            save()
         }
     }
 

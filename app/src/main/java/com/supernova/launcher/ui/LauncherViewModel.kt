@@ -1647,11 +1647,13 @@ class LauncherViewModel(
     fun createGroup(
         name: String,
         type: DrawerGroupType = DrawerGroupType.TAB,
-        keepInMain: Boolean = false
+        keepInMain: Boolean = false,
+        initialApp: LaunchableApp? = null
     ): DrawerGroup? {
         val clean = groupName(name)
         if (clean.isEmpty()) return null
-        val group = DrawerGroup(clean, emptySet(), type = type, keepInMain = keepInMain, id = DrawerGroup.newId())
+        val members = initialApp?.let { setOf(hiddenKey(it)) }.orEmpty()
+        val group = DrawerGroup(clean, members, type = type, keepInMain = keepInMain, id = DrawerGroup.newId())
         viewModelScope.launch { preferences.saveDrawerGroup(group) }
         return group
     }

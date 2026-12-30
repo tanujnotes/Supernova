@@ -711,6 +711,121 @@ class LayoutEditTest {
     }
 
     @Test
+    fun launcherActionsOpenTheDrawerAndSettings() {
+        val home = awaitNode("Home icon") { node ->
+            node.actionList.any { it.id == R.id.a11y_open_drawer }
+        }
+        assertTrue(home.actionList.any { it.id == R.id.a11y_launcher_settings })
+        assertTrue(home.performAction(R.id.a11y_open_drawer))
+        assertTrue(shows("drawerSheet"))
+        val app = awaitNode("drawer app") { node -> node.actionList.any { it.id == R.id.a11y_app_info } }
+        assertFalse(app.actionList.any { it.id == R.id.a11y_open_drawer })
+        assertTrue(app.performAction(R.id.a11y_launcher_settings))
+        assertTrue(shows("settingsTabs"))
+        device.pressBack()
+    }
+
+    private fun openDrawerFromPage(groups: Set<String>, locked: Boolean) {
+        runBlocking {
+            graph.preferences.set(Pref.desktopLocked, locked)
+            graph.preferences.set(Pref.drawerStyle, DrawerStyle.VERTICAL_GRID)
+            graph.preferences.set(Pref.drawerAutoKeyboard, false)
+            graph.preferences.set(Pref.drawerRememberPosition, false)
+            graph.preferences.set(Pref.drawerFrequentRow, false)
+            graph.preferences.set(Pref.drawerFoldersFirst, true)
+            graph.preferences.set(Pref.drawerTabBar, com.supernova.launcher.ui.DrawerTabBar.TOP)
+            graph.preferences.set(Pref.drawerHideAllTab, false)
+            graph.preferences.set(Pref.drawerDefaultTab, "")
+            graph.preferences.set(Pref.drawerGroups, groups)
+        }
+        device.waitForIdle()
+        val open = context.getString(R.string.action_open_drawer)
+        val pager = awaitNode("Home page") { it.viewIdResourceName == "$appId:id/workspacePager" }
+        assertTrue(pager.actionList.any { it.label == context.getString(R.string.settings_title) })
+        assertTrue(pager.performAction(pager.actionList.single { it.label == open }.id))
+        assertTrue(shows("drawerRecycler"))
+    }
+
+    private fun moveDrawerApp(addToHome: Boolean) {
+        device.waitForIdle()
+        val app = awaitNode("Move to tab or folder") { node ->
+            node.actionList.any { it.label == context.getString(R.string.a11y_move_to_group) }
+        }
+        assertEquals(addToHome, app.actionList.any { it.id == R.id.a11y_add_to_home })
+        assertTrue(app.performAction(R.id.a11y_move_to_group))
+    }
+
+    private fun pickGroup(name: String, confirm: Boolean) {
+        val row = awaitNode("group checkbox") { it.isCheckable && it.text?.startsWith(name) == true }
+        assertFalse(row.isChecked)
+        assertTrue(row.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+        awaitNode("checked group") { it.isChecked && it.text?.startsWith(name) == true }
+        val button = if (confirm) "android:id/button1" else "android:id/button2"
+        assertTrue(awaitNode(button) { it.viewIdResourceName == button }.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+        assertTrue(device.wait(Until.gone(By.res("android", "button1")), WAIT_MS))
+        device.waitForIdle()
+    }
+
+    private fun savedGroup() = runBlocking {
+        graph.preferences.snapshot().drawerGroups.mapNotNull(DrawerGroup::decode).single()
+    }
+
+    @Test
+    fun lockedHomeStillAllowsMovingToADrawerTabAndCancelling() {
+        val tab = DrawerGroup("Test tab", emptySet())
+        openDrawerFromPage(setOf(tab.encode()), locked = true)
+        moveDrawerApp(addToHome = false)
+        pickGroup(tab.name, confirm = false)
+        assertTrue(savedGroup().members.isEmpty())
+        moveDrawerApp(addToHome = false)
+        pickGroup(tab.name, confirm = true)
+        assertEquals(1, savedGroup().members.size)
+        device.pressBack()
+    }
+
+    @Test
+    fun drawerActionsCreateFillAndReorderAFolder() {
+        openDrawerFromPage(emptySet(), locked = false)
+        moveDrawerApp(addToHome = true)
+        assertTrue(shows("newGroupName"))
+        val name = "Test folder"
+        device.findObject(By.res(appId, "newGroupName")).text = name
+        device.findObject(By.res(appId, "newGroupCreate")).click()
+        assertTrue(device.wait(Until.hasObject(By.descContains(name)), WAIT_MS))
+        assertEquals(1, savedGroup().members.size)
+
+        moveDrawerApp(addToHome = true)
+        pickGroup(name, confirm = true)
+        assertEquals(2, savedGroup().members.size)
+        device.findObject(By.descContains(name)).click()
+        assertTrue(shows("folderGrid"))
+        device.waitForIdle()
+        val first = awaitNode("folder member") { node ->
+            node.actionList.any { it.id == R.id.a11y_move_item }
+        }
+        assertTrue(first.performAction(R.id.a11y_move_item))
+        val second = context.getString(R.string.a11y_spot_position, 2, 2)
+        val spot = awaitNode(second) { it.contentDescription == second }
+        assertTrue(spot.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+        device.waitForIdle()
+        assertEquals(2, savedGroup().memberOrder.size)
+        val moved = awaitNode("first app at position two") { it.contentDescription == first.contentDescription }
+        val before = android.graphics.Rect().also(first::getBoundsInScreen)
+        val after = android.graphics.Rect().also(moved::getBoundsInScreen)
+        assertNotEquals(before, after)
+        device.pressBack()
+        device.pressBack()
+    }
+
+    private fun awaitNode(description: String, matches: (AccessibilityNodeInfo) -> Boolean): AccessibilityNodeInfo {
+        repeat(POLLS) {
+            findNode(instrumentation.uiAutomation.rootInActiveWindow, matches)?.let { return it }
+            Thread.sleep(POLL_MS)
+        }
+        error("Missing accessibility node for $description")
+    }
+
+    @Test
     fun aScreenReaderMovesAnIconWithMoveItem() {
         assumeFalse("the desktop is locked", prefsBefore.desktopLocked)
         val page = modelBefore.defaultPage

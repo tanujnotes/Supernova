@@ -1317,6 +1317,9 @@
          tap drops the icon and says where it landed. -->
     <string name="a11y_edit_home">Edit Home</string>
     <string name="a11y_move_item">Move item</string>
+    <string name="a11y_move_to_group">Move to tab or folder</string>
+    <string name="a11y_move_to_folder">Move to folder</string>
+    <string name="a11y_move_to_tab">Move to tab</string>
     <string name="a11y_cancel_move">Cancel move</string>
     <string name="a11y_move_cancelled">Move cancelled</string>
     <string name="a11y_moving">Moving %1$s. Pick where it goes, or go back to cancel.</string>

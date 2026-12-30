@@ -5,6 +5,7 @@ import com.supernova.launcher.ui.IconActionPlan.Kind.ADD_TO_HOME
 import com.supernova.launcher.ui.IconActionPlan.Kind.APP_INFO
 import com.supernova.launcher.ui.IconActionPlan.Kind.EDIT
 import com.supernova.launcher.ui.IconActionPlan.Kind.MOVE_ITEM
+import com.supernova.launcher.ui.IconActionPlan.Kind.MOVE_TO_GROUP
 import com.supernova.launcher.ui.IconActionPlan.Kind.REMOVE
 import com.supernova.launcher.ui.IconActionPlan.Kind.UNINSTALL
 import org.junit.Assert.assertEquals
@@ -58,13 +59,26 @@ class IconActionPlanTest {
     }
 
     @Test
-    fun `a drawer app leads with Add to Home, then Uninstall, App info and Edit`() {
-        assertEquals(listOf(ADD_TO_HOME, UNINSTALL, APP_INFO, EDIT), IconActionPlan.drawer(true, true))
+    fun `a drawer app leads with Add to Home and moving between groups`() {
+        assertEquals(
+            listOf(ADD_TO_HOME, MOVE_TO_GROUP, UNINSTALL, APP_INFO, EDIT),
+            IconActionPlan.drawer(locked = false, privateSpace = false, uninstallable = true)
+        )
     }
 
     @Test
-    fun `a drawer app has no Add to Home where its menu has none, nor Uninstall for a system app`() {
-        assertEquals(listOf(APP_INFO, EDIT), IconActionPlan.drawer(toHome = false, uninstallable = false))
-        assertEquals(listOf(ADD_TO_HOME, APP_INFO, EDIT), IconActionPlan.drawer(toHome = true, uninstallable = false))
+    fun `locking Home leaves drawer groups available and system apps have no Uninstall`() {
+        assertEquals(
+            listOf(MOVE_TO_GROUP, APP_INFO, EDIT),
+            IconActionPlan.drawer(locked = true, privateSpace = false, uninstallable = false)
+        )
+    }
+
+    @Test
+    fun `a private app cannot be moved to a group or added to Home`() {
+        assertEquals(
+            listOf(UNINSTALL, APP_INFO, EDIT),
+            IconActionPlan.drawer(locked = false, privateSpace = true, uninstallable = true)
+        )
     }
 }

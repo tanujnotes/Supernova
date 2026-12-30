@@ -109,6 +109,7 @@ import com.supernova.launcher.ui.AppReturn
 import com.supernova.launcher.ui.DesktopPreviewsOverlay
 import com.supernova.launcher.ui.LaunchAnimation
 import com.supernova.launcher.ui.PopupExtraRow
+import com.supernova.launcher.ui.DrawerGroupsPick
 import com.supernova.launcher.ui.IconAction
 import com.supernova.launcher.ui.IconActionPlan.Kind as ActionKind
 import com.supernova.launcher.ui.PopupRows
@@ -1763,11 +1764,13 @@ class LauncherActivity :
         workspaceAdapter = WorkspacePagerAdapter(this)
         binding.workspacePager.adapter = workspaceAdapter
         binding.pageIndicator.onPageClick = ::showPageFromIndicator
-        ViewCompat.addAccessibilityAction(
-            binding.workspacePager, getString(R.string.a11y_edit_home)
-        ) { _, _ ->
-            editMode.enter()
-            true
+        // Keep these available on an empty page, without replacing the
+        // pager's own accessibility delegate and page-turn actions.
+        for (action in homeActions) {
+            ViewCompat.addAccessibilityAction(binding.workspacePager, getString(action.label)) { _, _ ->
+                action.run()
+                true
+            }
         }
         // Build the neighbour page before the fling starts instead of during
         // it, and stop the default cross-fade on page rebinds.
@@ -3820,7 +3823,7 @@ class LauncherActivity :
     private fun addDrawerGroupsRow(menu: SupernovaPopupMenu, extras: Set<PopupExtraRow>, app: LaunchableApp) {
         if (PopupExtraRow.DRAWER_GROUPS !in extras || app.privateSpace || viewModel.drawerGroups().isEmpty()) return
         menu.addRow(getString(R.string.drawer_groups), R.drawable.ic_menu_drawer_groups) {
-            com.supernova.launcher.ui.DrawerGroupsPick.pickNow(this, viewModel, app)
+            DrawerGroupsPick.pickNow(this, viewModel, app)
         }
     }
 
@@ -3974,6 +3977,22 @@ class LauncherActivity :
         AppEditSheet.show(this, lifecycleScope, viewModel, app, ::pickPhoto, fromDrawer = true)
     }
 
+    private val launcherSettingsAction = IconAction(R.id.a11y_launcher_settings, R.string.settings_title) {
+        activeFolderPopup?.dismissForAction(animate = false)
+        startActivity(Intent(this, SettingsActivity::class.java))
+    }
+
+    private val openDrawerAction = IconAction(R.id.a11y_open_drawer, R.string.action_open_drawer) {
+        activeFolderPopup?.dismissForAction(animate = false)
+        openDrawer()
+    }
+
+    private val homeActions = listOf(
+        IconAction(R.id.a11y_edit_home, R.string.a11y_edit_home) { editMode.enter() },
+        openDrawerAction,
+        launcherSettingsAction
+    )
+
     // The drawer menu's Add to Home, Uninstall, App info and Edit as a screen
     // reader's actions on the app (#607, #615), each running its row's code.
     // Add to Home only where the menu has it; Uninstall is left out where
@@ -3982,13 +4001,16 @@ class LauncherActivity :
     private fun drawerAppActions(app: LaunchableApp, source: android.widget.PopupWindow? = null): List<IconAction> {
         val extras = PopupRows.decode(viewModel.state.value.prefs.popupItemsDrawer, PopupRows.drawerDefaults)
         val kinds = com.supernova.launcher.ui.IconActionPlan.drawer(
-            toHome = !desktopLocked && !app.privateSpace,
+            locked = desktopLocked, privateSpace = app.privateSpace,
             uninstallable = PopupExtraRow.UNINSTALL in extras && !isSystemApp(app)
         )
         return kinds.mapNotNull { kind ->
             when (kind) {
                 ActionKind.ADD_TO_HOME -> IconAction(R.id.a11y_add_to_home, R.string.add_to_home) {
                     addDrawerAppToHome(app, source)
+                }
+                ActionKind.MOVE_TO_GROUP -> DrawerGroupsPick.moveAction(this, viewModel, app) {
+                    source?.dismissForAction(animate = false)
                 }
                 ActionKind.UNINSTALL -> IconAction(R.id.a11y_uninstall, R.string.uninstall) {
                     uninstallApp(app, system = false)
@@ -3999,7 +4021,7 @@ class LauncherActivity :
                 ActionKind.EDIT -> IconAction(R.id.a11y_edit, R.string.edit) { editDrawerApp(app, source) }
                 ActionKind.MOVE_ITEM, ActionKind.REMOVE -> null
             }
-        }
+        } + launcherSettingsAction
     }
 
     // The drawer menu's Add to Home: the app goes to the first free cell
@@ -4011,13 +4033,6 @@ class LauncherActivity :
             closeItemSources()
         }
     }
-
-    private fun drawerFolderMemberActions(
-        item: LauncherItem,
-        held: Map<String, DrawerGroup>,
-        popup: android.widget.PopupWindow?
-    ): List<IconAction> =
-        item.takeUnless { it.id in held }?.toLaunchableApp()?.let { drawerAppActions(it, source = popup) }.orEmpty()
 
     // A long-press menu, else Move item's spots: closed, and true, if one
     // was up.
@@ -4884,9 +4899,9 @@ class LauncherActivity :
                     closeFolder()
                     editItem(member, allowSwipe = !locked)
                 }
-                ActionKind.ADD_TO_HOME -> null
+                ActionKind.ADD_TO_HOME, ActionKind.MOVE_TO_GROUP -> null
             }
-        }
+        } + listOf(openDrawerAction, launcherSettingsAction)
     }
 
     // An app on the home screen, in the dock or a folder that can be
@@ -4906,18 +4921,18 @@ class LauncherActivity :
             getString(if (item.itemType == ItemType.WIDGET) R.string.widget else R.string.folder)
         }
 
-    // Move item on an app in an open folder (#607): its places to pick
-    // from, and the order then kept as a drag inside the card keeps it.
+    // Both kinds of folder offer the same numbered destinations. Save
+    // through the matching drag path: Home item ids or drawer member keys.
     private fun folderMoveAction(
-        folder: LauncherItem,
         member: LauncherItem,
         popup: android.widget.PopupWindow?,
-        adapter: FolderMemberAdapter
+        adapter: FolderMemberAdapter,
+        save: (List<String>) -> Unit
     ): IconAction? {
         val content = popup?.contentView as? ViewGroup
         val grid = content?.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.folderGrid)
         val members = adapter.members
-        if (content == null || grid == null || desktopLocked) return null
+        if (content == null || grid == null || members.size < 2) return null
         return IconAction(R.id.a11y_move_item, R.string.a11y_move_item) {
             val from = members.indexOfFirst { it.id == member.id }
             com.supernova.launcher.ui.FolderMoveMode.start(content, grid, shownLabel(member), from) { index ->
@@ -4925,7 +4940,7 @@ class LauncherActivity :
                 val order = com.supernova.launcher.data.PlacementSpots.reordered(now.map { it.id }, member.id, index)
                 val byId = now.associateBy { it.id }
                 adapter.submit(order.mapNotNull(byId::get))
-                viewModel.reorderFolder(folder.id, order)
+                save(order)
             }
         }
     }
@@ -4962,9 +4977,9 @@ class LauncherActivity :
                     }
                 }
                 ActionKind.EDIT -> IconAction(R.id.a11y_edit, R.string.edit) { editItem(item, allowSwipe = !locked) }
-                ActionKind.ADD_TO_HOME -> null
+                ActionKind.ADD_TO_HOME, ActionKind.MOVE_TO_GROUP -> null
             }
-        } + IconAction(R.id.a11y_edit_home, R.string.a11y_edit_home) { editMode.enter() }
+        } + homeActions
     }
 
     // An app in a home folder: its home icon's rows, with Move to Home
@@ -5178,7 +5193,7 @@ class LauncherActivity :
             bindOpenFolderAction(tile, member, openInPlace)
         }
         adapter.actions = { tile, member ->
-            val move = folderMoveAction(folder, member, popup, adapter).takeIf { adapter.itemCount > 1 }
+            val move = folderMoveAction(member, popup, adapter) { viewModel.reorderFolder(folder.id, it) }
             folderMemberActions(
                 member, move, { removeFolderMember(folder, member, tile, ::applied) }, { popup?.dismissForAction() }
             )
@@ -5381,6 +5396,17 @@ class LauncherActivity :
         }
     }
 
+    private fun drawerFolderMemberActions(
+        member: LauncherItem,
+        app: LaunchableApp?,
+        popup: android.widget.PopupWindow?,
+        adapter: FolderMemberAdapter,
+        group: DrawerGroup
+    ): List<IconAction> {
+        val move = folderMoveAction(member, popup, adapter) { viewModel.reorderDrawerFolder(group.id, it) }
+        return listOfNotNull(move) + app?.let { drawerAppActions(it, source = popup) }.orEmpty()
+    }
+
     // Drawer folders (FOLDER-type groups): the same popup chrome fed from
     // LaunchableApps via transient items - nothing here touches the model.
     private fun showDrawerFolderPopup(anchor: View, group: DrawerGroup, members: List<LaunchableApp>) {
@@ -5434,8 +5460,9 @@ class LauncherActivity :
         adapter.onFolderTouched = { item, down ->
             folderPopup.onFolderTouched(held[item.id]?.members?.size ?: 0, down)
         }
-        // A folder inside has the drawer folder's own menu, not an app's.
-        adapter.actions = { _, item -> drawerFolderMemberActions(item, held, popup) }
+        // Keep the app's profile flags when choosing drawer destinations.
+        val appsByKey = members.associateBy(viewModel::hiddenKey)
+        adapter.actions = { _, item -> drawerFolderMemberActions(item, appsByKey[item.id], popup, adapter, group) }
         adapter.decorateIcon = { icon, member ->
             itemIcons.withBadge(icon, member)
         }
