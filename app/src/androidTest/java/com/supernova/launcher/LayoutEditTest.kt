@@ -20,7 +20,11 @@ import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.FolderCopy
 import com.supernova.launcher.gesture.GestureAction
 import com.supernova.launcher.gesture.GestureBinding
+import com.supernova.launcher.ui.DesktopSearchBarConfig
+import com.supernova.launcher.ui.DockBar
 import com.supernova.launcher.ui.DrawerStyle
+import com.supernova.launcher.ui.HomeOrientation
+import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.ExternalActions
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
@@ -124,6 +128,59 @@ class LayoutEditTest {
         autoBackups.deleteRecursively()
         if (autoBackupsKept.exists()) autoBackupsKept.copyRecursively(autoBackups, overwrite = true)
         autoBackupsKept.deleteRecursively()
+    }
+
+    @Test
+    fun landscapePhoneMovesDockAndSearchToTheSideAndBack() {
+        assumeFalse(com.supernova.launcher.data.DeviceProfile.isWide(context))
+        runBlocking {
+            graph.preferences.set(Pref.dockEnabled, true)
+            graph.preferences.set(Pref.dockOverlay, false)
+            graph.preferences.set(Pref.dockCount, 5)
+            graph.preferences.set(Pref.searchBarWidgetId, -1)
+            graph.preferences.set(Pref.searchBarConfig, SearchBarConfig(DesktopSearchBarConfig.FRESH).encode())
+        }
+        fun rotate(orientation: HomeOrientation) {
+            runBlocking { graph.preferences.set(Pref.homeOrientation, orientation.name) }
+            val landscape = orientation == HomeOrientation.LANDSCAPE
+            val until = android.os.SystemClock.uptimeMillis() + WAIT_MS
+            while ((device.displayWidth > device.displayHeight) != landscape &&
+                android.os.SystemClock.uptimeMillis() < until) Thread.sleep(50)
+            device.waitForIdle()
+        }
+        rotate(HomeOrientation.LANDSCAPE)
+        onLauncher { activity ->
+            val dock = activity.findViewById<DockBar>(R.id.dockBar)
+            val search = activity.findViewById<View>(R.id.desktopSearchBar)
+            val pager = activity.findViewById<View>(R.id.workspacePager)
+            assertTrue(dock.vertical && dock.height > dock.width)
+            assertTrue(search.isShown && search.height > search.width)
+            assertTrue(pager.height > pager.rootView.height * 0.65f)
+            val last = dock.slots.getChildAt(4)
+            assertEquals(0, (last.getTag(R.id.tag_dock_rank) as Int) % 5)
+            assertTrue(last.top > dock.slots.getChildAt(0).bottom)
+            val widget = dock.axis(5).widget(slot = 0, span = 2, inset = 0)
+            assertEquals(3f, widget.cellY, 0f)
+            assertEquals(2f, widget.spanY, 0f)
+            assertEquals(1, widget.cols)
+            if (dock.layoutDirection == View.LAYOUT_DIRECTION_RTL) {
+                assertTrue(search.right <= dock.left && dock.right <= pager.left)
+            } else {
+                assertTrue(pager.right <= dock.left && dock.right <= search.left)
+            }
+        }
+        rotate(HomeOrientation.PORTRAIT)
+        onLauncher { activity ->
+            val dock = activity.findViewById<DockBar>(R.id.dockBar)
+            val search = activity.findViewById<View>(R.id.desktopSearchBar)
+            assertFalse(dock.vertical)
+            val widget = dock.axis(5).widget(slot = 0, span = 2, inset = 0)
+            assertEquals(2f, widget.spanX, 0f)
+            assertEquals(1, widget.rows)
+            assertTrue(dock.width > dock.height && dock.height > 0)
+            assertTrue(search.width > search.height && search.top >= dock.bottom)
+            assertEquals(0, (dock.slots.getChildAt(0).getTag(R.id.tag_dock_rank) as Int) % 5)
+        }
     }
 
     @Test

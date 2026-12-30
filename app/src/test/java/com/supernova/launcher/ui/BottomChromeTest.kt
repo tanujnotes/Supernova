@@ -16,7 +16,6 @@ class BottomChromeTest {
         assertEquals(BarSlot.BELOW_DOCK, below)
         assertEquals(false, BottomChrome.edgeToEdge(prefs, below))
         assertEquals(true, BottomChrome.edgeToEdge(prefs, null))
-        assertEquals(false, BottomChrome.edgeToEdge(prefs, BarSlot.ABOVE_DOCK, sideBySide = true))
         assertEquals(false, BottomChrome.edgeToEdge(prefs.copy(dockBgPadding = true), null))
     }
 
@@ -31,8 +30,7 @@ class BottomChromeTest {
         slot: BarSlot? = BarSlot.BELOW_DOCK,
         arrowWanted: Boolean = false,
         indicatorOn: Boolean = false,
-        pagePadding: Int = 12,
-        sideBySide: Boolean = false
+        pagePadding: Int = 12
     ) = BottomChrome.layout(
         BottomChrome.Spec(
             density = 1f,
@@ -49,8 +47,7 @@ class BottomChromeTest {
             arrowWanted = arrowWanted,
             arrowHeight = ARROW,
             indicatorOn = indicatorOn,
-            pagePadding = pagePadding,
-            sideBySide = sideBySide
+            pagePadding = pagePadding
         )
     )
 
@@ -58,12 +55,9 @@ class BottomChromeTest {
     private fun BottomChrome.Result.indicatorCenter() = indicatorBottom + 12
 
     @Test
-    fun sideBySideTheBarSitsBesideTheDockAndTheGridClearsOneRow() {
-        val chrome = layout(landscape = true, sideBySide = true)
-        assertEquals(NAV + 10, chrome.dockBottom)
-        // Centred on the dock's 80: (80 - 56) / 2 over its bottom.
-        assertEquals(chrome.dockBottom + 12, chrome.barBottom)
-        assertEquals(chrome.dockBottom + 80, chrome.pagerBottom)
+    fun sideDockLeavesTheFullHeightAboveNavigationForTheGrid() {
+        val chrome = layout(landscape = true, dockEnabled = false, slot = null)
+        assertEquals(NAV, chrome.pagerBottom)
     }
 
     @Test

@@ -21,7 +21,7 @@ class DockBar @JvmOverloads constructor(
     attrs: AttributeSet? = null
 ) : FrameLayout(context, attrs) {
 
-    // Keep a real hit target for every rank. Widgets share a one-row canvas
+    // Keep a real hit target for every rank. Widgets share a canvas
     // above the slots, so they can span several without sizing the dock.
     val slots = LinearLayout(context).apply {
         clipChildren = false
@@ -34,6 +34,30 @@ class DockBar @JvmOverloads constructor(
         addView(slots, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         addView(widgets, LayoutParams(LayoutParams.MATCH_PARENT, 0, Gravity.CENTER_VERTICAL))
     }
+
+    var sideLabelHeightPx = 0
+    val vertical: Boolean get() = slots.orientation == LinearLayout.VERTICAL
+
+    fun arrange(asColumn: Boolean, rowHeight: Int) {
+        slots.orientation = if (asColumn) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
+        slots.layoutParams = slots.layoutParams.apply {
+            height = if (asColumn) LayoutParams.MATCH_PARENT else LayoutParams.WRAP_CONTENT
+        }
+        widgets.layoutParams = widgets.layoutParams.apply {
+            height = if (asColumn) LayoutParams.MATCH_PARENT else rowHeight
+        }
+    }
+
+    // Rank zero stays nearest the bottom when the phone turns on its side.
+    fun addSlot(slot: View) {
+        if (vertical) {
+            slots.addView(slot, 0, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
+        } else {
+            slots.addView(slot, LinearLayout.LayoutParams(0, LayoutParams.MATCH_PARENT, 1f))
+        }
+    }
+
+    fun axis(count: Int) = DockAxis(count, vertical, layoutDirection == LAYOUT_DIRECTION_RTL)
 
     inline fun forEachItem(action: (View) -> Unit) {
         for (i in 0 until slots.childCount) {

@@ -636,19 +636,21 @@ class WidgetController(
     private fun dockResizeFrame(item: LauncherItem, prefs: LauncherPrefs): WidgetResizeFrame {
         val count = prefs.dockCount
         val base = item.rank - item.rank % count
-        val rtl = binding.dockBar.layoutDirection == View.LAYOUT_DIRECTION_RTL
-        fun slot(x: Int, width: Int) = if (rtl) count - x - width else x
+        val dock = binding.dockBar
         return WidgetResizeFrame(
             context = activity,
             itemId = item.id,
-            roomProvider = { x, _, width, _ ->
-                val rank = base + slot(x, width)
-                val room = DockWidgets.room(viewModel.state.value.model, item.id, rank, width, count)
-                if (rtl) room.copy(left = room.right, right = room.left) else room
+            roomProvider = { x, y, width, height ->
+                val axis = dock.axis(count)
+                val span = axis.span(width, height)
+                val rank = base + axis.slot(x, y, span)
+                axis.room(DockWidgets.room(viewModel.state.value.model, item.id, rank, span, count))
             },
             snapDurationMs = Animations.duration(prefs, RESIZE_SNAP_MS),
-            onCommit = { x, _, width, _ ->
-                val rect = WorkspaceGeometry.cellRect(slot(x, width), 0, width, 1)
+            onCommit = { x, y, width, height ->
+                val axis = dock.axis(count)
+                val span = axis.span(width, height)
+                val rect = WorkspaceGeometry.cellRect(axis.slot(x, y, span), 0, span, 1)
                 viewModel.resizeWidget(item.id, rect, onRefused = host::refreshDock)
             }
         )
@@ -679,10 +681,10 @@ class WidgetController(
             it !is WidgetResizeFrame && it.getTag(R.id.tag_item_id) == frame.itemId
         }
         val item = viewModel.state.value.model.items.firstOrNull { it.id == frame.itemId }
-        if (item != null && frame.horizontalOnly != (item.container == ContainerType.DOCK)) {
+        if (item != null && frame.inDock != (item.container == ContainerType.DOCK)) {
             dismissResizeFrame()
         } else if (widgetView == null || item == null || !anchorResizeFrame(frame, widgetView)) {
-            if (frame.parent === canvas || (frame.horizontalOnly && canvas === binding.dockBar.widgets)) {
+            if (frame.parent === canvas || (frame.inDock && canvas === binding.dockBar.widgets)) {
                 dismissResizeFrame()
             }
         }
@@ -882,7 +884,11 @@ class WidgetController(
         val density = activity.resources.displayMetrics.density
         val options = if (target is Target.Dock) {
             val canvas = binding.dockBar.widgets
-            WidgetSizing.initialBindOptions(target.span, 1, canvas.width / prefs.dockCount, canvas.height, density)
+            if (binding.dockBar.vertical) {
+                WidgetSizing.initialBindOptions(1, target.span, canvas.width, canvas.height / prefs.dockCount, density)
+            } else {
+                WidgetSizing.initialBindOptions(target.span, 1, canvas.width / prefs.dockCount, canvas.height, density)
+            }
         } else {
             WidgetSizing.initialBindOptions(spans.first, spans.second, cellWidth, cellHeight, density)
         }

@@ -1726,7 +1726,7 @@ class DrawerController(
     private var morphSource: View? = null
 
     private fun dockSearchBar(): View? {
-        if (transition != DrawerTransition.SLIDE_UP || !searchFieldVisible) return null
+        if (transition != DrawerTransition.SLIDE_UP || !searchFieldVisible || binding.dockBar.vertical) return null
         val dock = binding.dockBar
         val bar = if (binding.desktopSearchBar.visibility == View.VISIBLE) {
             binding.desktopSearchBar

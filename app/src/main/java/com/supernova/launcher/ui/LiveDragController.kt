@@ -1008,7 +1008,8 @@ class LiveDragController(
         val payload = activeDragPayload
         val visual = dragLayer.visualRect()
         val icon = dockIconRect(target.slot, viewModel.state.value.prefs)
-        val zone = target.slot.width * DOCK_MERGE_ZONE
+        val slot = target.slot
+        val zone = (if (binding.dockBar.vertical) minOf(slot.width, slot.height) else slot.width) * DOCK_MERGE_ZONE
         return payload != null && visual != null && host.canMergeIntoDock(payload, target.rank) &&
             abs(visual.centerX() - icon.centerX()) <= zone && abs(visual.centerY() - icon.centerY()) <= zone
     }
@@ -1054,7 +1055,7 @@ class LiveDragController(
             // down into the bottom row has its finger under it, and a finger
             // let go there was a drop on nothing, so the icon flew back
             // (#492). The drop point is held to the grid (workspacePlacement).
-            if (!binding.dockBar.isVisible) rect.bottom = Int.MAX_VALUE
+            if (!binding.dockBar.isVisible || binding.dockBar.vertical) rect.bottom = Int.MAX_VALUE
             if (rect.contains(x, y)) return DragTarget.Workspace(canvas, page)
         }
         return DragTarget.None
@@ -1079,56 +1080,25 @@ class LiveDragController(
     // slot boxes inside it: the bar's vertical padding is a setting, and at
     // its widest it leaves those boxes a few pixels tall in the middle of a
     // dock that still looks its full size, so drops aimed straight at it were
-    // refused with nothing said (#382). Which slot is then a question of x
-    // alone - the nearest one when the aim falls in the bar's side padding.
+    // refused with nothing said (#382).
     private fun dockHit(fingerX: Int, fingerY: Int): DragTarget.Dock? {
-        if (!aimedAtDock(fingerX, fingerY)) return null
         val bar = binding.dockBar
-        // The finger picks the slot while it is on the bar, as it always
-        // has; it is only when the drop was aimed by the picture that the
-        // picture picks the column too.
-        val visual = dragLayer.visualRect()
-        val aimX = if (visual != null && !bar.screenRect().contains(fingerX, fingerY)) {
-            visual.centerX().toInt()
-        } else {
-            fingerX
-        }
         val slots = bar.slots
-        val span = dockSpan(activeDragPayload)
-        // Aim a wide widget by its centre, clamped to this page. The rank
-        // always names the first slot, including on a right-to-left dock.
-        return if (span in 2..slots.childCount) {
-            val row = slots.screenRect()
-            val center = visual?.centerX() ?: aimX.toFloat()
-            val x = if (bar.layoutDirection == View.LAYOUT_DIRECTION_RTL) row.right - center else center - row.left
-            val start = (x * slots.childCount / row.width().coerceAtLeast(1) - span / 2f).roundToInt()
-            val slot = slots.getChildAt(start.coerceIn(0, slots.childCount - span))
-            DragTarget.Dock(slot, slot.getTag(R.id.tag_dock_rank) as Int)
+        val count = slots.childCount
+        if (count == 0 || !aimedAtDock(fingerX, fingerY)) return null
+        val span = dockSpan(activeDragPayload).takeIf { it in 1..count } ?: 1
+        // Aim wide widgets by their centre. Otherwise follow the finger
+        // unless only the lifted picture reaches the bar.
+        val visual = dragLayer.visualRect()?.takeIf { span > 1 || !bar.screenRect().contains(fingerX, fingerY) }
+        val row = slots.screenRect()
+        val axis = bar.axis(count)
+        val index = if (bar.vertical) {
+            axis.childAt((visual?.centerY() ?: fingerY.toFloat()) - row.top, row.height(), span)
         } else {
-            nearestSlot(slots, aimX)
+            axis.childAt((visual?.centerX() ?: fingerX.toFloat()) - row.left, row.width(), span)
         }
-    }
-
-    private fun nearestSlot(slots: ViewGroup, aimX: Int): DragTarget.Dock? {
-        var nearest: DragTarget.Dock? = null
-        var nearestGap = Int.MAX_VALUE
-        for (i in 0 until slots.childCount) {
-            val slot = slots.getChildAt(i)
-            val rank = slot.getTag(R.id.tag_dock_rank) as? Int ?: continue
-            val box = slot.screenRect()
-            // Zero for the column the aim is in, so it wins outright; the
-            // rest compete on how far outside it they are.
-            val gap = if (aimX >= box.left && aimX < box.right) {
-                0
-            } else {
-                minOf(abs(aimX - box.left), abs(aimX - box.right))
-            }
-            if (gap < nearestGap) {
-                nearestGap = gap
-                nearest = DragTarget.Dock(slot, rank)
-            }
-        }
-        return nearest
+        val slot = slots.getChildAt(index)
+        return DragTarget.Dock(slot, slot.getTag(R.id.tag_dock_rank) as Int)
     }
 
     // How far the page holding this canvas is from where it will come to
@@ -1230,6 +1200,8 @@ class LiveDragController(
         val edge = context.dp(EDGE_FLIP_DP)
         val direction = when {
             rawY < pagerRect.top || rawY > pagerRect.bottom -> 0
+            binding.dockBar.vertical && (rawX < pagerRect.left || rawX > pagerRect.right ||
+                aimedAtDock(rawX.toInt(), rawY.toInt())) -> 0
             rawX <= pagerRect.left + edge -> -1
             rawX >= pagerRect.right - edge -> 1
             else -> 0
@@ -1554,22 +1526,25 @@ class LiveDragController(
         val bounds = canvas.screenRect()
         val span = dockSpan(payload)
         val slot = target.rank % prefs.dockCount
-        val start = if (canvas.layoutDirection == View.LAYOUT_DIRECTION_RTL) prefs.dockCount - slot - span else slot
-        val cell = cellSize(bounds.width(), prefs.dockCount)
+        val cells = binding.dockBar.axis(prefs.dockCount).widget(slot, span, 0)
+        val cellWidth = cellSize(bounds.width(), cells.cols)
+        val cellHeight = cellSize(bounds.height(), cells.rows)
         val padding = (payload as? DragPayload.ExistingItem)?.let { itemById(it.itemId) }
             ?.let(viewModel::widgetPaddingDp) ?: prefs.widgetPadding
         val inset = context.dp(padding)
-        val left = bounds.left + start * cell + inset
-        val top = bounds.top + inset
-        return RectF(left.toFloat(), top.toFloat(), left + max(1, span * cell - 2 * inset).toFloat(),
-            top + max(1, bounds.height() - 2 * inset).toFloat())
+        val left = bounds.left + cells.cellX * cellWidth + inset
+        val top = bounds.top + cells.cellY * cellHeight + inset
+        return RectF(left, top, left + max(1f, cells.spanX * cellWidth - 2 * inset),
+            top + max(1f, cells.spanY * cellHeight - 2 * inset))
     }
 
     private fun dockIconRect(slot: View, prefs: LauncherPrefs): RectF {
         val rect = slot.screenRect()
         val box = host.dockIconBoxPx(prefs).toFloat()
         val left = rect.exactCenterX() - box / 2f
-        val top = rect.top + host.dockIconTopInsetPx().toFloat()
+        val top = if (binding.dockBar.vertical) {
+            rect.exactCenterY() - (box + binding.dockBar.sideLabelHeightPx) / 2f
+        } else rect.top + host.dockIconTopInsetPx().toFloat()
         return RectF(left, top, left + box, top + box)
     }
 

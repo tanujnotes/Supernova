@@ -98,21 +98,41 @@ class SearchBarView @JvmOverloads constructor(
         view.tag = CHIP_TAG
         val size = dp(SearchBarButtons.BUTTON_DP)
         val width = if (chip == SearchBarChip.DATE) LayoutParams.WRAP_CONTENT else size
-        addView(view, chipIndex, LayoutParams(width, size).apply { marginStart = dp(2) })
+        if (orientation == VERTICAL && view is TextView) {
+            view.setPadding(0, 0, 0, 0)
+            view.maxLines = 2
+        }
+        val column = orientation == VERTICAL
+        addView(view, chipIndex, LayoutParams(width, size).apply {
+            if (column) topMargin = dp(2) else marginStart = dp(2)
+        })
         if (chip == SearchBarChip.DATE) dateChip = view as TextView
     }
 
     // Chips go before the host's trailing button, if there is one.
     private val chipIndex: Int get() = trailing?.let(::indexOfChild)?.takeIf { it >= 0 } ?: childCount
 
+    private fun arrange(vertical: Boolean) {
+        orientation = if (vertical) VERTICAL else HORIZONTAL
+        gravity = if (vertical) Gravity.CENTER_HORIZONTAL else Gravity.CENTER_VERTICAL
+        if (vertical) {
+            setPaddingRelative(0, dp(16), 0, dp(10))
+            hint.layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, 0, 1f)
+        } else {
+            setPaddingRelative(dp(16), 0, dp(10), 0)
+            hint.layoutParams = LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(12) }
+        }
+    }
+
     // Re-styles the pill from config + resolved SEARCH_BAR surface; guarded so
     // repeated chrome passes with unchanged inputs cost nothing.
-    fun apply(config: DesktopSearchBarConfig, resolved: ResolvedSurface) {
+    fun apply(config: DesktopSearchBarConfig, resolved: ResolvedSurface, vertical: Boolean = false) {
         // The accent too: a coloured logo wears it, and changing the bar's
         // accent in the Style tab left the old colour on the logo.
-        val key = listOf(config, resolved.surface, resolved.text, resolved.accent)
+        val key = listOf(config, resolved.surface, resolved.text, resolved.accent, vertical)
         if (key != applied) {
             applied = key
+            arrange(vertical)
 
             val radius = dp(config.radius.coerceIn(0, DesktopSearchBarConfig.MAX_RADIUS)).toFloat()
             val alpha = (config.alpha.coerceIn(0f, 1f) * 255).toInt()
@@ -142,7 +162,7 @@ class SearchBarView @JvmOverloads constructor(
             ImageViewCompat.setImageTintList(searchIcon, tint)
             hint.setTextColor((0x99 shl 24) or (resolved.text and 0xFFFFFF))
             // Hidden, not gone: it still holds the chips to the right edge.
-            hint.visibility = if (config.hint) VISIBLE else INVISIBLE
+            hint.visibility = if (config.hint && !vertical) VISIBLE else INVISIBLE
 
             // Chips rebuild in config order (C8); the host's trailing button
             // stays put at the end.
@@ -153,7 +173,7 @@ class SearchBarView @JvmOverloads constructor(
             config.chips.mapNotNull(SearchBarChip::fromName).distinct().forEach { chip ->
                 addChip(chip, resolved.text)
             }
-            alignSearchBarDate(this, dp(MAGNIFIER_DP))
+            if (!vertical) alignSearchBarDate(this, dp(MAGNIFIER_DP))
         }
         refreshDate()
     }

@@ -22,5 +22,5 @@ internal fun snackbar(host: View, message: CharSequence, duration: Int = Snackba
 
 // The drawer and feed fade the dock out without changing its visibility.
 internal fun Snackbar.anchorAboveDock(host: View) {
-    anchorView = host.findViewById<View>(R.id.dockBar)?.takeIf { it.isShown && it.alpha > 0f }
+    anchorView = host.findViewById<DockBar>(R.id.dockBar)?.takeIf { !it.vertical && it.isShown && it.alpha > 0f }
 }

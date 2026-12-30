@@ -26,8 +26,8 @@ internal object BottomChrome {
 
     // The dock background can span the window only on a row of its own
     // with no search bar below. Use the same width before and after layout.
-    fun edgeToEdge(prefs: LauncherPrefs, slot: BarSlot?, sideBySide: Boolean = false): Boolean {
-        val bottomRow = !sideBySide && slot != BarSlot.BELOW_DOCK
+    fun edgeToEdge(prefs: LauncherPrefs, slot: BarSlot?): Boolean {
+        val bottomRow = slot != BarSlot.BELOW_DOCK
         return bottomRow && prefs.dockBgStyle != DockBgStyle.NONE && (prefs.dockBgBehindNav || !prefs.dockBgPadding)
     }
 
@@ -56,10 +56,7 @@ internal object BottomChrome {
         val arrowHeight: Int,
         val indicatorOn: Boolean,
         // The page padding under the grid's bottom row.
-        val pagePadding: Int,
-        // A phone in landscape: the bar and the dock share one row, side by
-        // side, so the grid loses one row's height to them instead of two.
-        val sideBySide: Boolean = false
+        val pagePadding: Int
     )
 
     class Result(
@@ -89,9 +86,7 @@ internal object BottomChrome {
         // Behind-nav mode is the one place the bottom inset becomes padding
         // instead of margin: the slab runs to the window edge, the icons stay
         // above the bar.
-        val sharedRow = s.sideBySide && slot != null
         val dockBottom = when {
-            sharedRow -> dp(10) + s.navInset
             slot == BarSlot.BELOW_DOCK -> barMargin + dp(SEARCH_BAR_HEIGHT_DP) + barToDock + s.navInset
             s.dockBehindNav -> 0
             s.dockFullBleed -> s.navInset
@@ -104,10 +99,7 @@ internal object BottomChrome {
         // Every bottom margin carries the navigation bar on top of its design
         // value, except the above-dock bar's: it clears the dock, which
         // carries the inset already.
-        val barBottom = if (sharedRow) {
-            // Beside the dock, centred on its row.
-            dockBottom + (s.dockHeight - dp(SEARCH_BAR_HEIGHT_DP)) / 2
-        } else when (slot) {
+        val barBottom = when (slot) {
             // Over the dock, the band sits on the dock as the dock sits on it
             // below: the layout is the same two rows in either order.
             BarSlot.ABOVE_DOCK ->
@@ -143,7 +135,9 @@ internal object BottomChrome {
         // workspace and the page indicator move up to make
         // room. Over an overlay dock it reserves nothing, like the dock
         // itself.
-        val arrowStrip = if (s.arrowWanted && dockReservesSpace) {
+        // A side dock leaves the arrow at the foot of the workspace.
+        val sideArrow = s.arrowWanted && !s.dockEnabled
+        val arrowStrip = if (s.arrowWanted && (dockReservesSpace || sideArrow)) {
             dp(if (s.landscape) SWIPE_ARROW_STRIP_LAND_DP else SWIPE_ARROW_STRIP_DP)
         } else {
             0
@@ -151,13 +145,14 @@ internal object BottomChrome {
         // The height over visibleTop the arrow takes.
         val arrowSpace = when {
             !s.arrowWanted -> 0
-            dockReservesSpace -> arrowStrip
+            dockReservesSpace || sideArrow -> arrowStrip
             else -> dp(if (s.landscape) OVERLAY_ARROW_BAND_LAND_DP else OVERLAY_ARROW_BAND_DP)
         }
         // The middle of the gap between the dock and the grid, or of its own
         // strip when the page indicator sits over it.
         val arrowBand = if (dockReservesSpace && !s.indicatorOn) arrowSpace + s.pagePadding else arrowSpace
-        val arrowBottom = visibleTop + (arrowBand - s.arrowHeight) / 2
+        val arrowBase = if (sideArrow) maxOf(visibleTop, s.navInset) else visibleTop
+        val arrowBottom = arrowBase + (arrowBand - s.arrowHeight) / 2
 
         // The page indicator's centre line: 12dp over the dock's icons, the
         // middle of the strip kept between the dock and the grid. A dock
@@ -174,7 +169,7 @@ internal object BottomChrome {
         val indicatorCenter = when {
             bareDockUnder -> dockTop - s.dockIconInset + dp(INDICATOR_OVER_ICONS_DP)
             barOnTop -> chromeTop + maxOf(0, clearance - bandAbove)
-            visibleTop > 0 -> visibleTop + arrowSpace + clearance
+            arrowBase > 0 || sideArrow -> arrowBase + arrowSpace + clearance
             // Nothing under it: it rests on the navigation bar.
             else -> (PageIndicatorView.HEIGHT_DP * s.density / 2).toInt() + s.navInset
         }
@@ -188,7 +183,7 @@ internal object BottomChrome {
         // With nothing at the bottom the grid runs down to the navigation
         // bar: a 10dp band kept over it put the bottom row out of reach of a
         // drop there (#492).
-        val pagerFloor = if (chromeTop > 0) chromeTop + arrowStrip else s.navInset
+        val pagerFloor = (if (chromeTop > 0) chromeTop else s.navInset) + arrowStrip
         val pagerBottom = if (s.indicatorOn && !overlayDock) {
             maxOf(pagerFloor, indicatorCenter + markHalf - s.pagePadding)
         } else {
