@@ -994,9 +994,8 @@ class SettingsActivity : AppCompatActivity() {
                     if (index == groups.lastIndex) unplaced else emptyList()
                 if (members.isEmpty()) return@forEachIndexed
                 add(SettingItem.Header(label))
-                // Language heads the App card (#462): a choice of its own,
-                // not a section; Android 12 and older only.
-                if (label == R.string.settings_group_app && AppLanguage.offered) add(languageLink())
+                // Language heads the App card when the system lacks a picker.
+                if (label == R.string.settings_group_app && offerLanguage) add(languageLink())
                 members.forEach { add(sectionLink(it)) }
             }
             add(restartLink())
@@ -1013,9 +1012,10 @@ class SettingsActivity : AppCompatActivity() {
             onClick = ::confirmRestart
         )
 
+    private val offerLanguage by lazy { LanguageSettings.offered(this) }
+
     // Super Launcher's language, apart from the phone's (#462, AppLanguage):
     // the phone's, or one of those the app ships, each named in itself.
-    // Android 13 and later have this in the phone's own app settings.
     private fun languageLink(): SettingItem.SectionLink =
         SettingItem.SectionLink(
             R.string.app_language,
@@ -1043,7 +1043,7 @@ class SettingsActivity : AppCompatActivity() {
         val words = query.trim().lowercase().split(' ').filter { it.isNotEmpty() }
         val title = getString(R.string.app_language)
         val haystack = "${title.lowercase()} language"
-        if (!AppLanguage.offered || words.isEmpty() || !words.all { haystack.contains(it) }) return null
+        if (!offerLanguage || words.isEmpty() || !words.all { haystack.contains(it) }) return null
         return SettingItem.Row(
             R.string.app_language,
             subtitle = { getString(R.string.settings) },
