@@ -646,7 +646,9 @@ class LayoutEditTest {
 
         val applied = graph.repository.importBackup(raw, installed, { _, _ -> false })
         assertEquals(preview, applied)
-        assertEquals(listOf(kept.id), graph.repository.modelFlow.first().items.map { it.id })
+        val restored = graph.repository.modelFlow.first().items.single()
+        assertEquals(kept.id, restored.id)
+        assertEquals(kept.intentUri, restored.intentUri)
     }
 
     @Test
