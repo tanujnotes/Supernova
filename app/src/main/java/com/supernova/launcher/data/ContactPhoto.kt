@@ -4,7 +4,7 @@ import android.content.ContentResolver
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
 import android.graphics.Rect
-import android.net.Uri
+import androidx.core.net.toUri
 import kotlin.math.roundToInt
 
 // Both search and the feed ask Contacts for PHOTO_THUMBNAIL_URI. Providers
@@ -12,7 +12,7 @@ import kotlin.math.roundToInt
 internal fun loadContactPhoto(resolver: ContentResolver, photoUri: String?, sizePx: Int): Bitmap? {
     photoUri ?: return null
     return runCatching {
-        val source = ImageDecoder.createSource(resolver, Uri.parse(photoUri))
+        val source = ImageDecoder.createSource(resolver, photoUri.toUri())
         ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
             // A search result can be drawn onto a software canvas when pinned.
             decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
