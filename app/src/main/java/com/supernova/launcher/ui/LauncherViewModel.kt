@@ -48,6 +48,7 @@ import com.supernova.launcher.data.PrefSpec
 import com.supernova.launcher.data.PrivateSpace
 import com.supernova.launcher.data.TabFolders
 import com.supernova.launcher.data.WorkspaceGeometry
+import com.supernova.launcher.data.GalleryIconCodec
 import com.supernova.launcher.data.imports.BackupFiles
 import com.supernova.launcher.data.imports.LayoutConverter
 import com.supernova.launcher.data.imports.PickedBackup
@@ -1862,38 +1863,33 @@ class LauncherViewModel(
             is PickedBackup.Own -> repository.importBackup(
                 picked.json, ::isInstalled, widgetBoundCheck(), preview = preview
             )
-            is PickedBackup.Other -> repository.importLayout(
-                onThisPhone(picked.layout),
-                preferences.snapshot(),
-                LayoutConverter.Phone(
-                    activityFor = catalog::launchActivity,
-                    appName = appNames(),
-                    encodeIcon = { bytes ->
-                        android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-                            ?.let(com.supernova.launcher.data.GalleryIconCodec::encode)
-                    },
-                    widgetName = ::widgetName,
-                    widgetPadding = ::defaultWidgetPadding,
-                    actionLabel = {
-                        getApplication<Application>().getString(com.supernova.launcher.ui.settings.EnumLabels.of(it))
-                    },
-                    installed = ::isInstalled,
-                    groupNames = importGroupNames()
-                ),
-                widgetBoundCheck(),
-                preview = preview
-            )
+            is PickedBackup.Other -> importOther(picked.layout, preview)
         }
 
-    // Another launcher's layout as this phone has it: its palette colours
-    // the colours they are here, an icon pack it doesn't have left out.
-    private fun onThisPhone(
-        layout: com.supernova.launcher.data.imports.ForeignLayout
-    ): com.supernova.launcher.data.imports.ForeignLayout {
+    private suspend fun importOther(
+        layout: com.supernova.launcher.data.imports.ForeignLayout,
+        preview: Boolean
+    ): LauncherRepository.ImportResult {
         val app = getApplication<Application>()
-        val packs = app.appGraph.iconPacks.availablePacks().map { it.packageName }.toSet()
+        val icons = app.appGraph.iconPacks
+        val packs = icons.availablePacks().map { it.packageName }.toSet()
         val resolved = com.supernova.launcher.data.imports.PhonePalette.applied(app, layout)
-        return resolved.copy(iconLook = resolved.iconLook?.withPacks { it in packs })
+        val phone = LayoutConverter.Phone(
+            activityFor = catalog::launchActivity,
+            appName = appNames(),
+            encodeIcon = { GalleryIconCodec.encodeBackup(it) },
+            encodeAdaptiveIcon = GalleryIconCodec::encodeBackup,
+            hasPackDrawable = { pkg, name -> pkg in packs && icons.drawable(pkg, name) != null },
+            widgetName = ::widgetName,
+            widgetPadding = ::defaultWidgetPadding,
+            actionLabel = { app.getString(com.supernova.launcher.ui.settings.EnumLabels.of(it)) },
+            installed = ::isInstalled,
+            groupNames = importGroupNames()
+        )
+        return repository.importLayout(
+            resolved.copy(iconLook = resolved.iconLook?.withPacks { it in packs }),
+            preferences.snapshot(), phone, widgetBoundCheck(), preview = preview
+        )
     }
 
     // Installed apps' names, for imported icons that come with none (#610):

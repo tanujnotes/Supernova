@@ -137,5 +137,6 @@ internal data class ForeignLayout(
     // say.
     val iconLook: ForeignIconLook? = null,
     val searchPlacement: SearchBarPlacement? = null,
-    val homePrefs: HomePrefs? = null
+    val homePrefs: HomePrefs? = null,
+    val drawerEdits: DrawerEdits? = null
 )

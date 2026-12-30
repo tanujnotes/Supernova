@@ -1,9 +1,12 @@
 package com.supernova.launcher
 
 import android.database.sqlite.SQLiteDatabase
+import android.graphics.Bitmap
+import android.graphics.Color
 import android.net.Uri
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.supernova.launcher.data.GalleryIconCodec
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.imports.BackupFiles
 import com.supernova.launcher.data.imports.LayoutConverter
@@ -146,6 +149,45 @@ class BackupFilesTest {
         assertEquals("com.example.mail/com.example.mail.Main@10", result.items.last().swipeAction)
         assertEquals("NONE", SearchBarConfig.decode(result.prefs.searchBarConfig).desktop.placement)
         assertEquals(0.6f, result.prefs.iconScale, 0.001f)
+    }
+
+    @Test
+    fun drawerEditsSurviveTheArchiveAndCombineBothLayers() {
+        fun png(color: Int, centerOnly: Boolean = false): String {
+            val bitmap = Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888)
+            if (centerOnly) bitmap.setPixel(4, 4, color) else bitmap.eraseColor(color)
+            val bytes = java.io.ByteArrayOutputStream()
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, bytes)
+            bitmap.recycle()
+            return bytes.toByteArray().joinToString("") { "%02x".format(it) }
+        }
+
+        val db = database(
+            listOf(
+                "CREATE TABLE favorites (_id INTEGER PRIMARY KEY, itemType INTEGER, container INTEGER, intent TEXT)",
+                "INSERT INTO favorites VALUES (1, 0, -100, '$app')",
+                "CREATE TABLE allapps (componentName TEXT, profileId INTEGER, title TEXT, " +
+                    "icon BLOB, flags INTEGER, customIconSource TEXT)",
+                "CREATE TABLE customIcons (_id INTEGER PRIMARY KEY, source TEXT, icon BLOB, adaptivefg BLOB)",
+                "INSERT INTO allapps VALUES ('mail/.Main', 12, 'Inbox', NULL, 0, 'content://a/customIcons/7')",
+                "INSERT INTO customIcons VALUES (7, NULL, x'${png(Color.RED)}', x'${png(Color.BLUE, true)}')",
+                "INSERT INTO allapps VALUES ('maps/.Map', -1, 'Routes', zeroblob(3000000), 3, NULL)"
+            )
+        )
+        val layout = other(archive("layout.db" to db))
+        val phone = LayoutConverter.Phone(
+            appName = { pkg, _, _ -> pkg },
+            encodeIcon = { GalleryIconCodec.encodeBackup(it) },
+            encodeAdaptiveIcon = GalleryIconCodec::encodeBackup
+        )
+        val edits = checkNotNull(layout.drawerEdits).merged(emptyMap(), phone)
+        assertEquals("Routes", edits.getValue("0/maps/maps.Map").customLabel)
+        val mail = edits.getValue("12/mail/mail.Main")
+        assertEquals("Inbox", mail.customLabel)
+        val image = checkNotNull(GalleryIconCodec.decode(checkNotNull(mail.iconBase64)))
+        assertEquals(Color.RED, image.getPixel(0, 0))
+        assertTrue(Color.blue(image.getPixel(image.width * 9 / 16, image.height * 9 / 16)) > 200)
+        image.recycle()
     }
 
     @Test

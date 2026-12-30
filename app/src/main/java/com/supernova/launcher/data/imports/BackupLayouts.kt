@@ -27,7 +27,8 @@ internal object BackupLayouts {
 
     // Tables that mark an archive as a layout this can read, and those of
     // the app drawer's tabs and folders.
-    val TABLES = setOf(FavoritesLayout.TABLE) + SplitLayout.TABLES + DrawerGroupTables.TABLES
+    val TABLES = setOf(FavoritesLayout.TABLE, DrawerEdits.APPS, DrawerEdits.ICONS) +
+        SplitLayout.TABLES + DrawerGroupTables.TABLES
 
     // Null when the archive holds no layout table this knows.
     fun layout(contents: BackupContents): ForeignLayout? {
@@ -98,6 +99,7 @@ private object FavoritesLayout {
             literalPages = paged,
             homePage = contents.prefs["desktop_default_page"]?.toIntOrNull() ?: 0,
             homePrefs = HomePrefs(contents.prefs),
+            drawerEdits = DrawerEdits.read(contents),
             unread = placed.size - items.size,
             folderLook = FolderLookPrefs.read(contents.prefs),
             folderWindow = FolderWindowPrefs.read(contents.prefs),

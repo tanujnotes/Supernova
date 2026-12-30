@@ -1077,9 +1077,7 @@ class LauncherRepository(private val context: Context) {
         return if (on) payload.copy(model = FolderSort.allSorted(payload.model)) else payload
     }
 
-    // Another launcher's home screen in place of this one: its icons, folders
-    // and widgets where they were, the grids sized to hold them. Everything
-    // else stays Super Launcher's: the other settings, per-app looks, feed cards.
+    // Replace the workspace and merge drawer edits into the current model.
     internal suspend fun importLayout(
         layout: com.supernova.launcher.data.imports.ForeignLayout,
         currentPrefs: LauncherPrefs,
@@ -1093,9 +1091,7 @@ class LauncherRepository(private val context: Context) {
         }
         val payload = BackupPayload(
             exportedAtEpochMs = System.currentTimeMillis(),
-            model = modelFlow.first().copy(
-                items = converted.items, pageCount = converted.pageCount, defaultPage = converted.defaultPage
-            ),
+            model = converted.model(modelFlow.first(), layout.drawerEdits, phone, preview),
             prefs = converted.prefs
         )
         val restored = restore(payload, phone.installed, widgetBound, preview = preview)

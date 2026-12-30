@@ -4,6 +4,7 @@ import com.supernova.launcher.data.AppOverride
 import com.supernova.launcher.data.ContainerType
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LauncherItem
+import com.supernova.launcher.data.LauncherModel
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.LauncherRepository
 import com.supernova.launcher.data.Pref
@@ -34,7 +35,22 @@ internal object LayoutConverter {
         val skipped: Int,
         // Widgets whose app is not on this phone.
         val missing: Int
-    )
+    ) {
+        // Preview only counts placed items. Defer drawer picture decoding
+        // until confirmation and keep edits the backup leaves alone.
+        fun model(
+            current: LauncherModel,
+            drawerEdits: DrawerEdits?,
+            phone: Phone,
+            preview: Boolean
+        ): LauncherModel {
+            val edits = drawerEdits?.takeUnless { preview }
+            return current.copy(
+                items = items, pageCount = pageCount, defaultPage = defaultPage,
+                appOverrides = edits?.merged(current.appOverrides, phone) ?: current.appOverrides
+            )
+        }
+    }
 
     // What the conversion has to ask the phone: one question each, every
     // one with an answer for tests.
@@ -47,6 +63,8 @@ internal object LayoutConverter {
         val appName: (packageName: String, className: String, userSerial: Long) -> String? = { _, _, _ -> null },
         // A kept icon as the text LauncherItem.iconBase64 holds.
         val encodeIcon: (ByteArray) -> String? = { null },
+        val encodeAdaptiveIcon: (background: ByteArray, foreground: ByteArray) -> String? = { _, _ -> null },
+        val hasPackDrawable: (pack: String, drawable: String) -> Boolean = { _, _ -> false },
         // The widget's name, null where its app is not installed.
         val widgetName: (provider: String, userSerial: Long) -> String? = { provider, _ -> provider },
         // The default inset in dp for a widget with padding enabled.

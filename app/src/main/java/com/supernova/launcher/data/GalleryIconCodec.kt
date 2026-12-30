@@ -45,6 +45,32 @@ object GalleryIconCodec {
         }
     }
 
+    // A backup can store the two layers separately. Keep them unmasked so
+    // the regular picture renderer can apply the user's current icon shape.
+    internal fun encodeBackup(image: ByteArray, foreground: ByteArray? = null): String? {
+        fun layer(bytes: ByteArray): Bitmap? = runCatching {
+            val source = android.graphics.ImageDecoder.createSource(java.nio.ByteBuffer.wrap(bytes))
+            val bitmap = android.graphics.ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
+                val longest = maxOf(info.size.width, info.size.height)
+                decoder.setTargetSampleSize((longest / ICON_SIZE).coerceAtLeast(1))
+                decoder.allocator = android.graphics.ImageDecoder.ALLOCATOR_SOFTWARE
+            }
+            centerCrop(bitmap, ICON_SIZE).also { bitmap.recycle() }
+        }.getOrNull()
+
+        val base = layer(image) ?: return null
+        return try {
+            val top = foreground?.let(::layer)
+            if (top != null) {
+                Canvas(base).drawBitmap(top, 0f, 0f, null)
+                top.recycle()
+            }
+            if (foreground != null && top == null) null else encode(base)
+        } finally {
+            base.recycle()
+        }
+    }
+
     fun encode(bitmap: Bitmap): String? = encode(bitmap, ICON_SIZE)
 
     private fun encode(bitmap: Bitmap, target: Int): String? {
