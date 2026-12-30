@@ -96,6 +96,8 @@ private object FavoritesLayout {
             items,
             grid(contents),
             literalPages = paged,
+            homePage = contents.prefs["desktop_default_page"]?.toIntOrNull() ?: 0,
+            homePrefs = HomePrefs(contents.prefs),
             unread = placed.size - items.size,
             folderLook = FolderLookPrefs.read(contents.prefs),
             folderWindow = FolderWindowPrefs.read(contents.prefs),
@@ -121,20 +123,6 @@ private object FavoritesLayout {
             }
             else -> null
         }
-
-    // Named intents are "label$intent" with a space and profile serial
-    // after the intent for another user. A class name can itself contain $.
-    private fun swipe(raw: String?): ForeignSwipe? {
-        val text = raw?.trim()?.takeIf { "#Intent;" in it } ?: return null
-        val named = '$' in text.substringBefore("#Intent;")
-        val label = if (named) text.substringBefore('$').ifBlank { null } else null
-        val value = if (named) text.substringAfter('$') else text
-        val serial = value.substringAfterLast(' ', "").toLongOrNull()
-        val uri = if (serial == null) value else value.substringBeforeLast(' ')
-        return IntentText.parse(uri)?.takeIf { uri.endsWith(";end") }?.let { intent ->
-            ForeignSwipe(intent, label, BackupLayouts.userSerial(serial ?: intent.extras["profile"]?.toLongOrNull()))
-        }
-    }
 
     private fun place(row: Row): ForeignPlace? {
         val container = row.long("container")
@@ -175,8 +163,8 @@ private object FavoritesLayout {
                 ownTitle = flags?.hasFlag(OWN_TITLE),
                 widgetPadded = flags?.hasFlag(NO_WIDGET_PADDING)?.not().takeIf { kind == ForeignKind.WIDGET },
                 swipeToOpen = flags?.hasFlag(SWIPE_TO_OPEN) == true,
-                swipeUp = swipe(row.text("flingUpIntent")),
-                swipeDown = swipe(row.text("flingDownIntent")),
+                swipeUp = ForeignSwipe.parse(row.text("flingUpIntent")),
+                swipeDown = ForeignSwipe.parse(row.text("flingDownIntent")),
                 intent = intent,
                 shortcutId = intent?.extras?.get(SHORTCUT_ID),
                 widgetProvider = row.text("appWidgetProvider"),
@@ -202,7 +190,8 @@ private object FavoritesLayout {
             cols = desktop?.second ?: stated?.first ?: prefs["pref_workspaceColumns"]?.toIntOrNull(),
             rows = desktop?.first ?: stated?.second ?: prefs["pref_workspaceRows"]?.toIntOrNull(),
             dockSlots = dockSlots(prefs, state),
-            pageCount = prefs["workspace_screen_count"]?.toIntOrNull(),
+            pageCount = prefs["desktop_page_count"]?.toIntOrNull()?.takeIf { it > 0 }
+                ?: prefs["workspace_screen_count"]?.toIntOrNull(),
             drawerCols = drawer?.second ?: settings["drawer_columns"],
             drawerRows = drawer?.first,
             drawerColsLand = drawerLand?.second,

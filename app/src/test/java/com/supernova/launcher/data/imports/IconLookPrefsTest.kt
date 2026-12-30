@@ -73,6 +73,16 @@ class IconLookPrefsTest {
     }
 
     @Test
+    fun modernPackWinsOverTheLegacyValueAndStillRequiresAnInstalledPack() {
+        val base = LauncherPrefs(iconPack = "com.pack.other")
+        val modern = "theme_icon_pack" to "Lines:GO:com.pack.lines:false"
+        val legacy = "icon_theme" to "System:BUILTIN::false:"
+        assertEquals("com.pack.lines", applied(mapOf(modern, legacy), base).iconPack)
+        val gone = "theme_icon_pack" to "Missing:GO:com.pack.gone:false"
+        assertEquals(base.iconPack, applied(mapOf(gone), base).iconPack)
+    }
+
+    @Test
     fun aPackThisPhoneLacksKeepsTheIcons() {
         val base = LauncherPrefs(iconPack = "com.pack.other")
         val prefs = applied(mapOf("icon_theme" to "Gone:ADW:com.pack.gone:false:"), base)

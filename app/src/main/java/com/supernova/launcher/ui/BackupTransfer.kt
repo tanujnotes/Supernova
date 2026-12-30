@@ -28,8 +28,9 @@ import java.io.File
 class BackupTransfer(
     private val activity: ComponentActivity,
     private val viewModel: () -> LauncherViewModel,
-    // After a backup has been restored, with the activity still alive.
-    private val onImported: () -> Unit = {}
+    // Settings can offer notification access when the imported preferences
+    // enable badges. Onboarding has its own Home role prompt to finish.
+    private val onImported: (importedBadges: Boolean) -> Unit
 ) {
     private val exportLauncher =
         activity.registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
@@ -137,7 +138,9 @@ class BackupTransfer(
             }
             outcome.onSuccess { result ->
                 Toast.makeText(app, result.summary(app.resources), Toast.LENGTH_LONG).show()
-                if (!activity.isDestroyed) onImported()
+                if (!activity.isFinishing && !activity.isDestroyed) {
+                    onImported(picked is PickedBackup.Other && picked.layout.homePrefs?.badges?.enabled == true)
+                }
             }.onFailure {
                 Toast.makeText(
                     app, app.getString(R.string.backup_import_failed, it.reason(app)), Toast.LENGTH_LONG

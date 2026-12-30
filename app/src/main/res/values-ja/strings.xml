@@ -438,7 +438,7 @@
     <string name="auto_backups_latest">最新: %1$s</string>
     <string name="restore_backup_q">このバックアップを復元しますか？</string>
     <string name="import_confirm_own">ホーム画面とすべての設定が、バックアップの内容に置き換わります。現在の状態は事前に「自動バックアップ」に保存されます。</string>
-    <string name="import_confirm_other_look">ホーム画面が、他のランチャーのバックアップのレイアウトに置き換わります。グリッド、フォルダの外観、アイコンサイズ、ラベル、アイコンパックも引き継がれます。その他の設定は変わりません。現在の状態は事前に「自動バックアップ」に保存されます。</string>
+    <string name="import_confirm_other_look">ホーム画面が置き換わります。バックアップの内容に応じて、メインページ、グリッド、余白、フォルダ、アイコンとラベル、アイコンパック、スクロール、アプリドロワーのアニメーション、ジェスチャー、ホームボタンの動作、通知バッジも変更されます。現在の設定は事前に「自動バックアップ」に保存されます。</string>
     <string name="restore">復元</string>
     <string name="settings_section_backup">バックアップ</string>
     <string name="back">戻る</string>

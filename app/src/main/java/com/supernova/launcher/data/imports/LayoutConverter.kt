@@ -10,6 +10,7 @@ import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefSpec
 import com.supernova.launcher.gesture.ActionShortcut
 import com.supernova.launcher.gesture.GestureAction
+import com.supernova.launcher.gesture.GestureBinding
 import com.supernova.launcher.ui.SearchBarConfig
 import java.util.UUID
 import kotlin.math.abs
@@ -57,8 +58,11 @@ internal object LayoutConverter {
         val newId: () -> String = { UUID.randomUUID().toString() }
     )
 
-    fun convert(layout: ForeignLayout, base: LauncherPrefs, phone: Phone = Phone()): Result =
-        Placement(DrawerFolderItems.expanded(layout), base, ItemMaker(phone)).result()
+    fun convert(layout: ForeignLayout, base: LauncherPrefs, phone: Phone = Phone()): Result {
+        val maker = ItemMaker(phone)
+        val prefs = layout.homePrefs?.appliedTo(base, maker::binding) ?: base
+        return Placement(DrawerFolderItems.expanded(layout), prefs, maker).result()
+    }
 
     private fun dockWidth(item: ForeignItem): Int =
         if (item.kind == ForeignKind.WIDGET) ceil(item.spanX).toInt().coerceAtLeast(1) else 1
@@ -94,7 +98,12 @@ internal object LayoutConverter {
             }
             val pageCount = max(shown.values.maxOfOrNull { it + 1 } ?: 1, layout.grid.pageCount ?: 1)
                 .coerceIn(1, LauncherRepository.MAX_PAGES)
-            val home = pages[layout.homePage]?.let(shown::get) ?: 0
+            // A numbered page can be Home even if it has no icons.
+            val home = if (layout.literalPages) {
+                layout.homePage.takeIf { it in 0 until pageCount }
+            } else {
+                pages[layout.homePage]?.let(shown::get)
+            } ?: 0
             return Result(items, pageCount, home, prefs(dockPages), leftOut, maker.missing)
         }
 
@@ -275,31 +284,41 @@ internal object LayoutConverter {
         // As the swipe picker stores them: a launcher action, an app or
         // shortcut with its profile, or an intent made by another app.
         private fun swipe(source: ForeignSwipe): Swipe? {
+            val binding = binding(source) ?: return null
+            val target = when (binding.action) {
+                GestureAction.LAUNCH_APP, GestureAction.LAUNCH_SHORTCUT, GestureAction.LAUNCH_INTENT ->
+                    binding.payload
+                else -> ActionShortcut.encode(binding.action, binding.payload)
+            }
+            return target?.let { Swipe(it, binding.label ?: phone.actionLabel(binding.action)) }
+        }
+
+        // Icon swipes, home gestures and the Home button all use the same
+        // named intents. Resolve the app and profile before replacing a binding.
+        fun binding(source: ForeignSwipe): GestureBinding? {
             val intent = source.intent
             val name = intent.extras[OWN_ACTION]
             return if (name != null) {
-                ownAction(name, intent.extras[PAGE_NUMBER])?.let { target ->
-                    val action = ActionShortcut.decode(target) ?: return null
-                    Swipe(target, source.label ?: phone.actionLabel(action.action))
-                }
+                ownAction(name, intent.extras[PAGE_NUMBER])?.copy(label = source.label)
             } else {
-                intent.targetPackage?.takeIf { phone.installed(it, source.userSerial) }?.let { appSwipe(source, it) }
+                appBinding(source)
             }
         }
 
-        private fun appSwipe(source: ForeignSwipe, pkg: String): Swipe? {
+        private fun appBinding(source: ForeignSwipe): GestureBinding? {
             val intent = source.intent
             val serial = source.userSerial
+            val pkg = intent.targetPackage?.takeIf { phone.installed(it, serial) } ?: return null
             val shortcut = intent.extras["shortcut_id"]?.takeIf { it.isNotBlank() }
             val cls = phone.activityFor(pkg, intent.component?.second, serial)
             val label = source.label ?: cls?.let { phone.appName(pkg, it, serial) } ?: pkg
-            val target = when {
-                shortcut != null -> "$pkg|$shortcut@$serial"
-                intent.action == ACTION_MAIN || intent.action == null -> cls?.let { "$pkg/$it@$serial" }
-                serial == 0L -> intent.uri
+            return when {
+                shortcut != null -> GestureBinding(GestureAction.LAUNCH_SHORTCUT, "$pkg|$shortcut@$serial", label)
+                intent.action == ACTION_MAIN || intent.action == null ->
+                    cls?.let { GestureBinding(GestureAction.LAUNCH_APP, "$pkg/$it@$serial", label) }
+                serial == 0L -> GestureBinding(GestureAction.LAUNCH_INTENT, intent.uri, label)
                 else -> null
             }
-            return target?.let { Swipe(it, label) }
         }
 
         private fun made(item: ForeignItem, start: LauncherItem): LauncherItem? =
@@ -371,7 +390,7 @@ internal object LayoutConverter {
                 // One of the other launcher's own actions: Super Launcher's twin
                 // of it, or nothing.
                 ownAction != null -> ownAction(ownAction, intent.extras[PAGE_NUMBER])?.let {
-                    start.copy(itemType = ItemType.SHORTCUT, intentUri = it)
+                    start.copy(itemType = ItemType.SHORTCUT, intentUri = ActionShortcut.encode(it.action, it.payload))
                 }
                 // An app's own entry, kept as an intent.
                 intent.action == ACTION_MAIN && CATEGORY_LAUNCHER in intent.categories && intent.component != null ->
@@ -388,20 +407,21 @@ internal object LayoutConverter {
     // The launcher's own settings screen is named after it, so by its ending.
     // Its page jump keeps its 0-based page; one with no page goes to the
     // home page, as it does there.
-    private fun ownAction(name: String, page: String?): String? {
+    private fun ownAction(name: String, page: String?): GestureBinding? {
         if (name == GOTO_SCREEN) {
             val index = page?.toIntOrNull()?.coerceAtLeast(0)
             return if (index == null) {
-                ActionShortcut.encode(GestureAction.DEFAULT_PAGE)
+                GestureBinding(GestureAction.DEFAULT_PAGE)
             } else {
-                ActionShortcut.encode(GestureAction.JUMP_TO_PAGE, index.toString())
+                GestureBinding(GestureAction.JUMP_TO_PAGE, index.toString())
             }
         }
         val action = OWN_ACTIONS[name] ?: GestureAction.OPEN_SETTINGS.takeIf { name.endsWith("_SETTINGS") }
-        return action?.let { ActionShortcut.encode(it) }
+        return action?.let { GestureBinding(it) }
     }
 
     private val OWN_ACTIONS = mapOf(
+        "VOICE_SEARCH" to GestureAction.VOICE_SEARCH,
         "APP_DRAWER" to GestureAction.OPEN_DRAWER,
         "APP_SEARCH" to GestureAction.OPEN_SEARCH,
         "TEXT_SEARCH" to GestureAction.OPEN_SEARCH,

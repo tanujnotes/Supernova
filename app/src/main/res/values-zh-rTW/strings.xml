@@ -438,7 +438,7 @@
     <string name="auto_backups_latest">最新備份：%1$s</string>
     <string name="restore_backup_q">要還原這個備份嗎？</string>
     <string name="import_confirm_own">這會以備份中的內容取代主畫面和所有設定。目前狀態會先儲存到「自動備份」。</string>
-    <string name="import_confirm_other_look">這會以其他啟動器備份中的版面配置取代主畫面，包括網格、資料夾外觀、圖示大小、圖示名稱和圖示包。其他設定維持不變。目前狀態會先儲存到「自動備份」。</string>
+    <string name="import_confirm_other_look">這會取代主畫面。備份也可能變更首頁、網格、邊距、資料夾、圖示與標籤、圖示包、捲動方式、應用程式抽屜動畫、手勢、主畫面按鈕動作和通知標記。目前的設定會先儲存到「自動備份」。</string>
     <string name="restore">還原</string>
     <string name="settings_section_backup">備份</string>
     <string name="back">返回</string>

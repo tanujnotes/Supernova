@@ -32,7 +32,6 @@ internal object IconLookPrefs {
     private const val SCALE_FIELD = 0
     private const val LABELS_FIELD = 1
     private const val MATCH_FIELD = 7
-    private const val PACK = "icon_theme"
     private const val KIND_FIELD = 1
     private const val PACKAGE_FIELD = 2
     private const val OWN_ICONS = "BUILTIN"
@@ -46,7 +45,7 @@ internal object IconLookPrefs {
             dock = cells(prefs["dock_cellspecs"]),
             drawer = cells(prefs["drawer_cellspecs"]),
             folder = cells(prefs["folder_cellspecs"]),
-            iconPack = prefs[PACK]?.let(::pack),
+            iconPack = prefs["theme_icon_pack"]?.let(::pack) ?: prefs["icon_theme"]?.let(::pack),
             normalize = StoredFields.bool(prefs["icon_normalization"])
         )
         return look.takeIf { it != ForeignIconLook() }

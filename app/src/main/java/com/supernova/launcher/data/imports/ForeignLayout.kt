@@ -23,7 +23,24 @@ internal enum class ForeignPlace {
     FOLDER
 }
 
-internal data class ForeignSwipe(val intent: IntentText, val label: String?, val userSerial: Long)
+internal data class ForeignSwipe(val intent: IntentText, val label: String?, val userSerial: Long) {
+    companion object {
+        // Named intents are "label$intent" with a space and profile serial
+        // after the intent for another user. A class name can itself contain $.
+        fun parse(raw: String?): ForeignSwipe? {
+            val text = raw?.trim()?.takeIf { "#Intent;" in it } ?: return null
+            val named = '$' in text.substringBefore("#Intent;")
+            val label = if (named) text.substringBefore('$').ifBlank { null } else null
+            val value = if (named) text.substringAfter('$') else text
+            val serial = value.substringAfterLast(' ', "").toLongOrNull()
+            val uri = if (serial == null) value else value.substringBeforeLast(' ')
+            return IntentText.parse(uri)?.takeIf { uri.endsWith(";end") }?.let { intent ->
+                val profile = serial ?: intent.extras["profile"]?.toLongOrNull()
+                ForeignSwipe(intent, label, BackupLayouts.userSerial(profile))
+            }
+        }
+    }
+}
 
 internal data class ForeignItem(
     val id: Long,
@@ -119,5 +136,6 @@ internal data class ForeignLayout(
     // Icon sizes, labels and the icon pack; null where the backup doesn't
     // say.
     val iconLook: ForeignIconLook? = null,
-    val searchPlacement: SearchBarPlacement? = null
+    val searchPlacement: SearchBarPlacement? = null,
+    val homePrefs: HomePrefs? = null
 )

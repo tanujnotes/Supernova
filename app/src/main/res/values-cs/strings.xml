@@ -475,7 +475,7 @@
     <string name="auto_backups_latest">Poslední %1$s</string>
     <string name="restore_backup_q">Obnovit tuto zálohu?</string>
     <string name="import_confirm_own">Tím se plocha i všechna nastavení nahradí údaji ze zálohy. Předtím se současné nastavení uloží do Automatických záloh.</string>
-    <string name="import_confirm_other_look">Tím se plocha nahradí rozložením ze zálohy jiného launcheru včetně mřížek, vzhledu složek, velikostí ikon, popisků a balíčku ikon. Ostatní nastavení zůstanou. Předtím se současné nastavení uloží do Automatických záloh.</string>
+    <string name="import_confirm_other_look">Tím nahradíte svou plochu. Záloha může také změnit domovskou stránku, mřížky, odsazení, složky, ikony a popisky, balíček ikon, posouvání, animaci nabídky aplikací, gesta, akci tlačítka Domů a odznaky oznámení. Současné nastavení se nejprve uloží do Automatických záloh.</string>
     <string name="restore">Obnovit</string>
     <string name="settings_section_backup">Záloha</string>
     <string name="back">Zpět</string>

@@ -407,7 +407,7 @@
     <string name="auto_backups_latest">Legutóbbi: %1$s</string>
     <string name="restore_backup_q">Visszaállítja ezt a mentést?</string>
     <string name="import_confirm_own">A mentésben lévő kezdőképernyő és beállítások felülírják a jelenlegieket. Előbb mentés készül a jelenlegi beállításokról az Automatikus mentések között.</string>
-    <string name="import_confirm_other_look">A kezdőképernyőt a másik indító mentett elrendezése váltja fel a rácsokkal, mappastílussal, ikonméretekkel, feliratokkal és ikoncsomaggal együtt. A többi beállítás megmarad. Előbb automatikus mentés készül a jelenlegi elrendezésről.</string>
+    <string name="import_confirm_other_look">Ez lecseréli a kezdőképernyőt. A mentés módosíthatja a főoldalt, a rácsokat, a térközöket, a mappákat, az ikonokat és feliratokat, az ikoncsomagot, a görgetést, az alkalmazásfiók animációját, a gesztusokat, a Kezdőlap gomb műveletét és az értesítési jelvényeket is. A jelenlegi beállításokról előbb automatikus mentés készül.</string>
     <string name="restore">Visszaállítás</string>
     <string name="settings_section_backup">Biztonsági mentés</string>
     <string name="back">Vissza</string>

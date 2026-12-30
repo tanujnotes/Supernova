@@ -452,7 +452,7 @@
     <string name="auto_backups_latest">En son: %1$s</string>
     <string name="restore_backup_q">Bu yedek geri yüklensin mi?</string>
     <string name="import_confirm_own">Bu işlem ana ekranınızı ve tüm ayarları yedektekilerle değiştirir. Mevcut düzeniniz önce Otomatik yedekler altına kaydedilir.</string>
-    <string name="import_confirm_other_look">Bu işlem ana ekranınızı başka bir başlatıcının yedeğindeki düzenle; ızgaraları, klasör görünümü, simge boyutları, etiketleri ve simge paketiyle birlikte değiştirir. Diğer ayarlarınız korunur. Mevcut düzeniniz önce Otomatik yedekler altına kaydedilir.</string>
+    <string name="import_confirm_other_look">Bu işlem ana ekranınızı değiştirir. Yedek ayrıca ana sayfayı, ızgaraları, kenar boşluklarını, klasörleri, simgeleri ve etiketleri, simge paketini, kaydırmayı, uygulama çekmecesi animasyonunu, hareketleri, Ana ekran düğmesinin işlevini ve bildirim rozetlerini değiştirebilir. Mevcut düzeniniz önce Otomatik yedekler altına kaydedilir.</string>
     <string name="restore">Geri yükle</string>
     <string name="settings_section_backup">Yedekleme</string>
     <string name="back">Geri</string>

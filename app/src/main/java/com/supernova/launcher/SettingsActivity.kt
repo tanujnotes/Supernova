@@ -189,7 +189,13 @@ class SettingsActivity : AppCompatActivity() {
         render()
     }
 
-    private val backup = com.supernova.launcher.ui.BackupTransfer(this, { viewModel })
+    private val backup = com.supernova.launcher.ui.BackupTransfer(this, { viewModel }) { importedBadges ->
+        if (importedBadges) explainBadgeAccess()
+    }
+
+    private fun explainBadgeAccess() {
+        com.supernova.launcher.ui.PermissionPrompts.explainNotificationAccess(this, R.string.notification_access_badges)
+    }
 
     // The Permissions page: a grant or refusal shows on the row at once. A
     // refusal that comes back at once came without a dialog: the system
@@ -546,10 +552,7 @@ class SettingsActivity : AppCompatActivity() {
             },
             restartLauncher = ::confirmRestart,
             showCrashLog = ::showCrashLog,
-            onBadgesEnabled = {
-                com.supernova.launcher.ui.PermissionPrompts
-                    .explainNotificationAccess(this, R.string.notification_access_badges)
-            },
+            onBadgesEnabled = ::explainBadgeAccess,
             onPopupNotificationsEnabled = {
                 com.supernova.launcher.ui.PermissionPrompts
                     .explainNotificationAccess(this, R.string.notification_access_popup)
@@ -2203,8 +2206,7 @@ class SettingsActivity : AppCompatActivity() {
     // access, so that is asked for first, as switching badges on does.
     private fun postTestBadge() {
         if (!SupernovaNotificationListener.isEnabled(this)) {
-            com.supernova.launcher.ui.PermissionPrompts
-                .explainNotificationAccess(this, R.string.notification_access_badges)
+            explainBadgeAccess()
             return
         }
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU &&

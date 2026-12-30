@@ -407,7 +407,7 @@
     <string name="auto_backups_latest">Laatste: %1$s</string>
     <string name="restore_backup_q">Deze back-up herstellen?</string>
     <string name="import_confirm_own">Dit vervangt je startscherm en alle instellingen door die uit de back-up. Je huidige configuratie wordt eerst opgeslagen onder Automatische back-ups.</string>
-    <string name="import_confirm_other_look">Dit vervangt je startscherm door de indeling uit de back-up van een andere launcher, met de rasters, mapweergave, icoongroottes, labels en het icoonpakket. Je andere instellingen blijven behouden. Je huidige configuratie wordt eerst opgeslagen onder Automatische back-ups.</string>
+    <string name="import_confirm_other_look">Dit vervangt je startscherm. De back-up kan ook je startpagina, rasters, marges, mappen, iconen en labels, icoonpakket, scrolgedrag, app-ladeanimatie, gebaren, actie van de startknop en meldingsbadges wijzigen. Je huidige configuratie wordt eerst opgeslagen onder Automatische back-ups.</string>
     <string name="restore">Herstellen</string>
     <string name="settings_section_backup">Back-up</string>
     <string name="back">Terug</string>
