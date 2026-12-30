@@ -67,6 +67,9 @@ internal class TabSwipeDrag(
         // The gesture is sideways after all: a sheet it had started down
         // goes back up.
         fun putSheetBack() = Unit
+
+        // Only the vertical drawer can close on a downward fling.
+        fun closeOnFling(rv: RecyclerView): (() -> Unit)? = null
     }
 
     private val config = ViewConfiguration.get(list.context)
@@ -77,6 +80,7 @@ internal class TabSwipeDrag(
 
     private var downX = 0f
     private var downY = 0f
+    private var closeOnFling: (() -> Unit)? = null
     private var startX = 0f
     private var totalMotion = 0f
     private var lastX = 0f
@@ -103,12 +107,14 @@ internal class TabSwipeDrag(
             MotionEvent.ACTION_DOWN -> {
                 downX = e.rawX
                 downY = e.rawY
+                closeOnFling = host.closeOnFling(rv)
                 dragging = false
                 sideways = false
                 tracker?.recycle()
                 tracker = VelocityTracker.obtain()
                 tracker?.addOnScreen(e)
             }
+            MotionEvent.ACTION_POINTER_DOWN -> closeOnFling = null
             MotionEvent.ACTION_MOVE -> {
                 tracker?.addOnScreen(e)
                 val dx = abs(e.rawX - downX)
@@ -123,7 +129,13 @@ internal class TabSwipeDrag(
                 // Before the list ends its scroll, which would close the
                 // drawer. From the last move: a cancel can come without a
                 // position.
-                if (sideways) host.putSheetBack()
+                val close = flingAction(rv, e)
+                if (close != null) {
+                    rv.stopNestedScroll(androidx.core.view.ViewCompat.TYPE_TOUCH)
+                    close()
+                } else if (sideways) {
+                    host.putSheetBack()
+                }
                 sideways = false
                 release()
             }
@@ -142,8 +154,25 @@ internal class TabSwipeDrag(
         tracker?.addOnScreen(e)
         when (e.actionMasked) {
             MotionEvent.ACTION_MOVE -> follow(e.rawX)
-            MotionEvent.ACTION_UP -> finish(e.rawX, cancelled = false)
+            MotionEvent.ACTION_POINTER_DOWN -> closeOnFling = null
+            MotionEvent.ACTION_UP -> {
+                val close = flingAction(rv, e)
+                finish(e.rawX, cancelled = close != null)
+                close?.invoke()
+            }
             MotionEvent.ACTION_CANCEL -> finish(e.rawX, cancelled = true)
+        }
+    }
+
+    // A small reversal at lift can send the sheet back up, and a sideways
+    // start can give the tab the gesture. Count a fast downward swipe across
+    // the whole path, only if the list was already at the top.
+    private fun flingAction(rv: RecyclerView, e: MotionEvent): (() -> Unit)? {
+        if (closeOnFling == null || e.actionMasked != MotionEvent.ACTION_UP || rv.canScrollVertically(-1)) return null
+        val dy = e.rawY - downY
+        val duration = (e.eventTime - e.downTime).coerceAtLeast(1L)
+        return closeOnFling.takeIf {
+            dy > pagingSlop && dy > abs(e.rawX - downX) && dy * MS_PER_S / duration > FLING_THRESHOLD_DP * density
         }
     }
 
@@ -190,28 +219,14 @@ internal class TabSwipeDrag(
         // Measured from the press, as the pager does; the list itself only
         // moved from where the swipe was claimed.
         val dx = x - downX
-        val delta = if (cancelled || width <= 0f) 0 else target(dx, velocity, width)
+        val fling = totalMotion > pagingSlop && abs(velocity) > FLING_THRESHOLD_DP * density
+        val delta = if (cancelled || width <= 0f) 0 else target(dx, velocity, width, fling)
         if (delta != 0 && host.hasTab(delta)) {
             // On a whole width over, where the next tab sits.
             settleTo(-delta * width, abs(velocity)) { host.onLanded(delta) }
         } else {
             // Back in place.
             settleTo(0f, abs(velocity)) { host.onMoving(false) }
-        }
-    }
-
-    // The classic launcher pager's choice on a lift: a significant move goes
-    // the way it went, a fling the way it flew, and a fling back against a
-    // long move stays.
-    private fun target(dx: Float, velocity: Float, width: Float): Int {
-        val significant = abs(dx) > width * SIGNIFICANT_MOVE
-        val fling = totalMotion > pagingSlop && abs(velocity) > FLING_THRESHOLD_DP * density
-        val flungBack = fling && abs(dx) > width * RETURN_THRESHOLD && sign(velocity) != sign(dx)
-        return when {
-            flungBack -> 0
-            fling -> if (velocity < 0) 1 else -1
-            significant -> if (dx < 0) 1 else -1
-            else -> 0
         }
     }
 
@@ -239,12 +254,27 @@ internal class TabSwipeDrag(
     }
 
     private fun release() {
+        closeOnFling = null
         dragging = false
         tracker?.recycle()
         tracker = null
     }
 
     private companion object {
+        // The classic launcher pager's choice on a lift: a significant move goes
+        // the way it went, a fling the way it flew, and a fling back against a
+        // long move stays.
+        fun target(dx: Float, velocity: Float, width: Float, fling: Boolean): Int {
+            val significant = abs(dx) > width * SIGNIFICANT_MOVE
+            val flungBack = fling && abs(dx) > width * RETURN_THRESHOLD && sign(velocity) != sign(dx)
+            return when {
+                flungBack -> 0
+                fling -> if (velocity < 0) 1 else -1
+                significant -> if (dx < 0) 1 else -1
+                else -> 0
+            }
+        }
+
         const val SIDEWAYS_RATIO = 1.5f
         // The classic launcher pager's thresholds.
         const val SIGNIFICANT_MOVE = 0.4f

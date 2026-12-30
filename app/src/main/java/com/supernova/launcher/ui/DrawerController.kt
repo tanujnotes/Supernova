@@ -351,6 +351,14 @@ class DrawerController(
                         behavior.isDraggable = !hold || behavior.state == BottomSheetBehavior.STATE_DRAGGING
                     }
 
+                    override fun closeOnFling(rv: RecyclerView): (() -> Unit)? {
+                        val atTop = rv === binding.drawerRecycler && !rv.canScrollVertically(-1)
+                        val settled = isExpanded && !isClosing && !isPulling && progressAnimator == null
+                        val search = pullToSearch || searchOver || searchingExternally
+                        if (!atTop || !settled || search) return null
+                        return { behavior.state = BottomSheetBehavior.STATE_HIDDEN }
+                    }
+
                     override fun putSheetBack() {
                         if (behavior.state != BottomSheetBehavior.STATE_DRAGGING) return
                         // The list's scroll ends first: its end settles the

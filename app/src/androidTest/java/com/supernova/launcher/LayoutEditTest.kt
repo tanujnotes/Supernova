@@ -3,6 +3,7 @@ package com.supernova.launcher
 import android.appwidget.AppWidgetManager
 import android.content.Intent
 import android.graphics.Point
+import android.view.MotionEvent
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.datastore.preferences.core.Preferences
@@ -351,6 +352,47 @@ class LayoutEditTest {
             assertEquals(1f, page.alpha, 0.01f)
             assertEquals(1f, page.scaleX, 0.01f)
         }
+    }
+
+    @Test
+    fun downwardFlickWithASmallReversalClosesTheDrawer() = flickDrawer(sidewaysStart = false)
+
+    @Test
+    fun downwardFlickWithASidewaysStartClosesTheDrawer() = flickDrawer(sidewaysStart = true)
+
+    private fun flickDrawer(sidewaysStart: Boolean) {
+        runBlocking {
+            graph.preferences.set(Pref.drawerStyle, DrawerStyle.VERTICAL_GRID)
+            graph.preferences.set(Pref.drawerTransition, com.supernova.launcher.ui.DrawerTransition.ZOOM)
+            graph.preferences.set(Pref.drawerAutoKeyboard, false)
+            graph.preferences.set(Pref.drawerRememberPosition, false)
+            graph.preferences.set(Pref.drawerPullToSearch, false)
+            graph.preferences.set(Pref.drawerTabBar, com.supernova.launcher.ui.DrawerTabBar.TOP)
+            graph.preferences.set(Pref.drawerGroups, setOf(DrawerGroup("Other", emptySet()).encode()))
+        }
+        device.waitForIdle()
+        context.startActivity(ExternalActions.intentFor(context, GestureBinding(GestureAction.OPEN_DRAWER)))
+        assertTrue(shows("drawerRecycler"))
+        device.waitForIdle()
+        onLauncher { activity ->
+            val area = android.graphics.Rect()
+            assertTrue(activity.findViewById<View>(R.id.drawerRecycler).getGlobalVisibleRect(area))
+            val start = android.os.SystemClock.uptimeMillis() - 100
+            fun touch(action: Int, ms: Long, offset: Float) {
+                val x = if (sidewaysStart && ms > 0) area.centerX() - area.width() * 0.12f else area.centerX().toFloat()
+                val event = MotionEvent.obtain(start, start + ms, action, x, area.centerY() + area.height() * offset, 0)
+                activity.dispatchTouchEvent(event)
+                event.recycle()
+            }
+            touch(MotionEvent.ACTION_DOWN, 0, 0f)
+            touch(MotionEvent.ACTION_MOVE, 20, if (sidewaysStart) 0.01f else 0.05f)
+            touch(MotionEvent.ACTION_MOVE, 50, 0.15f)
+            touch(MotionEvent.ACTION_MOVE, 70, 0.23f)
+            touch(MotionEvent.ACTION_MOVE, 90, 0.22f)
+            touch(MotionEvent.ACTION_UP, 100, 0.22f)
+        }
+        device.waitForIdle()
+        assertFalse(device.hasObject(By.res(appId, "drawerSheet")))
     }
 
     @Test
