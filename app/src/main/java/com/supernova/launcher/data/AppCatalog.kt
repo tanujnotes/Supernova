@@ -830,7 +830,8 @@ class AppCatalog(
 
     fun isInstalled(packageName: String, userSerial: Long): Boolean {
         val user = userForSerial(userSerial) ?: return false
-        return runCatching { launcherApps.isPackageEnabled(packageName, user) }.getOrDefault(false)
+        // Restore keeps the same temporarily unavailable apps as the workspace.
+        return !InstalledApps.isGone(launcherApps, userManager, packageName, user)
     }
 
     // Whether the app is surely gone for that user (see InstalledApps).
