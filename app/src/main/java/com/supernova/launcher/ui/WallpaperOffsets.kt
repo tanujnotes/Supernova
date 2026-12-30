@@ -15,7 +15,7 @@ import java.util.concurrent.atomic.AtomicReference
 // still waiting, as Launcher3 does.
 object WallpaperOffsets {
 
-    private class Offset(val token: IBinder, val x: Float, val step: Float)
+    private class Offset(val context: Context, val token: IBinder, val x: Float, val step: Float)
 
     private val handler by lazy {
         Handler(HandlerThread("wallpaper-offsets").apply { start() }.looper)
@@ -29,7 +29,7 @@ object WallpaperOffsets {
     // offset between reading the previous one and claiming it.
     fun send(context: Context, token: IBinder, x: Float, step: Float) {
         if (manager == null) manager = WallpaperManager.getInstance(context.applicationContext)
-        if (pending.getAndSet(Offset(token, x, step)) == null) handler.post(::flush)
+        if (pending.getAndSet(Offset(context.applicationContext, token, x, step)) == null) handler.post(::flush)
     }
 
     // A wallpaper command - a tap on the home screen (#379), say. A live
@@ -89,7 +89,10 @@ object WallpaperOffsets {
                 wallpaper.setWallpaperOffsetSteps(offset.step, 0f)
                 sentStep = offset.step
             }
-            wallpaper.setWallpaperOffsets(offset.token, offset.x, 0f)
+            val x = if (offset.step == 0f) {
+                FoldWallpaper.fixedOffset(offset.context, wallpaper, offset.x)
+            } else offset.x
+            wallpaper.setWallpaperOffsets(offset.token, x, 0f)
         }
     }
 }

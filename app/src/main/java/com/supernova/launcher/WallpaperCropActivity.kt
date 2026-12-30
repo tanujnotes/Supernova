@@ -19,6 +19,7 @@ import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.supernova.launcher.databinding.ActivityWallpaperCropBinding
+import com.supernova.launcher.ui.FoldWallpaper
 import com.supernova.launcher.ui.WallpaperCrop
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.theme.ThemeEngine
@@ -138,7 +139,8 @@ class WallpaperCropActivity : AppCompatActivity() {
                     val whole = decodeFull(uri, framed.height, frameHeight, landscape)
                     for ((flags, crop) in pieces) {
                         val bitmap = cut(whole, crop, frameHeight)
-                        manager.setBitmap(bitmap, null, true, flags)
+                        val id = manager.setBitmap(bitmap, null, true, flags)
+                        FoldWallpaper.remember(this@WallpaperCropActivity, flags, id)
                         if (bitmap !== whole) bitmap.recycle()
                     }
                     whole.recycle()

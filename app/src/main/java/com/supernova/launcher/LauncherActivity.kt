@@ -115,6 +115,7 @@ import com.supernova.launcher.ui.PopupRows
 import com.supernova.launcher.ui.PopupShortcuts
 import com.supernova.launcher.ui.PopupShortcutMode
 import com.supernova.launcher.ui.HomeOrientation
+import com.supernova.launcher.ui.FoldWallpaper
 import com.supernova.launcher.ui.WallpaperScrollMode
 import com.supernova.launcher.ui.MenuPlace
 import com.supernova.launcher.ui.SupernovaPopupMenu
@@ -5988,7 +5989,7 @@ class LauncherActivity :
         val intent = Intent(this, WallpaperCropActivity::class.java)
             .setData(uri)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        if (mode != WallpaperScrollMode.OFF) {
+        if (mode != WallpaperScrollMode.OFF && FoldWallpaper.screen(this).needsParallax(pages)) {
             intent.putExtra(WallpaperCropActivity.EXTRA_HOME_OFFSET, mode.offset(homePage.toFloat(), pages))
         }
         runLogged("open wallpaper crop") { startActivity(intent) }
