@@ -41,6 +41,7 @@ import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.LockMethod
 import com.supernova.launcher.data.Pref
+import com.supernova.launcher.data.SearchWindowMode
 import com.supernova.launcher.data.TabFolders
 import com.supernova.launcher.databinding.ActivitySettingsBinding
 import com.supernova.launcher.databinding.DialogCustomShapeBinding
@@ -1111,10 +1112,12 @@ class SettingsActivity : AppCompatActivity() {
         ROOT_SECTIONS[sectionTitle]?.first ?: 0
 
     // Blur where the preview shows the drawer's surface on the wallpaper:
-    // the drawer itself, and the search window that wears it.
+    // the drawer itself and immersive search. A floating search card
+    // opened from Home leaves the wallpaper alone.
     private fun showPreviewBlur(kind: PreviewKind, prefs: LauncherPrefs) {
         previewBlur.setStrength(prefs.drawerBgBlur, opaque = SurfaceOpacity.isOpaque(prefs, SurfaceId.DRAWER))
-        previewNeedsBlur = kind == PreviewKind.DRAWER || kind == PreviewKind.SEARCH
+        previewNeedsBlur = kind == PreviewKind.DRAWER ||
+            (kind == PreviewKind.SEARCH && prefs.searchWindowMode == SearchWindowMode.IMMERSIVE)
         updatePreviewBlur()
     }
 

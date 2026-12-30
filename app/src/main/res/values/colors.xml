@@ -3,6 +3,7 @@
     <color name="background">#F4F5F7</color>
     <color name="surface">#FFFFFF</color>
     <color name="accent">#2E89FF</color>
+    <color name="searchWindowBackdrop">#66000000</color>
     <color name="drawerBackground">#FFFFFF</color>
     <color name="textPrimary">#11161D</color>
     <color name="textSecondary">#B011161D</color>

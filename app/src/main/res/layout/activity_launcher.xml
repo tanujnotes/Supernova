@@ -653,7 +653,7 @@
         android:id="@+id/searchBackdrop"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#66000000"
+        android:background="@color/searchWindowBackdrop"
         android:clickable="true"
         android:elevation="16dp"
         android:importantForAccessibility="no"

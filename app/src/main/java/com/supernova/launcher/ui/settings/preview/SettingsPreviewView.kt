@@ -21,6 +21,7 @@ import com.supernova.launcher.ui.applyFooterColors
 import com.supernova.launcher.ui.BadgeLook
 import com.supernova.launcher.ui.BottomChrome
 import com.supernova.launcher.ui.DockBgStyle
+import com.supernova.launcher.ui.DrawerOpenCurve
 import com.supernova.launcher.ui.DrawerTabSlot
 import com.supernova.launcher.ui.FolderIconDrawable
 import com.supernova.launcher.ui.FolderPreviewStyle
@@ -1066,8 +1067,12 @@ class SettingsPreviewView @JvmOverloads constructor(
                 setMargins(side, inset, side, inset)
             }
         )
-        if (!windowMode) {
-            background = panel.background
+        // Match the dimming behind a translucent panel when opened from Home.
+        if (windowMode) {
+            setBackgroundColor(context.getColor(R.color.searchWindowBackdrop))
+        } else {
+            val scrim = android.graphics.Color.argb(DrawerOpenCurve.scrimAlpha(0f, 1f), 0f, 0f, 0f)
+            background = android.graphics.drawable.LayerDrawable(arrayOf(scrim.toDrawable(), panel.background))
             panel.background = null
         }
         addView(stage, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL))
