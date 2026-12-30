@@ -48,12 +48,37 @@ class WidgetReturnTest {
         }
     }
 
-    private class TestHost(val widget: View, loop: Boolean) : WorkspacePagerAdapter.Host {
+    @Test
+    fun loopingPagesKeepScrollingThroughSuccessiveSwipesWithoutAnIdleFrame() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        instrumentation.runOnMainSync {
+            val context = instrumentation.targetContext
+            val pages = WorkspacePagerAdapter(TestHost(View(context), loop = true, count = 3))
+            val list = RecyclerView(context).apply {
+                layoutManager = LinearLayoutManager(context, RecyclerView.HORIZONTAL, false)
+                adapter = pages
+            }
+            pages.refresh()
+            val spec = View.MeasureSpec.makeMeasureSpec(900, View.MeasureSpec.EXACTLY)
+            for (direction in listOf(1, -1)) {
+                list.scrollToPosition(pages.centerPosition(0))
+                list.measure(spec, spec)
+                list.layout(0, 0, 900, 900)
+                repeat(12) { step ->
+                    list.scrollBy(direction * 900, 0)
+                    val position = list.getChildAdapterPosition(list.getChildAt(0))
+                    assertEquals(Math.floorMod(direction * (step + 1), 3), pages.realPage(position))
+                }
+            }
+        }
+    }
+
+    private class TestHost(val widget: View, loop: Boolean, count: Int = 2) : WorkspacePagerAdapter.Host {
         var binds = 0
         private val state = LauncherUiState(
             model = LauncherModel(
                 items = listOf(LauncherItem("test", ItemType.WIDGET, appWidgetId = 1)),
-                pageCount = if (loop) 2 else 1
+                pageCount = if (loop) count else 1
             ),
             prefs = LauncherPrefs(infiniteScroll = loop)
         )

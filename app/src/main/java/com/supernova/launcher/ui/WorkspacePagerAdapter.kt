@@ -115,9 +115,8 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
     }
 
     private var pageCount: Int = 1
-    // Infinite scroll: expose the pages three times over and keep the pager in
-    // the middle copy (recenterIfNeeded), so a neighbour always exists on both
-    // sides and the invisible jump lands on identical content.
+    // Swipes can interrupt one another before the pager goes idle. Leave a
+    // run of pages on each side until recenterIfNeeded can jump invisibly.
     private var looping = false
     // Edit mode's add-page slot: one position past the last real
     // page, in every copy while looping, drawn as a "+" instead of a canvas.
@@ -135,6 +134,11 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
     // Positions per copy: the real pages plus the slot while it is up.
     private val span: Int get() = pageCount + if (addSlot) 1 else 0
 
+    private val sideCopies: Int get() = if (looping) (LOOP_BUFFER_PAGES + span - 1) / span else 0
+    private val centerStart: Int get() = sideCopies * span
+
+    private fun positionsOf(page: Int) = page until itemCount step span
+
     // The slot reports as the page past the last one.
     fun realPage(position: Int): Int = if (looping) position % span else position
 
@@ -148,13 +152,13 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
     // while looping, the page itself otherwise.
     fun centerPosition(realPage: Int): Int {
         val page = realPage.coerceIn(0, span - 1)
-        return if (looping) span + page else page
+        return centerStart + page
     }
 
     fun recenterIfNeeded(pager: ViewPager2) {
         if (!looping) return
         val position = pager.currentItem
-        if (position < span || position >= span * 2) {
+        if (position !in centerStart until centerStart + span) {
             pager.setCurrentItem(centerPosition(realPage(position)), false)
         }
     }
@@ -241,20 +245,12 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
         }
     }
 
-    // A real page renders at up to three positions while looping, a copy
-    // apart - the add-page slot included, which is one more than the page
-    // count: counted without it, edit mode rebound the page beside the one
-    // that changed, and an icon removed there stayed on screen.
+    // Include the add-page slot in the stride while editing.
     private fun notifyRealPageChanged(page: Int) {
-        notifyItemChanged(page)
-        if (looping) {
-            notifyItemChanged(page + span)
-            notifyItemChanged(page + span * 2)
-        }
+        positionsOf(page).forEach(::notifyItemChanged)
     }
 
-    // A widget has one host view, but infinite scroll binds a page at up to
-    // three positions, so only the copy bound last holds the page's widgets.
+    // A widget has one host view, so only the copy bound last holds it.
     // With two pages both neighbours of the page in view are copies of the
     // other page, and the one bound first came into view with every widget
     // gone. The copies on screen take their widgets back: on every scroll
@@ -345,8 +341,9 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
             }
         }
         hits.map { it.page }.distinct().forEach { page ->
-            val copies = if (looping) listOf(page, page + span, page + span * 2) else listOf(page)
-            copies.filterNot { it in attached }.forEach(::notifyItemChanged)
+            for (position in positionsOf(page)) {
+                if (position !in attached) notifyItemChanged(position)
+            }
         }
     }
 
@@ -431,7 +428,7 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
 
     override fun getItemCount(): Int = when {
         !bindable -> 0
-        looping -> span * 3
+        looping -> span + centerStart * 2
         else -> span
     }
 
@@ -631,6 +628,7 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
     }
 
     private companion object {
+        const val LOOP_BUFFER_PAGES = 24
         const val MIN_WIDGET_SPAN = 0.5f
         const val TYPE_PAGE = 0
         const val TYPE_ADD_PAGE = 1
