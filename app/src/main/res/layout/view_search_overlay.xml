@@ -26,8 +26,8 @@
 
         <ImageView
             android:id="@+id/searchIcon"
-            android:layout_width="22dp"
-            android:layout_height="22dp"
+            android:layout_width="@dimen/search_overlay_icon"
+            android:layout_height="@dimen/search_overlay_icon"
             android:layout_marginEnd="@dimen/space_md"
             android:importantForAccessibility="no"
             android:src="@drawable/ic_search" />

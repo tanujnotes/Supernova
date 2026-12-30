@@ -13,6 +13,7 @@ import android.widget.Toast
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.core.widget.ImageViewCompat
 import androidx.core.widget.doAfterTextChanged
 import com.supernova.launcher.R
@@ -687,7 +688,7 @@ class SearchController(
     // The empty search window: recent searches, suggested shortcuts, the
     // recently opened apps, then - under a hairline - the drawer's folders
     // and every app that isn't in one. The floating WINDOW card has the
-    // Frequent, Recent and New/Updated tabs with two rows of apps in place
+    // Frequent, Recent and Latest tabs with two rows of apps in place
     // of the recent apps (#590), and stops there, as the reference's window
     // does: it is not a second drawer, and it stays the size of what it
     // shows (#456).
@@ -760,7 +761,8 @@ class SearchController(
                 (WINDOW_BOTTOM_DP * density).toInt(),
                 imeHeight + (WINDOW_IME_GAP_DP * density).toInt()
             )
-            val pill = (WINDOW_PILL_DP * density).toInt()
+            val bar = ui.searchPill.layoutParams as ViewGroup.MarginLayoutParams
+            val pill = bar.topMargin + bar.height + bar.bottomMargin
             val screen = (view.parent as? View)?.height?.takeIf { it > 0 }
                 ?: view.resources.displayMetrics.heightPixels
             ui.searchResults.maxHeight = (screen - panelTop - pill - reserve).coerceAtLeast(0)
@@ -783,6 +785,18 @@ class SearchController(
         SearchWindowFit.fitFoot(ui.searchResults, ui.searchPill, binding.root.dp(WINDOW_FOOT_DP).toInt())
     }
 
+    private fun fitSearchBar(ui: ViewSearchOverlayBinding, windowMode: Boolean) {
+        ui.searchPill.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+            topMargin = if (windowMode) marginStart else ui.root.resources.getDimensionPixelSize(R.dimen.space_sm)
+        }
+        ui.searchIcon.updateLayoutParams<LinearLayout.LayoutParams> {
+            val size = if (windowMode) R.dimen.space_ml else R.dimen.search_overlay_icon
+            width = ui.root.resources.getDimensionPixelSize(size)
+            height = width
+            marginEnd = ui.root.resources.getDimensionPixelSize(if (windowMode) R.dimen.space_ms else R.dimen.space_md)
+        }
+    }
+
     private fun applyStyle(ui: ViewSearchOverlayBinding) {
         val prefs = viewModel.state.value.prefs
         val key = listOf(
@@ -803,6 +817,8 @@ class SearchController(
         val resolved = styles.of(SurfaceId.DRAWER)
         val bar = styles.of(SurfaceId.SEARCH_BAR)
         val windowMode = windowMode()
+        overlaySurface?.adapter?.floatingWindow = windowMode
+        fitSearchBar(ui, windowMode)
         val params = ui.root.layoutParams as? android.view.ViewGroup.MarginLayoutParams
         if (params != null) {
             val side = if (windowMode) binding.root.dp(14f).toInt() else 0
@@ -824,7 +840,7 @@ class SearchController(
         }
         if (windowMode) {
             ui.root.background = com.supernova.launcher.ui.theme.SurfaceShapes.background(
-                resolved.surface, null, binding.root.dp(24f)
+                resolved.surface, null, ui.root.resources.getDimension(R.dimen.search_window_radius)
             )
             ui.root.clipToOutline = true
         } else {
@@ -895,11 +911,10 @@ class SearchController(
     private companion object {
         const val OPAQUE = 255
         // WINDOW mode's floating card: its distance from the window's top and
-        // bottom edges, the room the pill takes, and the gap it keeps above
+        // bottom edges, and the gap it keeps above
         // the keyboard.
         const val WINDOW_TOP_DP = 48f
         const val WINDOW_BOTTOM_DP = 160f
-        const val WINDOW_PILL_DP = 68f
         const val WINDOW_IME_GAP_DP = 8f
         const val WINDOW_FOOT_DP = 8f
         const val RESULTS_FOOT_DP = 24f

@@ -853,10 +853,10 @@
     <string name="search_recent_searches">Recente zoekopdrachten</string>
     <string name="search_recent_searches_summary">Alleen bewaard als Privémodus voor toetsenbord uitstaat</string>
     <string name="search_suggested_apps">Voorgestelde apps</string>
-    <string name="search_suggested_apps_summary">Recente apps, of de tabbladen Vaak, Recent en Nieuw/Bijgewerkt van de stijl Venster</string>
+    <string name="search_suggested_apps_summary">Recente apps, of de tabbladen Vaak, Recent en Nieuwste van de stijl Venster</string>
     <string name="search_tab_frequent">Vaak</string>
     <string name="search_tab_recent">Recent</string>
-    <string name="search_tab_new_updated">Nieuw/Bijgewerkt</string>
+    <string name="search_tab_new_updated">Nieuwste</string>
     <string name="search_bar_chips">Knoppen</string>
     <string name="search_bar_chip_voice">Gesproken zoekopdracht</string>
     <string name="search_bar_chip_assistant">Assistent</string>

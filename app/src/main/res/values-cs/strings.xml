@@ -981,12 +981,12 @@
     <!-- Přepínač pro aplikace zobrazované v prázdném vyhledávacím okně: řádek nedávných aplikací, nebo ve stylu Okno tři níže uvedené karty. -->
     <string name="search_suggested_apps">Navrhované aplikace</string>
     <!-- „Okno“ je volba stylu vyhledávacího okna (search_window_window). -->
-    <string name="search_suggested_apps_summary">Nedávné aplikace nebo ve stylu Okno karty Často používané, Nedávné a Nové/aktualizované</string>
+    <string name="search_suggested_apps_summary">Nedávné aplikace nebo ve stylu Okno karty Často používané, Nedávné a Nejnovější</string>
     <!-- Karty nad aplikacemi v prázdném vyhledávacím okně (styl Okno). -->
     <string name="search_tab_frequent">Často používané</string>
     <string name="search_tab_recent">Nedávné</string>
     <!-- Aplikace nainstalované nebo aktualizované v poslední době. -->
-    <string name="search_tab_new_updated">Nové/aktualizované</string>
+    <string name="search_tab_new_updated">Nejnovější</string>
     <string name="search_bar_chips">Tlačítka</string>
     <string name="search_bar_chip_voice">Hlasové vyhledávání</string>
     <string name="search_bar_chip_assistant">Asistent</string>

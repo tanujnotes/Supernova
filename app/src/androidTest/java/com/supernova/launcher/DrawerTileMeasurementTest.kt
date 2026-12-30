@@ -17,6 +17,7 @@ import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.DrawerGroupType
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.search.LetterTileDrawable
 import com.supernova.launcher.search.SearchResult
 import com.supernova.launcher.ui.AppDrawerAdapter
 import com.supernova.launcher.ui.SearchResultsAdapter
@@ -105,6 +106,41 @@ class DrawerTileMeasurementTest {
             checkColors(Configuration.UI_MODE_NIGHT_NO, Color.WHITE)
             submit(emptyList())
             checkColors(Configuration.UI_MODE_NIGHT_YES, Color.BLACK, hasShortcut = false)
+        }
+    }
+
+    @Test
+    fun floatingResultsShareTheGridEdgeAndOnlySeparateContactGroups() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        instrumentation.runOnMainSync {
+            val context = ContextThemeWrapper(instrumentation.targetContext, R.style.Theme_Supernova)
+            val parent = RecyclerView(context).apply { layoutManager = GridLayoutManager(context, 1) }
+            val search = SearchResultsAdapter(context.appGraph.catalog, callbacks).apply { floatingWindow = true }
+            val app = LaunchableApp(context.packageName, LauncherActivity::class.java.name, "Maps")
+            val shortcut = SearchResult.Shortcut(app.packageName, "id", "Marketing", 0L, null)
+            val contact = SearchResult.Contact(1, "key", "Maya", LetterTileDrawable('M'), "123")
+            val results = listOf(SearchResult.App(app), shortcut, contact, contact.copy(contactId = 2))
+            search.submitResults(results, "ma", null, LauncherPrefs())
+            fun row(index: Int): View {
+                val holder = search.createViewHolder(parent, search.getItemViewType(index))
+                search.bindViewHolder(holder, index)
+                return holder.itemView.apply {
+                    measure(View.MeasureSpec.makeMeasureSpec(context.dp(350), View.MeasureSpec.EXACTLY), 0)
+                    layout(0, 0, measuredWidth, measuredHeight)
+                }
+            }
+            val icon = row(0).findViewById<View>(R.id.appIcon)
+            val left = (icon.parent as View).left + icon.left
+            val first = row(2)
+            val next = row(3)
+            assertEquals(left, row(1).findViewById<View>(R.id.resultIcon).left)
+            assertEquals(left, first.findViewById<View>(R.id.resultIcon).left)
+            assertEquals(left, row(4).paddingLeft)
+            assertTrue((first.layoutParams as RecyclerView.LayoutParams).topMargin > 0)
+            assertEquals(0, (next.layoutParams as RecyclerView.LayoutParams).topMargin)
+            search.floatingWindow = false
+            search.submitResults(results, "ma", null, LauncherPrefs())
+            assertEquals(context.resources.getDimensionPixelSize(R.dimen.space_ml), row(2).paddingStart)
         }
     }
 

@@ -853,10 +853,10 @@
     <string name="search_recent_searches">Legutóbbi keresések</string>
     <string name="search_recent_searches_summary">Csak kikapcsolt privát billentyűzetmódban őrizzük meg</string>
     <string name="search_suggested_apps">Javasolt alkalmazások</string>
-    <string name="search_suggested_apps_summary">Legutóbbi alkalmazások, ablakos nézetben a Gyakori, Legutóbbi és Új/frissített lapok</string>
+    <string name="search_suggested_apps_summary">Legutóbbi alkalmazások, ablakos nézetben a Gyakori, Legutóbbi és Legújabb lapok</string>
     <string name="search_tab_frequent">Gyakori</string>
     <string name="search_tab_recent">Legutóbbiak</string>
-    <string name="search_tab_new_updated">Új/frissített</string>
+    <string name="search_tab_new_updated">Legújabb</string>
     <string name="search_bar_chips">Gombok</string>
     <string name="search_bar_chip_voice">Hangalapú keresés</string>
     <string name="search_bar_chip_assistant">Segéd</string>

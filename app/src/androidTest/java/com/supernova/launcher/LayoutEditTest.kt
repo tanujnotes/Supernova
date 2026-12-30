@@ -383,6 +383,32 @@ class LayoutEditTest {
     }
 
     @Test
+    fun windowSearchMatchesPillInsetsAndKeepsTabsUntilTyping() {
+        runBlocking {
+            graph.preferences.set(Pref.searchWindowMode, com.supernova.launcher.data.SearchWindowMode.WINDOW)
+            graph.preferences.set(Pref.searchRecentApps, true)
+        }
+        device.waitForIdle()
+        context.startActivity(ExternalActions.intentFor(context, GestureBinding(GestureAction.OPEN_SEARCH)))
+        assertTrue(shows("searchInput"))
+        device.waitForIdle()
+        val tab = By.text(context.getString(R.string.search_tab_recent))
+        assertTrue(device.wait(Until.hasObject(tab), WAIT_MS))
+        onLauncher { activity ->
+            val panel = activity.findViewById<View>(R.id.searchOverlay)
+            val field = activity.findViewById<View>(R.id.searchPill)
+            assertTrue(panel.clipToOutline)
+            assertEquals(field.left - panel.paddingLeft, field.top)
+            assertEquals(panel.width - panel.paddingRight - field.right, field.top)
+            activity.findViewById<android.widget.EditText>(R.id.searchInput).setText("ma")
+        }
+        assertTrue(device.wait(Until.gone(tab), WAIT_MS))
+        device.pressBack()
+        device.waitForIdle()
+        if (device.hasObject(By.res(appId, "searchInput"))) device.pressBack()
+    }
+
+    @Test
     fun reopeningSearchUsesTheNewDrawerOpacity() {
         runBlocking {
             graph.preferences.set(Pref.searchWindowMode, com.supernova.launcher.data.SearchWindowMode.IMMERSIVE)

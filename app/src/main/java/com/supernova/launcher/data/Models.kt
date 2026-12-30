@@ -798,7 +798,7 @@ data class LaunchableApp(
     val userSerial: Long = 0L,
     val installTime: Long = 0L,
     // When the package was last installed or updated (equal to installTime
-    // for one never updated): search's New/Updated tab.
+    // for one never updated): search's Latest tab.
     val updateTime: Long = 0L,
     // Resolved from the app's override so list surfaces can honor it.
     val hideLabel: Boolean = false,

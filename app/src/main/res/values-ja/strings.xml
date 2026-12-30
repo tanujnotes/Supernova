@@ -927,12 +927,12 @@
     <!-- The switch for the apps the empty search window suggests: the recent apps row, or with the Window style the three tabs below. -->
     <string name="search_suggested_apps">おすすめのアプリ</string>
     <!-- "Window" is the Search window style option (search_window_window). -->
-    <string name="search_suggested_apps_summary">最近使ったアプリを表示します。「ウィンドウ」スタイルでは「よく使う」「最近」「新着・更新」のタブを表示します</string>
+    <string name="search_suggested_apps_summary">最近使ったアプリを表示します。「ウィンドウ」スタイルでは「よく使う」「最近」「最新」のタブを表示します</string>
     <!-- The tabs over the apps in the empty search window (Window style); shown in capitals. -->
     <string name="search_tab_frequent">よく使う</string>
     <string name="search_tab_recent">最近</string>
     <!-- Apps installed or updated lately. -->
-    <string name="search_tab_new_updated">新着・更新</string>
+    <string name="search_tab_new_updated">最新</string>
     <string name="search_bar_chips">ボタン</string>
     <string name="search_bar_chip_voice">音声検索</string>
     <string name="search_bar_chip_assistant">アシスタント</string>

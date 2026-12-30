@@ -2,6 +2,7 @@ package com.supernova.launcher.ui
 
 import android.content.Context
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.MotionEvent
@@ -14,7 +15,7 @@ import com.supernova.launcher.R
 import kotlin.math.abs
 
 // The empty WINDOW search card's apps (#590): a strip of the Frequent,
-// Recent and New/Updated tabs, the picked one underlined, over two rows of
+// Recent and Latest tabs, the picked one underlined, over two rows of
 // the picked tab's apps. A tap on a tab or a sideways swipe over the rows
 // picks another, as in the reference launcher. The rows keep their height
 // when a tab has fewer apps, so the card doesn't jump between tabs.
@@ -60,9 +61,9 @@ class SearchAppTabsView(context: Context) : LinearLayout(context) {
         (getChildAt(0) as LinearLayout).setPadding(side, 0, side, 0)
         tabs.forEachIndexed { index, each ->
             val on = each == tab
-            labels[index].setTextColor(if (on) textColor else (DIM_ALPHA shl ALPHA_SHIFT) or (textColor and RGB))
+            labels[index].setTextColor(if (on) accent else (DIM_ALPHA shl ALPHA_SHIFT) or (textColor and RGB))
             labels[index].isSelected = on
-            underlines[index].setBackgroundColor(accent)
+            underlines[index].background.setTint(accent)
             underlines[index].visibility = if (on) VISIBLE else INVISIBLE
         }
         val cut = apps.chunked(columns.coerceAtLeast(1))
@@ -89,14 +90,15 @@ class SearchAppTabsView(context: Context) : LinearLayout(context) {
                     SearchAppTab.NEW_UPDATED -> R.string.search_tab_new_updated
                 }
             )
-            isAllCaps = true
-            typeface = Typeface.DEFAULT_BOLD
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, LABEL_SP)
             gravity = Gravity.CENTER
             maxLines = 1
             setPadding(0, dp(LABEL_PAD_DP), 0, dp(LABEL_PAD_DP))
         }
-        val underline = View(context)
+        val underline = View(context).apply {
+            background = GradientDrawable().apply { cornerRadius = dp(UNDERLINE_DP).toFloat() }
+        }
         val cell = LinearLayout(context).apply {
             orientation = VERTICAL
             val ripple = TypedValue()
@@ -104,7 +106,9 @@ class SearchAppTabsView(context: Context) : LinearLayout(context) {
             if (ripple.resourceId != 0) background = AppCompatResources.getDrawable(context, ripple.resourceId)
             setOnClickListener { if (tab != selected) onPick(tab) }
             addView(label, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
-            addView(underline, LayoutParams(LayoutParams.MATCH_PARENT, dp(UNDERLINE_DP)))
+            addView(underline, LayoutParams(dp(UNDERLINE_WIDTH_DP), dp(UNDERLINE_DP)).apply {
+                gravity = Gravity.CENTER_HORIZONTAL
+            })
         }
         return Triple(label, underline, cell)
     }
@@ -158,9 +162,10 @@ class SearchAppTabsView(context: Context) : LinearLayout(context) {
         const val LABEL_SP = 14f
         const val LABEL_PAD_DP = 14
         const val UNDERLINE_DP = 3
+        const val UNDERLINE_WIDTH_DP = 18
         const val SWIPE_SLOPS = 3
         // The tabs not picked, a step back from the picked one.
-        const val DIM_ALPHA = 0x99
+        const val DIM_ALPHA = 0xBF
         const val RGB = 0xFFFFFF
         const val ALPHA_SHIFT = 24
     }

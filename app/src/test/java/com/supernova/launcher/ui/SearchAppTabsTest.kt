@@ -4,7 +4,7 @@ import com.supernova.launcher.data.LaunchableApp
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-// The empty search window's Frequent, Recent and New/Updated tabs (#590).
+// The empty search window's Frequent, Recent and Latest tabs (#590).
 class SearchAppTabsTest {
 
     private val day = 24L * 60 * 60 * 1000

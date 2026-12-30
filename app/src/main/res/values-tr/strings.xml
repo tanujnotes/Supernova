@@ -948,12 +948,12 @@
     <!-- The switch for the apps the empty search window suggests: the recent apps row, or with the Window style the three tabs below. -->
     <string name="search_suggested_apps">Önerilen uygulamalar</string>
     <!-- "Window" is the Search window style option (search_window_window). -->
-    <string name="search_suggested_apps_summary">Son uygulamalar veya Pencere stilinin Sık kullanılan, Son kullanılan ve Yeni/Güncel sekmeleri</string>
+    <string name="search_suggested_apps_summary">Son uygulamalar veya Pencere stilinin Sık kullanılan, Son kullanılan ve En yeni sekmeleri</string>
     <!-- The tabs over the apps in the empty search window (Window style); shown in capitals. -->
     <string name="search_tab_frequent">Sık kullanılan</string>
     <string name="search_tab_recent">Son kullanılan</string>
     <!-- Apps installed or updated lately. -->
-    <string name="search_tab_new_updated">Yeni/Güncel</string>
+    <string name="search_tab_new_updated">En yeni</string>
     <string name="search_bar_chips">Düğmeler</string>
     <string name="search_bar_chip_voice">Sesli arama</string>
     <string name="search_bar_chip_assistant">Asistan</string>

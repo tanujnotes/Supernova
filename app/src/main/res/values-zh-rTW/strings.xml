@@ -927,12 +927,12 @@
     <!-- The switch for the apps the empty search window suggests: the recent apps row, or with the Window style the three tabs below. -->
     <string name="search_suggested_apps">建議的應用程式</string>
     <!-- "Window" is the Search window style option (search_window_window). -->
-    <string name="search_suggested_apps_summary">最近使用的應用程式，或「視窗」樣式的「常用」、「最近」和「新增／更新」分頁</string>
+    <string name="search_suggested_apps_summary">最近使用的應用程式，或「視窗」樣式的「常用」、「最近」和「最新」分頁</string>
     <!-- The tabs over the apps in the empty search window (Window style); shown in capitals. -->
     <string name="search_tab_frequent">常用</string>
     <string name="search_tab_recent">最近</string>
     <!-- Apps installed or updated lately. -->
-    <string name="search_tab_new_updated">新增／更新</string>
+    <string name="search_tab_new_updated">最新</string>
     <string name="search_bar_chips">按鈕</string>
     <string name="search_bar_chip_voice">語音搜尋</string>
     <string name="search_bar_chip_assistant">助理</string>

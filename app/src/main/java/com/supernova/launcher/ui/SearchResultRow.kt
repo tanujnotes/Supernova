@@ -29,3 +29,21 @@ class SearchResultRow(context: Context, attrs: AttributeSet) : LinearLayout(cont
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
 }
+
+// The provider heading and its icons follow the same grid after a resize.
+class SearchHeaderView(context: Context, attrs: AttributeSet) :
+    FadingTextView(context, attrs) {
+    private val defaultStart = paddingStart
+    internal var alignment: SearchGridAlignment? = null
+        set(value) {
+            if (field == value) return
+            field = value
+            requestLayout()
+        }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val start = alignment?.inset(this, MeasureSpec.getSize(widthMeasureSpec)) ?: defaultStart
+        if (paddingStart != start) setPaddingRelative(start, paddingTop, paddingEnd, paddingBottom)
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+    }
+}

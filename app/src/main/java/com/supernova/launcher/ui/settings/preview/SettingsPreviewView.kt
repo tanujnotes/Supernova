@@ -1004,7 +1004,6 @@ class SettingsPreviewView @JvmOverloads constructor(
         val bar = styles.of(SurfaceId.SEARCH_BAR)
         surfaceRgb = resolved.surface and 0xFFFFFF
         styleAlpha = StyleConfig.decode(prefs.styleConfig).styleFor(SurfaceId.DRAWER).alpha
-        val density = resources.displayMetrics.density
         // WINDOW floats an inset rounded card; IMMERSIVE fills the screen. Same
         // split the real overlay makes.
         val windowMode = prefs.searchWindowMode == com.supernova.launcher.data.SearchWindowMode.WINDOW
@@ -1013,9 +1012,9 @@ class SettingsPreviewView @JvmOverloads constructor(
         val panel = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             background = com.supernova.launcher.ui.theme.SurfaceShapes.background(
-                resolved.surface, null, if (windowMode) 24f * density else 0f
+                resolved.surface, null, if (windowMode) resources.getDimension(R.dimen.search_window_radius) else 0f
             )
-            val pad = dp(12)
+            val pad = resources.getDimensionPixelSize(if (windowMode) R.dimen.space_md else R.dimen.space_ms)
             setPadding(pad, pad, pad, pad)
         }
         surfaceBg = panel.background

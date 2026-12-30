@@ -13,7 +13,7 @@ enum class SearchAppTab { FREQUENT, RECENT, NEW_UPDATED }
 // never shuffles between two opens.
 object SearchAppTabs {
 
-    // A week: an install newer than this leads New/Updated, ahead of every
+    // A week: an install newer than this leads Latest, ahead of every
     // update, as the reference launcher orders it.
     const val NEW_WINDOW_MS = 7L * 24 * 60 * 60 * 1000
 
