@@ -79,6 +79,11 @@
         <item quantity="many">%1$d di app mancanti ignorate.</item>
         <item quantity="other">%1$d app mancanti ignorate.</item>
     </plurals>
+    <plurals name="backup_skipped_shortcuts">
+        <item quantity="one">%1$d scorciatoia non disponibile ignorata.</item>
+        <item quantity="many">%1$d di scorciatoie non disponibili ignorate.</item>
+        <item quantity="other">%1$d scorciatoie non disponibili ignorate.</item>
+    </plurals>
     <plurals name="backup_widgets_rebind">
         <item quantity="one">%1$d widget potrebbe dover essere configurato di nuovo.</item>
         <item quantity="many">%1$d di widget potrebbero dover essere configurati di nuovo.</item>

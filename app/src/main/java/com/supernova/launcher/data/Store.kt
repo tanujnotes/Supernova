@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 
 // An unreadable file is replaced rather than thrown on every read
@@ -21,6 +22,8 @@ val Context.supernovaStore by preferencesDataStore(
 
 object StoreKeys {
     val model: Preferences.Key<String> = stringPreferencesKey("launcher_model")
+    // Only these imported item IDs await shortcut access. Never part of a backup.
+    val pendingShortcutRestore = stringSetPreferencesKey("pending_shortcut_restore")
     // Set once the first-run grid has been chosen for this screen; see DeviceProfile.
     val deviceProfileApplied: Preferences.Key<Boolean> = booleanPreferencesKey("device_profile_applied")
     val homePromptShown: Preferences.Key<Boolean> = booleanPreferencesKey("home_prompt_shown")

@@ -76,6 +76,10 @@
         <item quantity="one">%1$d hiányzó alkalmazás kihagyva.</item>
         <item quantity="other">%1$d hiányzó alkalmazás kihagyva.</item>
     </plurals>
+    <plurals name="backup_skipped_shortcuts">
+        <item quantity="one">%1$d nem elérhető parancsikon kihagyva.</item>
+        <item quantity="other">%1$d nem elérhető parancsikon kihagyva.</item>
+    </plurals>
     <plurals name="backup_widgets_rebind">
         <item quantity="one">Lehet, hogy %1$d modult újra be kell állítani.</item>
         <item quantity="other">Lehet, hogy %1$d modult újra be kell állítani.</item>

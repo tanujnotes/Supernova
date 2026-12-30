@@ -1252,6 +1252,15 @@ class LauncherActivity :
 
     override fun onResume() {
         super.onResume()
+        lifecycleScope.launch {
+            val skipped = withContext(Dispatchers.IO) {
+                runLogged("finish shortcut restore") { appGraph.repository.finishShortcutRestore() }.getOrDefault(0)
+            }
+            if (skipped > 0) {
+                val message = resources.getQuantityString(R.plurals.backup_skipped_shortcuts, skipped, skipped)
+                Toast.makeText(this@LauncherActivity, message, Toast.LENGTH_LONG).show()
+            }
+        }
         // An instant page change while stopped can leave the new page
         // transformed as an invisible neighbour. Wait for the new layout.
         if (::binding.isInitialized && ::workspaceAdapter.isInitialized) {

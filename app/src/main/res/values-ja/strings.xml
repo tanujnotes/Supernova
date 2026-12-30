@@ -81,6 +81,9 @@
     <plurals name="backup_dropped_apps">
         <item quantity="other">見つからないアプリ%1$d個をスキップしました。</item>
     </plurals>
+    <plurals name="backup_skipped_shortcuts">
+        <item quantity="other">利用できないショートカットを%1$d件スキップしました。</item>
+    </plurals>
     <plurals name="backup_widgets_rebind">
         <item quantity="other">%1$d個のウィジェットは再設定が必要になる場合があります。</item>
     </plurals>

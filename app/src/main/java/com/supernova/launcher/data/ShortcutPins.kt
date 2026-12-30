@@ -18,16 +18,14 @@ internal object ShortcutPins {
 
     // The app shortcuts a layout holds, by app and user. Launcher actions
     // and intent items (intentUri) are no app shortcuts.
-    fun wanted(items: List<LauncherItem>): Map<Owner, Set<String>> =
+    fun byOwner(items: List<LauncherItem>): Map<Owner, List<LauncherItem>> =
         items.asSequence()
             .filter { it.itemType == ItemType.SHORTCUT && it.intentUri == null }
-            .mapNotNull { item ->
-                val pkg = item.packageName ?: return@mapNotNull null
-                val id = item.shortcutId ?: return@mapNotNull null
-                Owner(pkg, item.userSerial) to id
-            }
-            .groupBy({ it.first }, { it.second })
-            .mapValues { it.value.toSet() }
+            .filter { it.packageName != null && it.shortcutId != null }
+            .groupBy { Owner(checkNotNull(it.packageName), it.userSerial) }
+
+    fun wanted(items: List<LauncherItem>): Map<Owner, Set<String>> =
+        byOwner(items).mapValues { (_, shortcuts) -> shortcuts.mapNotNullTo(mutableSetOf()) { it.shortcutId } }
 
     // pinShortcuts sets an app's whole pinned list, so it is the list already
     // pinned plus the missing ones; ids the app no longer has are skipped by

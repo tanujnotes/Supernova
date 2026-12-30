@@ -83,6 +83,12 @@
         <item quantity="many">Пропущено %1$d отсутствующих приложений.</item>
         <item quantity="other">Пропущено %1$d отсутствующего приложения.</item>
     </plurals>
+    <plurals name="backup_skipped_shortcuts">
+        <item quantity="one">Пропущен %1$d недоступный ярлык.</item>
+        <item quantity="few">Пропущено %1$d недоступных ярлыка.</item>
+        <item quantity="many">Пропущено %1$d недоступных ярлыков.</item>
+        <item quantity="other">Пропущено %1$d недоступного ярлыка.</item>
+    </plurals>
     <plurals name="backup_widgets_rebind">
         <item quantity="one">Возможно, потребуется заново настроить %1$d виджет.</item>
         <item quantity="few">Возможно, потребуется заново настроить %1$d виджета.</item>

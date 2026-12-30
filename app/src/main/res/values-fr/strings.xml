@@ -79,6 +79,11 @@
         <item quantity="many">%1$d applis manquantes ignorées.</item>
         <item quantity="other">%1$d applis manquantes ignorées.</item>
     </plurals>
+    <plurals name="backup_skipped_shortcuts">
+        <item quantity="one">%1$d raccourci indisponible ignoré.</item>
+        <item quantity="many">%1$d raccourcis indisponibles ignorés.</item>
+        <item quantity="other">%1$d raccourcis indisponibles ignorés.</item>
+    </plurals>
     <plurals name="backup_widgets_rebind">
         <item quantity="one">%1$d widget sera peut-être à reconfigurer.</item>
         <item quantity="many">%1$d widgets seront peut-être à reconfigurer.</item>

@@ -23,7 +23,7 @@ internal object InstalledApps {
             info.getOrNull()?.let(::uninstalledForUser) == true
     }
 
-    private fun reachable(launcherApps: LauncherApps, userManager: UserManager, user: UserHandle): Boolean =
+    fun reachable(launcherApps: LauncherApps, userManager: UserManager, user: UserHandle): Boolean =
         runCatching {
             user in launcherApps.profiles && !userManager.isQuietModeEnabled(user) && userManager.isUserUnlocked(user)
         }.getOrDefault(false)

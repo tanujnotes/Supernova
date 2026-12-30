@@ -75,6 +75,10 @@
         <item quantity="one">%1$d fehlende App übersprungen.</item>
         <item quantity="other">%1$d fehlende Apps übersprungen.</item>
     </plurals>
+    <plurals name="backup_skipped_shortcuts">
+        <item quantity="one">%1$d nicht verfügbare Verknüpfung übersprungen.</item>
+        <item quantity="other">%1$d nicht verfügbare Verknüpfungen übersprungen.</item>
+    </plurals>
     <plurals name="backup_widgets_rebind">
         <item quantity="one">%1$d Widget muss eventuell neu eingerichtet werden.</item>
         <item quantity="other">%1$d Widgets müssen eventuell neu eingerichtet werden.</item>

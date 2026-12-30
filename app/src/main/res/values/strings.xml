@@ -88,6 +88,10 @@
         <item quantity="one">Skipped %1$d missing app.</item>
         <item quantity="other">Skipped %1$d missing apps.</item>
     </plurals>
+    <plurals name="backup_skipped_shortcuts">
+        <item quantity="one">Skipped %1$d unavailable shortcut.</item>
+        <item quantity="other">Skipped %1$d unavailable shortcuts.</item>
+    </plurals>
     <plurals name="backup_widgets_rebind">
         <item quantity="one">%1$d widget may need setting up again.</item>
         <item quantity="other">%1$d widgets may need setting up again.</item>

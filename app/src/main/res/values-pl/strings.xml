@@ -83,6 +83,12 @@
         <item quantity="many">Pominięto %1$d brakujących aplikacji.</item>
         <item quantity="other">Pominięto %1$d brakującej aplikacji.</item>
     </plurals>
+    <plurals name="backup_skipped_shortcuts">
+        <item quantity="one">Pominięto %1$d niedostępny skrót.</item>
+        <item quantity="few">Pominięto %1$d niedostępne skróty.</item>
+        <item quantity="many">Pominięto %1$d niedostępnych skrótów.</item>
+        <item quantity="other">Pominięto %1$d niedostępnego skrótu.</item>
+    </plurals>
     <plurals name="backup_widgets_rebind">
         <item quantity="one">%1$d widżet może wymagać ponownej konfiguracji.</item>
         <item quantity="few">%1$d widżety mogą wymagać ponownej konfiguracji.</item>

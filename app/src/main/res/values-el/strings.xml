@@ -84,6 +84,10 @@
         <item quantity="one">Παραλείφθηκε %1$d εφαρμογή που λείπει.</item>
         <item quantity="other">Παραλείφθηκαν %1$d εφαρμογές που λείπουν.</item>
     </plurals>
+    <plurals name="backup_skipped_shortcuts">
+        <item quantity="one">Παραλείφθηκε %1$d μη διαθέσιμη συντόμευση.</item>
+        <item quantity="other">Παραλείφθηκαν %1$d μη διαθέσιμες συντομεύσεις.</item>
+    </plurals>
     <plurals name="backup_widgets_rebind">
         <item quantity="one">%1$d γραφικό στοιχείο ενδέχεται να χρειάζεται ξανά ρύθμιση.</item>
         <item quantity="other">%1$d γραφικά στοιχεία ενδέχεται να χρειάζονται ξανά ρύθμιση.</item>

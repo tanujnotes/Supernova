@@ -90,6 +90,12 @@
         <item quantity="many">Vynecháno %1$d chybějící aplikace.</item>
         <item quantity="other">Vynecháno %1$d chybějících aplikací.</item>
     </plurals>
+    <plurals name="backup_skipped_shortcuts">
+        <item quantity="one">Vynechán %1$d nedostupný zástupce.</item>
+        <item quantity="few">Vynecháni %1$d nedostupní zástupci.</item>
+        <item quantity="many">Vynecháno %1$d nedostupného zástupce.</item>
+        <item quantity="other">Vynecháno %1$d nedostupných zástupců.</item>
+    </plurals>
     <plurals name="backup_widgets_rebind">
         <item quantity="one">Možná bude potřeba znovu nastavit %1$d widget.</item>
         <item quantity="few">Možná bude potřeba znovu nastavit %1$d widgety.</item>

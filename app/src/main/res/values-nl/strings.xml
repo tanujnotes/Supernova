@@ -76,6 +76,10 @@
         <item quantity="one">%1$d ontbrekende app overgeslagen.</item>
         <item quantity="other">%1$d ontbrekende apps overgeslagen.</item>
     </plurals>
+    <plurals name="backup_skipped_shortcuts">
+        <item quantity="one">%1$d niet-beschikbare snelkoppeling overgeslagen.</item>
+        <item quantity="other">%1$d niet-beschikbare snelkoppelingen overgeslagen.</item>
+    </plurals>
     <plurals name="backup_widgets_rebind">
         <item quantity="one">%1$d widget moet mogelijk opnieuw worden ingesteld.</item>
         <item quantity="other">%1$d widgets moeten mogelijk opnieuw worden ingesteld.</item>

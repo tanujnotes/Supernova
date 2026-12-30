@@ -1028,7 +1028,8 @@ class LauncherRepository(private val context: Context) {
         val droppedMissingApps: Int,
         val widgetsNeedingRebind: Int,
         // Another launcher's items Super Launcher has no place for.
-        val leftOut: Int = 0
+        val leftOut: Int = 0,
+        val skippedShortcuts: Int = 0
     ) {
         // What an import tells the user, a sentence for each count:
         // "Restored 12 items. Skipped 1 missing app." Before it is
@@ -1038,6 +1039,7 @@ class LauncherRepository(private val context: Context) {
             return listOf(
                 total to restored,
                 R.plurals.backup_dropped_apps to droppedMissingApps,
+                R.plurals.backup_skipped_shortcuts to skippedShortcuts,
                 R.plurals.backup_widgets_rebind to widgetsNeedingRebind,
                 R.plurals.backup_left_out to leftOut
             ).filter { (text, count) -> text == total || count > 0 }
@@ -1115,7 +1117,9 @@ class LauncherRepository(private val context: Context) {
                 item.packageName?.let { !isInstalled(it, item.userSerial) } ?: false
         }.map { it.id }.toSet()
 
-        val kept = migrated.items.filterNot { it.id in missing }
+        val installed = migrated.items.filterNot { it.id in missing }
+        val shortcuts = RestoredShortcuts.check(context, installed)
+        val kept = installed.filterNot { it.id in shortcuts.missing }
         // A folder left empty goes, and one that held only that folder too.
         // Another launcher's folder of only folders or widgets arrives empty.
         val validated = RestoredWidgets.withStaleCleared(
@@ -1128,25 +1132,55 @@ class LauncherRepository(private val context: Context) {
             payload.prefs.copy(searchBarWidgetId = 0, searchBarWidgetProvider = "")
         }
 
-        if (!preview) applyRestore(validated, restoredPrefs, snapshotFirst)
+        if (!preview) applyRestore(validated, restoredPrefs, snapshotFirst, shortcuts.pending)
 
         return ImportResult(
             restored = validated.items.size,
             droppedMissingApps = missing.size,
+            skippedShortcuts = shortcuts.missing.size,
             widgetsNeedingRebind = RestoredWidgets.needingRebind(validated) +
                 if (payload.prefs.searchBarWidgetId != 0 && restoredPrefs.searchBarWidgetId == 0) 1 else 0
         )
     }
 
-    private suspend fun applyRestore(model: LauncherModel, restoredPrefs: LauncherPrefs, snapshotFirst: Boolean) {
+    private suspend fun applyRestore(
+        model: LauncherModel,
+        restoredPrefs: LauncherPrefs,
+        snapshotFirst: Boolean,
+        pending: Set<String>
+    ) {
         lock.withLock {
             context.supernovaStore.edit { prefs ->
                 if (snapshotFirst) snapshotBeforeReplace(prefs)
                 prefs[StoreKeys.model] = json.encodeToString(model)
                 LauncherPreferences.writeRestored(prefs, restoredPrefs)
+                prefs[StoreKeys.pendingShortcutRestore] = pending
             }
         }
         ShortcutPins.repin(context, model.items)
+    }
+
+    // Setup imports the backup before asking to become Home. Recheck only
+    // the imported placements that Android could not verify at that point.
+    internal suspend fun finishShortcutRestore(): Int = lock.withLock {
+        val values = context.supernovaStore.data.first()
+        val pending = values[StoreKeys.pendingShortcutRestore].orEmpty()
+        if (pending.isEmpty()) return@withLock 0
+        val model = decode(values[StoreKeys.model]) ?: return@withLock 0
+        val items = model.items.filter { it.id in pending }
+        val checked = RestoredShortcuts.check(context, items)
+        if (checked.pending != pending) {
+            context.supernovaStore.edit { prefs ->
+                prefs[StoreKeys.pendingShortcutRestore] = checked.pending
+                if (checked.missing.isNotEmpty()) {
+                    val kept = model.items.filterNot { it.id in checked.missing }
+                    val updated = model.copy(items = NestedFolders.withEmptyFoldersRemoved(kept))
+                    prefs[StoreKeys.model] = json.encodeToString(updated)
+                }
+            }
+            ShortcutPins.repin(context, items.filterNot { it.id in checked.pending || it.id in checked.missing })
+        }
+        checked.missing.size
     }
 
     // Both checks run under the layout lock, after the apps for the new
@@ -1173,6 +1207,7 @@ class LauncherRepository(private val context: Context) {
         lock.withLock {
             context.supernovaStore.edit { target ->
                 snapshotBeforeReplace(target)
+                target.remove(StoreKeys.pendingShortcutRestore)
                 target[StoreKeys.model] = json.encodeToString(LauncherModel(version = CURRENT_MODEL_VERSION))
                 LauncherPreferences.writeAll(target, fresh)
             }

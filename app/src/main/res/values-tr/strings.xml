@@ -85,6 +85,10 @@
         <item quantity="one">%1$d eksik uygulama atlandı.</item>
         <item quantity="other">%1$d eksik uygulama atlandı.</item>
     </plurals>
+    <plurals name="backup_skipped_shortcuts">
+        <item quantity="one">Kullanılamayan %1$d kısayol atlandı.</item>
+        <item quantity="other">Kullanılamayan %1$d kısayol atlandı.</item>
+    </plurals>
     <plurals name="backup_widgets_rebind">
         <item quantity="one">%1$d widget\'ın yeniden kurulması gerekebilir.</item>
         <item quantity="other">%1$d widget\'ın yeniden kurulması gerekebilir.</item>
