@@ -438,6 +438,55 @@ class LayoutEditTest {
     }
 
     @Test
+    fun twoQuickHomeFlicksAdvanceTwiceWithAnimationsOff() {
+        runBlocking {
+            graph.preferences.set(Pref.removeEmptyPages, false)
+            graph.preferences.set(Pref.infiniteScroll, false)
+            graph.preferences.set(Pref.disableAnimations, true)
+            repeat((3 - modelBefore.pageCount).coerceAtLeast(0)) { graph.repository.addPage() }
+        }
+        device.waitForIdle()
+        onLauncher { it.findViewById<ViewPager2>(R.id.workspacePager).setCurrentItem(0, false) }
+        device.waitForIdle()
+        fun pair(from: Int, to: Int, first: Int, second: Int) {
+            onLauncher { activity ->
+                val pager = activity.findViewById<ViewPager2>(R.id.workspacePager)
+                assertEquals(from, pager.currentItem)
+                val rtl = pager.layoutDirection == View.LAYOUT_DIRECTION_RTL
+                val y = pager.top + pager.height * 0.48f
+                val start = android.os.SystemClock.uptimeMillis() - 240
+                // Both releases in one frame: the second press can arrive
+                // before ViewPager2 has published the first destination.
+                listOf(first, second).forEachIndexed { index, direction ->
+                    val sign = if (rtl) direction else -direction
+                    val down = start + index * 120
+                    fun touch(action: Int, time: Long, fraction: Float) {
+                        val x = pager.left + pager.width * (0.5f + sign * fraction)
+                        val event = MotionEvent.obtain(down, down + time, action, x, y, 0)
+                        activity.dispatchTouchEvent(event)
+                        event.recycle()
+                    }
+                    touch(MotionEvent.ACTION_DOWN, 0, -0.23f)
+                    touch(MotionEvent.ACTION_MOVE, 22, -0.13f)
+                    touch(MotionEvent.ACTION_MOVE, 50, 0f)
+                    touch(MotionEvent.ACTION_MOVE, 76, 0.12f)
+                    touch(MotionEvent.ACTION_UP, 100, 0.23f)
+                }
+            }
+            device.waitForIdle()
+            onLauncher { activity ->
+                val pager = activity.findViewById<ViewPager2>(R.id.workspacePager)
+                assertEquals(to, pager.currentItem)
+                assertEquals(ViewPager2.SCROLL_STATE_IDLE, pager.scrollState)
+            }
+        }
+        pair(0, 2, 1, 1)
+        pair(2, 0, -1, -1)
+        pair(0, 0, 1, -1)
+        pair(0, 0, -1, -1)
+    }
+
+    @Test
     fun downwardFlickWithASmallReversalClosesTheDrawer() = flickDrawer(sidewaysStart = false)
 
     @Test

@@ -1770,7 +1770,7 @@ class LauncherActivity :
             // the whole home screen until the drawer next opened. The
             // settings root's reason (8dc7642).
             defaultFocusHighlightEnabled = false
-            com.supernova.launcher.ui.PageFlingSettle.attach(this)
+            com.supernova.launcher.ui.PageFlingSettle.attach(this) { viewModel.state.value.prefs.disableAnimations }
             // A scroll effect leaves every page out of view see-through, and
             // a page that has slid out of the list keeps that look in its
             // cache. Turned off (None, or Disable animations), the effect

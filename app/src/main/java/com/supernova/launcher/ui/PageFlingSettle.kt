@@ -15,40 +15,95 @@ import kotlin.math.sin
 // PagerSnapHelper settles every fling in about 300ms however fast it was, so
 // a quick flick sat ~100ms behind. A slow release takes the classic pager's
 // longer settle too, where that 300ms ceiling had the page race off from
-// under a slow finger (#501). The snap helper still picks the target page
-// and the distance; only the settle's timing changes.
+// under a slow finger (#501).
 internal object PageFlingSettle {
-    fun attach(recycler: RecyclerView) {
+    fun attach(recycler: RecyclerView, animationsOff: () -> Boolean) {
         val snap = recycler.onFlingListener as? SnapHelper ?: return
-        recycler.onFlingListener = object : RecyclerView.OnFlingListener() {
-            override fun onFling(velocityX: Int, velocityY: Int): Boolean =
-                settle(recycler, snap, velocityX, velocityY)
+        val home = HomeFlings(recycler, snap, animationsOff)
+        recycler.onFlingListener = home
+        recycler.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                if (newState == RecyclerView.SCROLL_STATE_IDLE) home.reset()
+            }
+        })
+    }
+
+    // With animations off the reference launcher still glides after release,
+    // but a second flick can carry on from the page already coming in (#188).
+    // ViewPager2 publishes that destination only on its first scroll frame.
+    private class HomeFlings(
+        private val recycler: RecyclerView,
+        private val snap: SnapHelper,
+        private val animationsOff: () -> Boolean
+    ) : RecyclerView.OnFlingListener() {
+        private var pending = 0
+        private var direction = 0
+
+        fun reset() {
+            direction = 0
+        }
+
+        override fun onFling(velocityX: Int, velocityY: Int): Boolean {
+            val layout = recycler.layoutManager
+            val target = layout?.let { snap.findTargetSnapPosition(it, velocityX, velocityY) }
+                ?: RecyclerView.NO_POSITION
+            if (layout == null || target !in 0 until layout.itemCount) return false
+            val page = layout.findViewByPosition(target)
+            if (animationsOff() && page != null && velocityX != 0) {
+                glide(layout, page, target, velocityX)
+            } else {
+                reset()
+                settle(layout, target, velocityX, velocityY)
+            }
+            return true
+        }
+
+        private fun glide(layout: RecyclerView.LayoutManager, page: View, target: Int, velocity: Int) {
+            val rtl = recycler.layoutDirection == View.LAYOUT_DIRECTION_RTL
+            val step = if ((velocity > 0) != rtl) 1 else -1
+            pending = destination(target, step, layout.itemCount, pending, direction)
+            direction = step
+            val offset = (pending - target) * recycler.width * if (rtl) -1 else 1
+            val dx = page.left + offset
+            val density = recycler.resources.displayMetrics.density
+            val ms = durationMs(abs(dx), recycler.width, abs(velocity).toFloat(), density)
+            // Start on this release, without waiting a frame for a smooth
+            // scroller to find a page that's already on screen.
+            if (ms > 0) recycler.smoothScrollBy(dx, 0, QuinticOut, ms) else recycler.stopScroll()
+        }
+
+        // RecyclerView only calls this past its minimum fling speed.
+        private fun settle(layout: RecyclerView.LayoutManager, target: Int, velocityX: Int, velocityY: Int) {
+            val horizontal = layout.canScrollHorizontally()
+            val velocity = abs(if (horizontal) velocityX else velocityY).toFloat()
+            val pageSize = if (horizontal) recycler.width else recycler.height
+            val density = recycler.resources.displayMetrics.density
+            val scroller = object : LinearSmoothScroller(recycler.context) {
+                override fun onTargetFound(targetView: View, state: RecyclerView.State, action: Action) {
+                    val distance = snap.calculateDistanceToFinalSnap(layout, targetView) ?: return
+                    val (dx, dy) = distance[0] to distance[1]
+                    val duration = durationMs(abs(if (horizontal) dx else dy), pageSize, velocity, density)
+                    if (duration > 0) action.update(dx, dy, duration, QuinticOut)
+                }
+
+                override fun calculateSpeedPerPixel(displayMetrics: DisplayMetrics): Float =
+                    MS_PER_INCH / displayMetrics.densityDpi
+            }
+            scroller.targetPosition = target
+            layout.startSmoothScroll(scroller)
         }
     }
 
-    // RecyclerView only calls this past its minimum fling speed.
-    private fun settle(recycler: RecyclerView, snap: SnapHelper, velocityX: Int, velocityY: Int): Boolean {
-        val layout = recycler.layoutManager
-        val target = layout?.let { snap.findTargetSnapPosition(it, velocityX, velocityY) } ?: RecyclerView.NO_POSITION
-        if (layout == null || target == RecyclerView.NO_POSITION) return false
-        val horizontal = layout.canScrollHorizontally()
-        val velocity = abs(if (horizontal) velocityX else velocityY).toFloat()
-        val pageSize = if (horizontal) recycler.width else recycler.height
-        val density = recycler.resources.displayMetrics.density
-        val scroller = object : LinearSmoothScroller(recycler.context) {
-            override fun onTargetFound(targetView: View, state: RecyclerView.State, action: Action) {
-                val distance = snap.calculateDistanceToFinalSnap(layout, targetView) ?: return
-                val (dx, dy) = distance[0] to distance[1]
-                val duration = durationMs(abs(if (horizontal) dx else dy), pageSize, velocity, density)
-                if (duration > 0) action.update(dx, dy, duration, QuinticOut)
-            }
-
-            override fun calculateSpeedPerPixel(displayMetrics: DisplayMetrics): Float =
-                MS_PER_INCH / displayMetrics.densityDpi
+    // Each consecutive flick earns one page, even before the previous
+    // destination has scrolled into the centre. A reversal starts at the
+    // visible pages. Never add another page if the drag already got there.
+    fun destination(target: Int, step: Int, count: Int, pending: Int, previousStep: Int): Int {
+        val next = when {
+            step != previousStep -> target
+            step > 0 -> maxOf(target, pending + 1)
+            else -> minOf(target, pending - 1)
         }
-        scroller.targetPosition = target
-        layout.startSmoothScroll(scroller)
-        return true
+        return next.coerceIn(0, count - 1)
     }
 
     // The classic pager's snap time: under its fling speed, a fixed page
